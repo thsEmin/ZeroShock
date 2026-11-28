@@ -1,0 +1,1404 @@
+[
+  {
+    "home": "AZ",
+    "dest": "AR",
+    "distance": 60,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Siyasi və ya iqtisadi böhranla bağlı məsləhət vermək",
+              "en": "Lecturing locals on politics or the economy",
+              "ru": "Поучать местных о политике и экономике"
+            },
+            "detail": {
+              "az": "Argentinalılar ölkənin iqtisadiyyatı və siyasəti haqqında özləri çox danışsalar da, xarici qonaqların tənqid etməsi xoş qarşılanmır.",
+              "en": "While Argentines debate local politics passionately, unsolicited criticism from outsiders is poorly received.",
+              "ru": "Хотя аргентинцы сами бурно обсуждают политику и экономику, критика со стороны гостей воспринимается болезненно."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Şəxsi görünüş və çəki haqqında zarafat",
+              "en": "Making blunt remarks on weight or looks",
+              "ru": "Резкие замечания о внешности"
+            },
+            "detail": {
+              "az": "İctimai ünsiyyətdə görünüşə hörmət önəmlidir; kiminsə bədən quruluşu barədə şərhlərdən çəkinin.",
+              "en": "Avoid commenting on anyone's body weight or personal appearance in casual conversation.",
+              "ru": "Избегайте комментариев о весе или внешности собеседника в разговоре."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Görüşdə tək yanaqdan öpüşmək",
+              "en": "Greeting with a single cheek kiss",
+              "ru": "Приветствие одним поцелуем в щёку"
+            },
+            "detail": {
+              "az": "Argentinada qadınlar və kişilər arasında tanışlıqda belə bir yanaqdan yüngül öpüşmək (beso) çox adi salamlaşma formasıdır.",
+              "en": "A single light kiss on the right cheek is the everyday greeting among friends and even new social acquaintances.",
+              "ru": "Лёгкий поцелуй в правую щёку — обычное приветствие в Аргентине даже при неформальном знакомстве."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Mate çayının paylaşılma qaydası",
+              "en": "Mate tea sharing etiquette",
+              "ru": "Этикет совместного питья мате"
+            },
+            "detail": {
+              "az": "Dairəvi məclisdə sizə \"mate\" uzadılsa, metal borucuğu (bombilla) qarışdırmayın və bitirib sahibinə qaytarın; \"Gracias\" desəniz, daha istəmədiyinizi bildirir.",
+              "en": "When passed a shared mate gourd, do not stir the metal straw; drink it and hand it back. Saying \"Gracias\" means you have had enough.",
+              "ru": "Когда вам передают мате, не мешайте трубочкой; выпейте и верните хозяину. Слово «Gracias» означает, что вы больше не хотите."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Çox gec şam yeməyinə hazır olmaq",
+              "en": "Late-night dinner dining hours",
+              "ru": "Очень поздний ужин"
+            },
+            "detail": {
+              "az": "Restoranlar şam yeməyinə 20:30–21:00-dan sonra dolmağa başlayır; 22:00-da yemək yemək tam normaldır.",
+              "en": "Restaurants rarely fill up for dinner before 20:30–21:00, and eating at 22:00 is completely normal.",
+              "ru": "Рестораны заполняются к ужину после 20:30–21:00, а ужинать в 22:00 — обычное дело."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Sakit və nəzakətli müraciət",
+              "en": "Polite greetings in small shops",
+              "ru": "Вежливое приветствие в магазинах"
+            },
+            "detail": {
+              "az": "Dükanlara və kafelərə girəndə \"Hola\" və ya \"Buenas\" demək, çıxanda sağollaşmaq adətdir.",
+              "en": "Always greet shopkeepers with \"Hola\" or \"Buenas\" on entering and say goodbye when leaving.",
+              "ru": "Входя в магазин или кафе, здоровайтесь («Hola» или «Buenas») и прощайтесь при выходе."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Qapalı yerlərdə siqaret qadağası",
+              "en": "No smoking inside public venues",
+              "ru": "Запрет курения в закрытых помещениях"
+            },
+            "detail": {
+              "az": "Restoranların qapalı hissəsində, nəqliyyatda və ictimai binalarda siqaret çəkmək qadağandır.",
+              "en": "Smoking is prohibited inside restaurants, cafés, public buildings, and transit.",
+              "ru": "Курение запрещено внутри ресторанов, кафе, общественных зданий и в транспорте."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Nəqliyyat üçün SUBE kartı lazımdır",
+              "en": "SUBE card required for Buenos Aires transit",
+              "ru": "Карта SUBE для общественного транспорта"
+            },
+            "detail": {
+              "az": "Buenos-Ayresdə avtobus və metroda nağd pul qəbul edilmir; köşklərdən SUBE kartı alıb balans yükləməlisiniz.",
+              "en": "Buses and the subway in Buenos Aires do not take cash; buy and load a SUBE transit card at kiosks.",
+              "ru": "В автобусах и метро Буэнос-Айреса наличные не принимают; купите и пополните карту SUBE в киоске."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Valyuta məzənnələri və nağd pul üstünlüyü",
+          "en": "Cash discounts and changing exchange rates",
+          "ru": "Скидки за наличные и особенности курса валют"
+        },
+        "detail": {
+          "az": "İnflyasiya səbəbindən qiymətlər tez-tez dəyişə bilir və bəzi dükanlar nağd ödənişdə endirim təklif edir. Ödəniş üsullarını əvvəlcədən yoxlayın.",
+          "en": "Inflation means prices change often, and some shops offer discounts for cash over cards. Check current payment options on arrival.",
+          "ru": "Из-за инфляции цены часто меняются, а в некоторых лавках дают скидку при оплате наличными."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Avropa üslublu şəhər və \"vos\" ləhcəsi",
+          "en": "European-style boulevards and local accent",
+          "ru": "Европейский облик городов и местный акцент"
+        },
+        "detail": {
+          "az": "Buenos-Ayres memarlığı ilə Parisi və ya Madridi xatırladır; yerli ispancada isə \"ll/y\" səsləri \"ş\" kimi tələffüz olunur.",
+          "en": "Buenos Aires feels remarkably European in architecture, and local Spanish pronounces \"ll\" and \"y\" like a soft \"sh\".",
+          "ru": "Архитектура Буэнос-Айреса напоминает Европу, а в местном испанском «ll» и «y» звучат как мягкое «ш»."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Səhər və axşamüstü şirin qəlyanaltı (merienda)",
+          "en": "Afternoon \"merienda\" pastry culture",
+          "ru": "Дневной перекус «мерьенда» со сладостями"
+        },
+        "detail": {
+          "az": "Axşam yeməyi gec olduğu üçün saat 17:00–19:00 arası kafelərdə qəhvə və ya mate ilə şirniyyat yemək (merienda) çox yayğındır.",
+          "en": "Because dinner is so late, cafés fill up between 17:00 and 19:00 for \"merienda\"—coffee or mate with pastries.",
+          "ru": "Из-за позднего ужина с 17:00 до 19:00 все пьют кофе или мате с выпечкой на традиционную «мерьенду»."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Manqal əti (Asado) mədəniyyəti",
+          "en": "Weekend family barbecue (Asado)",
+          "ru": "Воскресное мясо на углях (асадо)"
+        },
+        "detail": {
+          "az": "Azərbaycanın manqal ənənəsi kimi Argentinada \"asado\" dostları və ailəni saatlarla süfrə arxasında birləşdirir.",
+          "en": "Like an Azerbaijani mangal feast, an Argentine asado brings family and friends together for hours of grilled meat.",
+          "ru": "Как и азербайджанский шашлык, аргентинское асадо собирает семью и друзей за долгим столом."
+        }
+      },
+      {
+        "title": {
+          "az": "Futbola böyük sevgi və azarkeşlik",
+          "en": "Unmatched passion for football",
+          "ru": "Всеобщая страсть к футболу"
+        },
+        "detail": {
+          "az": "Futbol Argentinada da gündəlik söhbətlərin və milli qürurun mərkəzindədir.",
+          "en": "Football is a shared obsession and an effortless way to connect with locals.",
+          "ru": "Футбол — общая страсть и самый лёгкий способ разговориться с местными."
+        }
+      },
+      {
+        "title": {
+          "az": "Çay/mate ətrafında uzun söhbətlər",
+          "en": "Long conversations over warm drinks",
+          "ru": "Долгие беседы за тёплым напитком"
+        },
+        "detail": {
+          "az": "Azərbaycanda çay süfrəsi kimi Argentinada da mate və qəhvə saatlarla səmimi söhbət bəhanəsidir.",
+          "en": "Just like Azerbaijani tea gatherings, sharing mate or café coffee is an excuse for unhurried conversation.",
+          "ru": "Как и азербайджанское чаепитие, совместный мате или кофе в кафе — повод для душевной беседы."
+        }
+      },
+      {
+        "title": {
+          "az": "İsti ünsiyyət və qonaqpərvərlik",
+          "en": "Warmth and expressive friendliness",
+          "ru": "Открытость и дружелюбное общение"
+        },
+        "detail": {
+          "az": "İnsanlar səmimi, gülərüz və qonaqlara qarşı çox diqqətcildirlər.",
+          "en": "People are warm, expressive, and genuinely hospitable toward visitors.",
+          "ru": "Люди здесь открыты, эмоциональны и искренне гостеприимны."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Restoranlarda 10% bəxşiş (adətən nağd) standartdır. Kafelərdə xırda pul qoymaq kifayətdir.",
+        "en": "Tipping 10% (preferably in cash) is standard at sit-down restaurants. Leave loose change at cafés.",
+        "ru": "В ресторанах принято оставлять 10% (желательно наличными). В кафе достаточно оставить мелочь."
+      },
+      "greeting": {
+        "az": "\"Hola\" və ya \"Buenas\" deyin. Dostlar və hətta yeni tanışlar arasında bir yanaqdan yüngül öpüşmə adi haldır.",
+        "en": "Say \"Hola\" or \"Buenas\". A light kiss on one cheek is common even in casual introductions.",
+        "ru": "Говорите «Hola» или «Buenas». Лёгкий поцелуй в одну щёку принят даже при неформальном знакомстве."
+      },
+      "phrases": [
+        {
+          "local": "Hola",
+          "pronunciation": "O-la",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Привет"
+          }
+        },
+        {
+          "local": "Gracias",
+          "pronunciation": "QRA-syas",
+          "meaning": {
+            "az": "Təşəkkür edirəm",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "Por favor",
+          "pronunciation": "por fa-VOR",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "Disculpá / Perdón",
+          "pronunciation": "dis-kul-PA / per-DON",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Excuse me / Sorry",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "La cuenta, por favor",
+          "pronunciation": "la KUEN-ta por fa-VOR",
+          "meaning": {
+            "az": "Hesabı gətirin",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        },
+        {
+          "local": "Chau",
+          "pronunciation": "çau",
+          "meaning": {
+            "az": "Sağ olun / Hələlik",
+            "en": "Bye",
+            "ru": "Пока / До свидания"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "AZ",
+    "dest": "PE",
+    "distance": 68,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Yerli sakinlərin icazəsiz fotosunu çəkmək",
+              "en": "Photographing locals without permission",
+              "ru": "Фотографировать местных без разрешения"
+            },
+            "detail": {
+              "az": "Kusko və Müqəddəs Vadidə ənənəvi geyimli qadınların və lamaların şəklini çəkməzdən əvvəl icazə alın; adətən kiçik bəxşiş gözlənilir.",
+              "en": "Always ask before photographing locals in traditional Andean dress in Cusco; a small tip is usually expected.",
+              "ru": "Всегда спрашивайте разрешения перед съёмкой местных жителей в национальной одежде в Куско; обычно ждут небольшие чаевые."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Yerli yeməklərə hörmətsiz reaksiya vermək",
+              "en": "Making faces at traditional local dishes",
+              "ru": "Неуважительно отзываться о местной кухне"
+            },
+            "detail": {
+              "az": "Perulular mətbəxləri ilə çox fəxr edirlər. Dadmaq istəmədiyiniz yemək varsa, nəzakətlə imtina edin.",
+              "en": "Peruvians take immense pride in their cuisine. If a dish is unfamiliar or not to your taste, decline politely.",
+              "ru": "Перуанцы очень гордятся своей кухней. Если блюдо непривычно, вежливо откажитесь без гримас."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Salamlaşmaya \"Buenos días\" ilə başlamaq",
+              "en": "Greeting politely before requests",
+              "ru": "Вежливо здороваться перед просьбой"
+            },
+            "detail": {
+              "az": "Dükanlarda və taksilərdə sual verməzdən əvvəl \"Buenos días\" və ya \"Buenas tardes\" demək hörmət göstəricisidir.",
+              "en": "Always start with \"Buenos días\" or \"Buenas tardes\" before asking for directions or prices.",
+              "ru": "Перед любым вопросом в магазине или такси сначала скажите «Buenos días» или «Buenas tardes»."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Dağlıq bölgələrdə hündürlük xəstəliyinə hazırlıq",
+              "en": "Pacing yourself at high altitude",
+              "ru": "Беречь силы на большой высоте"
+            },
+            "detail": {
+              "az": "Kusko və Puno kimi şəhərlər 3400 metrdən yüksəkdədir. İlk günlər ağır yeməkdən qaçın, bol su və koka çayı için.",
+              "en": "Cusco sits above 3,400 meters. Eat lightly, rest on your first day, and stay hydrated to adjust smoothly.",
+              "ru": "Куско расположен выше 3400 метров. В первые дни ешьте лёгкую пищу, отдыхайте и пейте больше воды."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Kran suyundan içməmək",
+              "en": "Avoid drinking tap water",
+              "ru": "Не пить воду из-под крана"
+            },
+            "detail": {
+              "az": "Peruda yalnız qablaşdırılmış və ya qaynadılmış su için.",
+              "en": "Stick to sealed bottled water across Peru to avoid stomach upset.",
+              "ru": "Пейте только запечатанную бутилированную воду по всей стране."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Sənətkarlıq bazarlarında nəzakətli bazarlıq",
+              "en": "Bargaining gently at craft markets",
+              "ru": "Мягкий торг на ремесленных рынках"
+            },
+            "detail": {
+              "az": "Əl işi toxumalar və suvenirlər alarkən qiyməti hörmətlə danışın; əl əməyinə dəyər verin.",
+              "en": "Keep bargaining gentle and respectful at artisan markets, recognizing the handwork behind textiles.",
+              "ru": "На рынках ремёсел торгуйтесь мягко и уважительно, ценя ручной труд мастеров."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Maçu-Pikçu bileti və marşrut qaydaları",
+              "en": "Strict Machu Picchu entry and circuit rules",
+              "ru": "Строгие правила входа и маршрутов Мачу-Пикчу"
+            },
+            "detail": {
+              "az": "Maçu-Pikçuya giriş yalnız əvvəlcədən alınmış vaxtlı bilet və orijinal pasportla mümkündür; təyin olunmuş marşrutdan kənara çıxmaq olmaz.",
+              "en": "Machu Picchu requires advance timed tickets, your original passport, and strict adherence to your assigned walking circuit.",
+              "ru": "Вход в Мачу-Пикчу возможен только по заранее купленному билету с паспортом и строго по выбранному маршруту."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Koka yarpaqlarını ölkədən çıxarmaq olmaz",
+              "en": "Do not take coca leaves abroad",
+              "ru": "Запрещено вывозить листья коки за границу"
+            },
+            "detail": {
+              "az": "Peruda koka çayı və yarpaqları qanuni və adi olsa da, onları beynəlxalq uçuşlarda özünüzlə aparmaq qadağandır.",
+              "en": "While coca tea is legal and common inside Peru, carrying coca leaves or products across international borders is illegal.",
+              "ru": "Хотя чай из коки легален внутри Перу, вывозить листья и продукты с кокой за границу запрещено."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Limada rütubətli duman və And dağlarında sərinlik",
+          "en": "Misty coastal Lima vs crisp Andean sun",
+          "ru": "Туманная Лима и прохладные Анды"
+        },
+        "detail": {
+          "az": "Eyni səfərdə həm dumanlı okean sahili, həm də günəşli, lakin axşamlar soyuq dağ havası görmək təəccüblüdür.",
+          "en": "Lima's grey coastal mist contrasts sharply with Cusco's bright mountain sun and chilly nights.",
+          "ru": "Пасмурная Лима резко контрастирует с ярким горным солнцем и холодными ночами в Куско."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Tualet kağızının zibil qutusuna atılması",
+          "en": "Place toilet paper in the waste bin",
+          "ru": "Выбрасывать туалетную бумагу в корзину"
+        },
+        "detail": {
+          "az": "Kanalizasiya sistemini qorumaq üçün tualet kağızını unitaza deyil, yanındakı qutuya atın.",
+          "en": "Do not flush toilet paper; use the bin beside the toilet.",
+          "ru": "Не бросайте туалетную бумагу в унитаз — используйте корзину рядом."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Minlərlə kartof növü və zəngin mətbəx",
+          "en": "Astonishing culinary diversity",
+          "ru": "Удивительное разнообразие перуанской кухни"
+        },
+        "detail": {
+          "az": "Peru dünyanın əsas qastronomiya mərkəzlərindən biridir; sevice, lomo saltado və müxtəlif kartof növləri heyranedicidir.",
+          "en": "Peru is a global food capital; dishes like ceviche and lomo saltado showcase incredible local ingredients.",
+          "ru": "Перу — одна из гастрономических столиц мира с севиче, ломо сальтадо и тысячами сортов картофеля."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Dağlıq mədəniyyət və təbiətə bağlılıq",
+          "en": "Mountain heritage and respect for nature",
+          "ru": "Горные традиции и любовь к природе"
+        },
+        "detail": {
+          "az": "Qafqaz dağları kimi And dağlarında da insanlar təbiətə və əcdadların irsinə dərin hörmət bəsləyirlər.",
+          "en": "Like people of the Caucasus, Andean communities hold deep reverence for mountains and ancestral heritage.",
+          "ru": "Как и на Кавказе, жители Анд с глубоким уважением относятся к горам и наследию предков."
+        }
+      },
+      {
+        "title": {
+          "az": "Əl işi xalça və toxuculuq sənəti",
+          "en": "Rich handwoven textile traditions",
+          "ru": "Традиции ручного ткачества"
+        },
+        "detail": {
+          "az": "Naxışlı əl toxumaları və təbii boyalar hər iki xalqın mədəniyyətində xüsusi yer tutur.",
+          "en": "Intricate handwoven textiles and natural dyes are treasured cultural arts in both countries.",
+          "ru": "Узорчатое ручное ткачество и натуральные красители — важное искусство в обеих странах."
+        }
+      },
+      {
+        "title": {
+          "az": "Mətbəxlə qürur və isti qonaqpərvərlik",
+          "en": "Pride in cuisine and warm hospitality",
+          "ru": "Гордость за кухню и радушие"
+        },
+        "detail": {
+          "az": "Qonağa milli yeməkləri tanıtmaq və böyük zövqlə süfrə açmaq hər iki ölkədə ortaqdır.",
+          "en": "Sharing national dishes proudly with visitors is a joyful similarity.",
+          "ru": "Желание с гордостью угостить гостя национальными блюдами объединяет обе страны."
+        }
+      },
+      {
+        "title": {
+          "az": "Nəzakətli və təmkinli ünsiyyət",
+          "en": "Polite, gentle communication style",
+          "ru": "Вежливое и сдержанное общение"
+        },
+        "detail": {
+          "az": "Perulular ümumilikdə sakit, nəzakətli və köməkcildirlər.",
+          "en": "Peruvians tend to be polite, soft-spoken, and helpful toward travelers.",
+          "ru": "Перуанцы обычно спокойны, вежливы и доброжелательны к путешественникам."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Orta və yüksək səviyyəli restoranlarda 10% bəxşiş normaldır; sadə yerli kafelərdə məcburi deyil.",
+        "en": "Leave 10% at mid-range and upscale restaurants; not expected at casual local eateries.",
+        "ru": "В хороших ресторанах принято оставлять 10%; в простых местных кафе чаевые не обязательны."
+      },
+      "greeting": {
+        "az": "\"Buenos días\" və ya \"Hola\" deyib əl sıxın. Tanışlar arasında bir yanaqdan yüngül öpüşmə yayğındır.",
+        "en": "Greet with \"Buenos días\" or \"Hola\" and a handshake. Friends often exchange a light cheek kiss.",
+        "ru": "Здоровайтесь фразами «Buenos días» или «Hola» с рукопожатием. Друзья обмениваются лёгким поцелуем в щёку."
+      },
+      "phrases": [
+        {
+          "local": "Buenos días",
+          "pronunciation": "BUE-nos Dİ-as",
+          "meaning": {
+            "az": "Sabahınız xeyir",
+            "en": "Good morning",
+            "ru": "Доброе утро"
+          }
+        },
+        {
+          "local": "Gracias",
+          "pronunciation": "QRA-syas",
+          "meaning": {
+            "az": "Təşəkkür edirəm",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "Por favor",
+          "pronunciation": "por fa-VOR",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "Permiso",
+          "pronunciation": "per-Mİ-so",
+          "meaning": {
+            "az": "İcazə verin / Bağışlayın",
+            "en": "Excuse me",
+            "ru": "Извините / Разрешите пройти"
+          }
+        },
+        {
+          "local": "La cuenta, por favor",
+          "pronunciation": "la KUEN-ta por fa-VOR",
+          "meaning": {
+            "az": "Hesabı gətirin",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "AZ",
+    "dest": "CO",
+    "distance": 64,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Narkotik və keçmiş münaqişə zarafatları",
+              "en": "Jokes about drugs or Pablo Escobar",
+              "ru": "Шутки о наркотиках и Пабло Эскобаре"
+            },
+            "detail": {
+              "az": "Kolumbiyalılar ölkələrinin müsbət imici və mədəniyyəti ilə fəxr edirlər. Narkotik və Pablo Eskobar barədə sual və zarafatlar ciddi inciklik yaradır.",
+              "en": "Colombians are proud of their country's progress and culture. Never joke about Pablo Escobar or illegal drugs.",
+              "ru": "Колумбийцы гордятся развитием и культурой страны. Никогда не шутите о Пабло Эскобаре или наркотиках."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "\"No dar papaya\" — diqqətsiz davranmaq",
+              "en": "Flashing valuables in busy streets",
+              "ru": "Демонстрировать ценные вещи на улице"
+            },
+            "detail": {
+              "az": "Yerli ifadə ilə \"no dar papaya\" — telefon və ya pulu açıq şəkildə nümayiş etdirərək oğurluğa fürsət verməmək deməkdir.",
+              "en": "Locals live by \"no dar papaya\"—don't make yourself an easy target by flashing phones or jewelry on crowded streets.",
+              "ru": "Местное правило «no dar papaya» значит не давать повода для кражи, держа телефон и украшения подальше от глаз на улице."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Salamlaşmadan əvvəl \"Buenos días\" demək",
+              "en": "Greeting warmly before any request",
+              "ru": "Обязательно здороваться перед просьбой"
+            },
+            "detail": {
+              "az": "Kolumbiyada nəzakət çox önəmlidir; mağazada və ya taksidə əvvəlcə salam verib sonra xahişinizi deyin.",
+              "en": "Politeness is deeply valued; always say \"Buenos días\" or \"Buenas tardes\" before asking for anything.",
+              "ru": "Вежливость очень важна; в магазине или такси сначала поздоровайтесь, и только потом задавайте вопрос."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Rəsmi və ya yaşlılara \"Usted\" müraciəti",
+              "en": "Using polite \"Usted\" in formal settings",
+              "ru": "Вежливое обращение «Usted»"
+            },
+            "detail": {
+              "az": "Böyüklərə və xidmət işçilərinə \"usted\" (siz) ilə müraciət etmək hörmət əlamətidir; Boqotada hətta dostlar arasında da işlənir.",
+              "en": "Using \"usted\" with elders and staff shows respect; in Bogotá, it is even common among friends.",
+              "ru": "Обращение на «usted» к старшим и персоналу — знак уважения; в Боготе его часто используют даже друзья."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Sakit və nəzakətli tonda danışmaq",
+              "en": "Speaking calmly without raising your voice",
+              "ru": "Говорить спокойно и доброжелательно"
+            },
+            "detail": {
+              "az": "Xidmət işçilərinə qarşı sərt səs tonu kobudluq sayılır; yumşaq \"Con mucho gusto\" (məmnuniyyətlə) cavabı eşidəcəksiniz.",
+              "en": "Raising your voice at staff is seen as rude; polite requests are always met with a warm \"Con mucho gusto\".",
+              "ru": "Повышать голос на персонал невежливо; на вежливую просьбу вам всегда с улыбкой ответят «Con mucho gusto»."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Böyük şəhərlərdə şortdan çox şalvar geyinmək",
+              "en": "Long trousers over shorts in Bogotá/Medellín",
+              "ru": "Длинные брюки в Боготе и Медельине"
+            },
+            "detail": {
+              "az": "Kartaxena sahilindən fərqli olaraq Boqota və Medelyində yerli sakinlər adətən şalvar və səliqəli geyim geyinirlər.",
+              "en": "Unlike coastal Cartagena, locals in Bogotá and Medellín usually wear long pants and neat city attire.",
+              "ru": "В отличие от жаркой Картахены, в Боготе и Медельине местные обычно носят длинные брюки и городскую одежду."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Qapalı yerlərdə siqaret qadağandır",
+              "en": "No smoking in enclosed public spaces",
+              "ru": "Запрет курения в закрытых помещениях"
+            },
+            "detail": {
+              "az": "Restoranlarda, barlarda, ticarət mərkəzlərində və nəqliyyatda siqaret çəkmək qadağandır.",
+              "en": "Smoking inside restaurants, bars, malls, and public transport is prohibited by law.",
+              "ru": "Курение внутри ресторанов, баров, торговых центров и в транспорте запрещено законом."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Pasportunuzu və ya aydın surətini daşıyın",
+              "en": "Carry your passport or a clear copy",
+              "ru": "Носить с собой паспорт или копию"
+            },
+            "detail": {
+              "az": "Polis və ya otel qeydiyyatı üçün şəxsiyyət sənədi tələb olunur; küçədə aydın surət daşımaq rahatdır.",
+              "en": "Keep a clear copy or photo of your passport on you, and bring the original for hotel check-ins and domestic flights.",
+              "ru": "Носите с собой чёткую копию паспорта, а оригинал берите для заселения в отели и внутренних перелётов."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "low",
+        "title": {
+          "az": "İnsanların qeyri-adi dərəcədə nəzakətli olması",
+          "en": "Extraordinary warmth and politeness",
+          "ru": "Исключительная вежливость и доброжелательность"
+        },
+        "detail": {
+          "az": "Kolumbiyada hər təşəkkürə \"Con mucho gusto\" və ya \"A la orden\" (xidmətinizdəyəm) cavabı almaq çox xoş təəssürat yaradır.",
+          "en": "Hearing \"Con mucho gusto\" (with great pleasure) or \"A la orden\" (at your service) in every shop feels wonderfully welcoming.",
+          "ru": "Фразы «Con mucho gusto» (с удовольствием) и «A la orden» (к вашим услугам) в каждой лавке оставляют очень тёплое впечатление."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Şəhərdən-şəhərə tam fərqli iqlim",
+          "en": "Dramatically different climates by city",
+          "ru": "Резкая смена климата между городами"
+        },
+        "detail": {
+          "az": "Qısa uçuşla sərin dağ şəhəri Boqotadan isti Karib sahili Kartaxenaya keçmək mövsüm dəyişmiş kimi hiss etdirir.",
+          "en": "A short flight takes you from cool mountain Bogotá to tropical Cartagena, so pack layers.",
+          "ru": "Короткий перелёт переносит из прохладной горной Боготы в тропическую Картахену — берите одежду на разную погоду."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Restoranda könüllü xidmət haqqı sualı",
+          "en": "Waiters asking to include the tip",
+          "ru": "Вопрос официанта о включении чаевых"
+        },
+        "detail": {
+          "az": "Hesabı istəyəndə ofisiant \"¿Desea incluir el servicio?\" (10% xidməti əlavə edək?) deyə soruşur; bu, adi və şəffaf qaydadır.",
+          "en": "Before printing the bill, waiters politely ask if you want to include the 10% voluntary service charge.",
+          "ru": "Перед печатью счёта официант вежливо спрашивает, включить ли добровольные 10% за обслуживание."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Qonağa səmimi qayğı və köməksevərlik",
+          "en": "Warm hospitality and eagerness to help",
+          "ru": "Радушие и готовность помочь гостю"
+        },
+        "detail": {
+          "az": "Kolumbiyalılar da azərbaycanlılar kimi qonağı sevindirir, yol göstərir və təhlükəsizliyi üçün narahat olurlar.",
+          "en": "Just like Azerbaijanis, Colombians go out of their way to help guests feel safe and welcome.",
+          "ru": "Как и азербайджанцы, колумбийцы искренне заботятся о том, чтобы гость чувствовал себя в безопасности и как дома."
+        }
+      },
+      {
+        "title": {
+          "az": "Ailə dəyərləri və hörmət",
+          "en": "Strong family ties and respect",
+          "ru": "Крепкие семейные ценности"
+        },
+        "detail": {
+          "az": "Ailə ilə bazar günləri görüşmək və böyüklərə hörmət göstərmək hər iki cəmiyyətdə əsasdır.",
+          "en": "Sunday family gatherings and respect for parents and elders are central to both cultures.",
+          "ru": "Воскресные встречи с семьёй и уважение к родителям и старшим очень важны в обоих обществах."
+        }
+      },
+      {
+        "title": {
+          "az": "Qəhvə (tinto) və söhbət mədəniyyəti",
+          "en": "Coffee breaks and warm conversation",
+          "ru": "Кофейная культура и душевные беседы"
+        },
+        "detail": {
+          "az": "Dostlarla kiçik fincanda qəhvə (tinto) içib söhbət etmək çayxana mədəniyyətinə çox bənzəyir.",
+          "en": "Pausing for a small black coffee (tinto) with friends mirrors Azerbaijan's tea-break culture.",
+          "ru": "Привычка пить маленькую чашку чёрного кофе (тинто) за беседой очень напоминает домашнее чаепитие."
+        }
+      },
+      {
+        "title": {
+          "az": "Musiqi və rəqsə coşğulu sevgi",
+          "en": "Joyful love for music and dance",
+          "ru": "Любовь к музыке и танцам"
+        },
+        "detail": {
+          "az": "Şənliklərdə hamının rəqs etməsi və milli musiqiyə bağlılıq hər iki xalqda güclüdür.",
+          "en": "Celebrating with lively music and dancing together is shared across both cultures.",
+          "ru": "Весёлые праздники с живой музыкой и танцами объединяют оба народа."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Restoranlarda 10% könüllü xidmət haqqı soruşulur və adətən qəbul edilir. Taksidə bəxşiş lazım deyil.",
+        "en": "Agreeing to the optional 10% service charge at restaurants is standard. Taxis do not expect tips.",
+        "ru": "В ресторанах обычно соглашаются на добровольные 10% в счёте. В такси чаевые не обязательны."
+      },
+      "greeting": {
+        "az": "\"Buenos días\" və ya \"Buenas tardes\" deyin. Əl sıxmaq normaldır; dostlar arasında bir yanaqdan öpüşmə yayğındır.",
+        "en": "Say \"Buenos días\" or \"Buenas tardes\" with a handshake. Friends often greet with a light cheek kiss.",
+        "ru": "Здоровайтесь «Buenos días» или «Buenas tardes» с рукопожатием. Друзья обмениваются лёгким поцелуем в щёку."
+      },
+      "phrases": [
+        {
+          "local": "Buenos días",
+          "pronunciation": "BUE-nos Dİ-as",
+          "meaning": {
+            "az": "Sabahınız xeyir",
+            "en": "Good morning",
+            "ru": "Доброе утро"
+          }
+        },
+        {
+          "local": "Muchas gracias",
+          "pronunciation": "MU-ças QRA-syas",
+          "meaning": {
+            "az": "Çox sağ olun",
+            "en": "Thank you very much",
+            "ru": "Большое спасибо"
+          }
+        },
+        {
+          "local": "Con mucho gusto",
+          "pronunciation": "kon MU-ço QUS-to",
+          "meaning": {
+            "az": "Məmnuniyyətlə / Buyurun",
+            "en": "With pleasure / You're welcome",
+            "ru": "С удовольствием / Пожалуйста"
+          }
+        },
+        {
+          "local": "Por favor",
+          "pronunciation": "por fa-VOR",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "La cuenta, por favor",
+          "pronunciation": "la KUEN-ta por fa-VOR",
+          "meaning": {
+            "az": "Hesabı gətirin",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "AZ",
+    "dest": "CL",
+    "distance": 62,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "medium",
+            "title": {
+              "az": "1970-ci illərin siyasi tarixi barədə mübahisə",
+              "en": "Debating 1970s–80s political history",
+              "ru": "Спорить о политической истории 1970–80-х"
+            },
+            "detail": {
+              "az": "Çilinin diktatura dövrü ilə bağlı xatirələr hələ də çox həssasdır. Bu mövzuda mübahisə etməkdən çəkinin.",
+              "en": "Memories of Chile's military dictatorship remain deeply sensitive. Avoid arguing about that era with locals.",
+              "ru": "Воспоминания о периоде диктатуры в Чили до сих пор очень болезненны. Не вступайте в споры на эту тему."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Yeməyi əllə yemək (hətta bəzi qəlyanaltıları)",
+              "en": "Eating snacks bare-handed at tables",
+              "ru": "Есть сэндвичи и закуски голыми руками"
+            },
+            "detail": {
+              "az": "Restoranda hətta sendviç və ya empanadanı da salfetlə tutmaq və ya çəngəl-bıçaqla yemək daha mədəni sayılır.",
+              "en": "At sit-down cafés, locals often hold empanadas with a napkin or use cutlery rather than bare hands.",
+              "ru": "В кафе и ресторанах сэндвичи и эмпанады принято держать через салфетку или есть с помощью приборов."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Sakit və təmkinli ünsiyyət tərzi",
+              "en": "Reserved, polite communication style",
+              "ru": "Сдержанный и вежливый стиль общения"
+            },
+            "detail": {
+              "az": "Çilililər bəzi qonşu ölkələrə nisbətən daha sakit və təmkinlidirlər. İctimai yerlərdə səs tonunu orta saxlayın.",
+              "en": "Chileans tend to be slightly more reserved and formal than some neighbors. Keep a calm, polite tone.",
+              "ru": "Чилийцы несколько более сдержанны и спокойны, чем жители соседних стран. Говорите в умеренном тоне."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Evə və ya dükanlara girəndə salamlaşmaq",
+              "en": "Greeting when entering shops or homes",
+              "ru": "Здороваться при входе в магазин или дом"
+            },
+            "detail": {
+              "az": "\"Hola\" və ya \"Buenos días\" deyib gülümsəmək hər yerdə xoş qarşılanır.",
+              "en": "A polite \"Hola\" or \"Buenos días\" upon entering small shops and cafés is always appreciated.",
+              "ru": "Вежливое «Hola» или «Buenos días» при входе в небольшой магазин или кафе всегда приветствуется."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Yeməkdən sonra \"La cuenta\" istəmək",
+              "en": "Asking for the bill when finished",
+              "ru": "Просить счёт самостоятельно"
+            },
+            "detail": {
+              "az": "Ofisiantlar sizi tələsdirməmək üçün hesabı özbaşına gətirmirlər. Bitirdikdə özünüz istəyin.",
+              "en": "Waiters let you relax and will not bring the bill until you ask for it.",
+              "ru": "Официанты не приносят счёт без просьбы, чтобы не торопить гостей."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Çili şərabı və təbiətə hörmət",
+              "en": "Respecting parks and trails",
+              "ru": "Бережное отношение к природе в парках"
+            },
+            "detail": {
+              "az": "Patagoniya və Atakama kimi milli parklarda yalnız işarələnmiş cığırlarda gəzin və zibili özünüzlə aparın.",
+              "en": "In national parks like Torres del Paine and Atacama, stay strictly on marked trails and pack out all trash.",
+              "ru": "В национальных парках вроде Торрес-дель-Пайне и Атакамы ходите строго по тропам и уносите мусор с собой."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Sərhəddə bütün meyvə və qida məhsulları bəyan edilməlidir",
+              "en": "Strict border rules on fresh food and fruit",
+              "ru": "Строгий запрет на ввоз фруктов и продуктов"
+            },
+            "detail": {
+              "az": "Çiliyə gələrkən təzə meyvə, tərəvəz, bal və ya çərəz gətirmək qadağandır; gömrük formasında (SAG) mütləq qeyd edilməlidir, əks halda cərimə yazılır.",
+              "en": "Chile strictly inspects baggage for fresh fruit, nuts, honey, and seeds. Declare any food on the SAG form or face fines.",
+              "ru": "В Чили строго проверяют багаж на наличие свежих фруктов, орехов, мёда и семян. Обязательно декларируйте еду, иначе выпишут штраф."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Küçələrdə spirtli içki içmək qadağandır",
+              "en": "No open alcohol on public streets",
+              "ru": "Запрет на распитие алкоголя на улицах"
+            },
+            "detail": {
+              "az": "Küçələrdə və parklarda spirtli içki içmək qanuna ziddir; yalnız bar və restoranlarda icazə verilir.",
+              "en": "Drinking alcohol on streets or in parks is illegal; stick to licensed bars and restaurants.",
+              "ru": "Пить алкоголь на улицах и в парках запрещено; употребляйте напитки только в барах и ресторанах."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "low",
+        "title": {
+          "az": "Çili ispancasının sürətli və fərqli ləhcəsi",
+          "en": "Fast Chilean Spanish with unique slang",
+          "ru": "Быстрый чилийский испанский и местный сленг"
+        },
+        "detail": {
+          "az": "Çilililər söz sonundakı \"s\" səsini tez-tez udur və \"po\" və ya \"cachai\" kimi yerli sözlər işlədirlər.",
+          "en": "Chileans speak rapidly, often drop final \"s\" sounds, and pepper sentences with local words like \"po\" and \"cachai\".",
+          "ru": "Чилийцы говорят быстро, часто «проглатывают» конечную «s» и добавляют местные словечки вроде «po» и «cachai»."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Tez-tez baş verən kiçik zəlzələlərə sakit reaksiya",
+          "en": "Calm attitude toward minor earthquakes",
+          "ru": "Спокойное отношение к небольшим землетрясениям"
+        },
+        "detail": {
+          "az": "Çilidə binalar zəlzələyə davamlı tikilib; yüngül təkan olanda yerli insanlar panikaya düşmürlər.",
+          "en": "Buildings are built to strict seismic codes; locals stay remarkably calm during minor tremors.",
+          "ru": "Здания построены с учётом сейсмики; при лёгких толчках местные жители сохраняют полное спокойствие."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Çay saatı — \"Once\" ənənəsi",
+          "en": "Evening tea meal known as \"Once\"",
+          "ru": "Вечернее чаепитие «онсе» вместо ужина"
+        },
+        "detail": {
+          "az": "Bir çox çilili ailələr axşam ağır şam yeməyi əvəzinə çay və ya qəhvə ilə çörək, pendir və avokado (once) yeyirlər.",
+          "en": "Many families skip a heavy dinner and instead enjoy \"once\"—tea or coffee with bread, avocado, and cheese.",
+          "ru": "Многие семьи вместо плотного ужина устраивают «онсе» — чай или кофе с хлебом, авокадо и сыром."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Axşam çay süfrəsi — \"Once\"",
+          "en": "Familiar tea-and-bread evening meal",
+          "ru": "Привычное вечернее чаепитие с хлебом и сыром"
+        },
+        "detail": {
+          "az": "Azərbaycandakı axşamüstü çörək-pendir-çay süfrəsi Çilinin \"once\" adətinə təəccüblü dərəcədə bənzəyir.",
+          "en": "Chile's \"once\" meal of tea, fresh bread, and cheese feels remarkably similar to an Azerbaijani evening tea table.",
+          "ru": "Чилийский «онсе» с чаем, свежим хлебом и сыром удивительно напоминает азербайджанское вечернее чаепитие."
+        }
+      },
+      {
+        "title": {
+          "az": "Dağlar, okean və şərabçılıq sevgisi",
+          "en": "Pride in mountains and winemaking",
+          "ru": "Гордость за горы и виноделие"
+        },
+        "detail": {
+          "az": "Həm Qafqaz, həm də And ətəkləri zəngin üzüm bağları və şərabçılıq ənənələri ilə seçilir.",
+          "en": "Both nations share dramatic mountain backdrops and a proud winemaking tradition.",
+          "ru": "Обе страны объединяют величественные горные пейзажи и богатые традиции виноделия."
+        }
+      },
+      {
+        "title": {
+          "az": "Təmkinli və hörmətcil davranış",
+          "en": "Polite and respectful social manners",
+          "ru": "Вежливые и сдержанные манеры"
+        },
+        "detail": {
+          "az": "İctimai yerlərdə səs salmamaq və qonağa nəzakət göstərmək hər iki cəmiyyətdə dəyərlidir.",
+          "en": "Calm, courteous manners in public spaces are appreciated in both societies.",
+          "ru": "Спокойные и вежливые манеры на людях ценятся в обоих обществах."
+        }
+      },
+      {
+        "title": {
+          "az": "Ailə dəyərləri və həftəsonu gəzintiləri",
+          "en": "Close family bonds and weekend outings",
+          "ru": "Семейные ценности и прогулки по выходным"
+        },
+        "detail": {
+          "az": "Ailə ilə təbiətə çıxmaq və bayramları birgə qeyd etmək hər iki xalqda önəmlidir.",
+          "en": "Spending weekends with family in parks or the countryside is a shared favorite.",
+          "ru": "Проводить выходные с семьёй в парках и на природе любят в обеих странах."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Restoranlarda 10% bəxşiş standartdır (adətən hesaba \"propina sugerida\" kimi təklif olunur).",
+        "en": "A 10% tip at restaurants is standard and usually suggested directly on the bill.",
+        "ru": "В ресторанах принято оставлять 10% (обычно эта сумма уже предложена в счёте)."
+      },
+      "greeting": {
+        "az": "\"Hola\" və ya \"Buenos días\" deyin. Rəsmi görüşlərdə əl sıxılır, dostlar arasında bir yanaqdan öpüşmə adi haldır.",
+        "en": "Greet with \"Hola\" or \"Buenos días\". Handshakes are standard in formal settings; friends exchange one cheek kiss.",
+        "ru": "Говорите «Hola» или «Buenos días». В официальной обстановке жмут руку, а друзья целуются в одну щёку."
+      },
+      "phrases": [
+        {
+          "local": "Hola",
+          "pronunciation": "O-la",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Привет"
+          }
+        },
+        {
+          "local": "Gracias",
+          "pronunciation": "QRA-syas",
+          "meaning": {
+            "az": "Təşəkkür edirəm",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "Por favor",
+          "pronunciation": "por fa-VOR",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "Disculpe",
+          "pronunciation": "dis-KUL-pe",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Excuse me",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "La cuenta, por favor",
+          "pronunciation": "la KUEN-ta por fa-VOR",
+          "meaning": {
+            "az": "Hesabı gətirin",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "AZ",
+    "dest": "AU",
+    "distance": 65,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Özünü öymək və ya təkəbbür göstərmək",
+              "en": "Boasting or acting superior",
+              "ru": "Хвастовство и высокомерие"
+            },
+            "detail": {
+              "az": "Avstraliyada təvazökarlıq və bərabərlik çox önəmlidir. Bahalı status göstərmək və ya özünü üstün tutmaq xoş qarşılanmır.",
+              "en": "Australia values modesty and egalitarianism (\"Tall Poppy Syndrome\"). Bragging about wealth or status is frowned upon.",
+              "ru": "В Австралии ценят скромность и равенство. Хвастаться деньгами или статусом здесь не принято."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Növbəni pozmaq və ya sərt davranmaq",
+              "en": "Cutting in line or being rude to staff",
+              "ru": "Лезть без очереди или грубить персоналу"
+            },
+            "detail": {
+              "az": "Növbəyə hörmət mütləqdir və xidmət işçilərinə qarşı təkəbbürlü davranış ciddi qınaq doğurur.",
+              "en": "Queuing is strictly respected, and treating service workers condescendingly is considered very rude.",
+              "ru": "Очередь соблюдают строго, а высокомерное отношение к официантам или кассирам вызывает резкое осуждение."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Çimərlikdə bayraqların kənarında üzmək",
+              "en": "Swimming outside red-and-yellow flags",
+              "ru": "Купаться за пределами флагов на пляже"
+            },
+            "detail": {
+              "az": "Okean axınları çox təhlükəli ola bilər. Həmişə xilasedicilərin qoyduğu qırmızı-sarı bayraqların arasında üzün.",
+              "en": "Ocean rip currents can be deadly. Always swim strictly between the red and yellow lifeguard flags.",
+              "ru": "Океанские течения опасны. Всегда купайтесь строго между красно-жёлтыми флагами спасателей."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qeyri-rəsmi \"G'day\" və adla müraciət",
+              "en": "Casual \"G'day\" and first-name basis",
+              "ru": "Неформальное общение на «ты» и по имени"
+            },
+            "detail": {
+              "az": "Avstraliyalılar tez \"mate\" deyə müraciət edir və rəsmi titullardan qaçırlar. Bu, hörmətsizlik deyil, səmimiyyətdir.",
+              "en": "Australians quickly use first names and casual terms like \"mate\" even with strangers. It reflects friendliness, not disrespect.",
+              "ru": "Австралийцы сразу переходят на имена и дружеское «mate». Это знак простоты и дружелюбия, а не фамильярности."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Taksidə tək səyahətdə ön oturacaqda oturmaq",
+              "en": "Sitting in the front seat of taxis (optional)",
+              "ru": "Садиться вперёд в такси при поездке в одиночку"
+            },
+            "detail": {
+              "az": "Tək gedəndə sürücünün yanında oturmaq bərabərlik əlaməti kimi adi haldır, amma arxada oturmaq da tam normaldır.",
+              "en": "Solo passengers often sit in the front passenger seat to be friendly, though sitting in the back is fine too.",
+              "ru": "Пассажиры-одиночки часто садятся на переднее сиденье в знак равенства, хотя сзади тоже вполне нормально."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "\"BYO\" restoran və ya piknik mədəniyyəti",
+              "en": "Understanding \"BYO\" at restaurants",
+              "ru": "Формат «BYO» (можно со своим) в кафе"
+            },
+            "detail": {
+              "az": "Qapısında \"BYO\" yazılan restoranlara öz içkinizi gətirə bilərsiniz (kiçik açılış haqqı ola bilər).",
+              "en": "Restaurants marked \"BYO\" (Bring Your Own) allow you to bring your own wine, sometimes for a small corkage fee.",
+              "ru": "В ресторанах с пометкой «BYO» можно принести своё вино (иногда за небольшой пробковый сбор)."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Günəşdən qorunmağa ciddi yanaşmaq",
+              "en": "Taking sun protection seriously",
+              "ru": "Серьёзно защищаться от солнца"
+            },
+            "detail": {
+              "az": "Avstraliyada UV şüalanması çox güclüdür; hətta buludlu havada belə günəş kremi və eynək istifadə edin.",
+              "en": "UV levels in Australia are intense; wear high-SPF sunscreen, sunglasses, and a hat even on mild days.",
+              "ru": "Уровень ультрафиолета в Австралии очень высок; пользуйтесь кремом с SPF и очками даже в прохладную погоду."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Sərt bio-təhlükəsizlik və gömrük yoxlaması",
+              "en": "Strict biosecurity rules at customs",
+              "ru": "Строгий биоконтроль на границе"
+            },
+            "detail": {
+              "az": "Hava limanında hər hansı qida, meyvə, toxum və ya taxta əşya gətirirsinizsə, mütləq bəyan edin. Gizlətmək böyük cəriməyə səbəb olur.",
+              "en": "Declare all food, snacks, plant items, and wooden souvenirs at airport customs. Failing to declare brings heavy fines.",
+              "ru": "На таможне обязательно декларируйте любую еду, семена и изделия из дерева. Сокрытие грозит крупным штрафом."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Sol zolaqlı yol hərəkəti",
+              "en": "Driving on the left side of the road",
+              "ru": "Левостороннее движение"
+            },
+            "detail": {
+              "az": "Avtomobillər solda sürülür; yolu keçərkən əvvəlcə sağa, sonra sola baxın.",
+              "en": "Traffic drives on the left; look right first before stepping off any curb.",
+              "ru": "Движение левостороннее: переходя дорогу, сначала посмотрите направо."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Mağaza və kafelərin çox erkən bağlanması",
+          "en": "Cafés and shops closing very early",
+          "ru": "Очень раннее закрытие кафе и магазинов"
+        },
+        "detail": {
+          "az": "Bakıdakı gecə həyatından fərqli olaraq, bir çox kafe saat 15:00–16:00-da, mağazalar isə 17:00–18:00-da bağlanır.",
+          "en": "Unlike Baku's late-night café culture, many Aussie cafés close by 15:00–16:00 and retail shops around 17:30.",
+          "ru": "В отличие от Баку, многие кофейни в Австралии закрываются уже в 15:00–16:00, а магазины — к 17:30."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Yüksək qəhvə mədəniyyəti və bəxşişin vacib olmaması",
+          "en": "World-class coffee and no tipping pressure",
+          "ru": "Отличный кофе и необязательные чаевые"
+        },
+        "detail": {
+          "az": "Melburn və Sidneydə qəhvə (flat white) çox keyfiyyətlidir; ABŞ-dan fərqli olaraq bəxşiş məcburi deyil.",
+          "en": "Specialty coffee like the flat white is taken seriously everywhere, and unlike the US, tipping is not expected.",
+          "ru": "Спешелти-кофе (например, флэт-уайт) здесь на высоте, а чаевые, в отличие от США, не обязательны."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Təbiətdə gəzərkən ayaqyalın insanların görünməsi",
+          "en": "People walking barefoot in beach suburbs",
+          "ru": "Люди ходят босиком в прибрежных районах"
+        },
+        "detail": {
+          "az": "Sahil qəsəbələrində insanların supermarketə və ya küçəyə ayaqyalın çıxması normal rahatlıq sayılır.",
+          "en": "Seeing locals walk barefoot into coastal cafés or grocery stores is a relaxed everyday sight.",
+          "ru": "В прибрежных районах местные спокойно заходят босиком в магазины и кафе."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Açıq hava manqalı (Barbie) sevgisi",
+          "en": "Love for outdoor barbecues",
+          "ru": "Любовь к барбекю на природе"
+        },
+        "detail": {
+          "az": "Parklarda və bağçalarda ailə-dostlarla manqal qurmaq hər iki xalqda sevilən istirahətdir.",
+          "en": "Gathering in parks or backyards for a weekend barbecue (\"barbie\") is a shared social favorite.",
+          "ru": "Собираться с семьёй и друзьями на барбекю в парках по выходным любят в обеих странах."
+        }
+      },
+      {
+        "title": {
+          "az": "İdmana və sağlam həyata maraq",
+          "en": "Strong enthusiasm for sport and outdoors",
+          "ru": "Любовь к спорту и активному отдыху"
+        },
+        "detail": {
+          "az": "İdman yarışlarına baxmaq və açıq havada vaxt keçirmək hər iki cəmiyyətdə güclüdür.",
+          "en": "Passion for sports and spending time outdoors connects people across both cultures.",
+          "ru": "Увлечение спортом и отдыхом на свежем воздухе объединяет оба общества."
+        }
+      },
+      {
+        "title": {
+          "az": "Mehriban və köməksevər münasibət",
+          "en": "Friendly, laid-back, and helpful people",
+          "ru": "Дружелюбные и отзывчивые люди"
+        },
+        "detail": {
+          "az": "Yerli sakinlər gülərüzdür və turistlərə yol göstərməyə həmişə hazırdırlar.",
+          "en": "Australians are approachable, relaxed, and happy to help visitors.",
+          "ru": "Австралийцы открыты, доброжелательны и всегда готовы помочь туристам."
+        }
+      },
+      {
+        "title": {
+          "az": "Çoxmədəniyyətli mətbəx və halal seçimlər",
+          "en": "Multicultural cities and diverse food",
+          "ru": "Многокультурные города и разная кухня"
+        },
+        "detail": {
+          "az": "Sidney və Melburnda müxtəlif dünya mətbəxləri və halal restoranlar asanlıqla tapılır.",
+          "en": "Major cities offer rich multicultural dining, including easy access to halal options.",
+          "ru": "В крупных городах представлен огромный выбор кухонь мира, включая халяльные заведения."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Avstraliyada bəxşiş məcburi deyil, çünki işçilər yüksək saatlıq maaş alırlar. Xüsusi xidmətə görə 10% vermək xoş jestdir.",
+        "en": "Tipping is not expected in Australia as staff earn fair wages. Leaving 10% for exceptional table service is a nice bonus.",
+        "ru": "Чаевые в Австралии не обязательны, так как персонал получает достойную зарплату. Оставить 10% за отличный сервис — приятный жест."
+      },
+      "greeting": {
+        "az": "\"Hello\" və ya \"G'day, how's it going?\" deyə salamlaşın. Yüngül əl sıxmaq və gülümsəmək kifayətdir.",
+        "en": "Greet with \"Hello\" or \"G'day, how's it going?\" A friendly smile and handshake work everywhere.",
+        "ru": "Здоровайтесь фразой «Hello» или «G'day, how's it going?». Улыбка и рукопожатие уместны везде."
+      },
+      "phrases": [
+        {
+          "local": "G'day",
+          "pronunciation": "gə-DEY",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello / Good day",
+            "ru": "Привет / Добрый день"
+          }
+        },
+        {
+          "local": "No worries",
+          "pronunciation": "nou UƏ-riz",
+          "meaning": {
+            "az": "Problem yoxdur / Dəyməz",
+            "en": "No problem / You're welcome",
+            "ru": "Без проблем / Не за что"
+          }
+        },
+        {
+          "local": "Cheers",
+          "pronunciation": "çierz",
+          "meaning": {
+            "az": "Təşəkkür / Sağlığa",
+            "en": "Thanks / Cheers",
+            "ru": "Спасибо / Будем здоровы"
+          }
+        },
+        {
+          "local": "How's it going?",
+          "pronunciation": "hauz it QOU-inq",
+          "meaning": {
+            "az": "İşlər necə gedir?",
+            "en": "How are you?",
+            "ru": "Как дела?"
+          }
+        },
+        {
+          "local": "Flat white, please",
+          "pronunciation": "flat uayt pliz",
+          "meaning": {
+            "az": "Bir flet uayt qəhvə, zəhmət olmasa",
+            "en": "A flat white coffee, please",
+            "ru": "Флэт-уайт, пожалуйста"
+          }
+        }
+      ]
+    }
+  }
+]

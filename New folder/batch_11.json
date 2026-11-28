@@ -1,0 +1,1382 @@
+[
+  {
+    "home": "PE",
+    "dest": "AZ",
+    "distance": 68,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Qarabağ mövzusunda həssas müzakirələr",
+              "en": "Sensitive comments on Karabakh",
+              "ru": "Нетактичные замечания о Карабахе"
+            },
+            "detail": {
+              "az": "Qarabağ mövzusu azərbaycanlılar üçün çox həssasdır; siyasi mübahisələrdən uzaq durun.",
+              "en": "Karabakh is a deeply sensitive national issue; avoid debating it.",
+              "ru": "Тема Карабаха очень чувствительна для азербайджанцев; избегайте споров."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Evə ayaqqabı ilə daxil olmaq",
+              "en": "Wearing street shoes inside homes",
+              "ru": "Входить в дом в уличной обуви"
+            },
+            "detail": {
+              "az": "Azərbaycanda evə girərkən qapıda ayaqqabını çıxarıb ev başmağı geyinmək mütləqdir.",
+              "en": "Always remove outdoor shoes at the entrance of an Azerbaijani home.",
+              "ru": "При входе в дом уличную обувь обязательно снимают у порога."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Çörəyə hörmət etmək",
+              "en": "Treating bread with respect",
+              "ru": "Уважительно относиться к хлебу"
+            },
+            "detail": {
+              "az": "Çörək müqəddəs nemət sayılır; onu yerə atmayın və hörmətlə rəftar edin.",
+              "en": "Bread is sacred; never drop or waste it.",
+              "ru": "Хлеб почитается как святыня; не роняйте и не выбрасывайте его."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Yaşlılara nəqliyyatda yer vermək",
+              "en": "Giving seats to elders on transit",
+              "ru": "Уступать место старшим в транспорте"
+            },
+            "detail": {
+              "az": "Metro və avtobusda böyüklərə və uşaqlara yer vermək əsas hörmət qaydasıdır.",
+              "en": "Offering your seat to older passengers, pregnant women, and children is expected.",
+              "ru": "Уступать место пожилым людям, женщинам и детям — важное правило вежливости."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Təklif olunan çayı qəbul etmək",
+              "en": "Accepting offered black tea",
+              "ru": "Принимать предложенный чёрный чай"
+            },
+            "detail": {
+              "az": "Qonağa dərhal armudu stəkanda çay və mürəbbə verilir; içmək hörmət əlamətidir.",
+              "en": "Hosts offer black tea with jam; accepting a glass honors their hospitality.",
+              "ru": "Гостю сразу предлагают чёрный чай с вареньем; принять угощение — знак уважения."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Məscidlərdə təvazökar geyim",
+              "en": "Modest dress inside mosques",
+              "ru": "Скромная одежда в мечетях"
+            },
+            "detail": {
+              "az": "Məscidlərə girəndə ayaqqabını çıxarın; qadınlar baş örtüyü taxmalı və çiyin-dizi örtməlidir.",
+              "en": "Remove shoes at mosque entrances; women should cover their hair, shoulders, and knees.",
+              "ru": "Снимайте обувь у входа в мечеть; женщинам нужно покрыть голову, плечи и колени."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Hərbi obyektlər və metroda foto çəkməmək",
+              "en": "No photos of military sites or metro",
+              "ru": "Не снимать военные объекты и метро"
+            },
+            "detail": {
+              "az": "Hərbi binaların, polis postlarının və metro stansiyalarının daxilində foto çəkməyin.",
+              "en": "Avoid photographing military sites, police checkpoints, or inside metro stations.",
+              "ru": "Не фотографируйте военные объекты, полицию и внутри станций метро."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "15 gündən artıq qaldıqda miqrasiya qeydiyyatı",
+              "en": "Registration for stays over 15 days",
+              "ru": "Регистрация при пребывании свыше 15 дней"
+            },
+            "detail": {
+              "az": "15 gündən çox qalacaqsınızsa, otel və ya ev sahibi sizi Dövlət Miqrasiya Xidmətində qeydiyyata salmalıdır.",
+              "en": "Stays longer than 15 days require registration with the State Migration Service.",
+              "ru": "При пребывании дольше 15 дней требуется регистрация в Миграционной службе."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "low",
+        "title": {
+          "az": "İspan dilinin işləməməsi və kiril/latın əlifbası",
+          "en": "Spanish is rarely spoken; Azerbaijani and Russian used",
+          "ru": "Испанский не понимают; азербайджанский и русский языки"
+        },
+        "detail": {
+          "az": "Əsas dillər azərbaycanca və ruscadır; tərcümə tətbiqi və ingiliscə Bakıda kömək edir.",
+          "en": "Local languages are Azerbaijani and Russian; English works in central Baku.",
+          "ru": "Местные говорят по-азербайджански и по-русски; в центре Баку понимают английский."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Yeməklərin acısız və plov-kabab əsaslı olması",
+          "en": "Mild herb-rich dishes instead of spicy ceviche",
+          "ru": "Неострая кухня с пловом и шашлыком"
+        },
+        "detail": {
+          "az": "Perunun acı aji sousları əvəzinə burada zəfəran, narşərab və sumax istifadə olunur.",
+          "en": "Instead of Peru's spicy aji sauces, dishes use saffron, pomegranate molasses, and sumac.",
+          "ru": "Вместо острых перуанских соусов здесь используют шафран, гранатовый соус и сумах."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Bakıda güclü Xəzər küləyi",
+          "en": "Strong Caspian winds in Baku",
+          "ru": "Сильные каспийские ветры в Баку"
+        },
+        "detail": {
+          "az": "Bakı \"Küləklər şəhəri\" adlanır; xüsusilə dəniz kənarında küləkli havaya hazır olun.",
+          "en": "Baku is known as the City of Winds; bring a windproof layer for the boulevard.",
+          "ru": "Баку называют «Городом ветров» — берите ветровку для прогулок по набережной."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Dağlıq mədəniyyət və təbiət sevgisi",
+          "en": "Mountain heritage and respect for nature",
+          "ru": "Горные традиции и любовь к природе"
+        },
+        "detail": {
+          "az": "And dağları kimi Qafqaz dağlarında da təbiətə və qədim kənd adətlərinə dərin hörmət var.",
+          "en": "Like the Andes, Azerbaijan's Caucasus mountain villages preserve proud ancient traditions.",
+          "ru": "Как и в Андах, в горных сёлах Кавказа бережно хранят древние традиции."
+        }
+      },
+      {
+        "title": {
+          "az": "Toxuculuq və əl işi xalçalar",
+          "en": "Rich handwoven textile and carpet arts",
+          "ru": "Богатое искусство ручного ткачества"
+        },
+        "detail": {
+          "az": "Əl işi toxumalar və təbii boyalar hər iki ölkənin mədəni qürurudur.",
+          "en": "Traditional weaving and natural dyes are treasured cultural arts in both nations.",
+          "ru": "Традиционное ткачество и натуральные красители — культурная гордость обеих стран."
+        }
+      },
+      {
+        "title": {
+          "az": "Mətbəxlə qürur və qonaqpərvərlik",
+          "en": "Pride in national cuisine and hospitality",
+          "ru": "Гордость за национальную кухню и радушие"
+        },
+        "detail": {
+          "az": "Qonağa milli yeməkləri böyük sevgi ilə təqdim etmək hər iki xalqda eynidir.",
+          "en": "Sharing national dishes proudly with visitors feels warmly familiar.",
+          "ru": "Желание с гордостью угостить гостя национальными блюдами объединяет оба народа."
+        }
+      },
+      {
+        "title": {
+          "az": "Nəzakətli və təmkinli ünsiyyət",
+          "en": "Polite, gentle manners",
+          "ru": "Вежливые и спокойные манеры"
+        },
+        "detail": {
+          "az": "İnsanlar ümumilikdə nəzakətli, sakit və köməksevərdirlər.",
+          "en": "Locals are courteous, respectful, and helpful to travelers.",
+          "ru": "Местные жители вежливы, уважительны и всегда готовы помочь туристам."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Restoranların çoxunda 10% xidmət haqqı hesaba daxildir; daxil deyilsə, 10% vermək normaldır.",
+        "en": "Many restaurants include a 10% service charge; if not, 10% is standard.",
+        "ru": "Во многих ресторанах 10% за сервис уже в счёте; если нет — оставляют 10%."
+      },
+      "greeting": {
+        "az": "\"Salam\" deyib gülümsəyin və əl sıxın.",
+        "en": "Say \"Salam\" with a smile and a handshake.",
+        "ru": "Здоровайтесь словом «Salam» с улыбкой и рукопожатием."
+      },
+      "phrases": [
+        {
+          "local": "Salam",
+          "pronunciation": "sa-LAM",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Здравствуйте"
+          }
+        },
+        {
+          "local": "Çox sağ olun",
+          "pronunciation": "çok saq O-lun",
+          "meaning": {
+            "az": "Çox sağ olun",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "Zəhmət olmasa",
+          "pronunciation": "zeh-MET ol-ma-sa",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "Bağışlayın",
+          "pronunciation": "ba-ğış-LA-yın",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Excuse me",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "Hesab, zəhmət olmasa",
+          "pronunciation": "he-SAB zeh-MET ol-ma-sa",
+          "meaning": {
+            "az": "Hesabı gətirin",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "CO",
+    "dest": "AZ",
+    "distance": 64,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Qarabağ mövzusunda həssas müzakirələr",
+              "en": "Sensitive comments on Karabakh",
+              "ru": "Нетактичные замечания о Карабахе"
+            },
+            "detail": {
+              "az": "Qarabağ mövzusu azərbaycanlılar üçün çox həssasdır; siyasi mübahisələrdən uzaq durun.",
+              "en": "Karabakh is a deeply sensitive national issue; avoid debating it.",
+              "ru": "Тема Карабаха очень чувствительна для азербайджанцев; избегайте споров."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Evə ayaqqabı ilə girmək",
+              "en": "Wearing street shoes inside homes",
+              "ru": "Входить в дом в уличной обуви"
+            },
+            "detail": {
+              "az": "Azərbaycanda evə girərkən qapıda ayaqqabını çıxarıb ev başmağı geyinmək mütləqdir.",
+              "en": "Always remove outdoor shoes at the entrance of an Azerbaijani home.",
+              "ru": "При входе в дом уличную обувь обязательно снимают у порога."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Çörəyə hörmət etmək",
+              "en": "Treating bread with respect",
+              "ru": "Уважительно относиться к хлебу"
+            },
+            "detail": {
+              "az": "Çörək müqəddəs nemət sayılır; onu yerə atmayın və hörmətlə rəftar edin.",
+              "en": "Bread is sacred; never drop or waste it.",
+              "ru": "Хлеб почитается как святыня; не роняйте и не выбрасывайте его."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Yaşlılara nəqliyyatda yer vermək",
+              "en": "Giving seats to elders on transit",
+              "ru": "Уступать место старшим в транспорте"
+            },
+            "detail": {
+              "az": "Metro və avtobusda böyüklərə və uşaqlara yer vermək əsas hörmət qaydasıdır.",
+              "en": "Offering your seat to older passengers, pregnant women, and children is expected.",
+              "ru": "Уступать место пожилым людям, женщинам и детям — важное правило вежливости."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Təklif olunan çayı qəbul etmək",
+              "en": "Accepting offered black tea",
+              "ru": "Принимать предложенный чёрный чай"
+            },
+            "detail": {
+              "az": "Qonağa dərhal armudu stəkanda çay və mürəbbə verilir; içmək hörmət əlamətidir.",
+              "en": "Hosts offer black tea with jam; accepting a glass honors their hospitality.",
+              "ru": "Гостю сразу предлагают чёрный чай с вареньем; принять угощение — знак уважения."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Məscidlərdə təvazökar geyim",
+              "en": "Modest dress inside mosques",
+              "ru": "Скромная одежда в мечетях"
+            },
+            "detail": {
+              "az": "Məscidlərə girəndə ayaqqabını çıxarın; qadınlar baş örtüyü taxmalı və çiyin-dizi örtməlidir.",
+              "en": "Remove shoes at mosque entrances; women should cover their hair, shoulders, and knees.",
+              "ru": "Снимайте обувь у входа в мечеть; женщинам нужно покрыть голову, плечи и колени."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Hərbi obyektlər və metroda foto çəkməmək",
+              "en": "No photos of military sites or metro",
+              "ru": "Не снимать военные объекты и метро"
+            },
+            "detail": {
+              "az": "Hərbi binaların, polis postlarının və metro stansiyalarının daxilində foto çəkməyin.",
+              "en": "Avoid photographing military sites, police checkpoints, or inside metro stations.",
+              "ru": "Не фотографируйте военные объекты, полицию и внутри станций метро."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "15 gündən artıq qaldıqda miqrasiya qeydiyyatı",
+              "en": "Registration for stays over 15 days",
+              "ru": "Регистрация при пребывании свыше 15 дней"
+            },
+            "detail": {
+              "az": "15 gündən çox qalacaqsınızsa, otel və ya ev sahibi sizi Dövlət Miqrasiya Xidmətində qeydiyyata salmalıdır.",
+              "en": "Stays longer than 15 days require registration with the State Migration Service.",
+              "ru": "При пребывании дольше 15 дней требуется регистрация в Миграционной службе."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "low",
+        "title": {
+          "az": "Yüksək gecə təhlükəsizliyi",
+          "en": "Remarkable late-night safety in cities",
+          "ru": "Высокая безопасность на улицах ночью"
+        },
+        "detail": {
+          "az": "Bakıda axşam və gecə saatlarında telefonla rahat gəzmək kolumbiyalı qonaqlar üçün çox xoş təəssürat yaradır.",
+          "en": "Walking safely through central Baku late at night without worrying about phone theft feels very relaxing.",
+          "ru": "Спокойные ночные прогулки по центру Баку без страха за телефон производят очень приятное впечатление."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Qəhvə (tinto) əvəzinə armudu stəkanda çay",
+          "en": "Black tea in glass cups instead of tinto",
+          "ru": "Чёрный чай в армудах вместо кофе тинто"
+        },
+        "detail": {
+          "az": "Kolumbiyanın kiçik qəhvə fincanı əvəzinə burada hər yerdə isti qara çay və mürəbbə təklif olunur.",
+          "en": "Instead of small cups of tinto coffee, locals socialize over pear-shaped glasses of black tea.",
+          "ru": "Вместо маленького кофе тинто здесь всюду общаются за стаканами чёрного чая."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Daha birbaşa və az emosional xidmət üslubu",
+          "en": "More direct service style than Colombia",
+          "ru": "Более сдержанный стиль обслуживания"
+        },
+        "detail": {
+          "az": "Xidmət işçiləri Kolumbiyadakı kimi daim \"Con mucho gusto\" deməsələr də, yardımsevərdirlər.",
+          "en": "Staff may sound more matter-of-fact than Colombian warmth, though they are polite and helpful.",
+          "ru": "Персонал здесь более сдержан, чем в Колумбии, но всегда вежлив и готов помочь."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Qonağa səmimi qayğı və köməksevərlik",
+          "en": "Warm hospitality toward visitors",
+          "ru": "Радушие и забота о гостях"
+        },
+        "detail": {
+          "az": "Azərbaycanlılar da kolumbiyalılar kimi qonağa yol göstərməyi və evdə əzizləməyi sevirlər.",
+          "en": "Locals take genuine pride in helping travelers feel safe and welcome.",
+          "ru": "Местные жители искренне стараются, чтобы гость чувствовал себя в безопасности и уюте."
+        }
+      },
+      {
+        "title": {
+          "az": "Ailə dəyərləri və hörmət",
+          "en": "Strong family ties and respect",
+          "ru": "Крепкие семейные ценности"
+        },
+        "detail": {
+          "az": "Valideynlərə ehtiram və həftəsonu ailə süfrələri hər iki cəmiyyətdə əsasdır.",
+          "en": "Respect for elders and weekend family gatherings are central to both cultures.",
+          "ru": "Уважение к старшим и семейные застолья по выходным важны в обеих культурах."
+        }
+      },
+      {
+        "title": {
+          "az": "Musiqi və rəqsə sevgi",
+          "en": "Joyful music and dance traditions",
+          "ru": "Любовь к музыке и танцам"
+        },
+        "detail": {
+          "az": "Şənliklərdə milli musiqi və rəqs hər iki xalqda coşğu yaradır.",
+          "en": "Celebrating with lively traditional music and dance connects both cultures.",
+          "ru": "Праздники с живой народной музыкой и танцами объединяют оба народа."
+        }
+      },
+      {
+        "title": {
+          "az": "Rəsmi \"siz\" müraciəti (Usted)",
+          "en": "Formal \"siz\" matching Colombian \"usted\"",
+          "ru": "Вежливое обращение на «вы» (siz)"
+        },
+        "detail": {
+          "az": "Yaşlılara və yeni tanışlara hörmətli \"siz\" müraciəti Kolumbiyadakı \"usted\" qədər yayğındır.",
+          "en": "Using polite \"siz\" with elders and strangers mirrors Colombia's widespread use of \"usted\".",
+          "ru": "Вежливое «siz» со старшими и незнакомцами напоминает колумбийское обращение «usted»."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Restoranların çoxunda 10% xidmət haqqı hesaba daxildir; daxil deyilsə, 10% vermək normaldır.",
+        "en": "Many restaurants include a 10% service charge; if not, 10% is standard.",
+        "ru": "Во многих ресторанах 10% за сервис уже в счёте; если нет — оставляют 10%."
+      },
+      "greeting": {
+        "az": "\"Salam\" deyib gülümsəyin və əl sıxın.",
+        "en": "Say \"Salam\" with a smile and a handshake.",
+        "ru": "Здоровайтесь словом «Salam» с улыбкой и рукопожатием."
+      },
+      "phrases": [
+        {
+          "local": "Salam",
+          "pronunciation": "sa-LAM",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Здравствуйте"
+          }
+        },
+        {
+          "local": "Çox sağ olun",
+          "pronunciation": "çok saq O-lun",
+          "meaning": {
+            "az": "Çox sağ olun",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "Zəhmət olmasa",
+          "pronunciation": "zeh-MET ol-ma-sa",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "Bağışlayın",
+          "pronunciation": "ba-ğış-LA-yın",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Excuse me",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "Hesab, zəhmət olmasa",
+          "pronunciation": "he-SAB zeh-MET ol-ma-sa",
+          "meaning": {
+            "az": "Hesabı gətirin",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "CL",
+    "dest": "AZ",
+    "distance": 62,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Qarabağ mövzusunda həssas müzakirələr",
+              "en": "Sensitive comments on Karabakh",
+              "ru": "Нетактичные замечания о Карабахе"
+            },
+            "detail": {
+              "az": "Qarabağ mövzusu azərbaycanlılar üçün çox həssasdır; siyasi mübahisələrdən uzaq durun.",
+              "en": "Karabakh is a deeply sensitive national issue; avoid debating it.",
+              "ru": "Тема Карабаха очень чувствительна для азербайджанцев; избегайте споров."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Evə ayaqqabı ilə girmək",
+              "en": "Wearing street shoes inside homes",
+              "ru": "Входить в дом в уличной обуви"
+            },
+            "detail": {
+              "az": "Azərbaycanda evə girərkən qapıda ayaqqabını çıxarıb ev başmağı geyinmək mütləqdir.",
+              "en": "Always remove outdoor shoes at the entrance of an Azerbaijani home.",
+              "ru": "При входе в дом уличную обувь обязательно снимают у порога."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Çörəyə hörmət etmək",
+              "en": "Treating bread with respect",
+              "ru": "Уважительно относиться к хлебу"
+            },
+            "detail": {
+              "az": "Çörək müqəddəs nemət sayılır; onu yerə atmayın və hörmətlə rəftar edin.",
+              "en": "Bread is sacred; never drop or waste it.",
+              "ru": "Хлеб почитается как святыня; не роняйте и не выбрасывайте его."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Yaşlılara nəqliyyatda yer vermək",
+              "en": "Giving seats to elders on transit",
+              "ru": "Уступать место старшим в транспорте"
+            },
+            "detail": {
+              "az": "Metro və avtobusda böyüklərə və uşaqlara yer vermək əsas hörmət qaydasıdır.",
+              "en": "Offering your seat to older passengers, pregnant women, and children is expected.",
+              "ru": "Уступать место пожилым людям, женщинам и детям — важное правило вежливости."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Təklif olunan çayı qəbul etmək",
+              "en": "Accepting offered black tea",
+              "ru": "Принимать предложенный чёрный чай"
+            },
+            "detail": {
+              "az": "Qonağa dərhal armudu stəkanda çay və mürəbbə verilir; içmək hörmət əlamətidir.",
+              "en": "Hosts offer black tea with jam; accepting a glass honors their hospitality.",
+              "ru": "Гостю сразу предлагают чёрный чай с вареньем; принять угощение — знак уважения."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Məscidlərdə təvazökar geyim",
+              "en": "Modest dress inside mosques",
+              "ru": "Скромная одежда в мечетях"
+            },
+            "detail": {
+              "az": "Məscidlərə girəndə ayaqqabını çıxarın; qadınlar baş örtüyü taxmalı və çiyin-dizi örtməlidir.",
+              "en": "Remove shoes at mosque entrances; women should cover their hair, shoulders, and knees.",
+              "ru": "Снимайте обувь у входа в мечеть; женщинам нужно покрыть голову, плечи и колени."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Hərbi obyektlər və metroda foto çəkməmək",
+              "en": "No photos of military sites or metro",
+              "ru": "Не снимать военные объекты и метро"
+            },
+            "detail": {
+              "az": "Hərbi binaların, polis postlarının və metro stansiyalarının daxilində foto çəkməyin.",
+              "en": "Avoid photographing military sites, police checkpoints, or inside metro stations.",
+              "ru": "Не фотографируйте военные объекты, полицию и внутри станций метро."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "15 gündən artıq qaldıqda miqrasiya qeydiyyatı",
+              "en": "Registration for stays over 15 days",
+              "ru": "Регистрация при пребывании свыше 15 дней"
+            },
+            "detail": {
+              "az": "15 gündən çox qalacaqsınızsa, otel və ya ev sahibi sizi Dövlət Miqrasiya Xidmətində qeydiyyata salmalıdır.",
+              "en": "Stays longer than 15 days require registration with the State Migration Service.",
+              "ru": "При пребывании дольше 15 дней требуется регистрация в Миграционной службе."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "low",
+        "title": {
+          "az": "İspan dilinin işləməməsi",
+          "en": "Spanish is rarely spoken; Azerbaijani and Russian used",
+          "ru": "Испанский не понимают; азербайджанский и русский языки"
+        },
+        "detail": {
+          "az": "Əsas dillər azərbaycanca və ruscadır; Bakı mərkəzində gənclər ingiliscə bilir.",
+          "en": "Local languages are Azerbaijani and Russian, with English spoken by young people in Baku.",
+          "ru": "Местные говорят по-азербайджански и по-русски; молодёжь в центре Баку знает английский."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Qonaq hesabını ev sahibinin ödəməsi",
+          "en": "Hosts insisting on paying the whole bill",
+          "ru": "Хозяева настаивают оплатить весь счёт"
+        },
+        "detail": {
+          "az": "Azərbaycanlı dostunuz restoranda bütün hesabı ödəmək üçün israr edəcək.",
+          "en": "Local hosts often insist on paying the entire restaurant bill for visitors.",
+          "ru": "Местные друзья часто настаивают оплатить весь счёт за гостя."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Kafedə və parkda gecəyarısına kimi canlı həyat",
+          "en": "Late-night parks and 24/7 shops",
+          "ru": "Оживлённые парки и круглосуточные магазины"
+        },
+        "detail": {
+          "az": "Bakıda ailələrin gecə saatlarına kimi bulvarda gəzməsi çox xoş atmosfer yaradır.",
+          "en": "Families strolling along Baku Boulevard late at night creates a lively atmosphere.",
+          "ru": "Семьи, гуляющие по бульвару до поздней ночи, создают уютную атмосферу."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Axşam çay süfrəsi (Once və Çay dəstgahı)",
+          "en": "Evening tea with bread and cheese",
+          "ru": "Вечернее чаепитие с хлебом и сыром"
+        },
+        "detail": {
+          "az": "Çilidəki \"once\" kimi Azərbaycanda da axşamüstü isti çay, təzə çörək, pendir və mürəbbə yemək çox doğmadır.",
+          "en": "Azerbaijan's evening tea with fresh bread, cheese, and jam feels just like Chile's \"once\".",
+          "ru": "Вечерний чай со свежим хлебом, сыром и вареньем очень напоминает чилийский «онсе»."
+        }
+      },
+      {
+        "title": {
+          "az": "Dağlar və şərabçılıq ənənəsi",
+          "en": "Mountains and winemaking heritage",
+          "ru": "Горы и традиции виноделия"
+        },
+        "detail": {
+          "az": "Üzüm bağları, yerli şərablar və uca dağlar çilililərə çox tanış gəlir.",
+          "en": "Vineyards, local wines, and towering mountain ranges resonate with Chilean travelers.",
+          "ru": "Виноградники, местные вина и высокие горы очень близки путешественникам из Чили."
+        }
+      },
+      {
+        "title": {
+          "az": "Təmkinli və hörmətli davranış",
+          "en": "Polite, respectful social manners",
+          "ru": "Вежливые и сдержанные манеры"
+        },
+        "detail": {
+          "az": "İctimai yerlərdə sakit və ədəbli davranış hər iki cəmiyyətdə dəyərlidir.",
+          "en": "Calm, courteous manners in public spaces are valued in both cultures.",
+          "ru": "Спокойное и вежливое поведение на людях ценится в обеих культурах."
+        }
+      },
+      {
+        "title": {
+          "az": "Ailə bağları",
+          "en": "Strong family orientation",
+          "ru": "Крепкие семейные узы"
+        },
+        "detail": {
+          "az": "Həftəsonları ailə ilə bir araya gəlmək hər iki xalqda önəmlidir.",
+          "en": "Weekend family gatherings remain central in both societies.",
+          "ru": "Семейные встречи по выходным одинаково важны в обоих обществах."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Restoranların çoxunda 10% xidmət haqqı hesaba daxildir; daxil deyilsə, 10% vermək normaldır.",
+        "en": "Many restaurants include a 10% service charge; if not, 10% is standard.",
+        "ru": "Во многих ресторанах 10% за сервис уже в счёте; если нет — оставляют 10%."
+      },
+      "greeting": {
+        "az": "\"Salam\" deyib gülümsəyin və əl sıxın.",
+        "en": "Say \"Salam\" with a smile and a handshake.",
+        "ru": "Здоровайтесь словом «Salam» с улыбкой и рукопожатием."
+      },
+      "phrases": [
+        {
+          "local": "Salam",
+          "pronunciation": "sa-LAM",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Здравствуйте"
+          }
+        },
+        {
+          "local": "Çox sağ olun",
+          "pronunciation": "çok saq O-lun",
+          "meaning": {
+            "az": "Çox sağ olun",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "Zəhmət olmasa",
+          "pronunciation": "zeh-MET ol-ma-sa",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "Bağışlayın",
+          "pronunciation": "ba-ğış-LA-yın",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Excuse me",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "Hesab, zəhmət olmasa",
+          "pronunciation": "he-SAB zeh-MET ol-ma-sa",
+          "meaning": {
+            "az": "Hesabı gətirin",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "AU",
+    "dest": "AZ",
+    "distance": 65,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Qarabağ mövzusunda həssas müzakirələr",
+              "en": "Sensitive comments on Karabakh",
+              "ru": "Нетактичные замечания о Карабахе"
+            },
+            "detail": {
+              "az": "Qarabağ mövzusu azərbaycanlılar üçün çox həssasdır; siyasi mübahisələrdən uzaq durun.",
+              "en": "Karabakh is a deeply sensitive national issue; avoid debating it.",
+              "ru": "Тема Карабаха очень чувствительна для азербайджанцев; избегайте споров."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Evə ayaqqabı ilə girmək",
+              "en": "Wearing street shoes inside homes",
+              "ru": "Входить в дом в уличной обуви"
+            },
+            "detail": {
+              "az": "Azərbaycanda evə girərkən qapıda ayaqqabını çıxarıb ev başmağı geyinmək mütləqdir.",
+              "en": "Always remove outdoor shoes at the entrance of an Azerbaijani home.",
+              "ru": "При входе в дом уличную обувь обязательно снимают у порога."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Yaşlılara və yeni tanışlara rəsmi \"Siz\" müraciəti",
+              "en": "Using formal \"Siz\" rather than casual slang",
+              "ru": "Вежливое обращение на «Siz» вместо фамильярности"
+            },
+            "detail": {
+              "az": "Avstraliyadakı kimi dərhal qeyri-rəsmi \"mate\" üslubuna keçmək əvəzinə, böyüklərə və tanımadıqlarınıza hörmətli \"siz\" ilə müraciət edin.",
+              "en": "Unlike Australia's instant first-name informality, show deference to elders and use polite \"siz\".",
+              "ru": "В отличие от австралийской неформальности, к старшим и незнакомцам здесь обращаются уважительно на «siz»."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Çörəyə hörmət etmək",
+              "en": "Treating bread with respect",
+              "ru": "Уважительно относиться к хлебу"
+            },
+            "detail": {
+              "az": "Çörək müqəddəs nemət sayılır; onu yerə atmayın və hörmətlə rəftar edin.",
+              "en": "Bread is sacred; never drop or waste it.",
+              "ru": "Хлеб почитается как святыня; не роняйте и не выбрасывайте его."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Yaşlılara nəqliyyatda yer vermək",
+              "en": "Giving seats to elders on transit",
+              "ru": "Уступать место старшим в транспорте"
+            },
+            "detail": {
+              "az": "Metro və avtobusda böyüklərə və uşaqlara yer vermək əsas hörmət qaydasıdır.",
+              "en": "Offering your seat to older passengers, pregnant women, and children is expected.",
+              "ru": "Уступать место пожилым людям, женщинам и детям — важное правило вежливости."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Məscidlərdə təvazökar geyim",
+              "en": "Modest dress inside mosques",
+              "ru": "Скромная одежда в мечетях"
+            },
+            "detail": {
+              "az": "Məscidlərə girəndə ayaqqabını çıxarın; qadınlar baş örtüyü taxmalı və çiyin-dizi örtməlidir.",
+              "en": "Remove shoes at mosque entrances; women should cover their hair, shoulders, and knees.",
+              "ru": "Снимайте обувь у входа в мечеть; женщинам нужно покрыть голову, плечи и колени."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Sağ zolaqlı yol hərəkəti",
+              "en": "Traffic drives on the right side",
+              "ru": "Правостороннее движение"
+            },
+            "detail": {
+              "az": "Avstraliyadan fərqli olaraq avtomobillər sağ zolaqda sürülür; yolu keçəndə əvvəlcə sola baxın.",
+              "en": "Unlike Australia, cars drive on the right; look left first when crossing streets.",
+              "ru": "В отличие от Австралии, движение правостороннее: переходя дорогу, смотрите сначала налево."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Hərbi obyektlər və metroda foto çəkməmək",
+              "en": "No photos of military sites or metro",
+              "ru": "Не снимать военные объекты и метро"
+            },
+            "detail": {
+              "az": "Hərbi binaların, polis postlarının və metro stansiyalarının daxilində foto çəkməyin.",
+              "en": "Avoid photographing military sites, police checkpoints, or inside metro stations.",
+              "ru": "Не фотографируйте военные объекты, полицию и внутри станций метро."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "low",
+        "title": {
+          "az": "Kafe və mağazaların gecəyarısına kimi açıq olması",
+          "en": "Cafés and shops open until midnight",
+          "ru": "Кафе и магазины открыты до полуночи"
+        },
+        "detail": {
+          "az": "Avstraliyada saat 15:00–17:00 arası bağlanan kafe və dükanlardan sonra Bakının gecəyarısına kimi canlı olması təəccüblüdür.",
+          "en": "After Australian cafés closing at 15:00, Baku's late-night tea houses and 24/7 supermarkets feel vibrant.",
+          "ru": "После австралийских кофеен, закрывающихся в 15:00, ночная жизнь Баку и магазины 24/7 приятно удивляют."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Geyimdə daha səliqəli şəhər üslubu",
+          "en": "Neater city dress; no barefoot errands",
+          "ru": "Более аккуратный городской стиль одежды"
+        },
+        "detail": {
+          "az": "Şəhər küçələrində ayaqyalın və ya çimərlik şortunda gəzmək qəbul edilmir; insanlar səliqəli geyinirlər.",
+          "en": "Walking barefoot or in beachwear in the city is not done; locals dress neatly in public.",
+          "ru": "Ходить босиком или в пляжном виде по городу не принято; местные одеваются аккуратно."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "10% restoran xidmət haqqı",
+          "en": "Standard 10% service charge at restaurants",
+          "ru": "Стандартные 10% за обслуживание"
+        },
+        "detail": {
+          "az": "Avstraliyadan fərqli olaraq bir çox restoran hesaba 10% xidmət haqqı əlavə edir.",
+          "en": "Unlike Australia, many restaurants automatically add a 10% service charge to the bill.",
+          "ru": "В отличие от Австралии, во многих ресторанах в счёт добавляют 10% за сервис."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Açıq hava manqalı (Barbie və Kabab) sevgisi",
+          "en": "Love for outdoor barbecues",
+          "ru": "Любовь к барбекю на природе"
+        },
+        "detail": {
+          "az": "Həftəsonları təbiətdə və ya bağçada manqal qurmaq hər iki ölkədə sevilən ənənədir.",
+          "en": "Gathering outdoors with family and friends around a grill feels just like an Aussie barbie.",
+          "ru": "Собираться на природе у мангала или барбекю любят в обеих странах."
+        }
+      },
+      {
+        "title": {
+          "az": "Köməksevər və qonaqpərvər insanlar",
+          "en": "Friendly, helpful locals",
+          "ru": "Дружелюбные и отзывчивые люди"
+        },
+        "detail": {
+          "az": "Yerli sakinlər turistlərə yol göstərməkdən və kömək etməkdən məmnun olurlar.",
+          "en": "Locals are welcoming and eager to help visitors.",
+          "ru": "Местные жители приветливы и всегда готовы помочь туристам."
+        }
+      },
+      {
+        "title": {
+          "az": "İdmana və Formula 1 kimi yarışlara maraq",
+          "en": "Enthusiasm for sport and major events",
+          "ru": "Интерес к спорту и крупным турнирам"
+        },
+        "detail": {
+          "az": "Bakıda Formula 1 və futbol yarışları şəhərə böyük idman həyəcanı qatır.",
+          "en": "Events like the Baku Formula 1 Grand Prix bring familiar sporting energy.",
+          "ru": "Гран-при Формулы-1 в Баку и футбол создают знакомую спортивную атмосферу."
+        }
+      },
+      {
+        "title": {
+          "az": "Qəhvə və çay mədəniyyəti",
+          "en": "Strong café social culture",
+          "ru": "Развитая культура кафе"
+        },
+        "detail": {
+          "az": "Bakıda həm ənənəvi çayxanalar, həm də müasir üçüncü dalğa qəhvə dükanları geniş yayılıb.",
+          "en": "Alongside traditional tea houses, Baku has a thriving specialty coffee scene.",
+          "ru": "Наряду с чайными, в Баку отлично развита культура спешелти-кофеен."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Bir çox restoran hesaba 10% xidmət haqqı daxil edir; daxil deyilsə, 10% vermək normaldır.",
+        "en": "Many restaurants include a 10% service charge; if not, 10% is standard.",
+        "ru": "Во многих ресторанах 10% за сервис уже в счёте; если нет — оставляют 10%."
+      },
+      "greeting": {
+        "az": "\"Salam\" deyib gülümsəyin və əl sıxın.",
+        "en": "Say \"Salam\" with a smile and a handshake.",
+        "ru": "Здоровайтесь словом «Salam» с улыбкой и рукопожатием."
+      },
+      "phrases": [
+        {
+          "local": "Salam",
+          "pronunciation": "sa-LAM",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Здравствуйте"
+          }
+        },
+        {
+          "local": "Çox sağ olun",
+          "pronunciation": "çok saq O-lun",
+          "meaning": {
+            "az": "Çox sağ olun",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "Zəhmət olmasa",
+          "pronunciation": "zeh-MET ol-ma-sa",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "Bağışlayın",
+          "pronunciation": "ba-ğış-LA-yın",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Excuse me",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "Hesab, zəhmət olmasa",
+          "pronunciation": "he-SAB zeh-MET ol-ma-sa",
+          "meaning": {
+            "az": "Hesabı gətirin",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "NZ",
+    "dest": "AZ",
+    "distance": 66,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Qarabağ mövzusunda həssas müzakirələr",
+              "en": "Sensitive comments on Karabakh",
+              "ru": "Нетактичные замечания о Карабахе"
+            },
+            "detail": {
+              "az": "Qarabağ mövzusu azərbaycanlılar üçün çox həssasdır; siyasi mübahisələrdən uzaq durun.",
+              "en": "Karabakh is a deeply sensitive national issue; avoid debating it.",
+              "ru": "Тема Карабаха очень чувствительна для азербайджанцев; избегайте споров."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Çörəyi yerə atmaq və ya israf etmək",
+              "en": "Dropping or wasting bread",
+              "ru": "Небрежное обращение с хлебом"
+            },
+            "detail": {
+              "az": "Çörək müqəddəs nemət sayılır; onu yerə qoymayın və hörmətlə rəftar edin.",
+              "en": "Bread is sacred; never drop or waste it.",
+              "ru": "Хлеб почитается как святыня; не роняйте и не выбрасывайте его."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Evə girəndə ayaqqabı çıxarmaq",
+              "en": "Removing shoes inside local homes",
+              "ru": "Снимать обувь при входе в дом"
+            },
+            "detail": {
+              "az": "Yeni Zelandiyadakı kimi Azərbaycanda da qapıda ayaqqabını çıxarıb ev başmağı geyinmək adi qaydadır.",
+              "en": "Just like in New Zealand, removing outdoor shoes at the entrance of a home is standard.",
+              "ru": "Как и в Новой Зеландии, при входе в дом уличную обувь снимают у порога."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Yaşlılara nəqliyyatda yer vermək",
+              "en": "Giving seats to elders on transit",
+              "ru": "Уступать место старшим в транспорте"
+            },
+            "detail": {
+              "az": "Metro və avtobusda böyüklərə və uşaqlara yer vermək əsas hörmət qaydasıdır.",
+              "en": "Offering your seat to older passengers, pregnant women, and children is expected.",
+              "ru": "Уступать место пожилым людям, женщинам и детям — важное правило вежливости."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Təklif olunan çayı qəbul etmək",
+              "en": "Accepting offered black tea",
+              "ru": "Принимать предложенный чёрный чай"
+            },
+            "detail": {
+              "az": "Qonağa dərhal armudu stəkanda çay və mürəbbə verilir; içmək hörmət əlamətidir.",
+              "en": "Hosts offer black tea with jam; accepting a glass honors their hospitality.",
+              "ru": "Гостю сразу предлагают чёрный чай с вареньем; принять угощение — знак уважения."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Məscidlərdə təvazökar geyim",
+              "en": "Modest dress inside mosques",
+              "ru": "Скромная одежда в мечетях"
+            },
+            "detail": {
+              "az": "Məscidlərə girəndə ayaqqabını çıxarın; qadınlar baş örtüyü taxmalı və çiyin-dizi örtməlidir.",
+              "en": "Remove shoes at mosque entrances; women should cover their hair, shoulders, and knees.",
+              "ru": "Снимайте обувь у входа в мечеть; женщинам нужно покрыть голову, плечи и колени."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Sağ zolaqlı yol hərəkəti",
+              "en": "Traffic drives on the right side",
+              "ru": "Правостороннее движение"
+            },
+            "detail": {
+              "az": "Yeni Zelandiyadan fərqli olaraq avtomobillər sağ zolaqda sürülür; yolu keçəndə əvvəlcə sola baxın.",
+              "en": "Unlike New Zealand, cars drive on the right; look left first when crossing streets.",
+              "ru": "В отличие от Новой Зеландии, движение правостороннее: переходя дорогу, смотрите сначала налево."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Hərbi obyektlər və metroda foto çəkməmək",
+              "en": "No photos of military sites or metro",
+              "ru": "Не снимать военные объекты и метро"
+            },
+            "detail": {
+              "az": "Hərbi binaların, polis postlarının və metro stansiyalarının daxilində foto çəkməyin.",
+              "en": "Avoid photographing military sites, police checkpoints, or inside metro stations.",
+              "ru": "Не фотографируйте военные объекты, полицию и внутри станций метро."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "low",
+        "title": {
+          "az": "Gecəyarısına kimi canlı şəhər və 24/7 dükanlar",
+          "en": "Late-night city life and 24/7 shops",
+          "ru": "Оживлённая ночная жизнь и магазины 24/7"
+        },
+        "detail": {
+          "az": "Yeni Zelandiyanın sakit axşamlarından fərqli olaraq Bakı gecəyarısına kimi parklar və kafelərlə doludur.",
+          "en": "Unlike quiet New Zealand evenings, Baku's parks, cafés, and shops stay bustling until midnight.",
+          "ru": "В отличие от тихих вечеров в Новой Зеландии, парки и кафе Баку оживлены до полуночи."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "10% restoran xidmət haqqı",
+          "en": "10% restaurant service charge custom",
+          "ru": "Стандартные 10% за обслуживание"
+        },
+        "detail": {
+          "az": "Yeni Zelandiyadan fərqli olaraq bir çox restoran hesaba 10% xidmət haqqı əlavə edir.",
+          "en": "Unlike New Zealand, many restaurants add a 10% service charge to the bill.",
+          "ru": "В отличие от Новой Зеландии, во многих ресторанах в счёт включают 10% за сервис."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Şəhərdə səliqəli geyim",
+          "en": "Neater city dress; no barefoot walking",
+          "ru": "Аккуратный городской стиль одежды"
+        },
+        "detail": {
+          "az": "İnsanlar şəhərdə səliqəli geyinirlər və ayaqyalın gəzmək qəbul edilmir.",
+          "en": "Locals dress neatly in public and walking barefoot outdoors is not practiced.",
+          "ru": "Местные жители одеваются аккуратно, а ходить босиком на улице не принято."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Quzu əti və təbii süd məhsulları sevgisi",
+          "en": "Love for lamb and fresh dairy",
+          "ru": "Любовь к баранине и свежим молочным продуктам"
+        },
+        "detail": {
+          "az": "Azərbaycanın təzə quzu əti və pendir-qatıq məhsulları Yeni Zelandiya qonaqlarına çox xoş gəlir.",
+          "en": "Azerbaijan's tender lamb dishes and fresh dairy suit New Zealand tastes naturally.",
+          "ru": "Нежная баранина и свежие молочные продукты в Азербайджане очень близки вкусу новозеландцев."
+        }
+      },
+      {
+        "title": {
+          "az": "Dağlara və təbiətə sevgi",
+          "en": "Deep love for mountains and lakes",
+          "ru": "Любовь к горам и озёрам"
+        },
+        "detail": {
+          "az": "Qafqaz dağları və təmiz göllər Yeni Zelandiyalıların təbiət sevgisinə cavab verir.",
+          "en": "Caucasus peaks and alpine lakes appeal strongly to nature-loving Kiwis.",
+          "ru": "Кавказские вершины и горные озёра вызывают искренний восторг у гостей из Новой Зеландии."
+        }
+      },
+      {
+        "title": {
+          "az": "Evdə ayaqqabı çıxarmaq adəti",
+          "en": "Shoes off at home tradition",
+          "ru": "Привычка снимать обувь дома"
+        },
+        "detail": {
+          "az": "Qapıda ayaqqabını çıxarmaq hər iki ölkədə ev hörmətinin təbii hissəsidir.",
+          "en": "Taking off outdoor shoes at the front door is a shared habit.",
+          "ru": "Снимать уличную обувь у порога — общая привычка в обеих странах."
+        }
+      },
+      {
+        "title": {
+          "az": "Sakit və köməksevər insanlar",
+          "en": "Helpful, welcoming attitude",
+          "ru": "Отзывчивое отношение к гостям"
+        },
+        "detail": {
+          "az": "Yerli sakinlər qonaqlara hörmətlə yanaşır və yol göstərməyə hazırdırlar.",
+          "en": "Locals are friendly and glad to help visitors navigate.",
+          "ru": "Местные жители приветливы и всегда готовы помочь туристам."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Restoranların çoxunda 10% xidmət haqqı hesaba daxildir; daxil deyilsə, 10% vermək normaldır.",
+        "en": "Many restaurants include a 10% service charge; if not, 10% is standard.",
+        "ru": "Во многих ресторанах 10% за сервис уже в счёте; если нет — оставляют 10%."
+      },
+      "greeting": {
+        "az": "\"Salam\" deyib gülümsəyin və əl sıxın.",
+        "en": "Say \"Salam\" with a smile and a handshake.",
+        "ru": "Здоровайтесь словом «Salam» с улыбкой и рукопожатием."
+      },
+      "phrases": [
+        {
+          "local": "Salam",
+          "pronunciation": "sa-LAM",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Здравствуйте"
+          }
+        },
+        {
+          "local": "Çox sağ olun",
+          "pronunciation": "çok saq O-lun",
+          "meaning": {
+            "az": "Çox sağ olun",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "Zəhmət olmasa",
+          "pronunciation": "zeh-MET ol-ma-sa",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "Bağışlayın",
+          "pronunciation": "ba-ğış-LA-yın",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Excuse me",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "Hesab, zəhmət olmasa",
+          "pronunciation": "he-SAB zeh-MET ol-ma-sa",
+          "meaning": {
+            "az": "Hesabı gətirin",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,1544 @@
+[
+  {
+    "home": "AZ",
+    "dest": "JP",
+    "distance": 74,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Çubuqları düyüyə şaquli sancmaq",
+              "en": "Sticking chopsticks upright in rice",
+              "ru": "Втыкать палочки вертикально в рис"
+            },
+            "detail": {
+              "az": "Yaponiyada çubuqları düyüyə dik qoymaq dəfn mərasimi adətinə bənzədiyi üçün pis əlamət sayılır. Çubuqları dayağın və ya qabın kənarına qoyun.",
+              "en": "Standing chopsticks upright in a bowl of rice resembles a funeral ritual and is deeply offensive. Always rest them on the chopstick holder.",
+              "ru": "Палочки, воткнутые вертикально в рис, напоминают похоронный обряд и вызывают неприязнь. Кладите их на специальную подставку."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Qatar və avtobusda telefonla danışmaq",
+              "en": "Talking on the phone on trains",
+              "ru": "Разговаривать по телефону в поездах"
+            },
+            "detail": {
+              "az": "İctimai nəqliyyatda telefonları səssiz rejimə qoymaq və zəng etməmək tələb olunur. Sərnişinlər sakitliyə ciddi əməl edir.",
+              "en": "Trains and buses are kept quiet; phones should be on silent and voice calls avoided. Passengers value peaceful silence.",
+              "ru": "В поездах и автобусах телефоны держат на беззвучном режиме и не звонят. Пассажиры строго соблюдают тишину."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Evə və bəzi məkanlara ayaqqabı ilə girmək",
+              "en": "Wearing outdoor shoes inside traditional spaces",
+              "ru": "Входить в дом или традиционные места в обуви"
+            },
+            "detail": {
+              "az": "Evlərdə, bəzi restoranlarda və məbəd otaqlarında girişdə ayaqqabını çıxarıb başmaq geyinmək mütləqdir.",
+              "en": "Removing outdoor shoes at the entrance is mandatory in homes, traditional inns, and certain restaurants.",
+              "ru": "В домах, рёканах и некоторых ресторанах при входе обязательно снимают уличную обувь и надевают тапочки."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Salamlaşarkən yüngül baş əymək",
+              "en": "Bowing slightly when greeting or thanking",
+              "ru": "Лёгкий поклон при приветствии"
+            },
+            "detail": {
+              "az": "Yaponiyada əl sıxmaq və ya qucaqlaşmaq əvəzinə yüngül baş əymək nəzakət göstəricisidir. Turistlərdən dərin təzim gözlənilmir.",
+              "en": "A slight nod or bow replaces handshakes and hugs in daily interactions. Tourists are not expected to master formal bow angles.",
+              "ru": "Лёгкий поклон или кивок заменяет рукопожатия и объятия. От туристов не ждут соблюдения строгих углов поклона."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Pul və kartı kiçik qaba qoymaq",
+              "en": "Placing cash or cards on the tray",
+              "ru": "Класть деньги и карту на поднос"
+            },
+            "detail": {
+              "az": "Kassada pulu birbaşa satıcının əlinə deyil, piştaxtadakı kiçik qaba qoyun. Kartı da eyni qaydada təqdim edin.",
+              "en": "At checkout counters, place cash or your card on the small tray rather than handing it directly to the cashier.",
+              "ru": "На кассе кладите деньги или карту на специальный лоток, а не протягивайте напрямую в руки кассиру."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Zibili özünüzlə aparmaq",
+              "en": "Carrying your own trash until finding bins",
+              "ru": "Носить мусор с собой до урны"
+            },
+            "detail": {
+              "az": "Küçələrdə zibil qutuları çox azdır. Kiçik torba gəzdirib zibili otelə və ya mağaza qutusuna atın.",
+              "en": "Public street trash cans are rare in Japan. Carry a small bag for wrappers until you return to your hotel or a convenience store.",
+              "ru": "Уличных урн в Японии мало. Носите с собой небольшой пакет для мусора до отеля или круглосуточного магазина."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Gəzə-gəzə yemək və içməkdən çəkinmək",
+              "en": "Avoid eating or drinking while walking",
+              "ru": "Не есть и не пить на ходу"
+            },
+            "detail": {
+              "az": "Küçə yeməyi və ya içki aldıqda avtomatın və ya köşkün yanında dayanıb bitirin, sonra yolunuza davam edin.",
+              "en": "When buying snacks or drinks from a street stall or vending machine, finish them nearby before walking on.",
+              "ru": "Купив перекус или напиток в киоске или автомате, доешьте рядом и только потом идите дальше."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Eskalatorda yerli tərəf qaydasına baxmaq",
+              "en": "Checking which side to stand on escalators",
+              "ru": "Следовать местной стороне на эскалаторе"
+            },
+            "detail": {
+              "az": "Tokioda eskalatorun solunda, Osakada isə sağında dayanırlar. Qarşınızdakı insanların sırasını izləmək kifayətdir.",
+              "en": "People stand on the left in Tokyo and on the right in Osaka. Simply follow the line of people ahead of you.",
+              "ru": "В Токио на эскалаторах стоят слева, а в Осаке — справа. Просто ориентируйтесь на поток людей перед вами."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Pasportu həmişə üzərinizdə daşımaq",
+              "en": "Always carry your physical passport",
+              "ru": "Всегда носить с собой оригинал паспорта"
+            },
+            "detail": {
+              "az": "Yaponiya qanununa görə xarici turistlər pasportun əslini həmişə yanlarında saxlamalıdırlar. Polis istənilən vaxt yoxlaya bilər.",
+              "en": "Japanese law requires foreign visitors to carry their original passport at all times. Police may ask to see it.",
+              "ru": "По закону Японии иностранные туристы обязаны всегда иметь при себе оригинал паспорта. Полиция вправе его проверить."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Dərmanları gətirməzdən əvvəl yoxlamaq",
+              "en": "Check medication rules before entry",
+              "ru": "Проверять правила провоза лекарств"
+            },
+            "detail": {
+              "az": "Bəzi adi soyuqdəymə və ya ağrıkəsici dərmanların tərkibi Yaponiyada qadağandır. Səfərdən əvvəl rəsmi siyahını yoxlayın.",
+              "en": "Certain common cold medicines and painkillers are strictly restricted in Japan. Verify your medications before flying.",
+              "ru": "Некоторые обычные лекарства от простуды и обезболивающие запрещены к ввозу в Японию. Проверьте состав препаратов заранее."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Küçədə siqareti yalnız xüsusi yerlərdə çəkmək",
+              "en": "Smoke only in designated street areas",
+              "ru": "Курить только в специальных зонах"
+            },
+            "detail": {
+              "az": "Bir çox şəhər mərkəzində gəzərkən siqaret çəkmək qadağandır və cərimələnir. Yalnız işarələnmiş siqaret zonalarından istifadə edin.",
+              "en": "Walking while smoking is banned in many city centers and carries fines. Use marked smoking booths instead.",
+              "ru": "Курить на ходу во многих центральных районах запрещено и наказывается штрафом. Пользуйтесь обозначенными зонами для курения."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Bəxşişin ümumiyyətlə qəbul edilməməsi",
+          "en": "Tipping is not part of the culture",
+          "ru": "Отсутствие культуры чаевых"
+        },
+        "detail": {
+          "az": "Yaponiyada bəxşiş vermək adət deyil və bəzən çaşqınlıq yaradır; əlavə pul qoysanız, arxanızca qaçıb geri qaytara bilərlər.",
+          "en": "Tipping is not practiced in Japan and can cause confusion; staff may even chase you down to return extra cash.",
+          "ru": "Чаевые в Японии не приняты и могут смутить персонал; забытую сдачу вам могут вернуть, догнав на улице."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Nağd pulun hələ də geniş istifadəsi",
+          "en": "Cash is still needed in many places",
+          "ru": "Наличные всё ещё нужны во многих местах"
+        },
+        "detail": {
+          "az": "Texnologiyanın yüksək olmasına baxmayaraq, kiçik kafelər və məbədlər yalnız nağd yen qəbul edə bilər. Yanınızda nağd pul saxlayın.",
+          "en": "Despite high tech, small ramen shops, shrines, and rural buses often accept cash only. Carry some Japanese yen.",
+          "ru": "Несмотря на высокие технологии, маленькие кафе и храмы часто принимают только наличные иены. Держите при себе наличные."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Şorba və əriştəni səsli içmək normaldır",
+          "en": "Slurping noodles is completely normal",
+          "ru": "Прихлёбывать лапшу совершенно нормально"
+        },
+        "detail": {
+          "az": "Azərbaycanda süfrədə səs çıxarmaq ayıb sayılsa da, Yaponiyada ramen və əriştəni səsli yemək yeməkdən zövq almaq deməkdir.",
+          "en": "Unlike polite table manners at home, slurping noodles loudly in Japan is normal and shows you enjoy the meal.",
+          "ru": "В отличие от привычных правил за столом дома, громко втягивать лапшу в Японии нормально — это знак того, что вам вкусно."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "İctimai yerlərdə qeyri-adi sakitlik",
+          "en": "Remarkable quietness in crowded cities",
+          "ru": "Необычная тишина в многолюдных местах"
+        },
+        "detail": {
+          "az": "Tokio kimi nəhəng şəhərdə belə qatarlar, növbələr və liftlər səssiz və nizamlıdır.",
+          "en": "Even in massive cities like Tokyo, packed trains, queues, and elevators remain surprisingly calm and quiet.",
+          "ru": "Даже в огромном Токио переполненные поезда, очереди и лифты остаются удивительно тихими и спокойными."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Yaşlılara hörmət və nəzakətli davranış",
+          "en": "Respect for elders and polite conduct",
+          "ru": "Уважение к старшим и вежливость"
+        },
+        "detail": {
+          "az": "Böyüklərə hörmət göstərmək və ictimai yerlərdə ədəbli davranmaq hər iki cəmiyyətdə yüksək dəyərləndirilir.",
+          "en": "Showing deference to elders and maintaining polite public behavior are valued in both societies.",
+          "ru": "Почтение к старшим и сдержанное, вежливое поведение на людях ценятся в обоих обществах."
+        }
+      },
+      {
+        "title": {
+          "az": "Evə girəndə ayaqqabı çıxarmaq adəti",
+          "en": "Removing shoes when entering a home",
+          "ru": "Привычка снимать обувь дома"
+        },
+        "detail": {
+          "az": "Azərbaycandakı kimi Yaponiyada da evin təmizliyi üçün qapıda ayaqqabı dəyişmək mütləqdir.",
+          "en": "Just like in Azerbaijan, taking off outdoor shoes at the front door to keep the home clean is universal.",
+          "ru": "Как и в Азербайджане, снимать уличную обувь у порога ради чистоты дома — обязательная традиция."
+        }
+      },
+      {
+        "title": {
+          "az": "Çay mərasimi və qonağa qayğı",
+          "en": "Tea culture and attentive hospitality",
+          "ru": "Чайная культура и забота о гостях"
+        },
+        "detail": {
+          "az": "Yapon yaşıl çayı dadca fərqli olsa da, qonağa çay təqdim etmək və yüksək diqqət göstərmək çox doğmadır.",
+          "en": "Although green tea differs from black tea, serving tea to guests with thoughtful care feels very familiar.",
+          "ru": "Хотя зелёный чай отличается от чёрного, традиция подавать чай гостям с особым вниманием очень близка."
+        }
+      },
+      {
+        "title": {
+          "az": "Təhlükəsizlik və nizamlı küçə mühiti",
+          "en": "Safe streets and strong public order",
+          "ru": "Безопасность на улицах и порядок"
+        },
+        "detail": {
+          "az": "Gecə saatlarında belə şəhər mərkəzlərində özünü təhlükəsiz hiss etmək hər iki ölkədə oxşar rahatlıq yaradır.",
+          "en": "Feeling safe walking through city centers even late at night is a comforting similarity.",
+          "ru": "Ощущение безопасности на улицах центральных городов даже поздним вечером объединяет обе страны."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Yaponiyada bəxşiş verməyin. Xidmət keyfiyyəti qiymətə daxildir və bəxşiş nəzakətsizlik və ya səhv kimi başa düşülə bilər.",
+        "en": "Do not tip in Japan. Excellent service is standard and included, and tipping can cause awkwardness.",
+        "ru": "В Японии не оставляйте чаевых. Высокий сервис включён в стоимость, а лишние деньги могут вызвать неловкость."
+      },
+      "greeting": {
+        "az": "Yüngül baş əyərək \"Konnichiwa\" deyin. Rəsmi görüşlərdə əl sıxmaq əvəzinə təzim etmək daha uyğundur.",
+        "en": "Bow your head slightly and say \"Konnichiwa\". A light bow is preferred over handshakes or hugs.",
+        "ru": "Слегка наклоните голову и скажите «Konnichiwa». Лёгкий поклон предпочтительнее рукопожатий и объятий."
+      },
+      "phrases": [
+        {
+          "local": "こんにちは (Konnichiwa)",
+          "pronunciation": "kon-ni-çi-VA",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Здравствуйте"
+          }
+        },
+        {
+          "local": "ありがとうございます (Arigatō gozaimasu)",
+          "pronunciation": "a-ri-QA-to qo-za-i-MAS",
+          "meaning": {
+            "az": "Çox sağ olun",
+            "en": "Thank you very much",
+            "ru": "Большое спасибо"
+          }
+        },
+        {
+          "local": "すみません (Sumimasen)",
+          "pronunciation": "su-mi-ma-SEN",
+          "meaning": {
+            "az": "Bağışlayın / İcazə verin",
+            "en": "Excuse me / Sorry",
+            "ru": "Извините / Простите"
+          }
+        },
+        {
+          "local": "お願いします (Onegaishimasu)",
+          "pronunciation": "o-ne-qay-şi-MAS",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста (просьба)"
+          }
+        },
+        {
+          "local": "お会計お願いします (Okaikei onegaishimasu)",
+          "pronunciation": "o-kay-key o-ne-qay-şi-MAS",
+          "meaning": {
+            "az": "Hesabı gətirin, zəhmət olmasa",
+            "en": "The check, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        },
+        {
+          "local": "英語は話せますか (Eigo wa hanasemasu ka)",
+          "pronunciation": "ey-qo va ha-na-se-mas KA",
+          "meaning": {
+            "az": "İngiliscə danışırsınız?",
+            "en": "Do you speak English?",
+            "ru": "Вы говорите по-английски?"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "AZ",
+    "dest": "CN",
+    "distance": 70,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Həssas siyasi mövzuları müzakirə etmək",
+              "en": "Discussing sensitive political topics",
+              "ru": "Обсуждать острые политические темы"
+            },
+            "detail": {
+              "az": "Çində dövlət siyasəti və ya həssas tarixi məsələlər barədə ictimai mübahisələrdən uzaq durun. Bu, ciddi narahatlıq yarada bilər.",
+              "en": "Avoid debating domestic politics or sensitive historical issues in public. It can make locals uncomfortable or create trouble.",
+              "ru": "Избегайте публичных споров о внутренней политике и чувствительных исторических темах. Это может вызвать дискомфорт или проблемы."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Çubuqları düyüyə şaquli qoymaq",
+              "en": "Sticking chopsticks upright in rice",
+              "ru": "Втыкать палочки вертикально в рис"
+            },
+            "detail": {
+              "az": "Yaponiyada olduğu kimi Çində də çubuqları düyüyə dik sancmaq yas mərasimini xatırladır. Onları kasanın kənarına qoyun.",
+              "en": "Sticking chopsticks straight up in rice resembles incense for the dead. Rest them flat on the dish or table holder.",
+              "ru": "Вертикально воткнутые в рис палочки напоминают поминальный ритуал. Кладите их горизонтально на край тарелки или подставку."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Hədiyyə olaraq saat vermək",
+              "en": "Giving a clock or watch as a gift",
+              "ru": "Дарить часы в подарок"
+            },
+            "detail": {
+              "az": "Çin dilində \"saat vermək\" ifadəsi \"dəfn mərasiminə getmək\" sözü ilə oxşar səslənir. Hədiyyə seçəndə başqa əşya seçin.",
+              "en": "In Mandarin, \"giving a clock\" sounds like attending a funeral. Choose tea, fruit, or sweets as gifts instead.",
+              "ru": "По-китайски фраза «дарить часы» созвучна с «проводами в последний путь». Лучше дарить чай, фрукты или сладости."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Vizit kartı və hədiyyəni iki əllə vermək",
+              "en": "Giving items with both hands",
+              "ru": "Передавать вещи двумя руками"
+            },
+            "detail": {
+              "az": "Ödəniş kartı, hədiyyə və ya vizit kartı verərkən və alarkən iki əldən istifadə etmək hörmət əlamətidir.",
+              "en": "Offering and receiving business cards, gifts, or payment cards with both hands shows politeness and respect.",
+              "ru": "Передавать и принимать визитки, подарки или банковские карты двумя руками считается знаком уважения."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Ümumi yemək qablarından ortaq götürmək",
+              "en": "Sharing dishes from the center table",
+              "ru": "Брать еду с общих блюд в центре стола"
+            },
+            "detail": {
+              "az": "Çin restoranlarında yeməklər ortaya qoyulur və fırlanan masa ilə paylaşılır. Servis qaşıqları varsa, onlardan istifadə edin.",
+              "en": "Meals are ordered for the whole table and shared from central plates. Use serving spoons or chopsticks when provided.",
+              "ru": "В китайских ресторанах блюда ставят в центр общего стола. Пользуйтесь общими ложками или палочками, если они есть."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Çay və ya içki süzərkən nəzakət",
+              "en": "Pouring tea for elders and guests first",
+              "ru": "Наливать чай сначала старшим и гостям"
+            },
+            "detail": {
+              "az": "Süfrədə əvvəlcə böyüklərin və ya qonaqların stəkanını doldurmaq adətdir. Bu qayda Azərbaycan süfrəsinə çox bənzəyir.",
+              "en": "Fill the cups of elders and guests before your own. This custom feels very natural for Azerbaijani travelers.",
+              "ru": "Принято сначала наливать чай старшим и гостям, а себе — в последнюю очередь. Этот обычай очень близок азербайджанскому."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Boşqabda bir az yemək saxlamaq",
+              "en": "Leaving a small bite on your plate",
+              "ru": "Оставлять немного еды на тарелке"
+            },
+            "detail": {
+              "az": "Qonaqlıqda boşqabı tam silib-süpürmək ev sahibinin az yemək verdiyi təəssüratı yarada bilər. Azacıq saxlamaq doyduğunuzu göstərir.",
+              "en": "When hosted, clearing your plate completely can suggest you are still hungry. Leaving a small bite shows your host provided plenty.",
+              "ru": "В гостях полностью пустая тарелка может означать, что вы не наелись. Небольшой остаток показывает, что угощения было вдоволь."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Bəzi qərb tətbiq və saytlarının işləməməsi",
+              "en": "Many Western apps and sites are blocked",
+              "ru": "Многие западные сайты и приложения заблокированы"
+            },
+            "detail": {
+              "az": "Google, WhatsApp, Instagram və YouTube Çində birbaşa açılmır. Səfərdən əvvəl Alipay, WeChat və oflayn xəritələr yükləyin.",
+              "en": "Google, WhatsApp, Instagram, and YouTube do not work directly in China. Set up Alipay, WeChat, and offline maps before arriving.",
+              "ru": "Google, WhatsApp, Instagram и YouTube в Китае не работают напрямую. Установите Alipay, WeChat и офлайн-карты до поездки."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Metro və qatarlarda təhlükəsizlik yoxlaması",
+              "en": "Security checks at metro and rail stations",
+              "ru": "Досмотр багажа в метро и на вокзалах"
+            },
+            "detail": {
+              "az": "Bütün metro girişlərində və dəmiryolu vağzallarında çantalar skanerdən keçirilir, pasport isə qatar biletləri üçün mütləqdir.",
+              "en": "All bags go through X-ray scanners at metro and train stations, and your passport is required for rail tickets.",
+              "ru": "На всех станциях метро и вокзалах сумки проходят через сканер, а для посадки на поезд обязателен паспорт."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "high",
+        "title": {
+          "az": "Demək olar ki, tam nağdsız ödəniş sistemi",
+          "en": "Nearly cashless mobile payment economy",
+          "ru": "Почти полностью безналичная оплата через приложения"
+        },
+        "detail": {
+          "az": "Çində kiçik bazarlardan tutmuş taksilərə qədər hər yerdə Alipay və ya WeChat Pay işləyir. Beynəlxalq kartınızı bu tətbiqlərə əvvəlcədən bağlayın.",
+          "en": "From street stalls to taxis, almost everything is paid via Alipay or WeChat Pay. Link your foreign bank card to these apps beforehand.",
+          "ru": "От уличных лотков до такси везде платят через Alipay или WeChat Pay. Привяжите свою карту к этим приложениям заранее."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "İngilis dilinin çox az yayılması",
+          "en": "Very limited English outside major hotels",
+          "ru": "Слабое знание английского за пределами отелей"
+        },
+        "detail": {
+          "az": "Hətta böyük şəhərlərdə taksi sürücüləri və mağaza işçiləri ingiliscə danışmır. Tərcümə tətbiqi və otel ünvanının Çin heroqlifləri ilə yazılışı vacibdir.",
+          "en": "Even in big cities, taxi drivers and shop staff rarely speak English. Keep a translation app and your hotel address in Chinese characters.",
+          "ru": "Даже в мегаполисах таксисты и продавцы редко знают английский. Держите под рукой переводчик и адрес отеля иероглифами."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Süfrədə və ictimai yerlərdə səsli davranış",
+          "en": "Lively noise and different personal space",
+          "ru": "Шумное общение и меньшая личная дистанция"
+        },
+        "detail": {
+          "az": "Restoranlarda ucadan danışmaq və növbələrdə bir-birinə yaxın dayanmaq adi haldır. Bu, aqressiya deyil, yüksək əhali sıxlığının nəticəsidir.",
+          "en": "Loud conversations in restaurants and standing close in lines are normal. It reflects crowded city life rather than rudeness.",
+          "ru": "Громкие разговоры в ресторанах и плотные очереди — обычное дело. Это особенность густонаселённых городов, а не грубость."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Çay mədəniyyətinin mərkəzi rolu",
+          "en": "Central role of tea in daily life",
+          "ru": "Особая роль чая в повседневной жизни"
+        },
+        "detail": {
+          "az": "Çində də qonağa çay süzmək və çay süfrəsi arxasında söhbət etmək əsrlik hörmət ənənəsidir.",
+          "en": "Serving tea to guests and bonding over tea is a centuries-old sign of hospitality in both cultures.",
+          "ru": "Угощение гостей чаем и неспешная беседа за чашкой чая — многовековая традиция в обеих странах."
+        }
+      },
+      {
+        "title": {
+          "az": "Ortaq süfrə və yemək paylaşımı",
+          "en": "Sharing multiple dishes at the table",
+          "ru": "Общий стол и совместная трапеза"
+        },
+        "detail": {
+          "az": "Azərbaycandakı kimi Çində də yeməklər fərdi boşqablardan çox, bütün masa üçün ortaq sifariş edilir.",
+          "en": "Just like Azerbaijani feasts, Chinese dining centers on ordering many shared dishes for everyone at the table.",
+          "ru": "Как и за азербайджанским дастарханом, в Китае принято заказывать много общих блюд на всю компанию."
+        }
+      },
+      {
+        "title": {
+          "az": "Ailəyə və böyüklərə hörmət",
+          "en": "Strong family ties and elder respect",
+          "ru": "Уважение к семье и старшим"
+        },
+        "detail": {
+          "az": "Yaşlı valideynlərə qayğı və ailə bayramlarının bir yerdə qeyd olunması hər iki cəmiyyətdə əsas dəyərdir.",
+          "en": "Caring for aging parents and gathering for major family holidays are core values in both societies.",
+          "ru": "Забота о пожилых родителях и семейные сборы на главные праздники одинаково важны для обоих народов."
+        }
+      },
+      {
+        "title": {
+          "az": "Bazarlıq və canlı ticarət ənənəsi",
+          "en": "Lively markets and bargaining culture",
+          "ru": "Живые рынки и культура торга"
+        },
+        "detail": {
+          "az": "Ənənəvi bazarlarda qiymət danışmaq və təzə məhsul axtarmaq azərbaycanlılar üçün tanış mühitdir.",
+          "en": "Friendly haggling at street markets and seeking fresh ingredients feels familiar to Azerbaijani shoppers.",
+          "ru": "Дружеский торг на рынках и выбор свежих продуктов вызывают знакомое ощущение дома."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Çində bəxşiş vermək adət deyil; restoran və taksilərdə qiymət nədirsə, onu ödəyirsiniz.",
+        "en": "Tipping is not customary in China; pay the exact bill in restaurants and taxis.",
+        "ru": "Чаевые в Китае не приняты; в ресторанах и такси платят ровно по счёту."
+      },
+      "greeting": {
+        "az": "Gülümsəyərək \"Nǐ hǎo\" deyin və ya yüngül əl sıxın. Başqalarına toxunmaqdan və qucaqlaşmaqdan çəkinin.",
+        "en": "Smile and say \"Nǐ hǎo\" with a light handshake or nod. Avoid hugs with new acquaintances.",
+        "ru": "Улыбнитесь и скажите «Nǐ hǎo», допустимо лёгкое рукопожатие. Объятия с малознакомыми не приняты."
+      },
+      "phrases": [
+        {
+          "local": "你好 (Nǐ hǎo)",
+          "pronunciation": "ni HAO",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Здравствуйте"
+          }
+        },
+        {
+          "local": "谢谢 (Xièxie)",
+          "pronunciation": "sye-sye",
+          "meaning": {
+            "az": "Təşəkkür edirəm",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "请 (Qǐng)",
+          "pronunciation": "çinq",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "对不起 (Duìbuqǐ)",
+          "pronunciation": "duey-bu-Çİ",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Sorry / Excuse me",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "买单 (Mǎidān)",
+          "pronunciation": "may-dan",
+          "meaning": {
+            "az": "Hesabı gətirin",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        },
+        {
+          "local": "多少钱 (Duōshao qián)",
+          "pronunciation": "duo-şao çyen",
+          "meaning": {
+            "az": "Neçəyədir?",
+            "en": "How much is it?",
+            "ru": "Сколько стоит?"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "AZ",
+    "dest": "TH",
+    "distance": 68,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Kral ailəsi haqqında mənfi danışmaq",
+              "en": "Disrespecting the Thai royal family",
+              "ru": "Неуважение к королевской семье"
+            },
+            "detail": {
+              "az": "Tailandda kral ailəsini tənqid etmək və ya onların şəkli olan əskinası tapdalamaq ağır cinayət sayılır. Hətta zarafat etməkdən çəkinin.",
+              "en": "Criticizing the monarchy or stepping on Thai banknotes bearing the King's image is a serious crime. Never joke about the royal family.",
+              "ru": "Критика монархии или небрежное обращение с банкнотами с портретом короля — тяжкое преступление. Не шутите на эту тему."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Kiminsə başına toxunmaq",
+              "en": "Touching anyone's head",
+              "ru": "Трогать кого-либо за голову"
+            },
+            "detail": {
+              "az": "Baş bədənin ən müqəddəs hissəsi sayılır. Hətta uşaqların belə başını sığallamaq ciddi nəzakətsizlikdir.",
+              "en": "The head is considered the most sacred part of the body. Never pat anyone's head, even a child's.",
+              "ru": "Голова считается самой священной частью тела. Нельзя гладить по голове даже маленьких детей."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Ayaqla nəyisə göstərmək və ya toxunmaq",
+              "en": "Pointing with feet or touching people",
+              "ru": "Показывать или толкать предметы ногой"
+            },
+            "detail": {
+              "az": "Ayaqlar bədənin ən aşağı hissəsi sayılır. Ayaqla qapı açmaq, əşya göstərmək və ya Budda heykəlinə tərəf ayaq uzatmaq kobudluqdur.",
+              "en": "Feet are seen as the lowest part of the body. Never point at objects, people, or Buddha statues with your foot.",
+              "ru": "Ступни считаются самой нечистой частью тела. Нельзя указывать ногой на людей, вещи или статуи Будды."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Salamlaşmada \"Wai\" jestinə cavab vermək",
+              "en": "Returning the \"Wai\" greeting politely",
+              "ru": "Отвечать на приветствие «вай»"
+            },
+            "detail": {
+              "az": "Əlləri sinə səviyyəsində birləşdirib baş əyməyə (Wai) gülümsəyərək eyni jestlə cavab verin. Xidmət işçilərinə sadəcə baş əymək də kifayətdir.",
+              "en": "Return a \"Wai\" (palms pressed together with a slight bow) to peers and elders. A smile and nod suffice for service staff.",
+              "ru": "На жест «вай» (ладони у груди и лёгкий поклон) отвечайте тем же ровесникам и старшим. Персоналу достаточно улыбнуться и кивнуть."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Məbəd və bəzi dükanlarda ayaqqabı çıxarmaq",
+              "en": "Removing shoes in temples and shops",
+              "ru": "Снимать обувь в храмах и некоторых лавках"
+            },
+            "detail": {
+              "az": "Qapının ağzında ayaqqabılar görürsünüzsə, siz də mütləq çıxarın. Bu, məbədlərdə və bir çox kiçik dükanlarda qaydadır.",
+              "en": "If you see a row of shoes outside a temple or small shop, take yours off before stepping inside.",
+              "ru": "Если у входа в храм или магазин стоит обувь, обязательно снимите свою перед тем, как войти."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Mübahisədə səs ucaltmamaq və gülümsəmək",
+              "en": "Stay calm and never raise your voice",
+              "ru": "Сохранять спокойствие и не повышать голос"
+            },
+            "detail": {
+              "az": "Tailandda ictimai yerlərdə qışqırmaq və əsəbiləşmək \"üz itirmək\" sayılır. Problemi sakit və gülərüzlə həll edin.",
+              "en": "Shouting or losing your temper in public causes severe embarrassment in Thailand. Keep a calm voice and a polite smile.",
+              "ru": "Крик и вспышки гнева на людях в Таиланде считаются потерей лица. Решайте вопросы спокойно и с улыбкой."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qadınların rahiblərə toxunmaması",
+              "en": "Women must not touch Buddhist monks",
+              "ru": "Женщинам нельзя прикасаться к монахам"
+            },
+            "detail": {
+              "az": "Qadınlar rahiblərlə fiziki təmasdan qaçmalı və əşyaları birbaşa əllərinə verməməlidir.",
+              "en": "Women must avoid physical contact with monks and should not hand items directly to them.",
+              "ru": "Женщинам запрещено прикасаться к буддийским монахам и передавать им предметы напрямую в руки."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Elektron siqaretlər (vape) qadağandır",
+              "en": "E-cigarettes and vapes are illegal",
+              "ru": "Электронные сигареты и вейпы запрещены"
+            },
+            "detail": {
+              "az": "Tailandda elektron siqaret və vape gətirmək və ya çəkmək qanunla qadağandır, ağır cəriməyə səbəb ola bilər.",
+              "en": "Importing, possessing, or using vapes and e-cigarettes is illegal in Thailand and can result in steep fines or arrest.",
+              "ru": "Ввоз, хранение и использование вейпов в Таиланде запрещены законом и грозят крупными штрафами или арестом."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Məbədlərdə təvazökar geyim məcburidir",
+              "en": "Modest dress required in temples",
+              "ru": "Скромная одежда обязательна в храмах"
+            },
+            "detail": {
+              "az": "Məbədlərə çiyinləri və dizləri örtən geyimlə daxil olun. Şort və ya mayka ilə girişə icazə verilmir.",
+              "en": "Cover shoulders and knees before entering any temple. Sleeveless tops and short shorts will be turned away.",
+              "ru": "Перед входом в храм плечи и колени должны быть закрыты. В майках и коротких шортах внутрь не пустят."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Təbəssümün həmişə razılıq bildirməməsi",
+          "en": "Smiles can mask embarrassment or refusal",
+          "ru": "Улыбка не всегда означает согласие"
+        },
+        "detail": {
+          "az": "Tailandlılar narahat olanda və ya \"yox\" demək istəyəndə də gülümsəyirlər. Sakit təbəssüm bəzən nəzakətli imtina deməkdir.",
+          "en": "Thai people smile when happy, but also when embarrassed or declining a request. A gentle smile may mean a polite no.",
+          "ru": "Тайцы улыбаются не только от радости, но и при смущении или отказе. Мягкая улыбка может означать вежливое «нет»."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Yeməklərin gözlənilməz dərəcədə acı olması",
+          "en": "Unexpectedly intense spice levels",
+          "ru": "Неожиданно высокая острота блюд"
+        },
+        "detail": {
+          "az": "Azərbaycan mətbəxindən fərqli olaraq Tailandda çili bibəri çox güclüdür. Acı istəmirsinizsə, \"mai phet\" (acısız) deyin.",
+          "en": "Thai chili heat is far stronger than Azerbaijani cuisine. Always say \"mai phet\" if you want your dish non-spicy.",
+          "ru": "Острота тайских блюд намного выше привычной дома. Если не любите острое, обязательно говорите «mai phet»."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Küçələrdə sıx elektrik kabelləri və hərəkət",
+          "en": "Chaotic street traffic and overhead wires",
+          "ru": "Хаотичный трафик и связки проводов на улицах"
+        },
+        "detail": {
+          "az": "Bakının nizamlı mərkəzindən sonra Banqkok küçələrindəki motosiklet axını və küçə yeməyi qoxusu ilk günlər heyrətləndirici ola bilər.",
+          "en": "After Baku's orderly boulevards, Bangkok's buzzing scooters and bustling street-food stalls can feel overwhelming at first.",
+          "ru": "После упорядоченных улиц Баку плотный поток скутеров и уличная суета Бангкока поначалу впечатляют."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Qonağa qarşı səmimi və gülərüz münasibət",
+          "en": "Warm, welcoming attitude toward visitors",
+          "ru": "Искреннее радушие и дружелюбие к гостям"
+        },
+        "detail": {
+          "az": "Hər iki ölkədə turistlərə və qonaqlara kömək etmək və onları mehriban qarşılamaq əsas dəyərdir.",
+          "en": "Helping guests feel comfortable and welcoming visitors warmly is a shared cultural trait.",
+          "ru": "Готовность помочь гостям и тёплое отношение к приезжим объединяют обе культуры."
+        }
+      },
+      {
+        "title": {
+          "az": "Böyüklərə hörmət və ailə bağları",
+          "en": "Respect for elders and family closeness",
+          "ru": "Почтение к старшим и семейные ценности"
+        },
+        "detail": {
+          "az": "Valideynlərə və yaşlılara ehtiram göstərmək Tailandda da Azərbaycandakı kimi təbiidir.",
+          "en": "Honoring parents and showing respect to older generations comes naturally in both societies.",
+          "ru": "Уважение к родителям и старшим поколениям естественно для обоих обществ."
+        }
+      },
+      {
+        "title": {
+          "az": "Bazarlarda qiymət danışmaq adəti",
+          "en": "Bargaining culture in open markets",
+          "ru": "Традиция торговаться на рынках"
+        },
+        "detail": {
+          "az": "Küçə bazarlarında gülərüzlə qiymət razılaşdırmaq hər iki ölkədə alış-verişin bir hissəsidir.",
+          "en": "Polite, cheerful bargaining at outdoor markets is a familiar shopping habit.",
+          "ru": "Дружелюбный торг на уличных рынках — привычная часть покупок в обеих странах."
+        }
+      },
+      {
+        "title": {
+          "az": "Təzə meyvə və küçə yeməklərinə sevgi",
+          "en": "Love for fresh fruit and street snacks",
+          "ru": "Любовь к свежим фруктам и уличной еде"
+        },
+        "detail": {
+          "az": "Mövsümi meyvələrə və yerli dadlara olan maraq hər iki xalqda güclüdür.",
+          "en": "Appreciating fresh seasonal fruit and vibrant local snacks is shared by both cultures.",
+          "ru": "Любовь к свежим фруктам и ярким местным закускам сближает оба народа."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Bəxşiş məcburi deyil, amma masaj, tur bələdçisi və restoranlarda kiçik məbləğ (20–50 baht) və ya xırda pul vermək çox xoş qarşılanır.",
+        "en": "Tipping is not mandatory, but leaving loose change or 20–50 baht for great restaurant, massage, or guide service is appreciated.",
+        "ru": "Чаевые не обязательны, но 20–50 бат за хороший сервис в ресторане, на массаже или экскурсии примут с благодарностью."
+      },
+      "greeting": {
+        "az": "Əllərinizi sinə qarşısında birləşdirib başınızı yüngül əyərək \"Sawasdee\" deyin (kişilər \"khrap\", qadınlar \"kha\" əlavə edir).",
+        "en": "Press palms together at chest level with a slight nod and say \"Sawasdee\" (men add \"khrap\", women add \"kha\").",
+        "ru": "Сложите ладони у груди, слегка кивните и скажите «Sawasdee» (мужчины добавляют «khrap», женщины — «kha»)."
+      },
+      "phrases": [
+        {
+          "local": "สวัสดี (Sawasdee khrap/kha)",
+          "pronunciation": "sa-vat-Dİ krap/ka",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Здравствуйте"
+          }
+        },
+        {
+          "local": "ขอบคุณ (Khop khun khrap/kha)",
+          "pronunciation": "kop kun krap/ka",
+          "meaning": {
+            "az": "Təşəkkür edirəm",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "ขอโทษ (Kho thot)",
+          "pronunciation": "ko tot",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Excuse me / Sorry",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "ไม่เผ็ด (Mai phet)",
+          "pronunciation": "may pet",
+          "meaning": {
+            "az": "Acısız olsun",
+            "en": "Not spicy, please",
+            "ru": "Не остро, пожалуйста"
+          }
+        },
+        {
+          "local": "เท่าไหร่ (Thao rai)",
+          "pronunciation": "tao ray",
+          "meaning": {
+            "az": "Neçəyədir?",
+            "en": "How much?",
+            "ru": "Сколько стоит?"
+          }
+        },
+        {
+          "local": "เช็คบิลด้วย (Chek bin duai)",
+          "pronunciation": "çek bin duey",
+          "meaning": {
+            "az": "Hesabı gətirin",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "AZ",
+    "dest": "AE",
+    "distance": 38,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "İctimai yerlərdə açıq sevgi nümayişi",
+              "en": "Public displays of affection",
+              "ru": "Проявление чувств на публике"
+            },
+            "detail": {
+              "az": "BƏƏ-də ictimai yerlərdə öpüşmək və ya həddən artıq yaxın davranış qanunla qadağandır. Evli cütlüklər əl-ələ tuta bilər.",
+              "en": "Kissing or intimate behavior in public is illegal in the UAE. Holding hands for married couples is generally fine.",
+              "ru": "Поцелуи и слишком откровенное поведение на публике в ОАЭ запрещены законом. Супруги могут держаться за руки."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "İnsanların icazəsiz fotosunu çəkmək",
+              "en": "Photographing people without permission",
+              "ru": "Фотографировать людей без разрешения"
+            },
+            "detail": {
+              "az": "Yerli sakinlərin, xüsusilə qadınların və dövlət binalarının icazəsiz fotosunu çəkmək ciddi qanun pozuntusu sayılır.",
+              "en": "Taking photos of locals, especially women, or government buildings without consent is strictly against the law.",
+              "ru": "Съёмка местных жителей (особенно женщин) и государственных зданий без согласия строго запрещена законом."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Sol əllə yemək və ya əşya vermək",
+              "en": "Eating or handing items with left hand",
+              "ru": "Есть или передавать вещи левой рукой"
+            },
+            "detail": {
+              "az": "Ənənəvi ərəb mədəniyyətində yemək, salamlaşmaq və əşya uzatmaq üçün sağ əldən istifadə etmək hörmət göstəricisidir.",
+              "en": "In traditional Emirati etiquette, always use your right hand for eating, greeting, or passing items.",
+              "ru": "В традиционном арабском этикете для еды, приветствия и передачи предметов используют правую руку."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Ticarət mərkəzlərində təvazökar geyim",
+              "en": "Modest dress in malls and public areas",
+              "ru": "Скромная одежда в торговых центрах"
+            },
+            "detail": {
+              "az": "Çimərliklərdə sərbəst olsa da, ticarət mərkəzlərində və köhnə məhəllələrdə çiyinləri və dizləri örtən geyim tövsiyə olunur.",
+              "en": "While beachwear is fine at pools and beaches, covering shoulders and knees is expected in malls and traditional districts.",
+              "ru": "На пляжах одежда свободная, но в торговых центрах и старых кварталах принято прикрывать плечи и колени."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Ərəb qəhvəsi və xurmanı sağ əllə almaq",
+              "en": "Accepting Arabic coffee with right hand",
+              "ru": "Принимать арабский кофе правой рукой"
+            },
+            "detail": {
+              "az": "Otellərdə və ya məclislərdə təklif olunan \"gahwa\" (ərəb qəhvəsi) və xurmanı sağ əllə götürün. Daha istəməsəniz fincanı yüngül yelləyin.",
+              "en": "Accept offered Arabic coffee (gahwa) and dates with your right hand. Gently tilt your cup side-to-side when you have had enough.",
+              "ru": "Предложенный арабский кофе и финики берите правой рукой. Когда больше не хотите, слегка покачайте чашечку."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Ramazan ayında ictimai yerdə yemək-içmək",
+              "en": "Respecting fasting hours during Ramadan",
+              "ru": "Уважение к посту в месяц Рамадан"
+            },
+            "detail": {
+              "az": "Ramazanda oruc tutanlara hörmət olaraq gündüz küçədə və ictimai nəqliyyatda yemək və su içməkdən çəkinin. Restoranlar adətən açıq olur.",
+              "en": "During Ramadan, avoid eating or drinking openly on streets and transit during daylight out of respect. Most restaurants remain open.",
+              "ru": "В Рамадан из уважения к постящимся не ешьте и не пейте на улицах и в транспорте днём. Большинство ресторанов при этом работают."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qarşı cinslə salamlaşmada ehtiyatlı olmaq",
+              "en": "Waiting before shaking opposite-gender hands",
+              "ru": "Осторожность в рукопожатиях с противоположным полом"
+            },
+            "detail": {
+              "az": "Yerli müsəlman qadın və ya kişi ilə salamlaşanda əl uzatmazdan əvvəl qarşı tərəfin təşəbbüsünü gözləyin. Əli sinəyə qoyub baş əymək kifayətdir.",
+              "en": "Wait for a local of the opposite gender to extend a hand first. Placing your hand over your heart with a nod is always respectful.",
+              "ru": "Не протягивайте руку первым местному жителю противоположного пола. Достаточно приложить руку к сердцу и слегка поклониться."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Spirtli içki yalnız lisenziyalı məkanlardadır",
+              "en": "Alcohol only in licensed venues",
+              "ru": "Алкоголь только в лицензированных местах"
+            },
+            "detail": {
+              "az": "Küçədə içki içmək və ya sərxoş vəziyyətdə gəzmək qadağandır. Şarcə əmirliyində isə spirtli içki tamamilə qadağandır.",
+              "en": "Drinking on streets or appearing intoxicated in public is illegal. Note that Sharjah emirate prohibits alcohol completely.",
+              "ru": "Пить на улице и появляться в нетрезвом виде запрещено. В эмирате Шарджа алкоголь запрещён полностью."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "İctimai yerdə söyüş və əl işarəsi qadağandır",
+              "en": "Swearing and rude gestures are illegal",
+              "ru": "Запрет на ругань и оскорбительные жесты"
+            },
+            "detail": {
+              "az": "Həm real həyatda, həm də sosial şəbəkələrdə təhqiramiz sözlər və ya əl jestləri cərimə və ya həbslə nəticələnə bilər.",
+              "en": "Swearing, insults, or offensive gestures—both in person and online—carry severe legal penalties.",
+              "ru": "Оскорбления, нецензурная брань и неприличные жесты в жизни и в сети строго наказываются по закону."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Metroda qadınlar üçün xüsusi vaqonlar",
+              "en": "Women-only cabins on Dubai Metro",
+              "ru": "Женские вагоны в метро Дубая"
+            },
+            "detail": {
+              "az": "Dubay metrosunda çəhrayı işarəli vaqonlar yalnız qadınlar və uşaqlar üçündür. Kişilərin ora girməsi cəriməyə səbəb olur.",
+              "en": "Pink-marked metro cabins in Dubai are strictly for women and children. Men entering them face fines.",
+              "ru": "Вагоны с розовой разметкой в метро Дубая предназначены только для женщин и детей. Мужчинам вход туда грозит штрафом."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Həddən artıq güclü kondisioner soyuğu",
+          "en": "Freezing indoor air conditioning",
+          "ru": "Ледяной холод от кондиционеров в помещениях"
+        },
+        "detail": {
+          "az": "Çöldə 40°C isti olsa da, ticarət mərkəzləri və metro çox soyuq olur. Həmişə yanınızda yüngül köynək və ya jaket saxlayın.",
+          "en": "Even when it is 40°C outside, malls and the metro are freezing cold. Always carry a light jacket or cardigan.",
+          "ru": "Даже при +40°C на улице в торговых центрах и метро очень холодно. Всегда берите с собой лёгкую кофту."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Yerli əhalidən çox əcnəbi sakinlərin olması",
+          "en": "Expatriates outnumber local citizens",
+          "ru": "Иностранцев в городе больше, чем местных"
+        },
+        "detail": {
+          "az": "Dubayda əhalinin böyük əksəriyyəti dünyanın müxtəlif ölkələrindən gəlmiş işçilərdir. İngilis dili demək olar ki, hər yerdə işlənir.",
+          "en": "Most people you meet in Dubai's shops and hotels are expats from around the world. English is spoken almost everywhere.",
+          "ru": "Большинство людей в сфере услуг в Дубае — экспаты со всего мира. На английском говорят практически везде."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Həftəsonunun şənbə-bazar, cümənin isə yarım gün olması",
+          "en": "Friday prayer midday quiet hours",
+          "ru": "Пятничный полуденный перерыв на молитву"
+        },
+        "detail": {
+          "az": "BƏƏ-də rəsmi həftəsonu şənbə-bazardır, lakin cümə günü günorta namazı vaxtı dövlət idarələri və bəzi dükanlar qısa fasilə verir.",
+          "en": "While the weekend is Saturday–Sunday, many offices and shops pause briefly around Friday midday prayers.",
+          "ru": "Выходные в ОАЭ — суббота и воскресенье, но в пятницу в обед многие заведения делают перерыв на молитву."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "İslam mədəniyyəti və məscid hörməti",
+          "en": "Shared Islamic heritage and mosque etiquette",
+          "ru": "Общее исламское наследие и уважение к мечетям"
+        },
+        "detail": {
+          "az": "Azan səsi, məscid adətləri, halal qida və Ramazan atmosferi azərbaycanlılar üçün çox doğmadır.",
+          "en": "The call to prayer, halal food availability, mosque etiquette, and Ramadan warmth feel very familiar.",
+          "ru": "Звук азана, доступность халяльной еды, правила поведения в мечетях и атмосфера Рамадана очень близки."
+        }
+      },
+      {
+        "title": {
+          "az": "Qonaqpərvərlik və çay-qəhvə ikramı",
+          "en": "Generous hospitality and welcoming hosts",
+          "ru": "Щедрое гостеприимство и угощение"
+        },
+        "detail": {
+          "az": "Qonağı hörmətlə qarşılamaq və süfrəyə şirniyyat, xurma və içki düzmək hər iki mədəniyyətdə önəmlidir.",
+          "en": "Welcoming guests warmly with sweets, dates, and drinks is a cherished tradition in both cultures.",
+          "ru": "Традиция радушно встречать гостей сладостями, финиками и напитками важна для обоих народов."
+        }
+      },
+      {
+        "title": {
+          "az": "Ailə dəyərlərinə və böyüklərə ehtiram",
+          "en": "Respect for family and elders",
+          "ru": "Семейные ценности и почтение к старшим"
+        },
+        "detail": {
+          "az": "Böyük ailə bağları və yaşlılara hörmət həm Azərbaycanda, həm də BƏƏ-də cəmiyyətin əsasıdır.",
+          "en": "Close family bonds and respect for elders form the foundation of social life in both countries.",
+          "ru": "Крепкие семейные узы и уважение к старшим лежат в основе жизни обоих обществ."
+        }
+      },
+      {
+        "title": {
+          "az": "Təhlükəsizlik və müasir şəhər mühiti",
+          "en": "Safe, clean, and modern city life",
+          "ru": "Безопасность и современная городская среда"
+        },
+        "detail": {
+          "az": "Bakının müasir binaları və təhlükəsiz küçələri kimi, Dubay və Əbu-Dabi də çox səliqəli və rahatdır.",
+          "en": "Like Baku's modern skyline and safe streets, Dubai and Abu Dhabi offer high security and cleanliness.",
+          "ru": "Как и современный Баку, Дубай и Абу-Даби отличаются высокой безопасностью, чистотой и комфортом."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Restoranlarda 10% xidmət haqqı tez-tez hesaba daxildir. Əlavə olunmayıbsa, 10% və ya xırda pul qoymaq xoş qarşılanır.",
+        "en": "Many restaurants include a service charge. If not, 10% for good service or rounding up taxi fares is appreciated.",
+        "ru": "Во многих ресторанах сервис уже включён в счёт. Если нет — 10% за хорошее обслуживание или округление в такси приветствуются."
+      },
+      "greeting": {
+        "az": "\"As-salamu alaykum\" və ya \"Salam\" demək çox xoş qarşılanır. İş yerlərində və turizmdə \"Hello\" da tam normaldır.",
+        "en": "\"As-salamu alaykum\" or \"Marhaba\" is warmly received. \"Hello\" works everywhere in international spaces.",
+        "ru": "«Ас-саляму алейкум» или «Мархаба» принимаются очень тепло. В отелях и магазинах также повсеместно используют «Hello»."
+      },
+      "phrases": [
+        {
+          "local": "السلام عليكم (As-salamu alaykum)",
+          "pronunciation": "as-sa-LA-mu a-LEY-kum",
+          "meaning": {
+            "az": "Salam",
+            "en": "Peace be upon you / Hello",
+            "ru": "Мир вам / Здравствуйте"
+          }
+        },
+        {
+          "local": "مرحبا (Marhaba)",
+          "pronunciation": "MAR-ha-ba",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Привет / Здравствуйте"
+          }
+        },
+        {
+          "local": "شكراً (Shukran)",
+          "pronunciation": "ŞUK-ran",
+          "meaning": {
+            "az": "Təşəkkür edirəm",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "من فضلك (Min fadlak)",
+          "pronunciation": "min FAD-lak",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "لو سمحت (Law samaht)",
+          "pronunciation": "lau sa-MAHT",
+          "meaning": {
+            "az": "Bağışlayın / İcazə verin",
+            "en": "Excuse me",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "الحساب من فضلك (Al-hisab min fadlak)",
+          "pronunciation": "al-hi-SAB min FAD-lak",
+          "meaning": {
+            "az": "Hesabı gətirin, zəhmət olmasa",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "AZ",
+    "dest": "EG",
+    "distance": 40,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Hərbi və polis obyektlərini çəkmək",
+              "en": "Photographing military or police sites",
+              "ru": "Снимать военные и полицейские объекты"
+            },
+            "detail": {
+              "az": "Misirdə körpülərin, polis postlarının və hərbi binaların şəklini çəkmək qəti qadağandır. Yalnız turistik abidələri çəkin.",
+              "en": "Taking photos of police checkpoints, military areas, or government bridges is strictly forbidden. Stick to tourist landmarks.",
+              "ru": "Фотографировать блокпосты полиции, военные объекты и мосты строго запрещено. Снимайте только достопримечательности."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Sol əllə yemək və ya pul uzatmaq",
+              "en": "Using the left hand for food or money",
+              "ru": "Брать еду или передавать деньги левой рукой"
+            },
+            "detail": {
+              "az": "Yemək yeyərkən, çörək kəsərkən və ödəniş edərkən sağ əldən istifadə edin. Sol əl gigiyenik baxımdan uyğun sayılmır.",
+              "en": "Always use your right hand when eating, breaking bread, or handing over cash. The left hand is avoided for social interactions.",
+              "ru": "Всегда используйте правую руку для еды и передачи денег. Левая рука считается нечистой для таких действий."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Məscidə və tarixi yerə uyğunsuz geyim",
+              "en": "Revealing clothes outside beach resorts",
+              "ru": "Откровенная одежда вне пляжных курортов"
+            },
+            "detail": {
+              "az": "Şarm əl-Şeyx və Hurqada kurortlarından kənarda — Qahirə və Luksor küçələrində çiyinləri və dizləri örtən geyim geyinin.",
+              "en": "Outside Red Sea resorts, wear modest clothing covering shoulders and knees in cities like Cairo and Luxor.",
+              "ru": "За пределами курортов Красного моря — в Каире и Луксоре — носите одежду, прикрывающую плечи и колени."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Satıcılarla mehriban və səbirli bazarlıq",
+              "en": "Bargaining patiently with a smile",
+              "ru": "Спокойно и с улыбкой торговаться"
+            },
+            "detail": {
+              "az": "Xan əl-Xəlili kimi bazarlarda ilk qiymət adətən yüksək olur. Təbəssümlə qiymət danışın, amma almaq fikriniz yoxdursa, təklif verməyin.",
+              "en": "In bazaars like Khan el-Khalili, initial prices are high. Haggle cheerfully, but do not start bargaining unless you intend to buy.",
+              "ru": "На базарах вроде Хан-эль-Халили стартовая цена завышена. Торгуйтесь доброжелательно, но не начинайте торг без намерения купить."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Məscidlərə girəndə ayaqqabı çıxarmaq",
+              "en": "Removing shoes before entering mosques",
+              "ru": "Снимать обувь при входе в мечеть"
+            },
+            "detail": {
+              "az": "Azərbaycandakı kimi məscid girişində ayaqqabını çıxarın. Qadınlar baş örtüyü və çiyin-dizi örtən geyim geyinməlidir.",
+              "en": "Take off your shoes at mosque entrances just as in Azerbaijan. Women should cover their hair, shoulders, and legs.",
+              "ru": "Снимайте обувь у входа в мечеть, как и дома. Женщинам нужно покрыть голову, плечи и ноги."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Yeməkdə boşqabda azacıq saxlamaq",
+              "en": "Leaving a small portion shows fullness",
+              "ru": "Оставлять немного еды в гостях"
+            },
+            "detail": {
+              "az": "Qonaqlıqda bütün boşqabı bitirmək hələ ac olduğunuzu göstərə bilər. Bir tikə saxlamaq qonaqpərvərlikdən razı qaldığınızı bildirir.",
+              "en": "Leaving a bite on your plate tells a host you are satisfied and well fed. Clearing it may prompt them to serve more.",
+              "ru": "Небольшой остаток еды на тарелке показывает хозяевам, что вы сыты. Пустая тарелка побудит их положить добавку."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Kran suyundan içməmək",
+              "en": "Stick to sealed bottled water",
+              "ru": "Пить только бутилированную воду"
+            },
+            "detail": {
+              "az": "Misirdə kran suyu içmək mədə narahatlığına səbəb ola bilər. Yalnız ağzı bağlı şüşə su için və diş fırçalayanda da istifadə edin.",
+              "en": "Tap water in Egypt can upset visitors' stomachs. Drink only sealed bottled water and use it for brushing teeth too.",
+              "ru": "Водопроводная вода в Египте непривычна для желудка. Пейте только запечатанную бутилированную воду и чистите ею зубы."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Qədim əşyaları və ya mərcanları çıxarmamaq",
+              "en": "Do not take antiquities or coral",
+              "ru": "Запрещён вывоз древностей и кораллов"
+            },
+            "detail": {
+              "az": "Qırmızı dənizdən mərcan və ya arxeoloji sahələrdən daş götürüb ölkədən çıxarmaq qanunla qadağandır.",
+              "en": "Removing coral from the Red Sea or taking stones from archaeological sites is strictly illegal.",
+              "ru": "Вывоз кораллов Красного моря и любых фрагментов с археологических памятников строго запрещён законом."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Dron gətirmək üçün xüsusi icazə lazımdır",
+              "en": "Drones require prior government permit",
+              "ru": "На дроны требуется специальное разрешение"
+            },
+            "detail": {
+              "az": "İcazəsiz dron gətirmək hava limanında müsadirə və ciddi hüquqi problemlər yarada bilər.",
+              "en": "Bringing a drone into Egypt without advance official authorization leads to confiscation and legal trouble.",
+              "ru": "Ввоз дрона в Египет без предварительного официального разрешения грозит конфискацией и штрафами."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Turistik yerlərdə davamlı bəxşiş və təkliflər",
+          "en": "Persistent \"baksheesh\" requests at sights",
+          "ru": "Настойчивые просьбы о «бакшише»"
+        },
+        "detail": {
+          "az": "Piramidalar və məbədlər ətrafında bələdçilər, foto köməkçiləri və satıcılar tez-tez xidmət təklif edib \"baksheesh\" (bəxşiş) istəyirlər. İstəməsəniz, qətiyyətlə \"La, shukran\" deyin.",
+          "en": "Around major sights, vendors and self-appointed helpers frequently ask for \"baksheesh\" (tips). Politely but firmly say \"La, shukran\" (no, thank you).",
+          "ru": "Возле достопримечательностей торговцы и помощники часто просят «бакшиш» (чаевые). Если помощь не нужна, твёрдо говорите «La, shukran»."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Qahirənin səs-küylü və xaotik yol hərəkəti",
+          "en": "Intense traffic and constant honking",
+          "ru": "Шумное движение и постоянные сигналы в Каире"
+        },
+        "detail": {
+          "az": "Qahirədə yol keçmək və sıx trafik azərbaycanlı səyahətçini təəccübləndirə bilər. Şəhər içi gəzintilərdə Uber və ya otel taksisindən istifadə rahatdır.",
+          "en": "Cairo's multi-lane traffic and constant horn honking can be intense. Using Uber or Careem makes getting around much easier.",
+          "ru": "Плотный трафик Каира и постоянные гудки могут ошеломить. Для поездок по городу удобнее всего использовать Uber или Careem."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Müqəddəs və turistik yerlərdə xırda pul ehtiyacı",
+          "en": "Need for small cash bills everywhere",
+          "ru": "Необходимость мелких купюр на каждом шагу"
+        },
+        "detail": {
+          "az": "Bazarlarda, tualetlərdə və xırda bəxşişlər üçün kiçik Misir funtu əskinasları çox lazım olur.",
+          "en": "Small Egyptian pound notes are essential for tips, restrooms, and street purchases, as vendors rarely have change for big bills.",
+          "ru": "Мелкие купюры египетских фунтов постоянно нужны для чаевых, туалетов и покупок, так как сдачи с крупных часто нет."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Qonaqpərvərlik və çay-qəhvə süfrəsi",
+          "en": "Warm hospitality and tea culture",
+          "ru": "Радушие и любовь к чаю"
+        },
+        "detail": {
+          "az": "Misirdə də dükanlarda və evlərdə qonağa şirin çay (şay) və ya karkade təklif etmək səmimiyyət əlamətidir.",
+          "en": "Offering tea or hibiscus drink to guests in homes and shops is a familiar sign of warmth.",
+          "ru": "Угощать гостей сладким чаем или каркаде в домах и лавках — такой же знак радушия, как и дома."
+        }
+      },
+      {
+        "title": {
+          "az": "İslam ənənələri və halal qida",
+          "en": "Islamic traditions and halal food",
+          "ru": "Исламские традиции и халяльная кухня"
+        },
+        "detail": {
+          "az": "Azan, məscid hörməti və halal yeməklərin hər yerdə olması azərbaycanlı səyahətçi üçün rahatlıq yaradır.",
+          "en": "Widespread halal food, mosque customs, and Ramadan traditions feel immediately familiar.",
+          "ru": "Повсеместный халяль, уважение к мечетям и традиции Рамадана создают привычную атмосферу."
+        }
+      },
+      {
+        "title": {
+          "az": "Ailə dəyərləri və böyüklərə hörmət",
+          "en": "Strong family bonds and elder respect",
+          "ru": "Крепкие семьи и уважение к старшим"
+        },
+        "detail": {
+          "az": "Böyüklərə hörmət və ailə ilə axşam gəzintiləri Misirdə də çox yayğındır.",
+          "en": "Evening family outings and deep respect for parents and elders are central to Egyptian life.",
+          "ru": "Семейные вечерние прогулки и глубокое уважение к родителям и старшим очень распространены."
+        }
+      },
+      {
+        "title": {
+          "az": "Bazar mədəniyyəti və ünsiyyətcillik",
+          "en": "Lively bazaar culture and friendliness",
+          "ru": "Оживлённые базары и общительность"
+        },
+        "detail": {
+          "az": "İnsanların tez ünsiyyətə girməsi, zarafatlaşması və bazarlıq etməsi tanış ab-hava yaradır.",
+          "en": "Easy conversation, humor, and lively bazaar haggling feel culturally close.",
+          "ru": "Лёгкость в общении, шутки и живой торг на базарах создают знакомую атмосферу."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Misirdə \"baksheesh\" (bəxşiş) gündəlik həyatın bir hissəsidir. Restoranlarda 10%, çanta daşıyanlara və sürücülərə isə kiçik məbləğ vermək adətdir.",
+        "en": "Tipping (baksheesh) is customary for almost every small service. Leave 10% at restaurants and small bills for porters and drivers.",
+        "ru": "Чаевые (бакшиш) приняты почти за любые мелкие услуги. В ресторанах оставляют 10%, а носильщикам и водителям — мелкие купюры."
+      },
+      "greeting": {
+        "az": "\"As-salamu alaykum\" və ya \"Ahlan\" deyin. Eyni cinsdən dostlar əl sıxır və ya yanaqdan öpüşür; qarşı cinslə əl uzatmadan salamlaşmaq daha təhlükəsizdir.",
+        "en": "Greet with \"As-salamu alaykum\" or \"Ahlan\". Same-gender handshakes are common; wait for the opposite gender to offer a hand.",
+        "ru": "Говорите «Ас-саляму алейкум» или «Ахлян». Рукопожатия приняты между людьми одного пола; с противоположным полом лучше просто кивнуть."
+      },
+      "phrases": [
+        {
+          "local": "أهلاً (Ahlan)",
+          "pronunciation": "AH-lan",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Привет / Здравствуйте"
+          }
+        },
+        {
+          "local": "شكراً (Shukran)",
+          "pronunciation": "ŞUK-ran",
+          "meaning": {
+            "az": "Təşəkkür edirəm",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "لا شكراً (La, shukran)",
+          "pronunciation": "la ŞUK-ran",
+          "meaning": {
+            "az": "Xeyr, təşəkkür",
+            "en": "No, thank you",
+            "ru": "Нет, спасибо"
+          }
+        },
+        {
+          "local": "لو سمحت (Law samaht)",
+          "pronunciation": "lau sa-MAHT",
+          "meaning": {
+            "az": "Zəhmət olmasa / Bağışlayın",
+            "en": "Please / Excuse me",
+            "ru": "Пожалуйста / Извините"
+          }
+        },
+        {
+          "local": "بكام ده؟ (Bikam da?)",
+          "pronunciation": "bi-KAM da",
+          "meaning": {
+            "az": "Bu neçəyədir?",
+            "en": "How much is this?",
+            "ru": "Сколько это стоит?"
+          }
+        },
+        {
+          "local": "الحساب لو سمحت (El-hisab law samaht)",
+          "pronunciation": "el-hi-SAB lau sa-MAHT",
+          "meaning": {
+            "az": "Hesabı gətirin, zəhmət olmasa",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        }
+      ]
+    }
+  }
+]

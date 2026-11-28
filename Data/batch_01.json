@@ -1,0 +1,1543 @@
+[
+  {
+    "home": "AZ",
+    "dest": "FR",
+    "distance": 48,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "medium",
+            "title": {
+              "az": "\"Bonjour\" demədən ingiliscə başlamaq",
+              "en": "Starting in English without \"Bonjour\"",
+              "ru": "Начинать разговор без «Bonjour»"
+            },
+            "detail": {
+              "az": "Əvvəlcə fransızca salamlaşmadan birbaşa ingiliscə sual vermək kobudluq sayılır. Hətta yalnız \"Bonjour\" demək münasibəti dərhal yumşaldır.",
+              "en": "Asking a question directly in English without greeting in French feels rude. Even a simple \"Bonjour\" immediately warms the interaction.",
+              "ru": "Обращаться сразу на английском без приветствия по-французски считается невежливым. Даже простое «Bonjour» сразу располагает собеседника."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Bazarlarda məhsula əl ilə toxunmaq",
+              "en": "Touching produce at open-air markets",
+              "ru": "Трогать продукты руками на рынке"
+            },
+            "detail": {
+              "az": "Açıq bazarlarda meyvə və tərəvəzi özünüz seçib götürməyin. Satıcıya istədiyinizi göstərin, o özü yığacaq.",
+              "en": "Do not pick up fruits and vegetables yourself at street markets. Point to what you want and let the vendor bag it.",
+              "ru": "На уличных рынках не берите овощи и фрукты сами. Покажите продавцу, что вам нужно, и он сам всё соберёт."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Maaş və şəxsi gəlir soruşmaq",
+              "en": "Asking about salary or personal income",
+              "ru": "Вопросы о зарплате и доходах"
+            },
+            "detail": {
+              "az": "Azərbaycandan fərqli olaraq, Fransada yeni tanışlardan qazanc barədə soruşmaq şəxsi sərhədi pozmaq sayılır. Belə mövzulardan uzaq durun.",
+              "en": "Unlike casual chats at home, asking new acquaintances how much they earn is intrusive in France. Avoid money-related personal questions.",
+              "ru": "В отличие от привычного общения дома, спрашивать у малознакомых о доходах во Франции неприлично. Избегайте таких тем."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Kiçik mağazalarda salamlaşıb sağollaşmaq",
+              "en": "Greeting and bidding farewell in small shops",
+              "ru": "Здороваться и прощаться в маленьких магазинах"
+            },
+            "detail": {
+              "az": "Mağazaya və ya kafeyə girəndə \"Bonjour\", çıxanda \"Au revoir\" deyin. Bu, kiçik məkanlarda vacib nəzakət qaydasıdır.",
+              "en": "Say \"Bonjour\" when entering a shop or café and \"Au revoir\" when leaving. It is an expected courtesy in small businesses.",
+              "ru": "Входя в магазин или кафе, говорите «Bonjour», а уходя — «Au revoir». В небольших заведениях это обязательная вежливость."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "İctimai yerlərdə səs tonunu aşağı saxlamaq",
+              "en": "Keeping voices low in public spaces",
+              "ru": "Говорить тихо в общественных местах"
+            },
+            "detail": {
+              "az": "Metroda və restoranlarda ucadan danışmaq diqqət çəkir və narahatlıq yaradır. Söhbəti sakit tonda aparmaq üstün tutulur.",
+              "en": "Speaking loudly on the metro or in restaurants draws unwanted attention. Quiet conversation is the social norm.",
+              "ru": "Громкая речь в метро и ресторанах привлекает косые взгляды. Принято разговаривать спокойно и негромко."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Tanımadığınız insanlara \"vous\" ilə müraciət",
+              "en": "Using formal \"vous\" with strangers",
+              "ru": "Обращение на «вы» (vous) к незнакомцам"
+            },
+            "detail": {
+              "az": "Böyüklərə və tanımadığınız şəxslərə rəsmi \"vous\" forması ilə müraciət edin. Bu, Azərbaycandakı \"siz\" müraciətinə bənzəyir.",
+              "en": "Always address adults and strangers with the formal \"vous\". It matches the polite \"siz\" form in Azerbaijani.",
+              "ru": "Обращайтесь ко взрослым и незнакомым людям на «vous». Это соответствует вежливому обращению на «вы»."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Yeməkdən əvvəl \"Bon appétit\" demək",
+              "en": "Saying \"Bon appétit\" before eating",
+              "ru": "Говорить «Bon appétit» перед едой"
+            },
+            "detail": {
+              "az": "Süfrədə yeməyə başlamazdan əvvəl hamıya nuş olsun demək adətdir. Ev sahibi başlamadan yeməyə əl uzatmayın.",
+              "en": "It is customary to wish everyone \"Bon appétit\" before starting a meal. Wait for the host to begin first.",
+              "ru": "Перед началом еды принято желать всем «Bon appétit». Не начинайте есть, пока не начнёт хозяин."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Restoranda hesabı özünüz istəyin",
+              "en": "Ask for the bill when ready",
+              "ru": "Просить счёт самостоятельно"
+            },
+            "detail": {
+              "az": "Ofisiantlar sizi tələsdirməmək üçün hesabı özləri gətirmirlər. Bitirdikdə \"L'addition, s'il vous plaît\" deyin.",
+              "en": "Waiters rarely bring the bill unasked so they do not rush you. Say \"L'addition, s'il vous plaît\" when ready to pay.",
+              "ru": "Официанты не приносят счёт без просьбы, чтобы не торопить гостей. Когда будете готовы, скажите «L'addition, s'il vous plaît»."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Nəqliyyat biletini təsdiqlətmək məcburidir",
+              "en": "Transit tickets must be validated",
+              "ru": "Обязательно компостировать билеты в транспорте"
+            },
+            "detail": {
+              "az": "Avtobus və qatar biletlərini minməzdən əvvəl və ya mindikdə aparatdan keçirin. Yoxlayıcılar təsdiqlənməmiş biletə yerindəcə cərimə yazır.",
+              "en": "Validate paper bus and train tickets before or upon boarding. Inspectors issue on-the-spot fines for unvalidated tickets.",
+              "ru": "Бумажные билеты на автобус и поезд нужно прокомпостировать при входе или на платформе. Контролёры штрафуют на месте даже при наличии билета."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "İctimai yerlərdə üzü örtmək qadağandır",
+              "en": "Full-face coverings banned in public",
+              "ru": "Запрет на закрытие лица в общественных местах"
+            },
+            "detail": {
+              "az": "Fransada küçələrdə və ictimai məkanlarda üzü tam örtən geyimlər qanunla qadağandır. Qaydanı pozmaq cərimə ilə nəticələnə bilər.",
+              "en": "French law prohibits wearing garments that fully cover the face in public spaces. Violating this rule can lead to a fine.",
+              "ru": "Во Франции законом запрещено полностью закрывать лицо в общественных местах. Нарушение этого правила грозит штрафом."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Qapalı məkanlarda siqaret çəkmək qadağandır",
+              "en": "Smoking banned in enclosed public areas",
+              "ru": "Курение запрещено в закрытых помещениях"
+            },
+            "detail": {
+              "az": "Kafelərin qapalı hissəsində, vağzallarda və ictimai binalarda siqaret çəkmək olmaz. Yalnız açıq terraslarda və ya küçədə icazə verilir.",
+              "en": "Smoking is prohibited inside cafés, stations, and public buildings. Smoke only on open terraces or outdoors.",
+              "ru": "В закрытых помещениях кафе, на вокзалах и в общественных зданиях курить нельзя. Курить разрешено только на открытых террасах и на улице."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Bazar günləri mağazaların bağlı olması",
+          "en": "Shops closed on Sundays and lunch",
+          "ru": "Закрытые магазины по воскресеньям и в обед"
+        },
+        "detail": {
+          "az": "Bakıda mağazalar həftənin bütün günü açıq olur, Fransada isə bazar günü əksər dükanlar bağlıdır. Kiçik şəhərlərdə günorta fasiləsi də olur.",
+          "en": "Unlike Baku where shops stay open daily, many French stores close on Sundays. Smaller towns also close for midday lunch breaks.",
+          "ru": "В отличие от Баку, где магазины работают без выходных, во Франции по воскресеньям многое закрыто. В небольших городах также бывает дневной перерыв."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Restoranların ciddi yemək saatları",
+          "en": "Strict restaurant kitchen hours",
+          "ru": "Строгие часы работы кухонь в ресторанах"
+        },
+        "detail": {
+          "az": "Nahar və şam yeməyi saatları arasında bir çox restoranın mətbəxi bağlanır. Saat 15:00-da isti yemək tapmaq çətin ola bilər.",
+          "en": "Many restaurant kitchens close between lunch and dinner service. Finding a hot sit-down meal at 15:00 can be difficult.",
+          "ru": "Между обедом и ужином кухни многих ресторанов закрываются. Найти горячий обед в 15:00 может быть непросто."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Böyük çay fincanı əvəzinə kiçik espresso",
+          "en": "Tiny espresso portions instead of tea",
+          "ru": "Маленький эспрессо вместо привычного чая"
+        },
+        "detail": {
+          "az": "Süfrədə uzun müddət çay içməyə öyrəşən azərbaycanlılar üçün kiçik \"café\" porsiyası qəribə görünə bilər. İri qəhvə üçün \"café allongé\" sifariş edin.",
+          "en": "Used to lingering over pots of tea, Azerbaijani travelers may find a standard \"café\" tiny. Order a \"café allongé\" for a longer coffee.",
+          "ru": "Привыкшим к долгим чаепитиям туристам из Азербайджана порция «café» покажется крошечной. Для большего объёма заказывайте «café allongé»."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Qaydalara sərt və birbaşa \"yox\" cavabı",
+          "en": "Direct \"no\" when rules are strict",
+          "ru": "Прямолинейное «нет» при строгих правилах"
+        },
+        "detail": {
+          "az": "Fransızlar qaydaya uyğun olmayan xahişə yumşaltmadan \"non\" deyə bilərlər. Bu, şəxsi düşmənçilik deyil, sadəcə iş qaydasıdır.",
+          "en": "French staff may say a flat \"non\" to requests outside standard rules. It is not personal hostility, just strict adherence to procedure.",
+          "ru": "Французы могут прямо ответить «non», если просьба не соответствует правилам. Это не грубость, а строгое следование порядку."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Süfrədə çörəyin xüsusi yeri",
+          "en": "Bread as a daily meal staple",
+          "ru": "Особое место хлеба за столом"
+        },
+        "detail": {
+          "az": "Azərbaycanda təndir çörəyi kimi, Fransada da təzə baget hər yeməyin ayrılmaz hissəsidir. Çörəkxanalar hər məhəllədə var.",
+          "en": "Just like tandir bread in Azerbaijan, fresh baguette is essential at nearly every French meal. Neighborhood bakeries are everywhere.",
+          "ru": "Как и тандырный хлеб в Азербайджане, свежий багет во Франции подают почти к каждому приёму пищи. Булочные есть в каждом квартале."
+        }
+      },
+      {
+        "title": {
+          "az": "Milli mətbəxlə böyük qürur",
+          "en": "Deep pride in national cuisine",
+          "ru": "Гордость за национальную кухню"
+        },
+        "detail": {
+          "az": "Hər iki ölkədə yemək mədəniyyəti çox vacibdir və yerli məhsullara böyük hörmət var. Yeməklər haqqında danışmaq sevilən mövzudur.",
+          "en": "Both cultures take food seriously and value fresh local ingredients. Talking about dishes and regional recipes is a favorite pastime.",
+          "ru": "В обеих странах к еде относятся с большим уважением и ценят местные продукты. Обсуждение блюд — любимая тема для разговора."
+        }
+      },
+      {
+        "title": {
+          "az": "Kafe və söhbət mədəniyyəti",
+          "en": "Lively café and conversation culture",
+          "ru": "Культура кафе и долгих бесед"
+        },
+        "detail": {
+          "az": "Dostlarla kafedə oturub saatlarla söhbət etmək hər iki xalq üçün doğma vərdişdir. Açıq havada oturmaq xüsusilə sevilir.",
+          "en": "Sitting at a café with friends for long conversations feels very familiar. Outdoor terrace seating is popular in both countries.",
+          "ru": "Сидеть с друзьями в кафе и долго беседовать — привычное удовольствие для обоих народов. В обеих странах любят открытые террасы."
+        }
+      },
+      {
+        "title": {
+          "az": "İncəsənət və memarlığa dəyər",
+          "en": "Appreciation for art and architecture",
+          "ru": "Любовь к искусству и архитектуре"
+        },
+        "detail": {
+          "az": "Həm Bakıda, həm də Fransa şəhərlərində tarixi binalara, muzeylərə və mədəni irsə böyük maraq göstərilir.",
+          "en": "Both Baku and French cities share a strong appreciation for historic architecture, museums, and cultural heritage.",
+          "ru": "И в Баку, и во французских городах высоко ценят историческую архитектуру, музеи и культурное наследие."
+        }
+      },
+      {
+        "title": {
+          "az": "Rəsmi nəzakət qaydalarına hörmət",
+          "en": "Respect for formal politeness",
+          "ru": "Уважение к формальной вежливости"
+        },
+        "detail": {
+          "az": "Tanımadığınız insanlara \"siz\" deyə müraciət etmək və nəzakətli davranış hər iki cəmiyyətdə önəmlidir.",
+          "en": "Using polite address with strangers and maintaining courteous manners matter in both societies.",
+          "ru": "Вежливое обращение на «вы» к незнакомцам и соблюдение хороших манер важны в обоих обществах."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Xidmət haqqı adətən hesaba daxildir. Məmnun qalsanız, 5–10% və ya xırda pul qoymaq xoş jest sayılır.",
+        "en": "Service is usually included in the bill. Leaving 5–10% or rounding up for great service is appreciated but not mandatory.",
+        "ru": "Обслуживание обычно уже включено в счёт. Оставить 5–10% или округлить сумму за хороший сервис — приятный жест, но не обязанность."
+      },
+      "greeting": {
+        "az": "Həmişə \"Bonjour\" (gündüz) və ya \"Bonsoir\" (axşam) ilə başlayın. Yaxın dostlar arasında yanaqdan öpüşmək (la bise) yayğındır.",
+        "en": "Always start with \"Bonjour\" (day) or \"Bonsoir\" (evening). Cheek kissing (la bise) is reserved for friends and family.",
+        "ru": "Всегда начинайте с «Bonjour» (днём) или «Bonsoir» (вечером). Поцелуи в щёку (la bise) приняты только между друзьями и родными."
+      },
+      "phrases": [
+        {
+          "local": "Bonjour",
+          "pronunciation": "bon-JUR",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello / Good day",
+            "ru": "Здравствуйте"
+          }
+        },
+        {
+          "local": "Merci",
+          "pronunciation": "mer-Sİ",
+          "meaning": {
+            "az": "Təşəkkür edirəm",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "S'il vous plaît",
+          "pronunciation": "sil vu PLE",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "Excusez-moi",
+          "pronunciation": "ek-skü-ze MUVA",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Excuse me",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "L'addition, s'il vous plaît",
+          "pronunciation": "la-di-SYON sil vu PLE",
+          "meaning": {
+            "az": "Hesabı gətirin, zəhmət olmasa",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        },
+        {
+          "local": "Au revoir",
+          "pronunciation": "o rə-VUAR",
+          "meaning": {
+            "az": "Sağ olun",
+            "en": "Goodbye",
+            "ru": "До свидания"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "AZ",
+    "dest": "ES",
+    "distance": 46,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Regional siyasətə sərt müdaxilə etmək",
+              "en": "Taking sides on regional politics",
+              "ru": "Спорить о региональной политике"
+            },
+            "detail": {
+              "az": "Kataloniya və ya Bask ölkəsinin müstəqilliyi kimi mövzular çox həssasdır. Yerli sakinlərlə bu barədə mübahisə etməyin.",
+              "en": "Topics like Catalan or Basque independence are deeply sensitive. Avoid arguing or taking strong stances with locals.",
+              "ru": "Темы независимости Каталонии или Страны Басков очень чувствительны. Не вступайте в споры об этом с местными."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Ofisiantı tələsdirmək və əl çırpmaq",
+              "en": "Snapping fingers or rushing waiters",
+              "ru": "Торопить официанта или щёлкать пальцами"
+            },
+            "detail": {
+              "az": "İspaniyada yemək və xidmət sakit templə gedir. Göz təması qurub nəzakətlə səslənmək daha doğrudur.",
+              "en": "Dining moves at a relaxed pace in Spain. Make eye contact and call politely rather than snapping fingers.",
+              "ru": "Обслуживание в Испании неспешное. Установите зрительный контакт и вежливо позовите официанта, не щёлкая пальцами."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Saat 18:00-da şam yeməyi gözləmək",
+              "en": "Expecting full dinner at 18:00",
+              "ru": "Ожидать полноценный ужин в 18:00"
+            },
+            "detail": {
+              "az": "Əksər restoranlar axşam saat 20:00–21:00-dan əvvəl açılmır. Erkən saatda yalnız turist məkanları və tapas barları açıq olur.",
+              "en": "Most local restaurants do not open for dinner before 20:00–21:00. Earlier hours are mostly limited to tourist spots and tapas bars.",
+              "ru": "Большинство местных ресторанов открываются к ужину не раньше 20:00–21:00. В 18:00 работают в основном туристические места и тапас-бары."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Liftə və mağazaya girəndə \"Hola\" demək",
+              "en": "Saying \"Hola\" in shops and elevators",
+              "ru": "Говорить «Hola» в магазинах и лифтах"
+            },
+            "detail": {
+              "az": "Kiçik dükanlara və ya liftə daxil olanda salamlaşmaq adi haldır. Çıxanda isə \"Hasta luego\" deyilir.",
+              "en": "It is normal to greet everyone when entering a small shop or elevator. Say \"Hasta luego\" when leaving.",
+              "ru": "При входе в небольшой магазин или лифт принято здороваться. Уходя, обычно говорят «Hasta luego»."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Tanışlıqda iki yanaqdan öpüşmək",
+              "en": "Two-cheek kiss in social greetings",
+              "ru": "Два поцелуя в щёку при знакомстве"
+            },
+            "detail": {
+              "az": "Qeyri-rəsmi görüşlərdə qadınlar və kişilər arasında iki yanaqdan öpüşmək (sağdan başlayaraq) yayğındır. Rəsmi iş mühitində əl sıxılır.",
+              "en": "In casual introductions, a light kiss on each cheek (starting right) is common. Handshakes are standard in business settings.",
+              "ru": "В неформальной обстановке принято обмениваться двумя поцелуями в щёку, начиная справа. На деловых встречах жмут руку."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Tapas və raciones yeməklərini paylaşmaq",
+              "en": "Sharing tapas and plates at the table",
+              "ru": "Делиться тапас и закусками за столом"
+            },
+            "detail": {
+              "az": "Dostlarla gedəndə bir neçə növ yemək sifariş edib ortaya qoymaq adətdir. Bu, Azərbaycandakı süfrə paylaşımına bənzəyir.",
+              "en": "Groups usually order several dishes to share in the middle of the table. This feels very natural for Azerbaijani diners.",
+              "ru": "В компании принято заказывать несколько блюд на общий стол. Для гостей из Азербайджа это очень привычный формат."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Bar piştaxtası və masa qiymətinə diqqət",
+              "en": "Bar counter vs table seating prices",
+              "ru": "Разница цен у стойки и за столиком"
+            },
+            "detail": {
+              "az": "Bəzi kafelərdə masa və ya terrasda oturmaq bar piştaxtasından baha ola bilər. Menyu qiymətlərini əvvəlcədən yoxlayın.",
+              "en": "In some cafés, sitting at a table or terrace costs slightly more than standing at the bar. Check the menu prices first.",
+              "ru": "В некоторых кафе обслуживание за столиком или на террасе стоит дороже, чем у барной стойки. Уточняйте цены в меню."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Çimərlik geyimində şəhər küçəsinə çıxmamaq",
+              "en": "No swimwear on city streets",
+              "ru": "Запрет на пляжную одежду в городе"
+            },
+            "detail": {
+              "az": "Barselona və Palma kimi sahil şəhərlərində çimərlikdən kənarda bikini və ya üstüaçıq gəzmək cəriməyə səbəb olur. Çimərlikdən çıxanda geyinin.",
+              "en": "Coastal cities like Barcelona and Palma fine people walking shirtless or in swimwear off the beach. Cover up before leaving the sand.",
+              "ru": "В Барселоне, Пальме и других прибрежных городах штрафуют за прогулки в купальнике или с голым торсом вне пляжа. Одевайтесь, уходя с берега."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Küçədə spirtli içki qadağaları",
+              "en": "Restrictions on street alcohol consumption",
+              "ru": "Ограничения на распитие алкоголя на улице"
+            },
+            "detail": {
+              "az": "Bir çox şəhərdə küçədə və parklarda açıq spirtli içki içmək (botellón) qadağandır. Yalnız barların terraslarında icazə verilir.",
+              "en": "Drinking alcohol on streets and in parks is banned in many Spanish municipalities. Enjoy drinks only inside bars or on licensed terraces.",
+              "ru": "Во многих городах Испании запрещено пить алкоголь на улицах и в парках. Употребляйте напитки только в барах и на их террасах."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Çox gec nahar və şam saatları",
+          "en": "Very late lunch and dinner schedule",
+          "ru": "Очень поздний обед и ужин"
+        },
+        "detail": {
+          "az": "İspaniyada nahar 14:00–15:30, şam yeməyi isə 21:30–23:00 arası olur. Gecəyarısı küçələrdə ailələrin uşaqlarla gəzməsi normaldır.",
+          "en": "Lunch happens around 14:00–15:30 and dinner around 21:30–23:00. Seeing families with young children out at midnight is completely normal.",
+          "ru": "Обедают в Испании с 14:00 до 15:30, а ужинают в 21:30–23:00. Семьи с детьми на улицах в полночь — обычное явление."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Günorta siesta fasilələri",
+          "en": "Afternoon siesta shop closures",
+          "ru": "Дневной перерыв на сиесту"
+        },
+        "detail": {
+          "az": "Böyük ticarət mərkəzlərindən kənarda bir çox dükanlar 14:00–17:00 arası bağlanır. Alış-verişi səhər və ya axşamüstünə planlaşdırın.",
+          "en": "Outside major malls, many local shops close between 14:00 and 17:00. Plan errands for the morning or early evening.",
+          "ru": "За пределами крупных ТЦ многие магазины закрываются с 14:00 до 17:00. Планируйте покупки на утро или вечер."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Barlarda yüksək səs və canlı atmosfer",
+          "en": "High noise level in lively bars",
+          "ru": "Шумная и оживлённая атмосфера в барах"
+        },
+        "detail": {
+          "az": "İspan barları və restoranları çox səs-küylü olur, insanlar ucadan gülüb danışır. Bu, qəzəb deyil, şən ünsiyyət əlamətidir.",
+          "en": "Spanish bars and cafés can be surprisingly loud as people talk energetically. It reflects warmth and liveliness, not conflict.",
+          "ru": "В испанских барах и кафе бывает очень шумно: люди говорят громко и эмоционально. Это знак дружелюбия и веселья."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Güclü ailə bağları və qonaqpərvərlik",
+          "en": "Strong family ties and warm hospitality",
+          "ru": "Крепкие семейные связи и гостеприимство"
+        },
+        "detail": {
+          "az": "Həftəsonları böyük ailə süfrələri və nəsillərarası yaxınlıq hər iki ölkədə çox dəyərlidir.",
+          "en": "Large weekend family meals and close ties across generations are cherished in both countries.",
+          "ru": "Семейные застолья по выходным и тесная связь между поколениями одинаково ценятся в обеих странах."
+        }
+      },
+      {
+        "title": {
+          "az": "Tələsmədən yemək və söhbət etmək",
+          "en": "Unhurried meals and long conversations",
+          "ru": "Неспешные застолья и долгие беседы"
+        },
+        "detail": {
+          "az": "Yeməkdən sonra masada oturub söhbətə davam etmək (\"sobremesa\") azərbaycanlıların süfrə mədəniyyətinə çox yaxındır.",
+          "en": "Lingering at the table to talk after eating (\"sobremesa\") feels just like Azerbaijani dining culture.",
+          "ru": "Привычка долго сидеть за столом и общаться после еды («sobremesa») очень близка азербайджанской культуре."
+        }
+      },
+      {
+        "title": {
+          "az": "Təzə tərəvəz və ət yeməklərinə sevgi",
+          "en": "Love for fresh produce and grilled meats",
+          "ru": "Любовь к свежим овощам и мясу"
+        },
+        "detail": {
+          "az": "Zeytun yağı, pomidor, badımcan və manqal əti hər iki mətbəxdə sevilən əsas dadlardır.",
+          "en": "Olive oil, tomatoes, eggplant, and grilled meats are beloved staples in both cuisines.",
+          "ru": "Оливковое масло, помидоры, баклажаны и мясо на гриле занимают важное место в обеих кухнях."
+        }
+      },
+      {
+        "title": {
+          "az": "İfadəli jestlər və emosional ünsiyyət",
+          "en": "Expressive gestures and warm communication",
+          "ru": "Выразительная жестикуляция и открытость"
+        },
+        "detail": {
+          "az": "Danışarkən əl-qol hərəkətlərindən istifadə etmək və səmimi emosiya göstərmək hər iki xalq üçün təbiidir.",
+          "en": "Using hand gestures and showing genuine emotion while speaking comes naturally to people in both cultures.",
+          "ru": "Активная жестикуляция и искреннее проявление эмоций в разговоре естественны для обоих народов."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Bəxşiş məcburi deyil. Kafedə xırda pul qoymaq, yaxşı restoran xidmətində isə 5–10% əlavə etmək kifayətdir.",
+        "en": "Tipping is not mandatory. Leaving loose change at cafés or 5–10% for great table service is plenty.",
+        "ru": "Чаевые не обязательны. В кафе достаточно оставить мелочь, а в ресторане за хороший сервис — 5–10%."
+      },
+      "greeting": {
+        "az": "Salamlaşmaq üçün \"Hola\" və ya \"Buenos días\" deyin. Dostlar arasında iki yanaqdan yüngül öpüşmə normaldır.",
+        "en": "Say \"Hola\" or \"Buenos días\" to greet people. Two light cheek kisses are common among friends and social acquaintances.",
+        "ru": "Для приветствия говорите «Hola» или «Buenos días». В дружеской обстановке приняты два лёгких поцелуя в щёку."
+      },
+      "phrases": [
+        {
+          "local": "Hola",
+          "pronunciation": "O-la",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Привет / Здравствуйте"
+          }
+        },
+        {
+          "local": "Gracias",
+          "pronunciation": "QRA-syas",
+          "meaning": {
+            "az": "Təşəkkür edirəm",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "Por favor",
+          "pronunciation": "por fa-VOR",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "Perdón",
+          "pronunciation": "per-DON",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Excuse me / Sorry",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "La cuenta, por favor",
+          "pronunciation": "la KUEN-ta por fa-VOR",
+          "meaning": {
+            "az": "Hesabı gətirin, zəhmət olmasa",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        },
+        {
+          "local": "Hasta luego",
+          "pronunciation": "AS-ta LUE-qo",
+          "meaning": {
+            "az": "Hələlik / Görüşənədək",
+            "en": "See you later",
+            "ru": "До свидания / До скорого"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "AZ",
+    "dest": "IT",
+    "distance": 42,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Supermarketdə meyvəyə əlcəksiz toxunmaq",
+              "en": "Touching produce without plastic gloves",
+              "ru": "Трогать овощи и фрукты без перчаток"
+            },
+            "detail": {
+              "az": "İtaliya supermarketlərində tərəvəz və meyvəni seçmək üçün yanındakı birdəfəlik əlcəkdən istifadə edin. Çılpaq əllə toxunmaq xoş qarşılanmır.",
+              "en": "Use the provided disposable gloves before touching fruit or vegetables in Italian supermarkets. Handling produce bare-handed is frowned upon.",
+              "ru": "В итальянских супермаркетах обязательно надевайте одноразовые перчатки перед выбором овощей и фруктов. Брать их голыми руками не принято."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Tarixi abidə və fəvvarələrdə oturmaq",
+              "en": "Sitting or eating on historic monuments",
+              "ru": "Сидеть или есть на исторических памятниках"
+            },
+            "detail": {
+              "az": "Roma və Florensiya kimi şəhərlərdə məşhur pilləkənlərdə oturmaq və ya fəvvarələrə girmək qadağandır. Polis buna görə cərimə yaza bilər.",
+              "en": "Sitting on famous steps or wading in fountains in cities like Rome and Florence is prohibited. Police issue fines for this.",
+              "ru": "В Риме, Флоренции и других городах запрещено сидеть на известных лестницах и залезать в фонтаны. За это полиция выписывает штрафы."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Dəniz məhsullu pastaya pendir istəmək",
+              "en": "Asking for cheese on seafood pasta",
+              "ru": "Просить сыр к пасте с морепродуктами"
+            },
+            "detail": {
+              "az": "İtalyan mətbəxində balıq və dəniz məhsullarına parmezan əlavə edilmir. Bunu istəmək aşpazı təəccübləndirə bilər.",
+              "en": "In Italian cuisine, parmesan is never paired with seafood pasta. Asking for it may surprise or amuse your waiter.",
+              "ru": "В итальянской кухне пармезан не добавляют в пасту с морепродуктами. Такая просьба может удивить официанта."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Mağazaya girəndə \"Buongiorno\" demək",
+              "en": "Greeting with \"Buongiorno\" in shops",
+              "ru": "Здороваться при входе в магазин"
+            },
+            "detail": {
+              "az": "Dükan və kafelərə girəndə günün vaxtına uyğun \"Buongiorno\" və ya \"Buonasera\" deyin. Çıxanda \"Arrivederci\" demək nəzakətdir.",
+              "en": "Say \"Buongiorno\" or \"Buonasera\" when entering shops and cafés. Saying \"Arrivederci\" on the way out is polite.",
+              "ru": "Входя в магазин или кафе, говорите «Buongiorno» или «Buonasera». При выходе вежливо сказать «Arrivederci»."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Yaşlı və tanımadıqlarınıza \"Lei\" demək",
+              "en": "Using formal \"Lei\" with strangers",
+              "ru": "Обращение на «Lei» к незнакомцам"
+            },
+            "detail": {
+              "az": "Böyüklərə və xidmət işçilərinə rəsmi \"Lei\" (siz) forması ilə müraciət edin. Gənclər arasında \"tu\" istifadə olunur.",
+              "en": "Address elders and service staff with the formal \"Lei\". Informal \"tu\" is used among peers and young people.",
+              "ru": "К старшим и персоналу обращайтесь на вежливое «Lei». Среди молодёжи и друзей используется «tu»."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Kafedə hesabı kassada ödəmək",
+              "en": "Paying at the cashier in cafés",
+              "ru": "Оплата на кассе в кофейнях"
+            },
+            "detail": {
+              "az": "Bir çox qəhvə barında əvvəlcə kassada ödəyib, qəbzi baristaya verərək qəhvə götürürsünüz. Masa xidməti ayrıca hesablanır.",
+              "en": "At many coffee bars, you pay at the cashier first and hand the receipt to the barista. Table service is handled separately.",
+              "ru": "Во многих кофейнях сначала оплачивают заказ на кассе, а затем отдают чек бариста. За столиком расчёт идёт отдельно."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Şam yeməyini gec saata planlamaq",
+              "en": "Planning dinner for later evening",
+              "ru": "Планировать ужин на поздний вечер"
+            },
+            "detail": {
+              "az": "Yerli restoranlar əsasən 19:30–20:00-dan sonra canlanır. Erkən saatda getmək istəsəniz, əvvəlcədən iş saatını yoxlayın.",
+              "en": "Local restaurants usually fill up after 19:30–20:00. Check opening hours if you prefer eating earlier.",
+              "ru": "Местные рестораны обычно оживают после 19:30–20:00. Если хотите поужинать раньше, заранее проверьте график работы."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Kilsələrdə çiyin və dizlər örtülü olmalıdır",
+              "en": "Cover shoulders and knees in churches",
+              "ru": "Закрытые плечи и колени в церквях"
+            },
+            "detail": {
+              "az": "Vatikan və əsas kilsələrə qısa şort və ya açıq çiyinli geyimlə buraxmırlar. Yanınızda yüngül şal saxlamaq faydalıdır.",
+              "en": "Major cathedrals and the Vatican refuse entry if shoulders or knees are bare. Carrying a light scarf is very practical.",
+              "ru": "В Ватикан и крупные соборы не пускают с открытыми плечами или коленями. Удобно носить с собой лёгкий платок."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Regional qatar və avtobus biletini təsdiqlətmək",
+              "en": "Validate paper transit tickets before riding",
+              "ru": "Компостировать билеты до посадки"
+            },
+            "detail": {
+              "az": "Regional qatarlara minməzdən əvvəl platformadakı aparatda kağız bileti möhürləyin. Təsdiqlənməmiş bilet cəriməyə səbəb olur.",
+              "en": "Stamp paper regional train and bus tickets in the validation machine before boarding. Riding with an unstamped ticket brings a fine.",
+              "ru": "Бумажные билеты на региональные поезда и автобусы нужно прокомпостировать до посадки. Без отметки контролёр выпишет штраф."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Hesabda \"coperto\" (masa haqqı) olması",
+          "en": "The \"coperto\" cover charge on bills",
+          "ru": "Плата «coperto» в ресторанном счёте"
+        },
+        "detail": {
+          "az": "Restoranlarda hər nəfərə görə çörək və süfrə üçün sabit \"coperto\" haqqı əlavə olunur. Bu, qanuni və adi qaydadır, aldatma deyil.",
+          "en": "Restaurants add a small per-person \"coperto\" fee for bread and table setting. It is standard practice, not a hidden scam.",
+          "ru": "В ресторанах к счёту добавляют фиксированный сбор «coperto» с человека за хлеб и сервировку. Это обычная практика, а не обман."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Bar ayaqüstü və masa qiyməti fərqi",
+          "en": "Standing vs sitting coffee price gap",
+          "ru": "Разница цен на кофе стоя и сидя"
+        },
+        "detail": {
+          "az": "Bar piştaxtasında ayaqüstü qəhvə içmək oturmaqdan xeyli ucuz olur. Turistik meydanlarda masada oturmaq əlavə xidmət haqqı gətirir.",
+          "en": "Drinking espresso standing at the bar is much cheaper than sitting at a table. Scenic piazzas charge extra for table service.",
+          "ru": "Выпить эспрессо стоя у стойки намного дешевле, чем за столиком. На туристических площадях за посадку берут доплату."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Günortadan sonra kapuçino içilməməsi",
+          "en": "Cappuccino is only a morning drink",
+          "ru": "Капучино пьют только утром"
+        },
+        "detail": {
+          "az": "İtalyanlar südlü qəhvəni yalnız səhər yeməyində içirlər. Yeməkdən sonra yalnız espresso sifariş edirlər.",
+          "en": "Italians drink milky coffee like cappuccino only at breakfast. After meals, they order a simple espresso.",
+          "ru": "Итальянцы пьют молочный кофе только на завтрак. После обеда или ужина заказывают исключительно эспрессо."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Ailə dəyərləri və böyüklərə hörmət",
+          "en": "Family-centered life and elder respect",
+          "ru": "Семейные ценности и уважение к старшим"
+        },
+        "detail": {
+          "az": "İtaliyada da ailə süfrələri və nəsillər arasındakı isti münasibət Azərbaycandakı kimi həyatın mərkəzindədir.",
+          "en": "Just like in Azerbaijan, family gatherings and close ties with parents and grandparents sit at the heart of social life.",
+          "ru": "Как и в Азербайджане, семейные обеды и тёплые отношения со старшим поколением занимают центральное место в жизни."
+        }
+      },
+      {
+        "title": {
+          "az": "Əl jestləri və canlı danışıq tərzi",
+          "en": "Expressive hand gestures in conversation",
+          "ru": "Активная жестикуляция в разговоре"
+        },
+        "detail": {
+          "az": "Hər iki xalq danışarkən əl hərəkətlərindən geniş istifadə edir və səmimi emosiya göstərir.",
+          "en": "People in both countries talk with their hands and express emotions openly and warmly.",
+          "ru": "Оба народа активно используют жесты при разговоре и открыто выражают эмоции."
+        }
+      },
+      {
+        "title": {
+          "az": "Bazar və təzə məhsul sevgisi",
+          "en": "Love for local markets and fresh food",
+          "ru": "Любовь к рынкам и свежим продуктам"
+        },
+        "detail": {
+          "az": "Mövsümi meyvə-tərəvəzi seçib almaq və ev yeməyinə önəm vermək hər iki ölkədə ortaqdır.",
+          "en": "Choosing seasonal produce at local markets and valuing home-cooked meals are shared habits.",
+          "ru": "Покупка сезонных продуктов на рынках и любовь к домашней кухне объединяют обе культуры."
+        }
+      },
+      {
+        "title": {
+          "az": "İctimai yerlərdə səliqəli geyim",
+          "en": "Dressing neatly in public",
+          "ru": "Внимание к аккуратному внешнему виду"
+        },
+        "detail": {
+          "az": "Həm Bakıda, həm də İtaliya şəhərlərində axşam gəzintisinə səliqəli və zövqlü geyinmək dəyərli sayılır.",
+          "en": "Looking well-dressed and put-together for an evening stroll is appreciated in both Baku and Italian cities.",
+          "ru": "Как в Баку, так и в итальянских городах принято красиво и аккуратно одеваться для вечерних прогулок."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Coperto artıq hesaba daxildir, buna görə bəxşiş məcburi deyil. Məmnun qalsanız, 1–2 avro və ya xırda pul qoymaq kifayətdir.",
+        "en": "Since coperto is already included, tipping is optional. Rounding up or leaving a euro or two is plenty.",
+        "ru": "Поскольку сбор coperto уже включён, чаевые не обязательны. Достаточно округлить счёт или оставить 1–2 евро."
+      },
+      "greeting": {
+        "az": "Gündüz \"Buongiorno\", axşam \"Buonasera\" deyin. Yaxın tanışlar arasında iki yanaqdan yüngül öpüşmə adi haldır.",
+        "en": "Use \"Buongiorno\" during the day and \"Buonasera\" in the evening. Two light cheek kisses are common among friends.",
+        "ru": "Днём говорите «Buongiorno», вечером — «Buonasera». Между друзьями приняты два лёгких поцелуя в щёку."
+      },
+      "phrases": [
+        {
+          "local": "Buongiorno",
+          "pronunciation": "buon-COR-no",
+          "meaning": {
+            "az": "Sabahınız xeyir / Salam",
+            "en": "Good morning / Hello",
+            "ru": "Доброе утро / Здравствуйте"
+          }
+        },
+        {
+          "local": "Grazie",
+          "pronunciation": "QRAT-sye",
+          "meaning": {
+            "az": "Təşəkkür edirəm",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "Per favore",
+          "pronunciation": "per fa-VO-re",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "Mi scusi",
+          "pronunciation": "mi SKU-zi",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Excuse me",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "Il conto, per favore",
+          "pronunciation": "il KON-to per fa-VO-re",
+          "meaning": {
+            "az": "Hesabı gətirin, zəhmət olmasa",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        },
+        {
+          "local": "Arrivederci",
+          "pronunciation": "ar-ri-ve-DER-çi",
+          "meaning": {
+            "az": "Sağ olun / Görüşənədək",
+            "en": "Goodbye",
+            "ru": "До свидания"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "AZ",
+    "dest": "TR",
+    "distance": 12,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Atatürk və milli rəmzlərə hörmətsizlik",
+              "en": "Disrespecting Atatürk or national symbols",
+              "ru": "Неуважение к Ататюрку и символам страны"
+            },
+            "detail": {
+              "az": "Türkiyədə Atatürkə, bayrağa və milli dəyərlərə qarşı hörmətsiz sözlər həm ciddi qınaq, həm də qanuni məsuliyyət yaradır.",
+              "en": "Disrespecting Atatürk or the Turkish flag causes deep offense and can carry legal penalties.",
+              "ru": "Неуважительные высказывания об Ататюрке или флаге вызывают резкое осуждение и преследуются по закону."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Məscidə və evə ayaqqabı ilə girmək",
+              "en": "Wearing shoes inside mosques or homes",
+              "ru": "Входить в мечеть или дом в обуви"
+            },
+            "detail": {
+              "az": "Azərbaycandakı kimi, Türkiyədə də evlərə və məscidlərə ayaqqabını çıxarıb girmək əsas qaydadır.",
+              "en": "Just as in Azerbaijan, always remove your shoes when entering homes and mosques.",
+              "ru": "Как и в Азербайджане, при входе в дом или мечеть обязательно снимайте обувь."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "low",
+            "title": {
+              "az": "Təklif olunan çayı nəzakətlə qəbul etmək",
+              "en": "Accepting offered tea as hospitality",
+              "ru": "Вежливо принимать предложенный чай"
+            },
+            "detail": {
+              "az": "Dükanlarda və qonaqlıqda çay təklif olunması səmimiyyət əlamətidir. İçmək istəməsəniz belə, gülümsəyərək təşəkkür edin.",
+              "en": "Offering tea in shops or homes is a sign of warmth. Even if you decline, thank your host with a smile.",
+              "ru": "Предложение чая в магазинах или в гостях — знак радушия. Даже отказываясь, поблагодарите с улыбкой."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "\"Abi\", \"Abla\" və \"Bey/Hanım\" müraciətləri",
+              "en": "Using \"Abi\", \"Abla\", and \"Bey/Hanım\"",
+              "ru": "Обращения «Abi», «Abla» и «Bey/Hanım»"
+            },
+            "detail": {
+              "az": "Səmimi ünsiyyətdə böyüklərə \"abi/abla\", rəsmi şəraitdə isə adın yanına \"Bey/Hanım\" əlavə etmək hörmət göstəricisidir.",
+              "en": "Use \"abi/abla\" casually for older peers and \"Bey/Hanım\" after a first name in polite or formal settings.",
+              "ru": "В неформальной речи к старшим обращаются «abi/abla», а в вежливой или деловой среде добавляют «Bey/Hanım» после имени."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Bazarlarda nəzakətli bazarlıq etmək",
+              "en": "Bargaining politely in traditional bazaars",
+              "ru": "Вежливо торговаться на базарах"
+            },
+            "detail": {
+              "az": "Kapalıçarşı kimi bazarlarda qiymət danışmaq normaldır, amma supermarket və brend mağazalarda qiymət sabitdir.",
+              "en": "Friendly bargaining is expected in traditional bazaars, whereas prices in malls and supermarkets are fixed.",
+              "ru": "На традиционных рынках уместен дружелюбный торг, но в торговых центрах и супермаркетах цены фиксированные."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Əməyə görə \"Kolay gelsin\" demək",
+              "en": "Saying \"Kolay gelsin\" to workers",
+              "ru": "Желать «Kolay gelsin» работающим людям"
+            },
+            "detail": {
+              "az": "Mağazada, taksidə və ya xidmət yerlərində işləyən insanlara \"Kolay gelsin\" demək çox xoş qarşılanır.",
+              "en": "Wishing shopkeepers, drivers, or staff \"Kolay gelsin\" (may your work be easy) is warmly appreciated.",
+              "ru": "Сказать продавцу, водителю или сотруднику «Kolay gelsin» (лёгкой работы) считается очень приятным жестом."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Aktiv məscidlərdə geyim qaydaları",
+              "en": "Modest dress in active mosques",
+              "ru": "Скромная одежда в действующих мечетях"
+            },
+            "detail": {
+              "az": "Məscidlərə daxil olarkən çiyin və dizlər örtülü olmalı, qadınlar baş örtüyü taxmalıdır. Girişdə adətən şal verilir.",
+              "en": "Shoulders and knees must be covered inside mosques, and women must cover their hair. Scarves are often lent at the entrance.",
+              "ru": "При входе в мечеть плечи и колени должны быть закрыты, а женщинам нужен платок на голову. Платки часто выдают на входе."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Üzərinizdə şəxsiyyət sənədi daşımaq",
+              "en": "Carry your passport or ID",
+              "ru": "Носить с собой удостоверение личности"
+            },
+            "detail": {
+              "az": "Polis böyük şəhərlərdə və nəqliyyatda sənəd yoxlaya bilər. Pasportunuzu və ya aydın surətini yanınızda saxlayın.",
+              "en": "Police occasionally check IDs in major cities and transit hubs. Keep your passport or a clear copy with you.",
+              "ru": "Полиция может проверять документы в крупных городах и на транспорте. Носите с собой паспорт или его чёткую копию."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Eyni görünən, amma fərqli mənalı sözlər",
+          "en": "Look-alike words with different meanings",
+          "ru": "Похожие слова с разным значением"
+        },
+        "detail": {
+          "az": "Dilimiz çox yaxın olsa da, bəzi sözlər fərqli məna verir (məsələn, \"düşünmək\", \"subay\", \"bardak\"). Anlaşılmazlıq olanda gülərək dəqiqləşdirin.",
+          "en": "Despite closely related languages, some shared words mean very different things. Clarify with a smile if a phrase sounds odd.",
+          "ru": "Несмотря на близость языков, некоторые общие слова имеют совсем другой смысл. При недопонимании просто переспросите с улыбкой."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Turistik yerlərdə satıcıların israrçılığı",
+          "en": "Persistent street vendors in tourist areas",
+          "ru": "Настойчивость продавцов в туристических зонах"
+        },
+        "detail": {
+          "az": "İstanbulun turistik küçələrində mağaza sahibləri sizi içəri dəvət edə bilər. Almaq istəməsəniz, \"Sağ olun, baxıram\" deyib keçin.",
+          "en": "Shopkeepers in tourist districts eagerly invite passersby inside. If not interested, politely say \"Teşekkürler\" and keep walking.",
+          "ru": "В туристических районах продавцы активно зазывают прохожих. Если не хотите покупать, вежливо скажите «Teşekkürler» и идите дальше."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "İstanbulun böyük miqyası və sürətli ritmi",
+          "en": "Istanbul's massive scale and fast pace",
+          "ru": "Огромный масштаб и быстрый ритм Стамбула"
+        },
+        "detail": {
+          "az": "Bakı ilə müqayisədə İstanbulda məsafələr çox uzundur və tıxaclar sıxdır. Səfərlərdə bərə və metroya üstünlük verin.",
+          "en": "Compared to Baku, distances and traffic in Istanbul are huge. Use ferries and the metro to save time.",
+          "ru": "По сравнению с Баку расстояния и пробки в Стамбуле огромны. Для экономии времени пользуйтесь паромами и метро."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Qardaşlıq hissi və dil yaxınlığı",
+          "en": "Warm kinship and shared language",
+          "ru": "Братское отношение и языковая близость"
+        },
+        "detail": {
+          "az": "Azərbaycandan gəldiyinizi biləndə insanlar xüsusi istilik göstərir və ünsiyyət asan qurulur.",
+          "en": "Mentioning you are from Azerbaijan immediately brings warm smiles, and basic communication is easy.",
+          "ru": "Узнав, что вы из Азербайджана, местные встречают особенно тепло, а языкового барьера почти нет."
+        }
+      },
+      {
+        "title": {
+          "az": "İncə belli stəkanda çay mədəniyyəti",
+          "en": "Black tea culture in tulip glasses",
+          "ru": "Чайная культура и стаканы-тюльпаны"
+        },
+        "detail": {
+          "az": "Günün istənilən vaxtı pürrəngi qara çay içmək və çayxanada oturmaq hər iki ölkədə çox doğmadır.",
+          "en": "Drinking strong black tea throughout the day in tulip-shaped glasses feels completely like home.",
+          "ru": "Привычка пить крепкий чёрный чай в любое время дня из стаканов-армудов полностью совпадает с домашней."
+        }
+      },
+      {
+        "title": {
+          "az": "Oxşar mətbəx və qonaqpərvərlik",
+          "en": "Shared dishes and generous hospitality",
+          "ru": "Близкая кухня и щедрое гостеприимство"
+        },
+        "detail": {
+          "az": "Kabab, dolma, paxlava və qonağa süfrə açmaq ənənəsi hər iki xalqda eyni istiliklə yaşayır.",
+          "en": "Kebabs, dolma, baklava, and treating guests generously are cherished traditions in both countries.",
+          "ru": "Кебаб, долма, пахлава и традиция щедро принимать гостей одинаково близки обоим народам."
+        }
+      },
+      {
+        "title": {
+          "az": "Böyüklərə və ailəyə dərin hörmət",
+          "en": "Deep respect for elders and family",
+          "ru": "Глубокое уважение к старшим и семье"
+        },
+        "detail": {
+          "az": "Nəqliyyatda böyüklərə yer vermək və ailə dəyərlərinə sadiqlik hər iki cəmiyyətdə əsasdır.",
+          "en": "Giving up seats to elders and prioritizing family bonds are core values in both societies.",
+          "ru": "Уступать место старшим в транспорте и ценить семейные узы — основа поведения в обоих обществах."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Restoranlarda 5–10% bəxşiş vermək adətdir. Hesabda \"servis\" yazılıbsa, əlavə etmək məcburi deyil.",
+        "en": "Leaving 5–10% in sit-down restaurants is standard. Skip extra tipping if a service charge is already listed.",
+        "ru": "В ресторанах принято оставлять 5–10% чаевых. Если в счёте уже указан сервисный сбор, доплачивать не нужно."
+      },
+      "greeting": {
+        "az": "\"Merhaba\" və ya \"Selam\" deyə salamlaşın. Yaxın dostlar arasında əl sıxmaq və ya yanaq toxundurmaq yayğındır.",
+        "en": "Greet with \"Merhaba\" or \"Selam\". Handshakes or light cheek-to-cheek greetings are common among friends.",
+        "ru": "Здоровайтесь словами «Merhaba» или «Selam». Между друзьями распространены рукопожатия или лёгкое прикосновение щеками."
+      },
+      "phrases": [
+        {
+          "local": "Merhaba",
+          "pronunciation": "mer-ha-BA",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Здравствуйте"
+          }
+        },
+        {
+          "local": "Teşekkür ederim",
+          "pronunciation": "te-şek-KÜR e-de-rim",
+          "meaning": {
+            "az": "Təşəkkür edirəm",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "Lütfen",
+          "pronunciation": "LÜT-fen",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "Affedersiniz",
+          "pronunciation": "af-fe-DER-si-niz",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Excuse me",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "Hesap lütfen",
+          "pronunciation": "he-SAP LÜT-fen",
+          "meaning": {
+            "az": "Hesabı gətirin, zəhmət olmasa",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        },
+        {
+          "local": "Kolay gelsin",
+          "pronunciation": "ko-LAY gel-sin",
+          "meaning": {
+            "az": "İşiniz avand olsun",
+            "en": "May your work go smoothly",
+            "ru": "Лёгкой работы"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "home": "AZ",
+    "dest": "GB",
+    "distance": 58,
+    "groups": [
+      {
+        "key": "taboos",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Növbəni pozmaq və ya önə keçmək",
+              "en": "Jumping or cutting in a queue",
+              "ru": "Лезть без очереди"
+            },
+            "detail": {
+              "az": "Britaniyada növbəyə durmaq müqəddəs qayda sayılır. Növbəni pozmaq ciddi narazılıq və açıq etiraz doğurur.",
+              "en": "Queuing is taken very seriously in the UK. Cutting in line causes immediate disapproval and verbal complaints.",
+              "ru": "В Великобритании очередь соблюдают строго. Попытка пройти без очереди вызовет резкое осуждение окружающих."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Şəxsi gəlir və yaş barədə soruşmaq",
+              "en": "Asking direct questions about salary or age",
+              "ru": "Прямые вопросы о зарплате и возрасте"
+            },
+            "detail": {
+              "az": "Maaş, evin qiyməti və ya şəxsi maliyyə mövzuları dostlar arasında belə nadir hallarda açılır. Şəxsi sərhədlərə hörmət edin.",
+              "en": "Salary, property prices, and personal finances are considered very private. Avoid asking even casual acquaintances.",
+              "ru": "Зарплата, стоимость жилья и личные финансы считаются сугубо личной темой. Не спрашивайте об этом малознакомых."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Nəqliyyatda ucadan danışmaq və baxmaq",
+              "en": "Staring or talking loudly on transit",
+              "ru": "Громко говорить или пристально смотреть в транспорте"
+            },
+            "detail": {
+              "az": "Metro və qatarlarda insanlar adətən sakit oturub öz işinə baxır. Uzun-uzadı göz dikmək və ya ucadan telefonla danışmaq xoş qarşılanmır.",
+              "en": "People on trains and the Underground stay quiet and keep to themselves. Staring or loud phone calls feel intrusive.",
+              "ru": "В поездах и метро пассажиры ведут себя тихо и не мешают другим. Пристальные взгляды и громкие звонки не приветствуются."
+            }
+          }
+        ]
+      },
+      {
+        "key": "etiquette",
+        "items": [
+          {
+            "severity": "medium",
+            "title": {
+              "az": "\"Please\", \"thank you\" və \"sorry\" demək",
+              "en": "Saying \"please\", \"thank you\", and \"sorry\" often",
+              "ru": "Часто говорить «please», «thank you» и «sorry»"
+            },
+            "detail": {
+              "az": "Britaniyada kiçik xahişlərdə belə \"please\" və \"thank you\" mütləqdir. Kimsə sizə toxunsa da \"sorry\" demək adi nəzakətdir.",
+              "en": "Use \"please\" and \"thank you\" in every interaction. Saying \"sorry\" even when someone bumps into you is normal politeness.",
+              "ru": "Используйте «please» и «thank you» при каждом обращении. Сказать «sorry», даже если задели вас, — обычная вежливость."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Eskalatorda sağ tərəfdə dayanmaq",
+              "en": "Stand on the right on escalators",
+              "ru": "Стоять справа на эскалаторах"
+            },
+            "detail": {
+              "az": "London metrosunda eskalatorun sağında dayanın, sol zolağı isə tələsən piyadalar üçün boş saxlayın.",
+              "en": "On London Underground escalators, always stand on the right so people in a hurry can walk past on the left.",
+              "ru": "В лондонском метро всегда стойте на эскалаторе справа, оставляя левую сторону свободной для прохода."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Pablarda sifarişi bar piştaxtasında vermək",
+              "en": "Ordering at the bar in pubs",
+              "ru": "Заказывать у стойки в пабах"
+            },
+            "detail": {
+              "az": "Ənənəvi pablarda ofisiant masaya gəlmir; bar piştaxtasına yaxınlaşıb sifariş verib dərhal ödəməlisiniz.",
+              "en": "In traditional pubs, there is no table service; walk up to the bar to order and pay right away.",
+              "ru": "В традиционных пабах официанты обычно не подходят к столикам: заказ делают и сразу оплачивают у барной стойки."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Şəxsi məsafəni qorumaq",
+              "en": "Maintaining personal physical space",
+              "ru": "Соблюдать личную дистанцию"
+            },
+            "detail": {
+              "az": "Danışarkən qarşınızdakı ilə bir qol məsafəsi saxlayın. Azərbaycandan fərqli olaraq, tanımadığınız insanlara toxunmaqdan çəkinin.",
+              "en": "Keep about an arm's length when speaking with someone. Unlike more tactile cultures, avoid touching casual acquaintances.",
+              "ru": "При разговоре держитесь на расстоянии вытянутой руки. Избегайте прикосновений к малознакомым людям."
+            }
+          }
+        ]
+      },
+      {
+        "key": "rules",
+        "items": [
+          {
+            "severity": "high",
+            "title": {
+              "az": "Nəqliyyatda giriş-çıxışda kartı oxutmaq",
+              "en": "Tap in and out with your transit card",
+              "ru": "Прикладывать карту на входе и выходе"
+            },
+            "detail": {
+              "az": "Metro və qatarda həm girişdə, həm də çıxışda kontaktsız kartınızı və ya Oyster kartını oxudun. Əks halda maksimum tarif və ya cərimə çıxılır.",
+              "en": "Always tap your contactless or Oyster card at both entry and exit gates. Missing a tap triggers maximum fares or penalties.",
+              "ru": "В метро и поездах прикладывайте банковскую карту или Oyster на входе и на выходе. Иначе спишется максимальный тариф или штраф."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Qapalı yerlərdə və stansiyalarda siqaret qadağası",
+              "en": "No smoking indoors or on train platforms",
+              "ru": "Запрет курения в помещениях и на платформах"
+            },
+            "detail": {
+              "az": "Bütün qapalı ictimai məkanlarda və dəmiryolu platformalarında siqaret çəkmək qadağandır. Yalnız açıq küçə sahələrində icazə verilir.",
+              "en": "Smoking is banned in all enclosed public spaces and on railway platforms. Smoke only in open outdoor areas.",
+              "ru": "Курение запрещено во всех закрытых общественных местах и на железнодорожных платформах. Курить можно только на открытом воздухе."
+            }
+          }
+        ]
+      }
+    ],
+    "shocks": [
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Dolayı nəzakət və gizli etirazlar",
+          "en": "Indirect politeness masking disagreement",
+          "ru": "Скрытый смысл за вежливыми фразами"
+        },
+        "detail": {
+          "az": "Britaniyalılar birbaşa \"yox\" demək əvəzinə \"maraqlı fikirdir\" kimi yumşaq ifadələr işlədirlər. Hər tərif razılıq demək deyil.",
+          "en": "British people often soften disagreement with phrases like \"that's interesting\". Polite phrasing does not always mean yes.",
+          "ru": "Британцы редко говорят «нет» в лоб и смягчают отказ фразами вроде «это интересно». Вежливый тон не всегда означает согласие."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Mağaza və kafelərin erkən bağlanması",
+          "en": "Shops and cafés closing early",
+          "ru": "Раннее закрытие магазинов и кафе"
+        },
+        "detail": {
+          "az": "Bakıda gecəyarısına qədər açıq yerlərə öyrəşənlər üçün Britaniyada dükanların 17:30–18:00-da bağlanması təəccüblüdür. Yalnız restoran və pablar gec qalır.",
+          "en": "Used to late-night shopping in Baku, travelers are often surprised that high-street shops close by 17:30–18:00. Only pubs and restaurants stay open later.",
+          "ru": "После Баку с его ночной жизнью удивляет, что большинство магазинов закрывается к 17:30–18:00. Позже работают только пабы и рестораны."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Restoranda hesabı dəqiq bölmək",
+          "en": "Splitting bills down to the penny",
+          "ru": "Раздельный счёт до копейки"
+        },
+        "detail": {
+          "az": "Azərbaycanda bir nəfərin bütün hesabı ödəməsi yayğındır, Britaniyada isə dostlar adətən hərə öz sifarişini və ya bərabər payı ödəyir.",
+          "en": "While one person often insists on paying in Azerbaijan, British friends typically split the bill evenly or pay for their own items.",
+          "ru": "В отличие от азербайджанской привычки платить за всех, британские компании обычно делят счёт поровну или платят каждый за себя."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Hava haqqında qısa söhbətlər",
+          "en": "Small talk centered on the weather",
+          "ru": "Светские разговоры о погоде"
+        },
+        "detail": {
+          "az": "Yad insanlar söhbət açmaq üçün tez-tez havadan danışırlar. Bu, sadəcə mehribanlıq göstərməyin asan yoludur.",
+          "en": "Strangers frequently comment on the rain or sunshine to break the ice. It is simply a friendly social greeting.",
+          "ru": "Незнакомцы часто заводят разговор с комментария о погоде. Это просто лёгкий и дружелюбный способ поприветствовать вас."
+        }
+      }
+    ],
+    "similarities": [
+      {
+        "title": {
+          "az": "Qara çay içmək ənənəsi",
+          "en": "Deep love for black tea",
+          "ru": "Любовь к чёрному чаю"
+        },
+        "detail": {
+          "az": "Südlə içilsə də, Britaniyada da gün ərzində çay içmək və qonağa çay təklif etmək əsas vərdişdir.",
+          "en": "Even though it is served with milk, offering a cup of tea to guests and drinking it daily is deeply familiar.",
+          "ru": "Хотя чай здесь пьют с молоком, привычка пить его каждый день и предлагать гостям очень близка."
+        }
+      },
+      {
+        "title": {
+          "az": "Tarixə və ənənələrə hörmət",
+          "en": "Respect for heritage and traditions",
+          "ru": "Уважение к истории и традициям"
+        },
+        "detail": {
+          "az": "Hər iki ölkə öz tarixi memarlığı, klassik mədəniyyəti və əsrlik adətləri ilə fəxr edir.",
+          "en": "Both nations take great pride in preserving historic buildings, classic arts, and long-standing customs.",
+          "ru": "Обе страны гордятся сохранением исторических зданий, классической культуры и многовековых традиций."
+        }
+      },
+      {
+        "title": {
+          "az": "İncə yumor və zarafat sevgisi",
+          "en": "Appreciation for dry humor and wit",
+          "ru": "Любовь к тонкому юмору"
+        },
+        "detail": {
+          "az": "Hər iki cəmiyyətdə incə kinayə və yerində edilən zarafat ünsiyyətdə yüksək qiymətləndirilir.",
+          "en": "Clever wordplay and understated humor are warmly appreciated in social conversations in both cultures.",
+          "ru": "В обеих культурах в общении высоко ценятся остроумие и тонкая ирония."
+        }
+      },
+      {
+        "title": {
+          "az": "Futbol və idman həyəcanı",
+          "en": "Passion for football and sport",
+          "ru": "Страсть к футболу и спорту"
+        },
+        "detail": {
+          "az": "Futbol matçlarını izləmək və müzakirə etmək Britaniyada da insanları tez birləşdirən mövzudur.",
+          "en": "Watching and discussing football is an easy conversation starter in both countries.",
+          "ru": "Обсуждение футбольных матчей — отличная общая тема для знакомства в обеих странах."
+        }
+      }
+    ],
+    "tips": {
+      "tipping": {
+        "az": "Restoranlarda 10–12.5% xidmət haqqı tez-tez hesaba əlavə olunur. Əlavə olunmayıbsa, 10% vermək normaldır; pablarda bəxşiş verilmir.",
+        "en": "Many restaurants add a 10–12.5% service charge automatically. If not included, 10% is standard; tipping in pubs is not expected.",
+        "ru": "Во многих ресторанах 10–12,5% за обслуживание уже включены в счёт. Если нет — принято оставлять 10%; в пабах чаевые не обязательны."
+      },
+      "greeting": {
+        "az": "Rəsmi və ya yeni tanışlıqda əl sıxıb \"Hello\" və ya \"Nice to meet you\" deyin. Qucaqlamaq yalnız yaxın dostlar üçündür.",
+        "en": "A firm handshake with \"Hello\" or \"Nice to meet you\" works everywhere. Hugs are reserved for close friends.",
+        "ru": "При знакомстве достаточно рукопожатия и фразы «Hello» или «Nice to meet you». Объятия приняты только среди близких друзей."
+      },
+      "phrases": [
+        {
+          "local": "Hello",
+          "pronunciation": "he-LOU",
+          "meaning": {
+            "az": "Salam",
+            "en": "Hello",
+            "ru": "Здравствуйте"
+          }
+        },
+        {
+          "local": "Thank you",
+          "pronunciation": "SENK yu",
+          "meaning": {
+            "az": "Təşəkkür edirəm",
+            "en": "Thank you",
+            "ru": "Спасибо"
+          }
+        },
+        {
+          "local": "Please",
+          "pronunciation": "pliz",
+          "meaning": {
+            "az": "Zəhmət olmasa",
+            "en": "Please",
+            "ru": "Пожалуйста"
+          }
+        },
+        {
+          "local": "Excuse me",
+          "pronunciation": "iks-KYUZ mi",
+          "meaning": {
+            "az": "Bağışlayın",
+            "en": "Excuse me",
+            "ru": "Извините"
+          }
+        },
+        {
+          "local": "Sorry",
+          "pronunciation": "SO-ri",
+          "meaning": {
+            "az": "Üzr istəyirəm",
+            "en": "Sorry",
+            "ru": "Простите"
+          }
+        },
+        {
+          "local": "The bill, please",
+          "pronunciation": "zə bil pliz",
+          "meaning": {
+            "az": "Hesabı gətirin, zəhmət olmasa",
+            "en": "The bill, please",
+            "ru": "Счёт, пожалуйста"
+          }
+        }
+      ]
+    }
+  }
+]
