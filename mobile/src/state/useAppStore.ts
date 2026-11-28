@@ -1,0 +1,95 @@
+// Global app state (Zustand, persisted on the device).
+// Profile and Home write here; Culture, Explore, Guide and every price pill read from here.
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
+import type { Language } from '../i18n/strings';
+import type { Diet } from '../data/tokyo';
+import { findCountry } from '../data/countries';
+
+export type TravelerType = 'tourist' | 'student' | 'expat';
+export type CurrencyMode = 'local_usd' | 'local_home';
+
+type Saved = { restaurants: string[]; events: string[]; routes: string[] };
+
+interface AppState {
+  hydrated: boolean;
+  guest: boolean;
+  onboarded: boolean;
+  trip: { start: string; end: string }; // ISO dates of the active trip
+  language: Language;
+  homeIso2: string;
+  destIso2: string;
+  travelerType: TravelerType;
+  diets: Diet[];
+  currencyMode: CurrencyMode;
+  sync: { email: boolean; calendar: boolean };
+  alerts: { onBooking: boolean; fiveDaysBefore: boolean; onLanding: boolean };
+  saved: Saved;
+
+  setGuest: (g: boolean) => void;
+  setOnboarded: (v: boolean) => void;
+  applyRemote: (p: Partial<Pick<AppState, 'language' | 'homeIso2' | 'destIso2' | 'travelerType' | 'diets' | 'saved'>>) => void;
+  setLanguage: (l: Language) => void;
+  setCountryPair: (home: string, dest: string) => void;
+  swapCountries: () => void;
+  setTravelerType: (t: TravelerType) => void;
+  toggleDiet: (d: Diet) => void;
+  setSync: (key: keyof AppState['sync'], on: boolean) => void;
+  setAlert: (key: keyof AppState['alerts'], on: boolean) => void;
+  toggleSaved: (kind: keyof Saved, id: string) => void;
+}
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set, get) => ({
+      hydrated: false,
+      guest: false,
+      onboarded: false,
+      trip: { start: '2026-12-14', end: '2026-12-20' },
+      language: 'az',
+      homeIso2: 'AZ',
+      destIso2: 'JP',
+      travelerType: 'tourist',
+      diets: [],
+      currencyMode: 'local_home',
+      sync: { email: true, calendar: false },
+      alerts: { onBooking: true, fiveDaysBefore: true, onLanding: true },
+      saved: { restaurants: ['r1', 'r5'], events: ['e1'], routes: [] },
+
+      setGuest: (guest) => set({ guest }),
+      setOnboarded: (onboarded) => set({ onboarded }),
+      applyRemote: (p) => set(p),
+      setLanguage: (language) => set({ language }),
+      setCountryPair: (homeIso2, destIso2) => set({ homeIso2, destIso2 }),
+      swapCountries: () => set({ homeIso2: get().destIso2, destIso2: get().homeIso2 }),
+      setTravelerType: (travelerType) => set({ travelerType }),
+      toggleDiet: (d) => {
+        const diets = get().diets;
+        set({ diets: diets.includes(d) ? diets.filter((x) => x !== d) : [...diets, d] });
+      },
+      setSync: (key, on) => set({ sync: { ...get().sync, [key]: on } }),
+      setAlert: (key, on) => set({ alerts: { ...get().alerts, [key]: on } }),
+      toggleSaved: (kind, id) => {
+        const list = get().saved[kind];
+        set({ saved: { ...get().saved, [kind]: list.includes(id) ? list.filter((x) => x !== id) : [...list, id] } });
+      },
+    }),
+    {
+      name: 'zeroshock-app-state',
+      // During static web rendering (Node) there is no `window`: use a no-op store there.
+      storage: createJSONStorage(() =>
+        Platform.OS === 'web' && typeof window === 'undefined'
+          ? { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} }
+          : AsyncStorage
+      ),
+      partialize: ({ hydrated, ...rest }) => rest,
+      onRehydrateStorage: () => () => useAppStore.setState({ hydrated: true }),
+    }
+  )
+);
+
+/** Currency shown next to every local price. */
+export const useSecondCurrency = () =>
+  useAppStore((s) => (s.currencyMode === 'local_usd' ? 'USD' : findCountry(s.homeIso2).currency));

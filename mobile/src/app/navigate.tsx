@@ -1,0 +1,148 @@
+import { useMemo, useState } from 'react';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Icon } from '../components/Icon';
+import { Card, Muted, PricePill, PrimaryButton, Screen } from '../components/ui';
+import { attractions, HOTEL } from '../data/tokyo';
+import { optimize } from '../lib/optimizer';
+import { pick, useT } from '../i18n';
+import { colors, palette } from '../theme';
+
+type Step =
+  | { kind: 'leg'; index: number }
+  | { kind: 'stop'; index: number };
+
+/** Step-by-step guidance through the optimised route: travel leg → visit → next leg … */
+export default function Navigate() {
+  const { t, tf, lang } = useT();
+  const { ids } = useLocalSearchParams<{ ids?: string }>();
+  const selected = useMemo(
+    () => (ids ?? '').split(',').map((id) => attractions.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => !!a),
+    [ids]
+  );
+  const plan = useMemo(() => optimize(selected), [selected]);
+  const steps: Step[] = plan.stops.flatMap((_, index) => [{ kind: 'leg', index } as Step, { kind: 'stop', index } as Step]);
+  const [cur, setCur] = useState(0);
+  const done = cur >= steps.length;
+  const step = steps[Math.min(cur, steps.length - 1)];
+
+  const openInMaps = (index: number) => {
+    const to = plan.stops[index].attraction;
+    const from = index === 0 ? HOTEL : plan.stops[index - 1].attraction;
+    const mode = plan.stops[index].leg.mode === 'walk' ? 'walking' : 'transit';
+    Linking.openURL(`https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${to.lat},${to.lng}&travelmode=${mode}`);
+  };
+
+  if (!steps.length) {
+    return <Screen><Muted>{t('pickTwo')}</Muted></Screen>;
+  }
+
+  return (
+    <Screen>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('back')} onPress={() => (router.canGoBack() ? router.back() : router.navigate('/route'))} style={styles.iconBtn}>
+          <Icon name="chevronLeft" size={22} />
+        </Pressable>
+        <Text style={styles.title}>{t('navTitle')}</Text>
+        <Text style={styles.counter}>{tf('stepOf', { a: Math.min(cur + 1, steps.length), b: steps.length })}</Text>
+      </View>
+      <View style={styles.progress} accessibilityLabel={tf('stepOf', { a: Math.min(cur + 1, steps.length), b: steps.length })}>
+        <View style={[styles.progressFill, { width: `${(Math.min(cur, steps.length) / steps.length) * 100}%` }]} />
+      </View>
+
+      {done ? (
+        <Card style={{ alignItems: 'center', paddingVertical: 32 }}>
+          <View style={[styles.bigIcon, { backgroundColor: palette.tealStrong }]}><Icon name="check" size={32} color="#fff" strokeWidth={3} /></View>
+          <Text style={styles.headline}>{t('routeDone')}</Text>
+        </Card>
+      ) : step.kind === 'leg' ? (
+        (() => {
+          const s = plan.stops[step.index];
+          const place = pick(s.attraction.name, lang);
+          return (
+            <Card style={{ gap: 14 }}>
+              <View style={[styles.bigIcon, { backgroundColor: s.leg.mode === 'walk' ? palette.tealTint : (s.leg.lineColor ?? palette.border) }]}>
+                <Icon name={s.leg.mode === 'walk' ? 'walk' : 'route'} size={30} color={palette.midnightNavy} strokeWidth={2} />
+              </View>
+              <Text style={styles.headline} accessibilityRole="header">
+                {s.leg.mode === 'walk' ? tf('walkTo', { place }) : tf('rideTo', { line: s.leg.line ?? 'Metro', place })}
+              </Text>
+              {s.leg.detail && <Muted style={{ fontSize: 15 }}>{pick(s.leg.detail, lang)}</Muted>}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Text style={styles.meta}>{s.leg.minutes} {t('min')}</Text>
+                {s.leg.fare && <PricePill price={s.leg.fare} large />}
+              </View>
+              <Pressable accessibilityRole="link" onPress={() => openInMaps(step.index)} style={styles.mapsBtn}>
+                <Icon name="external" size={16} color={palette.tealStrong} strokeWidth={2.2} />
+                <Text style={styles.mapsText}>{t('openInMaps')}</Text>
+              </Pressable>
+            </Card>
+          );
+        })()
+      ) : (
+        (() => {
+          const s = plan.stops[step.index];
+          return (
+            <Card style={{ gap: 14 }}>
+              <View style={[styles.bigIcon, { backgroundColor: palette.warmCoral }]}>
+                <Text style={styles.bigNum}>{step.index + 1}</Text>
+              </View>
+              <Text style={styles.headline} accessibilityRole="header">{tf('arriveAt', { place: pick(s.attraction.name, lang) })}</Text>
+              <Muted style={{ fontSize: 15 }}>{tf('stayFor', { m: s.attraction.mins })} · {s.arrive}–{s.leave}</Muted>
+              <PricePill price={s.attraction.price} large />
+            </Card>
+          );
+        })()
+      )}
+
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('prevStep')} disabled={cur === 0} onPress={() => setCur(cur - 1)}
+          style={[styles.prev, cur === 0 && { opacity: 0.4 }]}>
+          <Icon name="chevronLeft" size={22} />
+        </Pressable>
+        <View style={{ flex: 1 }}>
+          {done ? (
+            <PrimaryButton label={t('finishRoute')} tone="brand" onPress={() => router.navigate('/route')} />
+          ) : (
+            <PrimaryButton label={cur === steps.length - 1 ? t('finishRoute') : t('nextStep')} icon="arrowRight" onPress={() => setCur(cur + 1)} />
+          )}
+        </View>
+      </View>
+
+      <Text style={styles.upcomingTitle}>{t('optimalOrder')}</Text>
+      {plan.stops.map((s, i) => {
+        const passed = cur > i * 2 + 1;
+        const active = Math.floor(cur / 2) === i && !done;
+        return (
+          <View key={s.attraction.id} style={styles.upRow}>
+            <View style={[styles.upDot, { backgroundColor: passed ? palette.tealStrong : active ? palette.warmCoral : palette.border }]}>
+              {passed ? <Icon name="check" size={12} color="#fff" strokeWidth={3} /> : <Text style={styles.upNum}>{i + 1}</Text>}
+            </View>
+            <Text style={[styles.upName, passed && { color: colors.textMuted, textDecorationLine: 'line-through' }]}>{pick(s.attraction.name, lang)}</Text>
+            <Muted>{s.arrive}</Muted>
+          </View>
+        );
+      })}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 16, fontWeight: '700', color: colors.text },
+  counter: { fontSize: 13, fontWeight: '600', color: colors.textMuted, minWidth: 44, textAlign: 'right' },
+  progress: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
+  progressFill: { height: 6, backgroundColor: palette.oceanTeal },
+  bigIcon: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  bigNum: { fontSize: 26, fontWeight: '800', color: palette.midnightNavy },
+  headline: { fontSize: 22, fontWeight: '800', color: colors.text, letterSpacing: -0.3, textAlign: 'left' },
+  meta: { fontSize: 15, fontWeight: '700', color: colors.text },
+  mapsBtn: { height: 44, borderRadius: 12, borderWidth: 1, borderColor: palette.tealTintBorder, backgroundColor: palette.tealTint, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  mapsText: { fontSize: 14, fontWeight: '700', color: palette.tealStrong },
+  prev: { width: 52, height: 52, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  upcomingTitle: { fontSize: 15, fontWeight: '700', color: colors.text, marginTop: 4 },
+  upRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
+  upDot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  upNum: { fontSize: 11, fontWeight: '800', color: palette.midnightNavy },
+  upName: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.text },
+});
