@@ -31,10 +31,18 @@ export function useProfileSync(session: Session | null) {
     if (!supabase || !userId) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    loaded.current = null;
 
-    (async () => {
-      const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle<Row>();
+    // Nothing is saved until the stored profile has been read: otherwise a failed
+    // read would let this device's defaults overwrite it.
+    const load = async (attempt = 0) => {
+      const again = () => {
+        if (!cancelled) retry = setTimeout(() => load(attempt + 1), Math.min(60_000, 2000 * 2 ** attempt));
+      };
+      const { data, error } = await supabase!.from('profiles').select('*').eq('id', userId).maybeSingle<Row>();
       if (cancelled) return;
+      if (error) return again();
       if (data) {
         useAppStore.getState().applyRemote({
           language: data.language, homeIso2: data.home_iso2, destIso2: data.dest_iso2,
@@ -42,10 +50,13 @@ export function useProfileSync(session: Session | null) {
           ...(data.saved ? { saved: data.saved } : {}),
         });
       } else {
-        await supabase.from('profiles').insert(toRow(userId));
+        const { error: insertError } = await supabase!.from('profiles').insert(toRow(userId));
+        if (cancelled) return;
+        if (insertError) return again();
       }
       loaded.current = userId;
-    })();
+    };
+    load();
 
     const unsub = useAppStore.subscribe((state, prev) => {
       if (loaded.current !== userId) return;
@@ -54,9 +65,9 @@ export function useProfileSync(session: Session | null) {
         state.travelerType !== prev.travelerType || state.diets !== prev.diets || state.saved !== prev.saved;
       if (!changed) return;
       clearTimeout(timer);
-      timer = setTimeout(() => { supabase?.from('profiles').upsert(toRow(userId)).then(() => {}); }, 800);
+      timer = setTimeout(() => { supabase?.from('profiles').upsert(toRow(userId)).then(({ error }) => { if (error) console.warn('Profile was not saved:', error.message); }); }, 800);
     });
 
-    return () => { cancelled = true; clearTimeout(timer); unsub(); };
+    return () => { cancelled = true; clearTimeout(timer); clearTimeout(retry); unsub(); };
   }, [userId]);
 }

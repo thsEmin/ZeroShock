@@ -12,6 +12,7 @@ export const supabase: SupabaseClient | null =
     ? createClient(url, anonKey, {
         auth: {
           storage: Platform.OS === 'web' ? undefined : AsyncStorage,
+          flowType: 'pkce', // sign-in and reset links come back with ?code=, on the web and on Android
           autoRefreshToken: true,
           persistSession: true,
           detectSessionInUrl: Platform.OS === 'web',

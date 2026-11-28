@@ -45,6 +45,45 @@
               "en": "Bread holds sacred respect; never drop it on the floor or throw it away carelessly.",
               "ru": "Хлеб здесь глубоко почитают; не роняйте его и не выбрасывайте."
             }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "İcazəsiz Qarabağa getməyə çalışmaq",
+              "en": "Trying to visit Karabakh without permission",
+              "ru": "Попытка поехать в Карабах без разрешения"
+            },
+            "detail": {
+              "az": "Azad edilmiş ərazilərə yalnız xüsusi icazə ilə və ya rəsmi turlarla getmək olar.",
+              "en": "The liberated territories can only be visited with a special permit or on official tours.",
+              "ru": "На освобождённые территории можно попасть только по спецразрешению или с официальным туром."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Ölkə rəhbərliyini açıq tənqid etmək",
+              "en": "Openly criticising the country’s leaders",
+              "ru": "Открыто критиковать руководство страны"
+            },
+            "detail": {
+              "az": "Bu mövzu həssasdır. Tanımadığınız adamla siyasət danışmayın.",
+              "en": "It’s a sensitive subject. Avoid politics with people you’ve just met.",
+              "ru": "Это чувствительная тема. Не говорите о политике с малознакомыми людьми."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Açıq yerdə qucaqlaşıb öpüşmək",
+              "en": "Kissing in public",
+              "ru": "Поцелуи на людях"
+            },
+            "detail": {
+              "az": "Bakı müasirdir, amma açıq yerdə həddən artıq yaxınlıq pis qarşılanır.",
+              "en": "Baku is modern, but too much affection in public is frowned upon.",
+              "ru": "Баку современный, но излишняя близость на людях не приветствуется."
+            }
           }
         ]
       },
@@ -98,9 +137,61 @@
               "ru": "Скромная одежда в мечетях"
             },
             "detail": {
-              "az": "Məscidə girəndə ayaqqabını çıxarın; qadınlar baş örtüyü, çiyin və dizləri örtən geyim geyinməlidir.",
+              "az": "Məscidə girəndə ayaqqabını çıxarın; qadınlar baş örtüyü, çiyin və dizləri örtən paltar geyinməlidir.",
               "en": "Take off shoes at mosque entrances; women should wear a headscarf and cover shoulders and legs.",
               "ru": "Снимайте обувь при входе в мечеть; женщинам нужно покрыть голову, плечи и ноги."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Süfrədə badələr və tamada",
+              "en": "Toasts and the tamada",
+              "ru": "Тосты и тамада"
+            },
+            "detail": {
+              "az": "Məclisi tamada aparır; badəni çay və ya şirə ilə də qaldıra bilərsiniz.",
+              "en": "A toastmaster leads the table; you can raise tea or juice instead of alcohol.",
+              "ru": "Застолье ведёт тамада; поднимать можно и чай или сок."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qonaq gedəndə hədiyyə",
+              "en": "Bring a gift when visiting",
+              "ru": "Подарок, когда идёте в гости"
+            },
+            "detail": {
+              "az": "Şirniyyat, meyvə və ya tək sayda gül aparın — cüt say yasda verilir.",
+              "en": "Bring sweets, fruit or an odd number of flowers; even numbers are for funerals.",
+              "ru": "Несите сладости, фрукты или нечётное число цветов — чётное носят на похороны."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qadınla əl görüşmək",
+              "en": "Shaking hands with women",
+              "ru": "Рукопожатие с женщиной"
+            },
+            "detail": {
+              "az": "Kişilər əl sıxır; qadın əlini uzatmasa, başla salamlaşın.",
+              "en": "Men shake hands; if a woman doesn’t offer her hand, just nod.",
+              "ru": "Мужчины жмут руки; если женщина не протянула руку, просто кивните."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "\"Müəllim\" və \"xanım\" müraciəti",
+              "en": "Using “müəllim” and “xanım”",
+              "ru": "Обращения «муаллим» и «ханум»"
+            },
+            "detail": {
+              "az": "Böyüklərə adının yanında \"müəllim\" (kişi) və ya \"xanım\" (qadın) deyin.",
+              "en": "Add “müəllim” (men) or “xanım” (women) after an elder’s name.",
+              "ru": "Добавляйте к имени старшего «муаллим» (мужчине) или «ханум» (женщине)."
             }
           }
         ]
@@ -133,6 +224,58 @@
               "en": "Stays longer than 15 days require registration via your hotel or host.",
               "ru": "При пребывании дольше 15 дней отель или хозяин жилья должен оформить регистрацию."
             }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Keçmişdə Qarabağa qanunsuz səfər",
+              "en": "Past illegal visits to Karabakh",
+              "ru": "Прошлые незаконные поездки в Карабах"
+            },
+            "detail": {
+              "az": "Ermənistan yolu ilə icazəsiz Qarabağa getmiş şəxslərin ölkəyə girişi qadağan edilə bilər.",
+              "en": "People who visited Karabakh via Armenia without permission may be refused entry.",
+              "ru": "Тем, кто ездил в Карабах через Армению без разрешения, могут запретить въезд."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Viza: ASAN e-Visa",
+              "en": "Visa: ASAN e-Visa",
+              "ru": "Виза: ASAN e-Visa"
+            },
+            "detail": {
+              "az": "Vizasız rejim yoxdursa, elektron vizanı evisa.gov.az saytından əvvəlcədən alın.",
+              "en": "If you need a visa, get the e-visa at evisa.gov.az before you fly.",
+              "ru": "Если нужна виза, оформите электронную на evisa.gov.az до вылета."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Xalça çıxarmaq üçün sertifikat",
+              "en": "Certificate to export carpets",
+              "ru": "Сертификат на вывоз ковров"
+            },
+            "detail": {
+              "az": "Köhnə xalça və sənət əsərlərini çıxarmaq üçün rəsmi sənəd tələb olunur — mağazadan istəyin.",
+              "en": "Old carpets and artworks need an official certificate to export; ask the shop.",
+              "ru": "Для вывоза старых ковров и предметов искусства нужен сертификат — попросите в магазине."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Metro və avtobus üçün BakıKart",
+              "en": "BakıKart for metro and buses",
+              "ru": "BakıKart для метро и автобусов"
+            },
+            "detail": {
+              "az": "Nağd pul keçmir. Kartı metro stansiyasındakı avtomatdan alın.",
+              "en": "Cash isn’t accepted. Buy the card from machines at metro stations.",
+              "ru": "Наличные не принимают. Купите карту в автомате на станции метро."
+            }
           }
         ]
       }
@@ -141,7 +284,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Siesta olmaması və fasiləsiz iş saatları",
+          "az": "Siesta olmadan fasiləsiz iş saatları",
           "en": "No afternoon siesta; shops stay open",
           "ru": "Отсутствие сиесты и долгий график работы"
         },
@@ -172,9 +315,74 @@
           "ru": "Более спокойная обстановка в кафе"
         },
         "detail": {
-          "az": "Restoran və kafelər İspaniyadakı qədər səs-küylü deyil; yeni tanışlarla salamlaşmada əl sıxmaq öpüşməkdən daha yayğındır.",
+          "az": "Restoran və kafelər İspaniyadakı qədər səs-küylü deyil; yeni tanışlarla salamlaşmada əl sıxmaq öpüşməkdən daha geniş yayılıb.",
           "en": "Cafés are generally quieter than Spanish tapas bars, and handshakes are more common than two-cheek kisses with new acquaintances.",
           "ru": "В кафе обычно тише, чем в испанских тапас-барах, а при знакомстве чаще жмут руку, чем целуются в щёку."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Yanaqdan öpüş yalnız yaxınlar arasında",
+          "en": "Cheek kisses only among close people",
+          "ru": "Поцелуи в щёку только среди близких"
+        },
+        "detail": {
+          "az": "Tanış olanda kişilər əl sıxır, qadınlar başla salamlaşır.",
+          "en": "On first meeting men shake hands and women nod.",
+          "ru": "При знакомстве мужчины жмут руки, женщины кивают."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Tapas yox, böyük süfrə",
+          "en": "No tapas, one big spread",
+          "ru": "Не тапас, а большой стол"
+        },
+        "detail": {
+          "az": "Bütün yeməklər bir anda masaya düzülür.",
+          "en": "All the dishes land on the table at once.",
+          "ru": "Все блюда ставят на стол сразу."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Güclü Xəzri küləyi",
+          "en": "The strong Khazri wind",
+          "ru": "Сильный ветер хазри"
+        },
+        "detail": {
+          "az": "Bakını \"küləklər şəhəri\" adlandırırlar; gödəkçə götürün, çətir isə çox kömək etmir.",
+          "en": "Baku is “the city of winds”; bring a jacket, as umbrellas don’t help much.",
+          "ru": "Баку называют «городом ветров»; возьмите куртку — зонт мало поможет."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Sürücülər piyadaya yol vermir",
+          "en": "Drivers rarely stop for pedestrians",
+          "ru": "Водители редко пропускают пешеходов"
+        },
+        "detail": {
+          "az": "Mümkün olduqca yeraltı keçidlərdən istifadə edin.",
+          "en": "Use the underground passages whenever you can.",
+          "ru": "По возможности пользуйтесь подземными переходами."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Yüzlərlə qonaqlı toylar",
+          "en": "Weddings with hundreds of guests",
+          "ru": "Свадьбы на сотни гостей"
+        },
+        "detail": {
+          "az": "Toya 300–500 nəfər dəvət olunması adi haldır.",
+          "en": "Inviting 300–500 guests to a wedding is normal.",
+          "ru": "Пригласить на свадьбу 300–500 человек — обычное дело."
         }
       }
     ],
@@ -210,7 +418,7 @@
           "ru": "Любовь к свежим овощам и мясу на гриле"
         },
         "detail": {
-          "az": "Zəfəranlı plov, təzə göyərti və kömürdə kabab ispan zövqünə çox yaxın gəlir.",
+          "az": "Zəfəranlı plov, təzə göyərti və kömürdə kabab ispanların zövqünə çox yaxın gəlir.",
           "en": "Saffron rice, fresh herbs, and charcoal-grilled meats appeal naturally to Spanish tastes.",
           "ru": "Плов с шафраном, свежая зелень и шашлык на углях прекрасно подходят испанскому вкусу."
         }
@@ -226,6 +434,54 @@
           "en": "Azerbaijanis share the same warm, generous spirit toward visitors as Spaniards.",
           "ru": "Азербайджанцы так же радушны и щедры к гостям, как и испанцы."
         }
+      },
+      {
+        "title": {
+          "az": "Musiqi və rəqs ehtirası",
+          "en": "Passion for music and dance",
+          "ru": "Страсть к музыке и танцу"
+        },
+        "detail": {
+          "az": "Muğam və flamenko — ikisi də ruhun dərin səsidir.",
+          "en": "Mugham and flamenco both voice the soul’s depths.",
+          "ru": "Мугам и фламенко — оба голос глубин души."
+        }
+      },
+      {
+        "title": {
+          "az": "Şərq memarlığı",
+          "en": "Eastern architecture",
+          "ru": "Восточная архитектура"
+        },
+        "detail": {
+          "az": "İçərişəhərin naxışları Əlhambranı xatırladır.",
+          "en": "Icherisheher’s patterns recall the Alhambra.",
+          "ru": "Узоры Ичеришехер напоминают Альгамбру."
+        }
+      },
+      {
+        "title": {
+          "az": "Futbol sevgisi",
+          "en": "Love of football",
+          "ru": "Любовь к футболу"
+        },
+        "detail": {
+          "az": "Real və Barsa oyunları Bakıda da böyük maraqla izlənilir.",
+          "en": "Real and Barça games are watched eagerly in Baku too.",
+          "ru": "Матчи «Реала» и «Барсы» и в Баку смотрят с азартом."
+        }
+      },
+      {
+        "title": {
+          "az": "Bayram atəşfəşanlığı",
+          "en": "Holiday fireworks",
+          "ru": "Праздничный салют"
+        },
+        "detail": {
+          "az": "Novruz və Yeni ildə səma rəngarəng olur.",
+          "en": "Novruz and New Year light up the sky.",
+          "ru": "На Новруз и Новый год небо расцветает салютами."
+        }
       }
     ],
     "tips": {
@@ -235,7 +491,7 @@
         "ru": "В большинстве ресторанов 10% за сервис уже включены в счёт; если нет — оставляют 10%."
       },
       "greeting": {
-        "az": "\"Salam\" deyib əl sıxın. Yaxın dostlar arasında yanaqdan öpüşmək yayğındır.",
+        "az": "\"Salam\" deyib əl sıxın. Yaxın dostlar arasında yanaqdan öpüşmək geniş yayılıb.",
         "en": "Say \"Salam\" with a handshake; cheek kisses are common among close friends.",
         "ru": "Скажите «Salam» и пожмите руку; близкие друзья целуются в щёку."
       },
@@ -293,6 +549,60 @@
             "en": "Goodbye / Thank you",
             "ru": "До свидания / Спасибо"
           }
+        },
+        {
+          "local": "Sabahınız xeyir",
+          "pronunciation": "sa-ba-hy-NYZ khe-YIR",
+          "meaning": {
+            "az": "Sabahınız xeyir",
+            "en": "Good morning",
+            "ru": "Доброе утро"
+          }
+        },
+        {
+          "local": "Axşamınız xeyir",
+          "pronunciation": "akh-sha-my-NYZ khe-YIR",
+          "meaning": {
+            "az": "Axşamınız xeyir",
+            "en": "Good evening",
+            "ru": "Добрый вечер"
+          }
+        },
+        {
+          "local": "Neçəyədir?",
+          "pronunciation": "ne-che-YE-dir",
+          "meaning": {
+            "az": "Neçəyədir?",
+            "en": "How much is it?",
+            "ru": "Сколько стоит?"
+          }
+        },
+        {
+          "local": "Bəli / Xeyr",
+          "pronunciation": "be-LI / KHEYR",
+          "meaning": {
+            "az": "Bəli / Xeyr",
+            "en": "Yes / No",
+            "ru": "Да / Нет"
+          }
+        },
+        {
+          "local": "Tualet haradadır?",
+          "pronunciation": "tua-LET ha-ra-DA-dyr",
+          "meaning": {
+            "az": "Tualet haradadır?",
+            "en": "Where is the toilet?",
+            "ru": "Где туалет?"
+          }
+        },
+        {
+          "local": "Çox dadlıdır",
+          "pronunciation": "chokh dad-LY-dyr",
+          "meaning": {
+            "az": "Çox dadlıdır",
+            "en": "It’s delicious",
+            "ru": "Очень вкусно"
+          }
         }
       ]
     }
@@ -343,6 +653,45 @@
               "en": "Bread is sacred; never drop or waste it carelessly.",
               "ru": "Хлеб почитается как святыня; не бросайте и не выбрасывайте его."
             }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "İcazəsiz Qarabağa getməyə çalışmaq",
+              "en": "Trying to visit Karabakh without permission",
+              "ru": "Попытка поехать в Карабах без разрешения"
+            },
+            "detail": {
+              "az": "Azad edilmiş ərazilərə yalnız xüsusi icazə ilə və ya rəsmi turlarla getmək olar.",
+              "en": "The liberated territories can only be visited with a special permit or on official tours.",
+              "ru": "На освобождённые территории можно попасть только по спецразрешению или с официальным туром."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Ölkə rəhbərliyini açıq tənqid etmək",
+              "en": "Openly criticising the country’s leaders",
+              "ru": "Открыто критиковать руководство страны"
+            },
+            "detail": {
+              "az": "Bu mövzu həssasdır. Tanımadığınız adamla siyasət danışmayın.",
+              "en": "It’s a sensitive subject. Avoid politics with people you’ve just met.",
+              "ru": "Это чувствительная тема. Не говорите о политике с малознакомыми людьми."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Açıq yerdə qucaqlaşıb öpüşmək",
+              "en": "Kissing in public",
+              "ru": "Поцелуи на людях"
+            },
+            "detail": {
+              "az": "Bakı müasirdir, amma açıq yerdə həddən artıq yaxınlıq pis qarşılanır.",
+              "en": "Baku is modern, but too much affection in public is frowned upon.",
+              "ru": "Баку современный, но излишняя близость на людях не приветствуется."
+            }
           }
         ]
       },
@@ -391,7 +740,7 @@
           {
             "severity": "low",
             "title": {
-              "az": "Hesabı ödəməkdə ev sahibinin israrı",
+              "az": "Ev sahibinin hesabı özü ödəməkdə israrı",
               "en": "Local hosts insisting on paying the bill",
               "ru": "Местные друзья настаивают на оплате счёта"
             },
@@ -399,6 +748,58 @@
               "az": "İtaliyadakı \"alla romana\" (bölmək) əvəzinə, azərbaycanlı dostunuz bütün hesabı ödəmək üçün israr edə bilər.",
               "en": "Instead of splitting bills \"alla romana\", Azerbaijani friends often insist on treating guests.",
               "ru": "Вместо деления счёта поровну азербайджанские друзья часто настаивают угостить гостя."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Süfrədə badələr və tamada",
+              "en": "Toasts and the tamada",
+              "ru": "Тосты и тамада"
+            },
+            "detail": {
+              "az": "Məclisi tamada aparır; badəni çay və ya şirə ilə də qaldıra bilərsiniz.",
+              "en": "A toastmaster leads the table; you can raise tea or juice instead of alcohol.",
+              "ru": "Застолье ведёт тамада; поднимать можно и чай или сок."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qonaq gedəndə hədiyyə",
+              "en": "Bring a gift when visiting",
+              "ru": "Подарок, когда идёте в гости"
+            },
+            "detail": {
+              "az": "Şirniyyat, meyvə və ya tək sayda gül aparın — cüt say yasda verilir.",
+              "en": "Bring sweets, fruit or an odd number of flowers; even numbers are for funerals.",
+              "ru": "Несите сладости, фрукты или нечётное число цветов — чётное носят на похороны."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qadınla əl görüşmək",
+              "en": "Shaking hands with women",
+              "ru": "Рукопожатие с женщиной"
+            },
+            "detail": {
+              "az": "Kişilər əl sıxır; qadın əlini uzatmasa, başla salamlaşın.",
+              "en": "Men shake hands; if a woman doesn’t offer her hand, just nod.",
+              "ru": "Мужчины жмут руки; если женщина не протянула руку, просто кивните."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "\"Müəllim\" və \"xanım\" müraciəti",
+              "en": "Using “müəllim” and “xanım”",
+              "ru": "Обращения «муаллим» и «ханум»"
+            },
+            "detail": {
+              "az": "Böyüklərə adının yanında \"müəllim\" (kişi) və ya \"xanım\" (qadın) deyin.",
+              "en": "Add “müəllim” (men) or “xanım” (women) after an elder’s name.",
+              "ru": "Добавляйте к имени старшего «муаллим» (мужчине) или «ханум» (женщине)."
             }
           }
         ]
@@ -431,6 +832,58 @@
               "en": "If staying longer than 15 days, your hotel or host must register you with the Migration Service.",
               "ru": "При пребывании дольше 15 дней отель или хозяин жилья должен зарегистрировать вас в Миграционной службе."
             }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Keçmişdə Qarabağa qanunsuz səfər",
+              "en": "Past illegal visits to Karabakh",
+              "ru": "Прошлые незаконные поездки в Карабах"
+            },
+            "detail": {
+              "az": "Ermənistan yolu ilə icazəsiz Qarabağa getmiş şəxslərin ölkəyə girişi qadağan edilə bilər.",
+              "en": "People who visited Karabakh via Armenia without permission may be refused entry.",
+              "ru": "Тем, кто ездил в Карабах через Армению без разрешения, могут запретить въезд."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Viza: ASAN e-Visa",
+              "en": "Visa: ASAN e-Visa",
+              "ru": "Виза: ASAN e-Visa"
+            },
+            "detail": {
+              "az": "Vizasız rejim yoxdursa, elektron vizanı evisa.gov.az saytından əvvəlcədən alın.",
+              "en": "If you need a visa, get the e-visa at evisa.gov.az before you fly.",
+              "ru": "Если нужна виза, оформите электронную на evisa.gov.az до вылета."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Xalça çıxarmaq üçün sertifikat",
+              "en": "Certificate to export carpets",
+              "ru": "Сертификат на вывоз ковров"
+            },
+            "detail": {
+              "az": "Köhnə xalça və sənət əsərlərini çıxarmaq üçün rəsmi sənəd tələb olunur — mağazadan istəyin.",
+              "en": "Old carpets and artworks need an official certificate to export; ask the shop.",
+              "ru": "Для вывоза старых ковров и предметов искусства нужен сертификат — попросите в магазине."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Metro və avtobus üçün BakıKart",
+              "en": "BakıKart for metro and buses",
+              "ru": "BakıKart для метро и автобусов"
+            },
+            "detail": {
+              "az": "Nağd pul keçmir. Kartı metro stansiyasındakı avtomatdan alın.",
+              "en": "Cash isn’t accepted. Buy the card from machines at metro stations.",
+              "ru": "Наличные не принимают. Купите карту в автомате на станции метро."
+            }
           }
         ]
       }
@@ -439,7 +892,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Hər zaman çay, espresso əvəzinə armudu stəkan",
+          "az": "Espresso əvəzinə armudu stəkanda çay",
           "en": "Black tea culture instead of quick espressos",
           "ru": "Культура чёрного чая вместо эспрессо"
         },
@@ -452,7 +905,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Coperto haqqının olmaması, 10% xidmət haqqı",
+          "az": "\"Coperto\" yoxdur, amma xidmət haqqı var",
           "en": "No \"coperto\" fee; 10% service charge",
           "ru": "Нет платы coperto; 10% за обслуживание"
         },
@@ -473,6 +926,71 @@
           "az": "İtaliyadan fərqli olaraq dükanlar günorta bağlanmır və gecəyarısına qədər açıq qalır.",
           "en": "Shops do not close for afternoon riposo and remain open well into the night.",
           "ru": "Магазины не закрываются на дневной перерыв и работают до позднего вечера."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Şam yeməyi erkən başlayır",
+          "en": "Dinner starts earlier",
+          "ru": "Ужин начинается раньше"
+        },
+        "detail": {
+          "az": "Çox ailə 19:00–20:00 arası şam edir.",
+          "en": "Many families eat at 19:00–20:00.",
+          "ru": "Многие семьи ужинают в 19–20 часов."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Kofe yerinə çay",
+          "en": "Tea rather than coffee",
+          "ru": "Чай вместо кофе"
+        },
+        "detail": {
+          "az": "Yaxşı espresso tapmaq olar, amma çay hər yerdə əsas içkidir.",
+          "en": "You’ll find good espresso, but tea is the everyday drink.",
+          "ru": "Хороший эспрессо найдётся, но повседневный напиток — чай."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Güclü Xəzri küləyi",
+          "en": "The strong Khazri wind",
+          "ru": "Сильный ветер хазри"
+        },
+        "detail": {
+          "az": "Bakını \"küləklər şəhəri\" adlandırırlar; gödəkçə götürün, çətir isə çox kömək etmir.",
+          "en": "Baku is “the city of winds”; bring a jacket, as umbrellas don’t help much.",
+          "ru": "Баку называют «городом ветров»; возьмите куртку — зонт мало поможет."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Sürücülər piyadaya yol vermir",
+          "en": "Drivers rarely stop for pedestrians",
+          "ru": "Водители редко пропускают пешеходов"
+        },
+        "detail": {
+          "az": "Mümkün olduqca yeraltı keçidlərdən istifadə edin.",
+          "en": "Use the underground passages whenever you can.",
+          "ru": "По возможности пользуйтесь подземными переходами."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Yüzlərlə qonaqlı toylar",
+          "en": "Weddings with hundreds of guests",
+          "ru": "Свадьбы на сотни гостей"
+        },
+        "detail": {
+          "az": "Toya 300–500 nəfər dəvət olunması adi haldır.",
+          "en": "Inviting 300–500 guests to a wedding is normal.",
+          "ru": "Пригласить на свадьбу 300–500 человек — обычное дело."
         }
       }
     ],
@@ -523,6 +1041,54 @@
           "az": "İnsanlar danışarkən səmimi və istiqanlıdırlar.",
           "en": "People speak warmly and expressively when welcoming guests.",
           "ru": "Люди общаются открыто, эмоционально и с искренним теплом."
+        }
+      },
+      {
+        "title": {
+          "az": "Qədim şəhər divarları",
+          "en": "Ancient city walls",
+          "ru": "Древние стены города"
+        },
+        "detail": {
+          "az": "İçərişəhərin qala divarları Romanın tarixi mərkəzini xatırladır.",
+          "en": "Icherisheher’s walls recall Rome’s historic centre.",
+          "ru": "Стены Ичеришехер напоминают исторический центр Рима."
+        }
+      },
+      {
+        "title": {
+          "az": "Ana mətbəxinə hörmət",
+          "en": "Respect for mamma’s cooking",
+          "ru": "Уважение к маминой кухне"
+        },
+        "detail": {
+          "az": "Ən yaxşı yemək həmişə evdə bişəndir.",
+          "en": "The best food is always what’s cooked at home.",
+          "ru": "Лучшая еда — всегда домашняя."
+        }
+      },
+      {
+        "title": {
+          "az": "Zəngin bayram süfrəsi",
+          "en": "Lavish feast tables",
+          "ru": "Пышные праздничные столы"
+        },
+        "detail": {
+          "az": "Toy və bayram süfrələri saatlarla davam edir.",
+          "en": "Wedding and holiday feasts last for hours.",
+          "ru": "Свадебные и праздничные застолья длятся часами."
+        }
+      },
+      {
+        "title": {
+          "az": "Opera sevgisi",
+          "en": "Love of opera",
+          "ru": "Любовь к опере"
+        },
+        "detail": {
+          "az": "Üzeyir Hacıbəyli Şərqdə ilk operanı yaradıb.",
+          "en": "Uzeyir Hajibeyli wrote the first opera in the Muslim East.",
+          "ru": "Узеир Гаджибеков создал первую оперу на мусульманском Востоке."
         }
       }
     ],
@@ -591,6 +1157,60 @@
             "en": "Enjoy your meal",
             "ru": "Приятного аппетита"
           }
+        },
+        {
+          "local": "Sabahınız xeyir",
+          "pronunciation": "sa-ba-hy-NYZ khe-YIR",
+          "meaning": {
+            "az": "Sabahınız xeyir",
+            "en": "Good morning",
+            "ru": "Доброе утро"
+          }
+        },
+        {
+          "local": "Axşamınız xeyir",
+          "pronunciation": "akh-sha-my-NYZ khe-YIR",
+          "meaning": {
+            "az": "Axşamınız xeyir",
+            "en": "Good evening",
+            "ru": "Добрый вечер"
+          }
+        },
+        {
+          "local": "Neçəyədir?",
+          "pronunciation": "ne-che-YE-dir",
+          "meaning": {
+            "az": "Neçəyədir?",
+            "en": "How much is it?",
+            "ru": "Сколько стоит?"
+          }
+        },
+        {
+          "local": "Bəli / Xeyr",
+          "pronunciation": "be-LI / KHEYR",
+          "meaning": {
+            "az": "Bəli / Xeyr",
+            "en": "Yes / No",
+            "ru": "Да / Нет"
+          }
+        },
+        {
+          "local": "Tualet haradadır?",
+          "pronunciation": "tua-LET ha-ra-DA-dyr",
+          "meaning": {
+            "az": "Tualet haradadır?",
+            "en": "Where is the toilet?",
+            "ru": "Где туалет?"
+          }
+        },
+        {
+          "local": "Çox dadlıdır",
+          "pronunciation": "chokh dad-LY-dyr",
+          "meaning": {
+            "az": "Çox dadlıdır",
+            "en": "It’s delicious",
+            "ru": "Очень вкусно"
+          }
         }
       ]
     }
@@ -627,6 +1247,58 @@
               "az": "Türkiyədəki kimi Azərbaycanda da evə girərkən qapıda ayaqqabını çıxarmaq əsas qaydadır.",
               "en": "Just as in Türkiye, always remove your shoes at the entrance of an Azerbaijani home.",
               "ru": "Как и в Турции, при входе в азербайджанский дом обязательно снимают обувь."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "İcazəsiz Qarabağa getməyə çalışmaq",
+              "en": "Trying to visit Karabakh without permission",
+              "ru": "Попытка поехать в Карабах без разрешения"
+            },
+            "detail": {
+              "az": "Azad edilmiş ərazilərə yalnız xüsusi icazə ilə və ya rəsmi turlarla getmək olar.",
+              "en": "The liberated territories can only be visited with a special permit or on official tours.",
+              "ru": "На освобождённые территории можно попасть только по спецразрешению или с официальным туром."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Ölkə rəhbərliyini açıq tənqid etmək",
+              "en": "Openly criticising the country’s leaders",
+              "ru": "Открыто критиковать руководство страны"
+            },
+            "detail": {
+              "az": "Bu mövzu həssasdır. Tanımadığınız adamla siyasət danışmayın.",
+              "en": "It’s a sensitive subject. Avoid politics with people you’ve just met.",
+              "ru": "Это чувствительная тема. Не говорите о политике с малознакомыми людьми."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Açıq yerdə qucaqlaşıb öpüşmək",
+              "en": "Kissing in public",
+              "ru": "Поцелуи на людях"
+            },
+            "detail": {
+              "az": "Bakı müasirdir, amma açıq yerdə həddən artıq yaxınlıq pis qarşılanır.",
+              "en": "Baku is modern, but too much affection in public is frowned upon.",
+              "ru": "Баку современный, но излишняя близость на людях не приветствуется."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Evdə fit çalmaq",
+              "en": "Whistling indoors",
+              "ru": "Свистеть в доме"
+            },
+            "detail": {
+              "az": "Xalq inamına görə evdə, xüsusən axşam fit çalmaq bədbəxtlik gətirir.",
+              "en": "Folk belief says whistling indoors, especially at night, brings bad luck.",
+              "ru": "По народному поверью, свист в доме, особенно вечером, к несчастью."
             }
           }
         ]
@@ -676,14 +1348,66 @@
           {
             "severity": "low",
             "title": {
-              "az": "Süfrədə qonağın hesab ödəməsinə icazə verilməməsi",
+              "az": "Qonağın hesab ödəməsinə imkan verməmək",
               "en": "Hosts insisting on covering the bill",
               "ru": "Хозяева настаивают на оплате счёта"
             },
             "detail": {
-              "az": "Türkiyədəki kimi qonaq olduğunuz şəhərdə yerli dostlarınız hesabı özləri ödəmək istəyəcəklər.",
+              "az": "Türkiyədəki kimi burada da yerli dostlarınız hesabı özləri ödəmək istəyəcəklər.",
               "en": "Just like in Türkiye, local friends will insist on paying the bill when hosting you.",
               "ru": "Как и в Турции, местные друзья обязательно постараются сами оплатить счёт за гостя."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Süfrədə badələr və tamada",
+              "en": "Toasts and the tamada",
+              "ru": "Тосты и тамада"
+            },
+            "detail": {
+              "az": "Məclisi tamada aparır; badəni çay və ya şirə ilə də qaldıra bilərsiniz.",
+              "en": "A toastmaster leads the table; you can raise tea or juice instead of alcohol.",
+              "ru": "Застолье ведёт тамада; поднимать можно и чай или сок."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qonaq gedəndə hədiyyə",
+              "en": "Bring a gift when visiting",
+              "ru": "Подарок, когда идёте в гости"
+            },
+            "detail": {
+              "az": "Şirniyyat, meyvə və ya tək sayda gül aparın — cüt say yasda verilir.",
+              "en": "Bring sweets, fruit or an odd number of flowers; even numbers are for funerals.",
+              "ru": "Несите сладости, фрукты или нечётное число цветов — чётное носят на похороны."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qadınla əl görüşmək",
+              "en": "Shaking hands with women",
+              "ru": "Рукопожатие с женщиной"
+            },
+            "detail": {
+              "az": "Kişilər əl sıxır; qadın əlini uzatmasa, başla salamlaşın.",
+              "en": "Men shake hands; if a woman doesn’t offer her hand, just nod.",
+              "ru": "Мужчины жмут руки; если женщина не протянула руку, просто кивните."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "\"Müəllim\" və \"xanım\" müraciəti",
+              "en": "Using “müəllim” and “xanım”",
+              "ru": "Обращения «муаллим» и «ханум»"
+            },
+            "detail": {
+              "az": "Böyüklərə adının yanında \"müəllim\" (kişi) və ya \"xanım\" (qadın) deyin.",
+              "en": "Add “müəllim” (men) or “xanım” (women) after an elder’s name.",
+              "ru": "Добавляйте к имени старшего «муаллим» (мужчине) или «ханум» (женщине)."
             }
           }
         ]
@@ -716,6 +1440,58 @@
               "en": "Stays exceeding 15 days must be registered with the State Migration Service by your hotel or host.",
               "ru": "При пребывании более 15 дней отель или хозяин жилья должен зарегистрировать вас в Миграционной службе."
             }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Keçmişdə Qarabağa qanunsuz səfər",
+              "en": "Past illegal visits to Karabakh",
+              "ru": "Прошлые незаконные поездки в Карабах"
+            },
+            "detail": {
+              "az": "Ermənistan yolu ilə icazəsiz Qarabağa getmiş şəxslərin ölkəyə girişi qadağan edilə bilər.",
+              "en": "People who visited Karabakh via Armenia without permission may be refused entry.",
+              "ru": "Тем, кто ездил в Карабах через Армению без разрешения, могут запретить въезд."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Viza: ASAN e-Visa",
+              "en": "Visa: ASAN e-Visa",
+              "ru": "Виза: ASAN e-Visa"
+            },
+            "detail": {
+              "az": "Vizasız rejim yoxdursa, elektron vizanı evisa.gov.az saytından əvvəlcədən alın.",
+              "en": "If you need a visa, get the e-visa at evisa.gov.az before you fly.",
+              "ru": "Если нужна виза, оформите электронную на evisa.gov.az до вылета."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Xalça çıxarmaq üçün sertifikat",
+              "en": "Certificate to export carpets",
+              "ru": "Сертификат на вывоз ковров"
+            },
+            "detail": {
+              "az": "Köhnə xalça və sənət əsərlərini çıxarmaq üçün rəsmi sənəd tələb olunur — mağazadan istəyin.",
+              "en": "Old carpets and artworks need an official certificate to export; ask the shop.",
+              "ru": "Для вывоза старых ковров и предметов искусства нужен сертификат — попросите в магазине."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Metro və avtobus üçün BakıKart",
+              "en": "BakıKart for metro and buses",
+              "ru": "BakıKart для метро и автобусов"
+            },
+            "detail": {
+              "az": "Nağd pul keçmir. Kartı metro stansiyasındakı avtomatdan alın.",
+              "en": "Cash isn’t accepted. Buy the card from machines at metro stations.",
+              "ru": "Наличные не принимают. Купите карту в автомате на станции метро."
+            }
           }
         ]
       }
@@ -729,7 +1505,7 @@
           "ru": "Похожие слова с разным смыслом"
         },
         "detail": {
-          "az": "Türkcədə və azərbaycancada eyni səslənən bəzi sözlər fərqli məna verir (məsələn, \"düşünmək/düşmək\", \"subay\", \"uçuz/baha\"). Nəzakətlə dəqiqləşdirin.",
+          "az": "Türkcədə və azərbaycancada eyni səslənən bəzi sözlər fərqli məna daşıyır (məsələn, \"düşünmək/düşmək\", \"subay\", \"uçuz/baha\"). Nəzakətlə dəqiqləşdirin.",
           "en": "Some shared Turkic words carry different meanings between Turkish and Azerbaijani. Clarify cheerfully if a phrase sounds odd.",
           "ru": "Некоторые похожие слова в турецком и азербайджанском имеют разный смысл. При сомнении просто переспросите с улыбкой."
         }
@@ -750,7 +1526,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Səhər yeməyinin fərqli tərkibi və şirniyyatlar",
+          "az": "Fərqli səhər süfrəsi və şirniyyatlar",
           "en": "Different breakfast habits and tea pairings",
           "ru": "Особенности завтрака и подачи чая"
         },
@@ -758,6 +1534,71 @@
           "az": "Türkiyənin zəngin \"serpme kahvaltı\"sından fərqli olaraq, yerli səhər yeməyində kərə yağı, bal, qaymaq, pendir və isti təndir çörəyi ön plandadır.",
           "en": "Local breakfasts feature tandir bread, fresh butter, kaymak, honey, and cheese rather than Türkiye's olive-heavy spread.",
           "ru": "Местный завтрак строится вокруг тандырного хлеба, масла, сливок (каймака), мёда и сыра."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Ramazanda kafelər gündüz də açıqdır",
+          "en": "Cafés stay open by day in Ramadan",
+          "ru": "Кафе открыты днём в Рамадан"
+        },
+        "detail": {
+          "az": "Cəmiyyət dünyəvidir; oruc tutanlar da, tutmayanlar da var.",
+          "en": "Society is secular; some fast, many don’t.",
+          "ru": "Общество светское: кто-то постится, многие нет."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Küçə heyvanları azdır",
+          "en": "Fewer street animals",
+          "ru": "Меньше уличных животных"
+        },
+        "detail": {
+          "az": "İstanbuldakı kimi hər küncdə pişik görməyəcəksiniz.",
+          "en": "You won’t see a cat on every corner like in Istanbul.",
+          "ru": "Кошек на каждом углу, как в Стамбуле, не будет."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Güclü Xəzri küləyi",
+          "en": "The strong Khazri wind",
+          "ru": "Сильный ветер хазри"
+        },
+        "detail": {
+          "az": "Bakını \"küləklər şəhəri\" adlandırırlar; gödəkçə götürün, çətir isə çox kömək etmir.",
+          "en": "Baku is “the city of winds”; bring a jacket, as umbrellas don’t help much.",
+          "ru": "Баку называют «городом ветров»; возьмите куртку — зонт мало поможет."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Sürücülər piyadaya yol vermir",
+          "en": "Drivers rarely stop for pedestrians",
+          "ru": "Водители редко пропускают пешеходов"
+        },
+        "detail": {
+          "az": "Mümkün olduqca yeraltı keçidlərdən istifadə edin.",
+          "en": "Use the underground passages whenever you can.",
+          "ru": "По возможности пользуйтесь подземными переходами."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Yüzlərlə qonaqlı toylar",
+          "en": "Weddings with hundreds of guests",
+          "ru": "Свадьбы на сотни гостей"
+        },
+        "detail": {
+          "az": "Toya 300–500 nəfər dəvət olunması adi haldır.",
+          "en": "Inviting 300–500 guests to a wedding is normal.",
+          "ru": "Пригласить на свадьбу 300–500 человек — обычное дело."
         }
       }
     ],
@@ -809,6 +1650,54 @@
           "en": "Strong family ties and deference to elders are shared core values.",
           "ru": "Крепкие семейные узы и почтение к старшим одинаково важны в обоих обществах."
         }
+      },
+      {
+        "title": {
+          "az": "Xınayaxdı gecəsi",
+          "en": "The henna night",
+          "ru": "Ночь хны"
+        },
+        "detail": {
+          "az": "Toydan əvvəl xına gecəsi hər iki ölkədə qeyd olunur.",
+          "en": "The pre-wedding henna night is celebrated in both countries.",
+          "ru": "Ночь хны перед свадьбой отмечают в обеих странах."
+        }
+      },
+      {
+        "title": {
+          "az": "Ramazan və Qurban bayramı",
+          "en": "Ramazan and Kurban Bayram",
+          "ru": "Рамазан- и Курбан-байрам"
+        },
+        "detail": {
+          "az": "Bayram ziyarətləri və şirniyyat eyni ruhda keçir.",
+          "en": "Holiday visits and sweets share the same spirit.",
+          "ru": "Праздничные визиты и сладости — в том же духе."
+        }
+      },
+      {
+        "title": {
+          "az": "Türk musiqisi və serialları",
+          "en": "Turkish music and series",
+          "ru": "Турецкая музыка и сериалы"
+        },
+        "detail": {
+          "az": "Bakıda türk mahnıları və serialları hər yerdədir.",
+          "en": "Turkish songs and series are everywhere in Baku.",
+          "ru": "Турецкие песни и сериалы в Баку повсюду."
+        }
+      },
+      {
+        "title": {
+          "az": "Aşıq və saz sənəti",
+          "en": "Ashiq and saz tradition",
+          "ru": "Искусство ашугов и саза"
+        },
+        "detail": {
+          "az": "Aşıq sənəti Türkiyədəki âşık ənənəsinin qardaşıdır.",
+          "en": "Azerbaijani ashiq art is a sibling of the Turkish âşık tradition.",
+          "ru": "Азербайджанские ашуги — родственники турецких ашиков."
+        }
       }
     ],
     "tips": {
@@ -818,7 +1707,7 @@
         "ru": "Во многих ресторанах 10% за обслуживание уже включены в счёт; если нет — оставляют 10%."
       },
       "greeting": {
-        "az": "\"Salam\" deyib əl sıxın. Yaxın dostlar arasında qucaqlaşmaq və yanaq toxundurmaq yayğındır.",
+        "az": "\"Salam\" deyib əl sıxın. Yaxın dostlar arasında qucaqlaşmaq və yanaq toxundurmaq geniş yayılıb.",
         "en": "Say \"Salam\" with a handshake; hugs and cheek greetings are common among friends.",
         "ru": "Скажите «Salam» и пожмите руку; среди друзей приняты объятия."
       },
@@ -876,6 +1765,60 @@
             "en": "Enjoy your meal",
             "ru": "Приятного аппетита"
           }
+        },
+        {
+          "local": "Sabahınız xeyir",
+          "pronunciation": "sa-ba-hy-NYZ khe-YIR",
+          "meaning": {
+            "az": "Sabahınız xeyir",
+            "en": "Good morning",
+            "ru": "Доброе утро"
+          }
+        },
+        {
+          "local": "Axşamınız xeyir",
+          "pronunciation": "akh-sha-my-NYZ khe-YIR",
+          "meaning": {
+            "az": "Axşamınız xeyir",
+            "en": "Good evening",
+            "ru": "Добрый вечер"
+          }
+        },
+        {
+          "local": "Neçəyədir?",
+          "pronunciation": "ne-che-YE-dir",
+          "meaning": {
+            "az": "Neçəyədir?",
+            "en": "How much is it?",
+            "ru": "Сколько стоит?"
+          }
+        },
+        {
+          "local": "Bəli / Xeyr",
+          "pronunciation": "be-LI / KHEYR",
+          "meaning": {
+            "az": "Bəli / Xeyr",
+            "en": "Yes / No",
+            "ru": "Да / Нет"
+          }
+        },
+        {
+          "local": "Tualet haradadır?",
+          "pronunciation": "tua-LET ha-ra-DA-dyr",
+          "meaning": {
+            "az": "Tualet haradadır?",
+            "en": "Where is the toilet?",
+            "ru": "Где туалет?"
+          }
+        },
+        {
+          "local": "Çox dadlıdır",
+          "pronunciation": "chokh dad-LY-dyr",
+          "meaning": {
+            "az": "Çox dadlıdır",
+            "en": "It’s delicious",
+            "ru": "Очень вкусно"
+          }
         }
       ]
     }
@@ -909,7 +1852,7 @@
               "ru": "Входить в дом в уличной обуви"
             },
             "detail": {
-              "az": "Britaniyada bəzən ayaqqabı ilə keçilsə də, Azərbaycanda qapıda ayaqqabını çıxarıb başmaq geyinmək mütləqdir.",
+              "az": "Britaniyada bəzən ayaqqabı ilə içəri keçmək olsa da, Azərbaycanda qapıda ayaqqabını çıxarıb ev başmağı geyinmək mütləqdir.",
               "en": "Always take off your street shoes at the front door when visiting an Azerbaijani home; hosts provide slippers.",
               "ru": "В азербайджанских домах уличную обувь обязательно снимают у порога; хозяева выдадут тапочки."
             }
@@ -925,6 +1868,45 @@
               "az": "Çörək süfrədə müqəddəs nemət sayılır; onu yerə atmayın və hörmətlə rəftar edin.",
               "en": "Bread is deeply respected; never drop it on the floor or waste it.",
               "ru": "Хлеб глубоко почитается; не роняйте его и не выбрасывайте."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "İcazəsiz Qarabağa getməyə çalışmaq",
+              "en": "Trying to visit Karabakh without permission",
+              "ru": "Попытка поехать в Карабах без разрешения"
+            },
+            "detail": {
+              "az": "Azad edilmiş ərazilərə yalnız xüsusi icazə ilə və ya rəsmi turlarla getmək olar.",
+              "en": "The liberated territories can only be visited with a special permit or on official tours.",
+              "ru": "На освобождённые территории можно попасть только по спецразрешению или с официальным туром."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Ölkə rəhbərliyini açıq tənqid etmək",
+              "en": "Openly criticising the country’s leaders",
+              "ru": "Открыто критиковать руководство страны"
+            },
+            "detail": {
+              "az": "Bu mövzu həssasdır. Tanımadığınız adamla siyasət danışmayın.",
+              "en": "It’s a sensitive subject. Avoid politics with people you’ve just met.",
+              "ru": "Это чувствительная тема. Не говорите о политике с малознакомыми людьми."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Açıq yerdə qucaqlaşıb öpüşmək",
+              "en": "Kissing in public",
+              "ru": "Поцелуи на людях"
+            },
+            "detail": {
+              "az": "Bakı müasirdir, amma açıq yerdə həddən artıq yaxınlıq pis qarşılanır.",
+              "en": "Baku is modern, but too much affection in public is frowned upon.",
+              "ru": "Баку современный, но излишняя близость на людях не приветствуется."
             }
           }
         ]
@@ -983,6 +1965,58 @@
               "en": "Remove shoes at mosque entrances; women should cover their hair, shoulders, and legs.",
               "ru": "Снимайте обувь у входа в мечеть; женщинам нужно покрыть голову, плечи и ноги."
             }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Süfrədə badələr və tamada",
+              "en": "Toasts and the tamada",
+              "ru": "Тосты и тамада"
+            },
+            "detail": {
+              "az": "Məclisi tamada aparır; badəni çay və ya şirə ilə də qaldıra bilərsiniz.",
+              "en": "A toastmaster leads the table; you can raise tea or juice instead of alcohol.",
+              "ru": "Застолье ведёт тамада; поднимать можно и чай или сок."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qonaq gedəndə hədiyyə",
+              "en": "Bring a gift when visiting",
+              "ru": "Подарок, когда идёте в гости"
+            },
+            "detail": {
+              "az": "Şirniyyat, meyvə və ya tək sayda gül aparın — cüt say yasda verilir.",
+              "en": "Bring sweets, fruit or an odd number of flowers; even numbers are for funerals.",
+              "ru": "Несите сладости, фрукты или нечётное число цветов — чётное носят на похороны."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qadınla əl görüşmək",
+              "en": "Shaking hands with women",
+              "ru": "Рукопожатие с женщиной"
+            },
+            "detail": {
+              "az": "Kişilər əl sıxır; qadın əlini uzatmasa, başla salamlaşın.",
+              "en": "Men shake hands; if a woman doesn’t offer her hand, just nod.",
+              "ru": "Мужчины жмут руки; если женщина не протянула руку, просто кивните."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "\"Müəllim\" və \"xanım\" müraciəti",
+              "en": "Using “müəllim” and “xanım”",
+              "ru": "Обращения «муаллим» и «ханум»"
+            },
+            "detail": {
+              "az": "Böyüklərə adının yanında \"müəllim\" (kişi) və ya \"xanım\" (qadın) deyin.",
+              "en": "Add “müəllim” (men) or “xanım” (women) after an elder’s name.",
+              "ru": "Добавляйте к имени старшего «муаллим» (мужчине) или «ханум» (женщине)."
+            }
           }
         ]
       },
@@ -1010,9 +2044,61 @@
               "ru": "Правостороннее движение"
             },
             "detail": {
-              "az": "Britaniyadan fərqli olaraq avtomobillər sağ zolaqda sürülür; yolu keçəndə əvvəlcə sola baxın.",
+              "az": "Britaniyadan fərqli olaraq avtomobillər yolun sağ tərəfi ilə hərəkət edir; yolu keçəndə əvvəlcə sola baxın.",
               "en": "Unlike in the UK, cars drive on the right; look left first when crossing the street.",
               "ru": "В отличие от Великобритании, движение правостороннее: переходя дорогу, сначала смотрите налево."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Keçmişdə Qarabağa qanunsuz səfər",
+              "en": "Past illegal visits to Karabakh",
+              "ru": "Прошлые незаконные поездки в Карабах"
+            },
+            "detail": {
+              "az": "Ermənistan yolu ilə icazəsiz Qarabağa getmiş şəxslərin ölkəyə girişi qadağan edilə bilər.",
+              "en": "People who visited Karabakh via Armenia without permission may be refused entry.",
+              "ru": "Тем, кто ездил в Карабах через Армению без разрешения, могут запретить въезд."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Viza: ASAN e-Visa",
+              "en": "Visa: ASAN e-Visa",
+              "ru": "Виза: ASAN e-Visa"
+            },
+            "detail": {
+              "az": "Vizasız rejim yoxdursa, elektron vizanı evisa.gov.az saytından əvvəlcədən alın.",
+              "en": "If you need a visa, get the e-visa at evisa.gov.az before you fly.",
+              "ru": "Если нужна виза, оформите электронную на evisa.gov.az до вылета."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Xalça çıxarmaq üçün sertifikat",
+              "en": "Certificate to export carpets",
+              "ru": "Сертификат на вывоз ковров"
+            },
+            "detail": {
+              "az": "Köhnə xalça və sənət əsərlərini çıxarmaq üçün rəsmi sənəd tələb olunur — mağazadan istəyin.",
+              "en": "Old carpets and artworks need an official certificate to export; ask the shop.",
+              "ru": "Для вывоза старых ковров и предметов искусства нужен сертификат — попросите в магазине."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Metro və avtobus üçün BakıKart",
+              "en": "BakıKart for metro and buses",
+              "ru": "BakıKart для метро и автобусов"
+            },
+            "detail": {
+              "az": "Nağd pul keçmir. Kartı metro stansiyasındakı avtomatdan alın.",
+              "en": "Cash isn’t accepted. Buy the card from machines at metro stations.",
+              "ru": "Наличные не принимают. Купите карту в автомате на станции метро."
             }
           }
         ]
@@ -1035,7 +2121,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Mağaza və kafelərin gecəyarısına kimi açıq olması",
+          "az": "Gecəyarısına kimi açıq mağaza və kafelər",
           "en": "Late-night shops and 24/7 cafés",
           "ru": "Магазины и кафе открыты до полуночи"
         },
@@ -1053,16 +2139,81 @@
           "ru": "Более прямое общение и свободные очереди"
         },
         "detail": {
-          "az": "İnsanlar Britaniyadakı kimi dolayı nəzakət işlətmədən daha birbaşa danışır, bəzən növbələrdə sıxlıq olur.",
+          "az": "İnsanlar Britaniyadakı kimi dolayı ifadələrə əl atmadan daha birbaşa danışır, bəzən növbələrdə sıxlıq olur.",
           "en": "Locals speak more directly than British understatement, and queues can feel slightly less rigid.",
           "ru": "Местные общаются прямее, без британских недомолвок, а очереди бывают менее строгими."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Növbələr daha sərbəstdir",
+          "en": "Looser queues",
+          "ru": "Очереди свободнее"
+        },
+        "detail": {
+          "az": "İnsanlar bəzən növbədə yaxın durur — əsəbləşməyin.",
+          "en": "People may stand close or crowd at counters; don’t take offence.",
+          "ru": "Люди могут стоять близко или толпиться у стойки — не обижайтесь."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Hava daha quru və günəşli",
+          "en": "Drier, sunnier weather",
+          "ru": "Суше и солнечнее"
+        },
+        "detail": {
+          "az": "Yayda +35°C olur, yağış Londondan xeyli azdır.",
+          "en": "Summers hit +35°C, with far less rain than London.",
+          "ru": "Летом до +35°C, дождей гораздо меньше, чем в Лондоне."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Güclü Xəzri küləyi",
+          "en": "The strong Khazri wind",
+          "ru": "Сильный ветер хазри"
+        },
+        "detail": {
+          "az": "Bakını \"küləklər şəhəri\" adlandırırlar; gödəkçə götürün, çətir isə çox kömək etmir.",
+          "en": "Baku is “the city of winds”; bring a jacket, as umbrellas don’t help much.",
+          "ru": "Баку называют «городом ветров»; возьмите куртку — зонт мало поможет."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Sürücülər piyadaya yol vermir",
+          "en": "Drivers rarely stop for pedestrians",
+          "ru": "Водители редко пропускают пешеходов"
+        },
+        "detail": {
+          "az": "Mümkün olduqca yeraltı keçidlərdən istifadə edin.",
+          "en": "Use the underground passages whenever you can.",
+          "ru": "По возможности пользуйтесь подземными переходами."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Yüzlərlə qonaqlı toylar",
+          "en": "Weddings with hundreds of guests",
+          "ru": "Свадьбы на сотни гостей"
+        },
+        "detail": {
+          "az": "Toya 300–500 nəfər dəvət olunması adi haldır.",
+          "en": "Inviting 300–500 guests to a wedding is normal.",
+          "ru": "Пригласить на свадьбу 300–500 человек — обычное дело."
         }
       }
     ],
     "similarities": [
       {
         "title": {
-          "az": "Qara çay içmək sevgisi",
+          "az": "Qara çaya sevgi",
           "en": "Deep national love for black tea",
           "ru": "Общая любовь к чёрному чаю"
         },
@@ -1106,6 +2257,54 @@
           "az": "Yerli insanlar turistlərə kömək etməyə və yol göstərməyə həmişə hazırdırlar.",
           "en": "Locals are polite and eager to help visitors find their way.",
           "ru": "Местные жители вежливы и всегда готовы помочь туристам."
+        }
+      },
+      {
+        "title": {
+          "az": "Rəsmi müraciət",
+          "en": "Formal address",
+          "ru": "Формальное обращение"
+        },
+        "detail": {
+          "az": "\"Müəllim\" və \"xanım\" sizin \"Sir\" və \"Madam\" kimidir.",
+          "en": "“Müəllim” and “xanım” work like your “Sir” and “Madam”.",
+          "ru": "«Муаллим» и «ханум» — как ваши «сэр» и «мадам»."
+        }
+      },
+      {
+        "title": {
+          "az": "Teatr ənənəsi",
+          "en": "Theatre tradition",
+          "ru": "Театральная традиция"
+        },
+        "detail": {
+          "az": "Bakıda teatr və filarmoniya həyatı zəngindir.",
+          "en": "Baku has a rich theatre and concert life.",
+          "ru": "В Баку богатая театральная и концертная жизнь."
+        }
+      },
+      {
+        "title": {
+          "az": "Parklarda gəzinti",
+          "en": "Strolls in parks",
+          "ru": "Прогулки в парках"
+        },
+        "detail": {
+          "az": "Bulvarda gəzmək sizin parkda gəzinti kimi gündəlik adətdir.",
+          "en": "A walk on the Boulevard is as everyday as your park strolls.",
+          "ru": "Прогулка по Бульвару — такая же привычка, как ваши прогулки в парке."
+        }
+      },
+      {
+        "title": {
+          "az": "Tarixi binalara qayğı",
+          "en": "Care for old buildings",
+          "ru": "Забота о старых зданиях"
+        },
+        "detail": {
+          "az": "Köhnə neft baronlarının malikanələri bərpa olunub.",
+          "en": "The old oil barons’ mansions have been restored.",
+          "ru": "Особняки нефтяных магнатов отреставрированы."
         }
       }
     ],
@@ -1165,6 +2364,69 @@
             "en": "The bill, please",
             "ru": "Счёт, пожалуйста"
           }
+        },
+        {
+          "local": "Sabahınız xeyir",
+          "pronunciation": "sa-ba-hy-NYZ khe-YIR",
+          "meaning": {
+            "az": "Sabahınız xeyir",
+            "en": "Good morning",
+            "ru": "Доброе утро"
+          }
+        },
+        {
+          "local": "Axşamınız xeyir",
+          "pronunciation": "akh-sha-my-NYZ khe-YIR",
+          "meaning": {
+            "az": "Axşamınız xeyir",
+            "en": "Good evening",
+            "ru": "Добрый вечер"
+          }
+        },
+        {
+          "local": "Neçəyədir?",
+          "pronunciation": "ne-che-YE-dir",
+          "meaning": {
+            "az": "Neçəyədir?",
+            "en": "How much is it?",
+            "ru": "Сколько стоит?"
+          }
+        },
+        {
+          "local": "Bəli / Xeyr",
+          "pronunciation": "be-LI / KHEYR",
+          "meaning": {
+            "az": "Bəli / Xeyr",
+            "en": "Yes / No",
+            "ru": "Да / Нет"
+          }
+        },
+        {
+          "local": "Tualet haradadır?",
+          "pronunciation": "tua-LET ha-ra-DA-dyr",
+          "meaning": {
+            "az": "Tualet haradadır?",
+            "en": "Where is the toilet?",
+            "ru": "Где туалет?"
+          }
+        },
+        {
+          "local": "Çox dadlıdır",
+          "pronunciation": "chokh dad-LY-dyr",
+          "meaning": {
+            "az": "Çox dadlıdır",
+            "en": "It’s delicious",
+            "ru": "Очень вкусно"
+          }
+        },
+        {
+          "local": "Başa düşmürəm",
+          "pronunciation": "ba-SHA dush-MU-rem",
+          "meaning": {
+            "az": "Başa düşmürəm",
+            "en": "I don’t understand",
+            "ru": "Я не понимаю"
+          }
         }
       ]
     }
@@ -1206,14 +2468,53 @@
           {
             "severity": "low",
             "title": {
-              "az": "Şorba və çayı səsli içmək",
+              "az": "Şorba və çayı səslə içmək",
               "en": "Slurping soup or tea loudly",
               "ru": "Громко прихлёбывать суп или чай"
             },
             "detail": {
-              "az": "Yaponiyada əriştəni səsli içmək normal olsa da, Azərbaycanda süfrədə səssiz yemək ədəb qaydasıdır.",
+              "az": "Yaponiyada əriştəni səslə yemək normal olsa da, Azərbaycanda süfrədə səssiz yemək ədəb qaydasıdır.",
               "en": "Unlike slurping noodles in Japan, eating soup or drinking tea quietly is polite in Azerbaijan.",
               "ru": "В отличие от Японии, в Азербайджане за столом принято есть суп и пить чай бесшумно."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "İcazəsiz Qarabağa getməyə çalışmaq",
+              "en": "Trying to visit Karabakh without permission",
+              "ru": "Попытка поехать в Карабах без разрешения"
+            },
+            "detail": {
+              "az": "Azad edilmiş ərazilərə yalnız xüsusi icazə ilə və ya rəsmi turlarla getmək olar.",
+              "en": "The liberated territories can only be visited with a special permit or on official tours.",
+              "ru": "На освобождённые территории можно попасть только по спецразрешению или с официальным туром."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Ölkə rəhbərliyini açıq tənqid etmək",
+              "en": "Openly criticising the country’s leaders",
+              "ru": "Открыто критиковать руководство страны"
+            },
+            "detail": {
+              "az": "Bu mövzu həssasdır. Tanımadığınız adamla siyasət danışmayın.",
+              "en": "It’s a sensitive subject. Avoid politics with people you’ve just met.",
+              "ru": "Это чувствительная тема. Не говорите о политике с малознакомыми людьми."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Açıq yerdə qucaqlaşıb öpüşmək",
+              "en": "Kissing in public",
+              "ru": "Поцелуи на людях"
+            },
+            "detail": {
+              "az": "Bakı müasirdir, amma açıq yerdə həddən artıq yaxınlıq pis qarşılanır.",
+              "en": "Baku is modern, but too much affection in public is frowned upon.",
+              "ru": "Баку современный, но излишняя близость на людях не приветствуется."
             }
           }
         ]
@@ -1272,6 +2573,58 @@
               "en": "Remove shoes at mosque entrances; women should cover their hair, shoulders, and knees.",
               "ru": "Снимайте обувь у входа в мечеть; женщинам нужно покрыть голову, плечи и колени."
             }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Süfrədə badələr və tamada",
+              "en": "Toasts and the tamada",
+              "ru": "Тосты и тамада"
+            },
+            "detail": {
+              "az": "Məclisi tamada aparır; badəni çay və ya şirə ilə də qaldıra bilərsiniz.",
+              "en": "A toastmaster leads the table; you can raise tea or juice instead of alcohol.",
+              "ru": "Застолье ведёт тамада; поднимать можно и чай или сок."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qonaq gedəndə hədiyyə",
+              "en": "Bring a gift when visiting",
+              "ru": "Подарок, когда идёте в гости"
+            },
+            "detail": {
+              "az": "Şirniyyat, meyvə və ya tək sayda gül aparın — cüt say yasda verilir.",
+              "en": "Bring sweets, fruit or an odd number of flowers; even numbers are for funerals.",
+              "ru": "Несите сладости, фрукты или нечётное число цветов — чётное носят на похороны."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qadınla əl görüşmək",
+              "en": "Shaking hands with women",
+              "ru": "Рукопожатие с женщиной"
+            },
+            "detail": {
+              "az": "Kişilər əl sıxır; qadın əlini uzatmasa, başla salamlaşın.",
+              "en": "Men shake hands; if a woman doesn’t offer her hand, just nod.",
+              "ru": "Мужчины жмут руки; если женщина не протянула руку, просто кивните."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "\"Müəllim\" və \"xanım\" müraciəti",
+              "en": "Using “müəllim” and “xanım”",
+              "ru": "Обращения «муаллим» и «ханум»"
+            },
+            "detail": {
+              "az": "Böyüklərə adının yanında \"müəllim\" (kişi) və ya \"xanım\" (qadın) deyin.",
+              "en": "Add “müəllim” (men) or “xanım” (women) after an elder’s name.",
+              "ru": "Добавляйте к имени старшего «муаллим» (мужчине) или «ханум» (женщине)."
+            }
           }
         ]
       },
@@ -1302,6 +2655,58 @@
               "az": "15 gündən çox qalacaqsınızsa, otel və ya ev sahibi sizi Dövlət Miqrasiya Xidmətində qeydiyyata salmalıdır.",
               "en": "Stays longer than 15 days must be registered with the State Migration Service via your hotel or host.",
               "ru": "При пребывании дольше 15 дней отель или хозяин жилья должен зарегистрировать вас в Миграционной службе."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Keçmişdə Qarabağa qanunsuz səfər",
+              "en": "Past illegal visits to Karabakh",
+              "ru": "Прошлые незаконные поездки в Карабах"
+            },
+            "detail": {
+              "az": "Ermənistan yolu ilə icazəsiz Qarabağa getmiş şəxslərin ölkəyə girişi qadağan edilə bilər.",
+              "en": "People who visited Karabakh via Armenia without permission may be refused entry.",
+              "ru": "Тем, кто ездил в Карабах через Армению без разрешения, могут запретить въезд."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Viza: ASAN e-Visa",
+              "en": "Visa: ASAN e-Visa",
+              "ru": "Виза: ASAN e-Visa"
+            },
+            "detail": {
+              "az": "Vizasız rejim yoxdursa, elektron vizanı evisa.gov.az saytından əvvəlcədən alın.",
+              "en": "If you need a visa, get the e-visa at evisa.gov.az before you fly.",
+              "ru": "Если нужна виза, оформите электронную на evisa.gov.az до вылета."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Xalça çıxarmaq üçün sertifikat",
+              "en": "Certificate to export carpets",
+              "ru": "Сертификат на вывоз ковров"
+            },
+            "detail": {
+              "az": "Köhnə xalça və sənət əsərlərini çıxarmaq üçün rəsmi sənəd tələb olunur — mağazadan istəyin.",
+              "en": "Old carpets and artworks need an official certificate to export; ask the shop.",
+              "ru": "Для вывоза старых ковров и предметов искусства нужен сертификат — попросите в магазине."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Metro və avtobus üçün BakıKart",
+              "en": "BakıKart for metro and buses",
+              "ru": "BakıKart для метро и автобусов"
+            },
+            "detail": {
+              "az": "Nağd pul keçmir. Kartı metro stansiyasındakı avtomatdan alın.",
+              "en": "Cash isn’t accepted. Buy the card from machines at metro stations.",
+              "ru": "Наличные не принимают. Купите карту в автомате на станции метро."
             }
           }
         ]
@@ -1345,6 +2750,71 @@
           "az": "Qeyri-rəsmi görüşlərdə 10–15 dəqiqə gecikmə normal sayılır, parklar və kafelər isə gecəyarısına kimi dolu olur.",
           "en": "Casual meetups allow a 10–15 minute buffer, and parks and cafés stay lively until midnight.",
           "ru": "На дружеских встречах опоздание на 10–15 минут нормально, а парки и кафе оживлены до полуночи."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Səs-küylü süfrələr",
+          "en": "Noisy tables",
+          "ru": "Шумные застолья"
+        },
+        "detail": {
+          "az": "Süfrədə ucadan danışmaq və gülmək xoşbəxtlik əlamətidir.",
+          "en": "Loud talk and laughter at the table mean a happy evening.",
+          "ru": "Громкие разговоры и смех за столом — признак удачного вечера."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Nağd pul geniş işlənir",
+          "en": "Cash is widely used",
+          "ru": "Наличные в ходу"
+        },
+        "detail": {
+          "az": "Kartlar hər yerdə keçir, amma bazarda nağd lazımdır.",
+          "en": "Cards work widely, but bazaars need cash.",
+          "ru": "Карты принимают почти везде, но на базаре нужны наличные."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Güclü Xəzri küləyi",
+          "en": "The strong Khazri wind",
+          "ru": "Сильный ветер хазри"
+        },
+        "detail": {
+          "az": "Bakını \"küləklər şəhəri\" adlandırırlar; gödəkçə götürün, çətir isə çox kömək etmir.",
+          "en": "Baku is “the city of winds”; bring a jacket, as umbrellas don’t help much.",
+          "ru": "Баку называют «городом ветров»; возьмите куртку — зонт мало поможет."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Sürücülər piyadaya yol vermir",
+          "en": "Drivers rarely stop for pedestrians",
+          "ru": "Водители редко пропускают пешеходов"
+        },
+        "detail": {
+          "az": "Mümkün olduqca yeraltı keçidlərdən istifadə edin.",
+          "en": "Use the underground passages whenever you can.",
+          "ru": "По возможности пользуйтесь подземными переходами."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Yüzlərlə qonaqlı toylar",
+          "en": "Weddings with hundreds of guests",
+          "ru": "Свадьбы на сотни гостей"
+        },
+        "detail": {
+          "az": "Toya 300–500 nəfər dəvət olunması adi haldır.",
+          "en": "Inviting 300–500 guests to a wedding is normal.",
+          "ru": "Пригласить на свадьбу 300–500 человек — обычное дело."
         }
       }
     ],
@@ -1395,6 +2865,54 @@
           "az": "Tanımadığınız insanlara rəsmi \"siz\" ilə müraciət etmək yapon nəzakət ruhuna uyğundur.",
           "en": "Using formal \"siz\" with strangers aligns naturally with Japanese politeness.",
           "ru": "Вежливое обращение на «вы» (siz) к незнакомцам созвучно японскому этикету."
+        }
+      },
+      {
+        "title": {
+          "az": "Bayram öncəsi təmizlik",
+          "en": "Cleaning before the new year",
+          "ru": "Уборка перед новым годом"
+        },
+        "detail": {
+          "az": "Novruzdan əvvəl ev təmizliyi sizin ōsōji adətinə bənzəyir.",
+          "en": "Cleaning before Novruz is like your ōsōji before New Year.",
+          "ru": "Уборка перед Новрузом похожа на ваш осодзи перед Новым годом."
+        }
+      },
+      {
+        "title": {
+          "az": "Bahar çiçəkləri",
+          "en": "Spring blossoms",
+          "ru": "Весеннее цветение"
+        },
+        "detail": {
+          "az": "Novruz yazın gəlişini sizin sakura mövsümü kimi qeyd edir.",
+          "en": "Novruz celebrates spring the way you celebrate sakura.",
+          "ru": "Новруз встречает весну, как вы — сезон сакуры."
+        }
+      },
+      {
+        "title": {
+          "az": "Hədiyyə ilə ziyarət",
+          "en": "Visiting with a gift",
+          "ru": "В гости с подарком"
+        },
+        "detail": {
+          "az": "Qonaq gedəndə əliboş getmək olmaz — sizdəki kimi.",
+          "en": "You never visit empty-handed, just like in Japan.",
+          "ru": "В гости с пустыми руками не ходят — как и у вас."
+        }
+      },
+      {
+        "title": {
+          "az": "Sənətkarlıq ənənəsi",
+          "en": "Craft traditions",
+          "ru": "Ремесленные традиции"
+        },
+        "detail": {
+          "az": "Şəkidə tikmə və xalçaçılıq sizin sənətkarlıq ənənələri kimi qorunur.",
+          "en": "Shaki embroidery and carpet weaving are preserved like your crafts.",
+          "ru": "Шекинская вышивка и ковроткачество хранятся, как ваши ремёсла."
         }
       }
     ],
@@ -1453,6 +2971,69 @@
             "az": "Hesabı gətirin",
             "en": "The bill, please",
             "ru": "Счёт, пожалуйста"
+          }
+        },
+        {
+          "local": "Sabahınız xeyir",
+          "pronunciation": "sa-ba-hy-NYZ khe-YIR",
+          "meaning": {
+            "az": "Sabahınız xeyir",
+            "en": "Good morning",
+            "ru": "Доброе утро"
+          }
+        },
+        {
+          "local": "Axşamınız xeyir",
+          "pronunciation": "akh-sha-my-NYZ khe-YIR",
+          "meaning": {
+            "az": "Axşamınız xeyir",
+            "en": "Good evening",
+            "ru": "Добрый вечер"
+          }
+        },
+        {
+          "local": "Neçəyədir?",
+          "pronunciation": "ne-che-YE-dir",
+          "meaning": {
+            "az": "Neçəyədir?",
+            "en": "How much is it?",
+            "ru": "Сколько стоит?"
+          }
+        },
+        {
+          "local": "Bəli / Xeyr",
+          "pronunciation": "be-LI / KHEYR",
+          "meaning": {
+            "az": "Bəli / Xeyr",
+            "en": "Yes / No",
+            "ru": "Да / Нет"
+          }
+        },
+        {
+          "local": "Tualet haradadır?",
+          "pronunciation": "tua-LET ha-ra-DA-dyr",
+          "meaning": {
+            "az": "Tualet haradadır?",
+            "en": "Where is the toilet?",
+            "ru": "Где туалет?"
+          }
+        },
+        {
+          "local": "Çox dadlıdır",
+          "pronunciation": "chokh dad-LY-dyr",
+          "meaning": {
+            "az": "Çox dadlıdır",
+            "en": "It’s delicious",
+            "ru": "Очень вкусно"
+          }
+        },
+        {
+          "local": "Başa düşmürəm",
+          "pronunciation": "ba-SHA dush-MU-rem",
+          "meaning": {
+            "az": "Başa düşmürəm",
+            "en": "I don’t understand",
+            "ru": "Я не понимаю"
           }
         }
       ]

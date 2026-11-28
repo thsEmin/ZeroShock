@@ -41,7 +41,7 @@
           {
             "severity": "low",
             "title": {
-              "az": "Həmsöhbətə \"Kia ora\" və ya \"Hello\" demək",
+              "az": "\"Kia ora\" və ya \"Hello\" ilə salamlaşmaq",
               "en": "Friendly \"Kia ora\" or \"Hello\" greetings",
               "ru": "Дружелюбное «Kia ora» или «Hello»"
             },
@@ -67,7 +67,7 @@
           {
             "severity": "low",
             "title": {
-              "az": "Təvazökar və bərabərcil ünsiyyət",
+              "az": "Təvazökar və səmimi ünsiyyət",
               "en": "Modest, egalitarian communication",
               "ru": "Скромное и равное общение"
             },
@@ -98,7 +98,7 @@
           {
             "severity": "high",
             "title": {
-              "az": "Çox sərt bio-təhlükəsizlik gömrüyü",
+              "az": "Gömrükdə çox sərt biotəhlükəsizlik qaydaları",
               "en": "Strict airport biosecurity declarations",
               "ru": "Строгий биоконтроль в аэропорту"
             },
@@ -116,7 +116,7 @@
               "ru": "Левостороннее движение"
             },
             "detail": {
-              "az": "Yollar solda hərəkət edir və dağ yolları dar olur; piyada keçəndə əvvəlcə sağa baxın.",
+              "az": "Yollar solda hərəkət edir və dağ yolları dar olur; yolu keçəndə əvvəlcə sağa baxın.",
               "en": "Traffic drives on the left on winding mountain roads; always look right first when crossing streets.",
               "ru": "Движение левостороннее, а горные дороги часто узкие; переходя улицу, сначала смотрите направо."
             }
@@ -141,7 +141,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Bir gündə dörd fəslin havası",
+          "az": "Bir gündə dörd fəsil",
           "en": "Four seasons in a single day",
           "ru": "Четыре сезона за один день"
         },
@@ -159,7 +159,7 @@
           "ru": "Люди босиком и предельно простая одежда"
         },
         "detail": {
-          "az": "Yayda kiçik qəsəbələrdə insanların supermarketə ayaqyalın girməsi tam normal rahatlıq sayılır.",
+          "az": "Yayda kiçik qəsəbələrdə insanların supermarketə ayaqyalın girməsi tam adi haldır.",
           "en": "In summer, seeing Kiwis walk barefoot into supermarkets or beach cafés is completely normal.",
           "ru": "Летом в небольших городках местные спокойно заходят в супермаркеты босиком."
         }
@@ -222,7 +222,7 @@
         "ru": "Чаевые в Новой Зеландии не приняты и не ожидаются. Оставить немного за особый сервис — исключительно по желанию."
       },
       "greeting": {
-        "az": "\"Hello\" və ya \"Kia ora\" deyin. Gülümsəməklə əl sıxmaq hər yerdə uyğundur.",
+        "az": "\"Hello\" və ya \"Kia ora\" deyin. Gülümsəyərək əl sıxmaq hər yerdə uyğundur.",
         "en": "Greet with \"Hello\" or \"Kia ora\" alongside a smile and a handshake.",
         "ru": "Здоровайтесь фразами «Hello» или «Kia ora» с улыбкой и рукопожатием."
       },
@@ -304,7 +304,7 @@
               "ru": "Носить головной убор или очки в деревне"
             },
             "detail": {
-              "az": "Ənənəvi Fici kəndinə girəndə şapkanı, gün eynəyini çıxarın və çiyin-dizi örtən geyim geyinin.",
+              "az": "Ənənəvi Fici kəndinə girəndə şapkanı, gün eynəyini çıxarın və çiyin-dizi örtən paltar geyinin.",
               "en": "Remove hats and sunglasses when entering a traditional Fijian village, and cover shoulders and knees.",
               "ru": "Входя в традиционную фиджийскую деревню, снимите кепку и солнечные очки и прикройте плечи и колени."
             }
@@ -404,12 +404,12 @@
       {
         "severity": "low",
         "title": {
-          "az": "\"Fiji Time\" — tamamilə tələsməyən həyat",
+          "az": "\"Fiji Time\" — tələsməyən həyat tərzi",
           "en": "\"Fiji Time\" relaxed island pace",
           "ru": "«Фиджийское время» — жизнь без спешки"
         },
         "detail": {
-          "az": "Avtobuslar, restoranlar və görüşlər dəqiq saatla getmir. Tələsmədən istirahətdən zövq almaq lazımdır.",
+          "az": "Avtobuslar, restoranlar və görüşlər dəqiq cədvəllə işləmir. Tələsmədən istirahətdən zövq almaq lazımdır.",
           "en": "Schedules, buses, and meals run on relaxed \"Fiji Time\". Let go of strict clocks and enjoy the calm.",
           "ru": "Автобусы, сервис и встречи идут в расслабленном ритме без спешки. Просто наслаждайтесь отдыхом."
         }
@@ -422,7 +422,7 @@
           "ru": "Традиционная церемония питья кавы"
         },
         "detail": {
-          "az": "Yerli kava içkisini təklif edəndə bir dəfə əl çalıb \"Bula!\" deyir, kasadan içib sonra üç dəfə əl çalırsınız.",
+          "az": "Sizə yerli kava içkisi təklif edəndə bir dəfə əl çalıb \"Bula!\" deyin, kasadan için, sonra üç dəfə əl çalın.",
           "en": "In a kava circle, clap once, say \"Bula!\", drink the bowl, and clap three times afterward.",
           "ru": "На церемонии кавы принято один раз хлопнуть, сказать «Bula!», выпить чашу и хлопнуть трижды."
         }
@@ -493,7 +493,7 @@
     ],
     "tips": {
       "tipping": {
-        "az": "Ficidə bəxşiş məcburi deyil. Kurortlarda ümumi işçi qutusuna kiçik məbləğ qoymaq xoş qarşılanır.",
+        "az": "Ficidə bəxşiş məcburi deyil. Kurortlarda işçilər üçün ümumi qutuya kiçik məbləğ qoymaq xoş qarşılanır.",
         "en": "Tipping is not expected in Fiji. Leaving a small contribution in a resort staff tip box is appreciated.",
         "ru": "Чаевые на Фиджи не обязательны. На курортах можно оставить небольшую сумму в общий бокс для персонала."
       },
@@ -685,7 +685,7 @@
           "ru": "Более 800 местных языков в одной стране"
         },
         "detail": {
-          "az": "Dünyanın ən çox dilə sahib ölkəsidir; ümumi ünsiyyət üçün Tok Pisin və İngilis dili işlənir.",
+          "az": "Dünyada ən çox dil danışılan ölkədir; ümumi ünsiyyət üçün Tok Pisin və ingilis dili işlənir.",
           "en": "PNG is the most linguistically diverse nation on Earth, with Tok Pisin and English bridging communities.",
           "ru": "Это самая многоязычная страна мира; для общего общения используют ток-писин и английский."
         }
@@ -725,7 +725,7 @@
           "ru": "Традиция взаимопомощи и гостеприимства"
         },
         "detail": {
-          "az": "\"Wantok\" sistemi ilə icma üzvlərinin bir-birinə dəstək olması və qonağa qayğısı azərbaycanlı qonaqpərvərliyinə bənzəyir.",
+          "az": "\"Wantok\" sistemi ilə icma üzvlərinin bir-birinə dəstək olması və qonağa qayğısı Azərbaycan qonaqpərvərliyinə bənzəyir.",
           "en": "The \"wantok\" system of mutual support and caring for guests reflects strong community bonds.",
           "ru": "Система взаимопомощи «ванток» и забота о гостях отражают крепкие общинные связи."
         }
@@ -749,7 +749,7 @@
           "ru": "Гордость за национальные наряды и танцы"
         },
         "detail": {
-          "az": "Mərasimlərdə milli geyim və rəqslərin qorunub saxlanması hər iki xalqda güclüdür.",
+          "az": "Hər iki xalq mərasimlərdə milli geyim və rəqsləri qoruyub saxlayır.",
           "en": "Preserving traditional costumes, music, and dances at cultural festivals is cherished in both countries.",
           "ru": "Бережное сохранение традиционных костюмов, музыки и танцев ценится в обеих странах."
         }
@@ -769,7 +769,7 @@
     ],
     "tips": {
       "tipping": {
-        "az": "Bəxşiş vermək adət deyil və gözlənilmir. Bələdçilərə razı qaldıqda kiçik hədiyyə və ya təşəkkür vermək olar.",
+        "az": "Bəxşiş vermək adət deyil və gözlənilmir. Bələdçidən razı qalsanız, kiçik hədiyyə verə və ya təşəkkür edə bilərsiniz.",
         "en": "Tipping is not customary in PNG. Expressing thanks or offering a small gesture to a great guide is appreciated.",
         "ru": "Чаевые в Папуа — Новой Гвинее не приняты. Хорошего гида можно поблагодарить небольшим подарком или добрым словом."
       },
@@ -874,7 +874,7 @@
               "ru": "Уважать тишину в воскресенье"
             },
             "detail": {
-              "az": "Bazar günü Samoalılar ağ geyinib kilsəyə gedirlər; kəndlərdə yüksək səslə musiqi qoymaq və çimərlik geyimində gəzmək olmaz.",
+              "az": "Bazar günü samoalılar ağ geyinib kilsəyə gedirlər; kəndlərdə yüksək səslə musiqi qoymaq və çimərlik geyimində gəzmək olmaz.",
               "en": "Sundays are sacred family and church days; dress modestly and avoid loud activities in villages.",
               "ru": "Воскресенье — день церкви и семьи; одевайтесь скромно и не шумите в деревнях."
             }
@@ -900,7 +900,7 @@
               "ru": "Скромная одежда вне курортов"
             },
             "detail": {
-              "az": "Kəndlərdə və Apia küçələrində çiyinləri və dizləri örtən geyim geyinin; çimərlik geyimi yalnız otel hovuzundadır.",
+              "az": "Kəndlərdə və Apia küçələrində çiyinləri və dizləri örtən paltar geyinin; çimərlik geyimi yalnız otel hovuzundadır.",
               "en": "Cover shoulders and knees in Apia and villages; save swimwear strictly for hotel pools and beaches.",
               "ru": "В Апиа и деревнях прикрывайте плечи и колени; купальники уместны только на пляжах отелей."
             }
@@ -913,7 +913,7 @@
               "ru": "Небольшая плата за вход на деревенские пляжи"
             },
             "detail": {
-              "az": "Bir çox çimərlik yerli ailələrə məxsusdur və təmizlik üçün kiçik tala ödənişi alırlar.",
+              "az": "Bir çox çimərlik yerli ailələrə məxsusdur və təmizlik üçün kiçik haqq (tala ilə) alırlar.",
               "en": "Many beaches are cared for by local families who collect a small entry fee in Samoan tala.",
               "ru": "Многие пляжи принадлежат местным семьям, которые берут небольшую плату за чистоту и вход."
             }
@@ -982,7 +982,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Bazar günü hər yerin tam dayanması",
+          "az": "Bazar günü hər şeyin dayanması",
           "en": "Total Sunday shutdown",
           "ru": "Полное затишье по воскресеньям"
         },
@@ -1001,7 +1001,7 @@
           "ru": "Почтение к старшим и семейные узы"
         },
         "detail": {
-          "az": "Fa'a Samoa (Samoa yolu) ailəyə və ağsaqqallara hörmət üzərində qurulub, bu da Azərbaycan dəyərlərinə çox yaxındır.",
+          "az": "Fa'a Samoa (Samoa həyat tərzi) ailəyə və ağsaqqallara hörmət üzərində qurulub, bu da Azərbaycan dəyərlərinə çox yaxındır.",
           "en": "The \"Fa'a Samoa\" way of life centers on family unity and honoring elders, closely matching Azerbaijani values.",
           "ru": "Образ жизни «Фаа Самоа» строится на уважении к старшим и семье, что очень близко азербайджанским ценностям."
         }
@@ -1149,6 +1149,45 @@
               "en": "Bread is considered sacred in Azerbaijan; never drop it on the ground or throw it carelessly in the trash.",
               "ru": "Хлеб в Азербайджане считается священным; его нельзя бросать на пол или небрежно выбрасывать."
             }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "İcazəsiz Qarabağa getməyə çalışmaq",
+              "en": "Trying to visit Karabakh without permission",
+              "ru": "Попытка поехать в Карабах без разрешения"
+            },
+            "detail": {
+              "az": "Azad edilmiş ərazilərə yalnız xüsusi icazə ilə və ya rəsmi turlarla getmək olar.",
+              "en": "The liberated territories can only be visited with a special permit or on official tours.",
+              "ru": "На освобождённые территории можно попасть только по спецразрешению или с официальным туром."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Ölkə rəhbərliyini açıq tənqid etmək",
+              "en": "Openly criticising the country’s leaders",
+              "ru": "Открыто критиковать руководство страны"
+            },
+            "detail": {
+              "az": "Bu mövzu həssasdır. Tanımadığınız adamla siyasət danışmayın.",
+              "en": "It’s a sensitive subject. Avoid politics with people you’ve just met.",
+              "ru": "Это чувствительная тема. Не говорите о политике с малознакомыми людьми."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Açıq yerdə qucaqlaşıb öpüşmək",
+              "en": "Kissing in public",
+              "ru": "Поцелуи на людях"
+            },
+            "detail": {
+              "az": "Bakı müasirdir, amma açıq yerdə həddən artıq yaxınlıq pis qarşılanır.",
+              "en": "Baku is modern, but too much affection in public is frowned upon.",
+              "ru": "Баку современный, но излишняя близость на людях не приветствуется."
+            }
           }
         ]
       },
@@ -1202,9 +1241,61 @@
               "ru": "Скромная одежда и снятие обуви в мечетях"
             },
             "detail": {
-              "az": "Məscidlərə girəndə ayaqqabını çıxarın; qadınlar baş örtüyü taxmalı və çiyin-dizi örtən geyim geyinməlidir.",
+              "az": "Məscidlərə girəndə ayaqqabını çıxarın; qadınlar baş örtüyü taxmalı və çiyin-dizi örtən paltar geyinməlidir.",
               "en": "Remove shoes at mosque entrances; women should cover their hair, shoulders, and knees.",
               "ru": "При входе в мечеть снимайте обувь; женщинам нужно покрыть голову, плечи и колени."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Süfrədə badələr və tamada",
+              "en": "Toasts and the tamada",
+              "ru": "Тосты и тамада"
+            },
+            "detail": {
+              "az": "Məclisi tamada aparır; badəni çay və ya şirə ilə də qaldıra bilərsiniz.",
+              "en": "A toastmaster leads the table; you can raise tea or juice instead of alcohol.",
+              "ru": "Застолье ведёт тамада; поднимать можно и чай или сок."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qonaq gedəndə hədiyyə",
+              "en": "Bring a gift when visiting",
+              "ru": "Подарок, когда идёте в гости"
+            },
+            "detail": {
+              "az": "Şirniyyat, meyvə və ya tək sayda gül aparın — cüt say yasda verilir.",
+              "en": "Bring sweets, fruit or an odd number of flowers; even numbers are for funerals.",
+              "ru": "Несите сладости, фрукты или нечётное число цветов — чётное носят на похороны."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qadınla əl görüşmək",
+              "en": "Shaking hands with women",
+              "ru": "Рукопожатие с женщиной"
+            },
+            "detail": {
+              "az": "Kişilər əl sıxır; qadın əlini uzatmasa, başla salamlaşın.",
+              "en": "Men shake hands; if a woman doesn’t offer her hand, just nod.",
+              "ru": "Мужчины жмут руки; если женщина не протянула руку, просто кивните."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "\"Müəllim\" və \"xanım\" müraciəti",
+              "en": "Using “müəllim” and “xanım”",
+              "ru": "Обращения «муаллим» и «ханум»"
+            },
+            "detail": {
+              "az": "Böyüklərə adının yanında \"müəllim\" (kişi) və ya \"xanım\" (qadın) deyin.",
+              "en": "Add “müəllim” (men) or “xanım” (women) after an elder’s name.",
+              "ru": "Добавляйте к имени старшего «муаллим» (мужчине) или «ханум» (женщине)."
             }
           }
         ]
@@ -1220,7 +1311,7 @@
               "ru": "Не снимать военные и стратегические объекты"
             },
             "detail": {
-              "az": "Hərbi hissələrin, polis postlarının və metro stansiyalarının daxilində foto çəkmək məhdudlaşdırıla bilər.",
+              "az": "Hərbi hissələrin, polis postlarının və metro stansiyalarının daxilində foto çəkməyə məhdudiyyət ola bilər.",
               "en": "Avoid photographing military facilities, police checkpoints, and inside metro stations without permission.",
               "ru": "Воздержитесь от съёмки военных объектов, постов полиции и внутри станций метро без разрешения."
             }
@@ -1237,6 +1328,58 @@
               "en": "If staying more than 15 days, ensure your hotel or host registers your address with the State Migration Service.",
               "ru": "Если вы остаётесь дольше 15 дней, отель или хозяин жилья должен зарегистрировать вас в Миграционной службе."
             }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Keçmişdə Qarabağa qanunsuz səfər",
+              "en": "Past illegal visits to Karabakh",
+              "ru": "Прошлые незаконные поездки в Карабах"
+            },
+            "detail": {
+              "az": "Ermənistan yolu ilə icazəsiz Qarabağa getmiş şəxslərin ölkəyə girişi qadağan edilə bilər.",
+              "en": "People who visited Karabakh via Armenia without permission may be refused entry.",
+              "ru": "Тем, кто ездил в Карабах через Армению без разрешения, могут запретить въезд."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Viza: ASAN e-Visa",
+              "en": "Visa: ASAN e-Visa",
+              "ru": "Виза: ASAN e-Visa"
+            },
+            "detail": {
+              "az": "Vizasız rejim yoxdursa, elektron vizanı evisa.gov.az saytından əvvəlcədən alın.",
+              "en": "If you need a visa, get the e-visa at evisa.gov.az before you fly.",
+              "ru": "Если нужна виза, оформите электронную на evisa.gov.az до вылета."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Xalça çıxarmaq üçün sertifikat",
+              "en": "Certificate to export carpets",
+              "ru": "Сертификат на вывоз ковров"
+            },
+            "detail": {
+              "az": "Köhnə xalça və sənət əsərlərini çıxarmaq üçün rəsmi sənəd tələb olunur — mağazadan istəyin.",
+              "en": "Old carpets and artworks need an official certificate to export; ask the shop.",
+              "ru": "Для вывоза старых ковров и предметов искусства нужен сертификат — попросите в магазине."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Metro və avtobus üçün BakıKart",
+              "en": "BakıKart for metro and buses",
+              "ru": "BakıKart для метро и автобусов"
+            },
+            "detail": {
+              "az": "Nağd pul keçmir. Kartı metro stansiyasındakı avtomatdan alın.",
+              "en": "Cash isn’t accepted. Buy the card from machines at metro stations.",
+              "ru": "Наличные не принимают. Купите карту в автомате на станции метро."
+            }
           }
         ]
       }
@@ -1245,7 +1388,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Bakının gecəyarısına qədər canlı olması",
+          "az": "Bakıda gecə də qaynayan həyat",
           "en": "Late-night city life and 24/7 shops",
           "ru": "Поздняя жизнь города и круглосуточные магазины"
         },
@@ -1271,7 +1414,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Bakıdan kənarda ingilis və fransız dilinin azlığı",
+          "az": "Bakıdan kənarda ingilis və fransız dillərinin az bilinməsi",
           "en": "Limited English or French outside Baku",
           "ru": "Мало английского и французского за пределами Баку"
         },
@@ -1279,6 +1422,71 @@
           "az": "Bakıda gənclər ingiliscə bilsə də, regionlarda əsasən azərbaycanca və rusca danışılır.",
           "en": "While young people in Baku speak English, rural regions rely mostly on Azerbaijani and Russian.",
           "ru": "В Баку молодёжь знает английский, но в регионах говорят преимущественно по-азербайджански и по-русски."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Şam yeməyində şərab yox, çay",
+          "en": "Tea instead of wine at dinner",
+          "ru": "Чай вместо вина за ужином"
+        },
+        "detail": {
+          "az": "Çox ailə spirt içmir; yeməkdən sonra mütləq çay gəlir.",
+          "en": "Many families don’t drink; tea always follows the meal.",
+          "ru": "Многие семьи не пьют алкоголь; после еды обязательно подают чай."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "\"Bir az da yeyin!\"",
+          "en": "“Eat a little more!”",
+          "ru": "«Покушайте ещё!»"
+        },
+        "detail": {
+          "az": "Ev sahibi boşqabınızı dəfələrlə doldura bilər — nəzakətlə imtina edin.",
+          "en": "Hosts may refill your plate again and again; decline politely.",
+          "ru": "Хозяева могут снова и снова наполнять тарелку — вежливо откажитесь."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Güclü Xəzri küləyi",
+          "en": "The strong Khazri wind",
+          "ru": "Сильный ветер хазри"
+        },
+        "detail": {
+          "az": "Bakını \"küləklər şəhəri\" adlandırırlar; gödəkçə götürün, çətir isə çox kömək etmir.",
+          "en": "Baku is “the city of winds”; bring a jacket, as umbrellas don’t help much.",
+          "ru": "Баку называют «городом ветров»; возьмите куртку — зонт мало поможет."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Sürücülər piyadaya yol vermir",
+          "en": "Drivers rarely stop for pedestrians",
+          "ru": "Водители редко пропускают пешеходов"
+        },
+        "detail": {
+          "az": "Mümkün olduqca yeraltı keçidlərdən istifadə edin.",
+          "en": "Use the underground passages whenever you can.",
+          "ru": "По возможности пользуйтесь подземными переходами."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Yüzlərlə qonaqlı toylar",
+          "en": "Weddings with hundreds of guests",
+          "ru": "Свадьбы на сотни гостей"
+        },
+        "detail": {
+          "az": "Toya 300–500 nəfər dəvət olunması adi haldır.",
+          "en": "Inviting 300–500 guests to a wedding is normal.",
+          "ru": "Пригласить на свадьбу 300–500 человек — обычное дело."
         }
       }
     ],
@@ -1302,7 +1510,7 @@
           "ru": "Любовь к архитектуре, искусству и прогулкам"
         },
         "detail": {
-          "az": "Bakının XIX əsr binaları, muzeyləri və Xəzər sahilindəki gəzintiləri fransız şəhər zövqünə çox yaxındır.",
+          "az": "Bakının XIX əsr binaları, muzeyləri və Xəzər sahilindəki gəzintiləri fransızların şəhər zövqünə çox yaxındır.",
           "en": "Baku's 19th-century stone facades, museums, and seaside promenades feel pleasantly familiar to French travelers.",
           "ru": "Архитектура старого Баку, музеи и прогулки по набережной очень близки французскому вкусу."
         }
@@ -1330,6 +1538,54 @@
           "en": "Lingering on café terraces with friends for hours is a shared pleasure.",
           "ru": "Неспешные беседы с друзьями на летних террасах кафе одинаково любимы в обеих странах."
         }
+      },
+      {
+        "title": {
+          "az": "\"Şərqin Parisi\"",
+          "en": "“The Paris of the East”",
+          "ru": "«Восточный Париж»"
+        },
+        "detail": {
+          "az": "Neft bumu dövrünün binaları Haussmann üslubunu xatırladır.",
+          "en": "Oil-boom era buildings echo the Haussmann style.",
+          "ru": "Здания эпохи нефтяного бума напоминают османовский стиль."
+        }
+      },
+      {
+        "title": {
+          "az": "Opera və klassik musiqi",
+          "en": "Opera and classical music",
+          "ru": "Опера и классическая музыка"
+        },
+        "detail": {
+          "az": "Bakı Opera Teatrı və filarmoniya çox sevilir.",
+          "en": "Baku’s Opera House and Philharmonic are much loved.",
+          "ru": "Бакинский оперный театр и филармонию очень любят."
+        }
+      },
+      {
+        "title": {
+          "az": "Şeirə sevgi",
+          "en": "Love of poetry",
+          "ru": "Любовь к поэзии"
+        },
+        "detail": {
+          "az": "Nizami və Füzuli bizim üçün Hüqo və Bodler kimidir.",
+          "en": "Nizami and Fuzuli are to us what Hugo and Baudelaire are to you.",
+          "ru": "Низами и Физули для нас — как Гюго и Бодлер для вас."
+        }
+      },
+      {
+        "title": {
+          "az": "Ətir və zərif geyim",
+          "en": "Perfume and elegant dress",
+          "ru": "Парфюм и элегантная одежда"
+        },
+        "detail": {
+          "az": "Bakıda səliqəli, şık geyinmək çox önəmlidir.",
+          "en": "Dressing neat and stylish matters a lot in Baku.",
+          "ru": "В Баку очень важно одеваться аккуратно и стильно."
+        }
       }
     ],
     "tips": {
@@ -1339,7 +1595,7 @@
         "ru": "Во многих ресторанах 10% за обслуживание уже включены в счёт. Если нет — принято оставлять 10%."
       },
       "greeting": {
-        "az": "\"Salam\" deyib gülümsəyin. Kişilər əl sıxır, qadınlar və yaxın dostlar yanaqdan yüngül öpüşürlər.",
+        "az": "\"Salam\" deyib gülümsəyin. Kişilər əl sıxır, qadınlar və yaxın dostlar yanaqdan yüngülcə öpüşürlər.",
         "en": "Say \"Salam\" with a smile. Handshakes are standard; close friends often exchange cheek kisses.",
         "ru": "Улыбнитесь и скажите «Salam». Рукопожатие обычно, а близкие друзья целуются в щёку."
       },
@@ -1396,6 +1652,60 @@
             "az": "Nuş olsun",
             "en": "Bon appétit / Enjoy your meal",
             "ru": "Приятного аппетита"
+          }
+        },
+        {
+          "local": "Sabahınız xeyir",
+          "pronunciation": "sa-ba-hy-NYZ khe-YIR",
+          "meaning": {
+            "az": "Sabahınız xeyir",
+            "en": "Good morning",
+            "ru": "Доброе утро"
+          }
+        },
+        {
+          "local": "Axşamınız xeyir",
+          "pronunciation": "akh-sha-my-NYZ khe-YIR",
+          "meaning": {
+            "az": "Axşamınız xeyir",
+            "en": "Good evening",
+            "ru": "Добрый вечер"
+          }
+        },
+        {
+          "local": "Neçəyədir?",
+          "pronunciation": "ne-che-YE-dir",
+          "meaning": {
+            "az": "Neçəyədir?",
+            "en": "How much is it?",
+            "ru": "Сколько стоит?"
+          }
+        },
+        {
+          "local": "Bəli / Xeyr",
+          "pronunciation": "be-LI / KHEYR",
+          "meaning": {
+            "az": "Bəli / Xeyr",
+            "en": "Yes / No",
+            "ru": "Да / Нет"
+          }
+        },
+        {
+          "local": "Tualet haradadır?",
+          "pronunciation": "tua-LET ha-ra-DA-dyr",
+          "meaning": {
+            "az": "Tualet haradadır?",
+            "en": "Where is the toilet?",
+            "ru": "Где туалет?"
+          }
+        },
+        {
+          "local": "Çox dadlıdır",
+          "pronunciation": "chokh dad-LY-dyr",
+          "meaning": {
+            "az": "Çox dadlıdır",
+            "en": "It’s delicious",
+            "ru": "Очень вкусно"
           }
         }
       ]

@@ -103,7 +103,7 @@
               "ru": "Правостороннее движение"
             },
             "detail": {
-              "az": "Ficidən fərqli olaraq avtomobillər sağ zolaqda sürülür; yolu keçəndə əvvəlcə sola baxın.",
+              "az": "Ficidən fərqli olaraq avtomobillər yolun sağ tərəfi ilə hərəkət edir; yolu keçəndə əvvəlcə sola baxın.",
               "en": "Unlike Fiji, cars drive on the right; look left first when crossing streets.",
               "ru": "В отличие от Фиджи, движение правостороннее: переходя дорогу, смотрите сначала налево."
             }
@@ -154,7 +154,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Bərabər 10% restoran xidmət haqqı",
+          "az": "Restoranlarda 10% xidmət haqqı",
           "en": "10% service charge at restaurants",
           "ru": "10% за обслуживание в ресторанах"
         },
@@ -209,7 +209,7 @@
           "ru": "Любовь к музыке и праздникам"
         },
         "detail": {
-          "az": "Şənliklərdə mahnı və rəqslə birləşmək hər iki xalqda güclüdür.",
+          "az": "Hər iki xalqda mahnı və rəqs insanları bir araya gətirir.",
           "en": "Coming together with song and dance at celebrations feels familiar.",
           "ru": "Собираться на праздники с песнями и танцами близко обоим народам."
         }
@@ -379,7 +379,7 @@
               "ru": "Правостороннее движение"
             },
             "detail": {
-              "az": "Papua-Yeni Qvineyadan fərqli olaraq avtomobillər sağ zolaqda sürülür; yolu keçəndə əvvəlcə sola baxın.",
+              "az": "Papua-Yeni Qvineyadan fərqli olaraq avtomobillər yolun sağ tərəfi ilə hərəkət edir; yolu keçəndə əvvəlcə sola baxın.",
               "en": "Unlike PNG, cars drive on the right; look left first when crossing streets.",
               "ru": "В отличие от ПНГ, движение правостороннее: переходя дорогу, смотрите сначала налево."
             }
@@ -473,7 +473,7 @@
           "ru": "Гордость за национальные танцы и костюмы"
         },
         "detail": {
-          "az": "Bayramlarda milli rəqslər və musiqinin qorunması hər iki xalqda güclüdür.",
+          "az": "Hər iki xalq bayramlarda milli rəqs və musiqini qoruyub saxlayır.",
           "en": "Preserving traditional music and dances at celebrations is cherished in both nations.",
           "ru": "Бережное отношение к народным танцам и музыке объединяет оба народа."
         }
@@ -655,7 +655,7 @@
               "ru": "Правостороннее движение"
             },
             "detail": {
-              "az": "Samoadan fərqli olaraq avtomobillər sağ zolaqda sürülür; yolu keçəndə əvvəlcə sola baxın.",
+              "az": "Samoadan fərqli olaraq avtomobillər yolun sağ tərəfi ilə hərəkət edir; yolu keçəndə əvvəlcə sola baxın.",
               "en": "Unlike Samoa, cars drive on the right; look left first when crossing streets.",
               "ru": "В отличие от Самоа, движение правостороннее: переходя дорогу, смотрите сначала налево."
             }

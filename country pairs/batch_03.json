@@ -15,7 +15,7 @@
               "ru": "Критиковать короля или ислам"
             },
             "detail": {
-              "az": "Mərakeşdə kral ailəsi, Qərbi Sahara mövzusu və İslam dini barədə mənfi fikirlər həm ciddi inciklik, həm də qanuni problem yaradır.",
+              "az": "Mərakeşdə kral ailəsi, Qərbi Sahara mövzusu və İslam dini barədə mənfi fikirlər həm ciddi narazılıq, həm də hüquqi problem yaradır.",
               "en": "Speaking negatively about the Moroccan monarchy, religion, or Western Sahara causes deep offense and legal trouble.",
               "ru": "Негативные высказывания о короле, исламе или теме Западной Сахары вызывают резкое осуждение и преследуются по закону."
             }
@@ -45,6 +45,45 @@
               "en": "When sharing a tagine or breaking bread at the table, always use your right hand.",
               "ru": "При еде из общего тажина и передаче хлеба всегда пользуйтесь правой рукой."
             }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Ramazanda açıq yerdə yeməmək",
+              "en": "Eating in public during Ramadan",
+              "ru": "Есть на людях в Рамадан"
+            },
+            "detail": {
+              "az": "Müsəlmanların gündüz açıq yerdə yeməsi qanunla cəzalanır; turistlər də hörmətlə davranmalıdır.",
+              "en": "Muslims eating in public by day is punishable; tourists should be discreet too.",
+              "ru": "Мусульманам есть на людях днём запрещено законом; туристам тоже стоит быть деликатными."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Çörəyi yerə atmaq",
+              "en": "Throwing away bread",
+              "ru": "Выбрасывать хлеб"
+            },
+            "detail": {
+              "az": "Bizdəki kimi, çörək müqəddəsdir; yerə düşəni götürüb kənara qoyurlar.",
+              "en": "Like at home, bread is sacred; fallen bread is picked up and set aside.",
+              "ru": "Как и у нас, хлеб священен; упавший поднимают и откладывают."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Hədiyyə kimi spirtli içki",
+              "en": "Gifting alcohol",
+              "ru": "Дарить алкоголь"
+            },
+            "detail": {
+              "az": "Evə dəvət olunanda şirniyyat və ya çay aparın, spirt yox.",
+              "en": "If invited home, bring sweets or tea, not alcohol.",
+              "ru": "Идя в гости, несите сладости или чай, а не алкоголь."
+            }
           }
         ]
       },
@@ -59,7 +98,7 @@
               "ru": "Скромная одежда в медине и городах"
             },
             "detail": {
-              "az": "Mərrakeş və Fəs kimi şəhərlərin köhnə məhəllələrində çiyinləri və dizləri örtən geyim geyinmək hörmət və rahatlıq gətirir.",
+              "az": "Mərrakeş və Fəs kimi şəhərlərin köhnə məhəllələrində çiyinləri və dizləri örtən paltar geyinmək hörmət və rahatlıq gətirir.",
               "en": "Covering shoulders and knees in historic medinas shows respect and helps you blend in comfortably.",
               "ru": "Закрытые плечи и колени в старых кварталах Марракеша и Феса — знак уважения к местным традициям."
             }
@@ -72,7 +111,7 @@
               "ru": "Принимать предложенный мятный чай"
             },
             "detail": {
-              "az": "Dükanlarda və qonaqlıqda nanə çayı təklif olunması səmimiyyət əlamətidir. Çayı içmək almaq məcburiyyəti yaratmır.",
+              "az": "Dükanlarda və qonaqlıqda nanə çayı təklif olunması səmimiyyət əlamətidir. Çayı içsəniz də, nəsə almağa məcbur deyilsiniz.",
               "en": "Being offered sweet mint tea in shops or homes is a gesture of hospitality. Accepting tea does not obligate you to buy.",
               "ru": "Мятный чай в лавках и домах — знак радушия. Выпить стакан чая не обязывает вас делать покупку."
             }
@@ -85,7 +124,7 @@
               "ru": "Спокойно торговаться на рынках"
             },
             "detail": {
-              "az": "Suqlarda qiymət danışmaq oyunun bir hissəsidir, lakin təhqir və ya əsəb olmadan nəzakətlə razılaşın.",
+              "az": "Bazarlarda (suq) bazarlıq oyunun bir hissəsidir, amma təhqirə və əsəbə yol vermədən, nəzakətlə razılaşın.",
               "en": "Haggling in the souks is expected, so keep it friendly and lighthearted rather than aggressive.",
               "ru": "Торг в суках — часть традиции, поэтому ведите его дружелюбно и с лёгким юмором."
             }
@@ -102,6 +141,58 @@
               "en": "Leave your shoes at the door when visiting a Moroccan home or carpeted sitting room.",
               "ru": "В гостях в марокканском доме или в комнатах с коврами обувь оставляют у порога."
             }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Ümumi qabdan sağ əllə yemək",
+              "en": "Eating from a shared dish",
+              "ru": "Еда из общего блюда"
+            },
+            "detail": {
+              "az": "Tajin ortaya qoyulur, hər kəs öz tərəfindən çörəklə yeyir.",
+              "en": "The tagine goes in the middle; everyone eats from their side with bread.",
+              "ru": "Таджин ставят в центр, каждый ест хлебом со своей стороны."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Bəxşiş: 10%",
+              "en": "Tipping: 10%",
+              "ru": "Чаевые: 10%"
+            },
+            "detail": {
+              "az": "Restoranda 10%, bələdçi və hamam işçisinə kiçik məbləğ verilir.",
+              "en": "Leave 10% at restaurants and small tips for guides and hammam staff.",
+              "ru": "В ресторане — 10%, гидам и работникам хаммама — небольшие чаевые."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Hamamda adətlər",
+              "en": "Hammam customs",
+              "ru": "Обычаи хаммама"
+            },
+            "detail": {
+              "az": "Alt paltar və ya üzgüçülük paltarı ilə girin, kisə ilə yuyunma ənənəvidir.",
+              "en": "Keep underwear or swimwear on; scrubbing with a kessa mitt is tradition.",
+              "ru": "Оставайтесь в белье или купальнике; растирание рукавицей кесса — традиция."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Nanə çayına üç stəkan",
+              "en": "Three glasses of mint tea",
+              "ru": "Три стакана мятного чая"
+            },
+            "detail": {
+              "az": "Ev sahibi çayı üç dəfə tökə bilər; birini içib saxlamaq da olar.",
+              "en": "Hosts may pour three rounds; you can stop after one.",
+              "ru": "Хозяин может налить три раза; можно остановиться после первого."
+            }
           }
         ]
       },
@@ -116,7 +207,7 @@
               "ru": "Правила посещения мечетей"
             },
             "detail": {
-              "az": "Kasablankadakı II Həsən məscidindən başqa, Mərakeşdəki aktiv məscidlərin əksəriyyəti turistlər üçün bağlıdır.",
+              "az": "Kasablankadakı II Həsən məscidindən başqa, Mərakeşdəki fəaliyyətdə olan məscidlərin əksəriyyəti turistlər üçün bağlıdır.",
               "en": "Unlike in Azerbaijan or Türkiye, most active mosques in Morocco (except Hassan II in Casablanca) are closed to non-Muslim tourists.",
               "ru": "В отличие от Азербайджана или Турции, большинство действующих мечетей Марокко (кроме мечети Хасана II) закрыты для туристов-немусульман."
             }
@@ -132,6 +223,58 @@
               "az": "Xüsusi rəsmi icazə olmadan Mərakeşə dron gətirmək qadağandır və sərhəddə müsadirə olunur.",
               "en": "Bringing a drone into Morocco without special advance authorization is prohibited and leads to confiscation at customs.",
               "ru": "Ввоз дронов в Марокко без специального разрешения запрещён, устройство изымут на границе."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Dirhəmi ölkədən çıxarmaq məhduddur",
+              "en": "Dirhams can’t leave freely",
+              "ru": "Вывоз дирхамов ограничен"
+            },
+            "detail": {
+              "az": "Yerli pulu çıxarmaq məhduddur; artıq pulu hava limanında geri dəyişin.",
+              "en": "Taking dirhams out is restricted; change leftovers back at the airport.",
+              "ru": "Вывоз дирхамов ограничен; обменяйте остаток в аэропорту."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Rəsmi bələdçi lisenziyası",
+              "en": "Licensed guides only",
+              "ru": "Только лицензированные гиды"
+            },
+            "detail": {
+              "az": "Rəsmi bələdçinin vəsiqəsi olur; özünü bələdçi kimi təqdim edənlərdən çəkinin.",
+              "en": "Official guides carry a badge; avoid self-declared ones.",
+              "ru": "У официальных гидов есть удостоверение; избегайте самозванцев."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Petit taxi sayğacı",
+              "en": "Petit taxi meter",
+              "ru": "Счётчик в «пти-такси»"
+            },
+            "detail": {
+              "az": "Sürücüdən sayğacı açmasını xahiş edin və ya qiyməti əvvəlcədən razılaşdırın.",
+              "en": "Ask the driver to use the meter or agree the price first.",
+              "ru": "Попросите включить счётчик или договоритесь о цене заранее."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Spirtli içki məhduddur",
+              "en": "Alcohol is limited",
+              "ru": "Алкоголь ограничен"
+            },
+            "detail": {
+              "az": "Yalnız lisenziyalı otel, restoran və marketlərdə satılır; küçədə içmək olmaz.",
+              "en": "Sold only in licensed hotels, restaurants and shops; no drinking in the street.",
+              "ru": "Продаётся только в лицензированных отелях, ресторанах и магазинах; на улице пить нельзя."
             }
           }
         ]
@@ -172,9 +315,74 @@
           "ru": "Скромные стены снаружи и роскошные риады внутри"
         },
         "detail": {
-          "az": "Ənənəvi qonaq evləri (riyad) çöldən pəncərəsiz divar kimi görünsə də, içəridə bağçalı həyət və gözəl mozaikalar açılır.",
+          "az": "Ənənəvi qonaq evləri (riyad) çöldən pəncərəsiz divar kimi görünsə də, içəridə bağçalı həyət və gözəl mozaikalar gizlənir.",
           "en": "Traditional guesthouses (riads) look like plain mud or plaster walls from the alley, opening into serene tiled courtyards inside.",
           "ru": "Традиционные дома-риады с улицы выглядят как глухие стены, но внутри скрывают уютные дворы с садами и мозаикой."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Əsl qiymət danışıqla bilinir",
+          "en": "The real price comes from haggling",
+          "ru": "Настоящая цена — после торга"
+        },
+        "detail": {
+          "az": "İlk qiymət iki-üç dəfə yüksək ola bilər. Gülərüzlə danışın.",
+          "en": "The first price may be two or three times higher. Haggle with a smile.",
+          "ru": "Первая цена может быть в два-три раза выше. Торгуйтесь с улыбкой."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Mədinədə motosiklet",
+          "en": "Motorbikes in the medina",
+          "ru": "Мотоциклы в медине"
+        },
+        "detail": {
+          "az": "Dar küçələrdə belə motosikletlər sürətlə keçir. Kənara çəkilin.",
+          "en": "Motorbikes zip even through narrow alleys. Step aside.",
+          "ru": "Даже в узких переулках проносятся мотоциклы. Отходите в сторону."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Şəkil üçün pul istəmək",
+          "en": "Paying for photos",
+          "ru": "Плата за фото"
+        },
+        "detail": {
+          "az": "Meydandakı ilan oynadan və geyimli adamlar şəkil üçün pul istəyir.",
+          "en": "Snake charmers and costumed figures on the square ask for money for photos.",
+          "ru": "Заклинатели змей и ряженые на площади просят деньги за фото."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Səhra soyuğu",
+          "en": "Desert cold",
+          "ru": "Холод пустыни"
+        },
+        "detail": {
+          "az": "Qışda gecələr 5°C-yə qədər düşür. İsti paltar götürün.",
+          "en": "Winter nights drop to 5°C. Pack warm clothes.",
+          "ru": "Зимой ночью до +5°C. Возьмите тёплые вещи."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Fransız dili geniş yayılıb",
+          "en": "French is widely used",
+          "ru": "Французский широко распространён"
+        },
+        "detail": {
+          "az": "Menyu və lövhələr çox vaxt ərəb və fransızcadır, ingiliscə az.",
+          "en": "Menus and signs are often Arabic and French, less English.",
+          "ru": "Меню и вывески часто на арабском и французском, английского мало."
         }
       }
     ],
@@ -198,7 +406,7 @@
           "ru": "Халяльная кухня и тушёные мясные блюда"
         },
         "detail": {
-          "az": "Quzu əti, quru meyvələr və zəfəranla bişirilən tajinlər Azərbaycan plovu və bozbaşına dadca yaxın təsir bağışlayır.",
+          "az": "Quzu əti, quru meyvələr və zəfəranla bişirilən tajinlər Azərbaycan plovu və bozbaşına dadca yaxındır.",
           "en": "Slow-cooked lamb with dried fruits and saffron in tagines feels familiar to lovers of Azerbaijani cuisine.",
           "ru": "Тушёная баранина с сухофруктами и шафраном в тажине близка по духу азербайджанской кухне."
         }
@@ -225,6 +433,54 @@
           "az": "Cümə günləri ailə ilə bir araya gəlib yemək yemək və yaşlılara hörmət hər iki cəmiyyətdə əsasdır.",
           "en": "Gathering for family meals and honoring elders are central values in both societies.",
           "ru": "Семейные обеды и глубокое почтение к старшим лежат в основе жизни обоих обществ."
+        }
+      },
+      {
+        "title": {
+          "az": "Bayram qurbanı",
+          "en": "Eid sacrifice",
+          "ru": "Жертвоприношение на Курбан"
+        },
+        "detail": {
+          "az": "Qurban bayramında qurban kəsib qohum-qonşuya paylamaq tanış adətdir.",
+          "en": "Sharing sacrificial meat with family and neighbours at Eid is familiar.",
+          "ru": "Раздача жертвенного мяса родным и соседям на Курбан знакома."
+        }
+      },
+      {
+        "title": {
+          "az": "Şirniyyat süfrəsi",
+          "en": "Sweet tables",
+          "ru": "Сладкий стол"
+        },
+        "detail": {
+          "az": "Badamlı, ballı şirniyyatlar şəkərburaya bənzəyir.",
+          "en": "Almond and honey pastries resemble our shekerbura.",
+          "ru": "Сладости с миндалём и мёдом напоминают нашу шекербуру."
+        }
+      },
+      {
+        "title": {
+          "az": "Ailəvi qonaqlıq",
+          "en": "Family hospitality",
+          "ru": "Семейное гостеприимство"
+        },
+        "detail": {
+          "az": "Qonağı çaysız, yeməksiz yola salmırlar.",
+          "en": "No guest leaves without tea and food.",
+          "ru": "Гостя не отпустят без чая и угощения."
+        }
+      },
+      {
+        "title": {
+          "az": "Köhnə şəhər həyatı",
+          "en": "Old-town life",
+          "ru": "Жизнь старого города"
+        },
+        "detail": {
+          "az": "Mədinənin dar küçələri İçərişəhəri xatırladır.",
+          "en": "The medina’s narrow lanes recall Icherisheher.",
+          "ru": "Узкие улочки медины напоминают Ичеришехер."
         }
       }
     ],
@@ -293,6 +549,60 @@
             "en": "Goodbye",
             "ru": "До свидания"
           }
+        },
+        {
+          "local": "صباح الخير (Sbah l-khir)",
+          "pronunciation": "SBAH l-KHIR",
+          "meaning": {
+            "az": "Sabahınız xeyir",
+            "en": "Good morning",
+            "ru": "Доброе утро"
+          }
+        },
+        {
+          "local": "غالي بزاف (Ghali bzaf)",
+          "pronunciation": "GHA-li BZAF",
+          "meaning": {
+            "az": "Çox bahadır",
+            "en": "Too expensive",
+            "ru": "Слишком дорого"
+          }
+        },
+        {
+          "local": "واخا (Wakha)",
+          "pronunciation": "WA-kha",
+          "meaning": {
+            "az": "Oldu / Razıyam",
+            "en": "OK / Agreed",
+            "ru": "Ладно / Договорились"
+          }
+        },
+        {
+          "local": "فين الطواليط؟ (Fin t-twalit?)",
+          "pronunciation": "fin t-twa-LIT",
+          "meaning": {
+            "az": "Tualet haradadır?",
+            "en": "Where is the toilet?",
+            "ru": "Где туалет?"
+          }
+        },
+        {
+          "local": "لا شكراً (La, shukran)",
+          "pronunciation": "la SHUK-ran",
+          "meaning": {
+            "az": "Yox, sağ olun",
+            "en": "No, thank you",
+            "ru": "Нет, спасибо"
+          }
+        },
+        {
+          "local": "Merci",
+          "pronunciation": "mer-SI",
+          "meaning": {
+            "az": "Sağ olun (fransızca)",
+            "en": "Thanks (French)",
+            "ru": "Спасибо (по-французски)"
+          }
         }
       ]
     }
@@ -308,12 +618,12 @@
           {
             "severity": "high",
             "title": {
-              "az": "İrqi mövzularda həssaslıqdan uzaq olmaq",
+              "az": "İrq mövzusunda ehtiyatsız danışmaq",
               "en": "Insensitive remarks about race or Apartheid",
               "ru": "Нетактичные высказывания о расе и апартеиде"
             },
             "detail": {
-              "az": "Cənubi Afrikanın tarixi çox həssasdır. İrqi məsələlər və Apartheid barədə zarafat və ya səthi mühakimə etməkdən qəti çəkinin.",
+              "az": "Cənubi Afrikanın tarixi çox həssasdır. İrqi məsələlər və aparteid barədə zarafat etməkdən və səthi hökm verməkdən qəti çəkinin.",
               "en": "South Africa's history makes race a deeply sensitive topic. Never make jokes or casual generalizations about race or Apartheid.",
               "ru": "История ЮАР делает расовую тему очень чувствительной. Избегайте шуток и поверхностных суждений о расе или апартеиде."
             }
@@ -344,7 +654,7 @@
               "ru": "Спрашивать «Как дела?» перед просьбой"
             },
             "detail": {
-              "az": "Mağazada və ya restoranda birbaşa sifariş verməzdən əvvəl \"Hello, how are you?\" demək isti və nəzakətli davranış sayılır.",
+              "az": "Mağazada və ya restoranda birbaşa sifariş verməzdən əvvəl \"Hello, how are you?\" demək mehriban və nəzakətli davranış sayılır.",
               "en": "Before asking a question or ordering, say \"Hello, how are you?\" Skipping the greeting can seem abrupt.",
               "ru": "Перед тем как сделать заказ или задать вопрос, скажите «Hello, how are you?». Переходить сразу к делу считается резким."
             }
@@ -365,7 +675,7 @@
           {
             "severity": "low",
             "title": {
-              "az": "Milli parklarda təbiət və heyvan qaydası",
+              "az": "Milli parklarda heyvanlarla bağlı qaydalar",
               "en": "Keeping distance from wildlife in parks",
               "ru": "Соблюдать дистанцию с животными на сафари"
             },
@@ -426,12 +736,12 @@
       {
         "severity": "medium",
         "title": {
-          "az": "Elektrik kəsintiləri (load shedding) ehtimalı",
+          "az": "İşıqların kəsilməsi (load shedding) mümkündür",
           "en": "Scheduled power cuts (load shedding)",
           "ru": "Возможные плановые отключения света"
         },
         "detail": {
-          "az": "Bəzi dövrlərdə planlı elektrik kəsintiləri ola bilər; böyük otellərdə generator olur, amma poverbank saxlamaq faydalıdır.",
+          "az": "Bəzi dövrlərdə işıq planlı şəkildə kəsilə bilər; böyük otellərdə generator olur, amma power bank saxlamaq faydalıdır.",
           "en": "Rotating power outages can happen at times; major hotels run generators, but carrying a power bank is smart.",
           "ru": "Иногда бывают плановые отключения электричества; в крупных отелях есть генераторы, но пауэрбанк пригодится."
         }
@@ -444,7 +754,7 @@
           "ru": "Высокие заборы и охрана вокруг домов"
         },
         "detail": {
-          "az": "Yaşayış məhəllələrində elektrikli hasarlar və təhlükəsizlik şirkəti lövhələri adi mənzərədir. Qaydalara əməl etdikdə turizm zonaları rahatdır.",
+          "az": "Yaşayış məhəllələrində elektrikli hasarlar və təhlükəsizlik şirkəti lövhələri adi mənzərədir. Qaydalara əməl etsəniz, turistik ərazilər rahatdır.",
           "en": "Electric fences and private security signs around houses can look startling at first, though tourist areas are well patrolled.",
           "ru": "Заборы под напряжением и таблички охранных служб в жилых районах поначалу удивляют, хотя туристические зоны хорошо охраняются."
         }
@@ -515,7 +825,7 @@
     ],
     "tips": {
       "tipping": {
-        "az": "Restoranlarda 10–15% bəxşiş standartdır. Avtomobil park edən nəzarətçilərə və yanacaqdoldurma işçilərinə də kiçik məbləğ (5–10 rand) verilir.",
+        "az": "Restoranlarda 10–15% bəxşiş standartdır. Avtomobil park edən nəzarətçilərə və yanacaqdoldurma məntəqəsinin işçilərinə də kiçik məbləğ (5–10 rand) verilir.",
         "en": "Tipping 10–15% at restaurants is standard. Car guards and fuel attendants also typically receive 5–10 rand.",
         "ru": "В ресторанах принято оставлять 10–15%. Парковщикам и заправщикам обычно дают 5–10 рандов."
       },
@@ -646,7 +956,7 @@
               "ru": "Вежливо торговаться на базарах"
             },
             "detail": {
-              "az": "Mədinə dükanlarında qiymət danışmaq normaldır; böyük mağazalarda isə qiymət etiketdə yazıldığı kimidir.",
+              "az": "Mədinə dükanlarında bazarlıq etmək normaldır; böyük mağazalarda isə qiymət etiketdə yazıldığı kimidir.",
               "en": "Friendly bargaining is common in medina stalls, whereas supermarkets and malls have fixed prices.",
               "ru": "На базарах в медине уместен дружелюбный торг, а в супермаркетах и торговых центрах цены фиксированные."
             }
@@ -690,7 +1000,7 @@
               "ru": "Ограничения на вывоз тунисского динара"
             },
             "detail": {
-              "az": "Tunis dinarı qapalı valyutadır; ölkədən çıxanda artıq qalan dinarı qəbzlə hava limanında geri dəyişin.",
+              "az": "Tunis dinarı qapalı valyutadır; ölkədən çıxarkən artıq qalan dinarı qəbzlə hava limanında geri dəyişdirin.",
               "en": "The Tunisian dinar is a closed currency; exchange leftover dinars back at the airport with your exchange receipt.",
               "ru": "Тунисский динар — закрытая валюта; оставшиеся деньги обменяйте обратно в аэропорту, сохранив чек."
             }
@@ -715,7 +1025,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Harissa acı sousunun hər süfrədə olması",
+          "az": "Hər süfrədə acı harissa sousu",
           "en": "Spicy harissa served with nearly everything",
           "ru": "Острый соус харисса почти к любому блюду"
         },
@@ -783,7 +1093,7 @@
           "ru": "Любовь к оливковому маслу и свежим продуктам"
         },
         "detail": {
-          "az": "Təzə çörək, zeytun, pomidor və qril ət-balıq yeməkləri azərbaycanlı zövqünə çox uyğundur.",
+          "az": "Təzə çörək, zeytun, pomidor və qril ət-balıq yeməkləri azərbaycanlıların zövqünə çox uyğundur.",
           "en": "Fresh bread, olives, tomatoes, and grilled meats or fish suit the Azerbaijani palate well.",
           "ru": "Свежий хлеб, оливки, томаты и блюда на гриле отлично подходят к привычному вкусу."
         }
@@ -796,7 +1106,7 @@
         "ru": "В ресторанах приятно оставить 10% чаевых. В кафе достаточно округлить счёт мелочью."
       },
       "greeting": {
-        "az": "\"Aslema\" (Tunis salamı) və ya \"Bonjour\" deyin. Dostlar arasında əl sıxmaq və yanaqdan öpüşmək yayğındır.",
+        "az": "\"Aslema\" (Tunis salamı) və ya \"Bonjour\" deyin. Dostlar arasında əl sıxmaq və yanaqdan öpüşmək geniş yayılıb.",
         "en": "Greet with \"Aslema\" or \"Bonjour\". Handshakes and cheek kisses among friends are common.",
         "ru": "Здоровайтесь словом «Aslema» или «Bonjour». Рукопожатия и поцелуи в щёку приняты среди друзей."
       },
@@ -944,7 +1254,7 @@
               "ru": "Скромная одежда в городах и деревнях"
             },
             "detail": {
-              "az": "Mombasa və Lamu kimi sahil şəhərlərində çimərlikdən kənarda çiyin və dizləri örtən geyim geyinmək tövsiyə olunur.",
+              "az": "Mombasa və Lamu kimi sahil şəhərlərində çimərlikdən kənarda çiyin və dizləri örtən paltar geyinmək tövsiyə olunur.",
               "en": "Outside beach resorts, especially in coastal towns like Mombasa and Lamu, dress modestly covering shoulders and knees.",
               "ru": "За пределами пляжей, особенно в прибрежных городах вроде Момбасы и Ламу, лучше прикрывать плечи и колени."
             }
@@ -988,7 +1298,7 @@
               "ru": "Охрана природы и запрет на дроны без лицензии"
             },
             "detail": {
-              "az": "Milli parklarda heyvanları narahat etmək və ya icazəsiz dron uçurmaq qadağandır və ağır cərimələnir.",
+              "az": "Milli parklarda heyvanları narahat etmək və ya icazəsiz dron uçurmaq qadağandır və buna görə ağır cərimə yazılır.",
               "en": "Disturbing wildlife in national parks or flying drones without official clearance is illegal and heavily penalized.",
               "ru": "Беспокоить животных в нацпарках и запускать дроны без официального разрешения строго запрещено."
             }
@@ -1198,9 +1508,48 @@
               "ru": "Уходить из ресторана без чаевых"
             },
             "detail": {
-              "az": "Ofisiantların əsas gəliri bəxşişdən asılıdır. Hesabın 15–20%-ni qoymamaq çox pis qarşılanır.",
+              "az": "Ofisiantların əsas gəliri bəxşişdən asılıdır. Hesabın 15–20%-i qədər bəxşiş qoymamaq çox pis qarşılanır.",
               "en": "Waitstaff rely heavily on tips as part of their wages. Leaving less than 15–20% for normal service is seen as very rude.",
               "ru": "Чаевые составляют основную часть заработка официантов. Оставить меньше 15–20% без причины считается грубостью."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Silah və siyasət barədə mübahisə",
+              "en": "Arguing about guns or politics",
+              "ru": "Споры об оружии и политике"
+            },
+            "detail": {
+              "az": "Bu mövzular cəmiyyəti kəskin bölür. Tanımadığınız adamla açmayın.",
+              "en": "These topics divide people sharply. Avoid them with strangers.",
+              "ru": "Эти темы сильно разделяют людей. Не поднимайте их с незнакомыми."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Şəxsi sahəyə icazəsiz girmək",
+              "en": "Entering private property uninvited",
+              "ru": "Входить на частную территорию без приглашения"
+            },
+            "detail": {
+              "az": "\"Private property\" lövhəsi ciddidir — həyətə girib şəkil çəkməyin.",
+              "en": "A “Private property” sign is serious; don’t walk in to take photos.",
+              "ru": "Табличка «Private property» — это серьёзно; не заходите ради фото."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Kimisə \"kök\" və ya \"arıq\" demək",
+              "en": "Commenting on someone’s weight",
+              "ru": "Комментировать чей-то вес"
+            },
+            "detail": {
+              "az": "Bizdə qayğı kimi səslənən \"kökəlmisən\" burada çox kobuddur.",
+              "en": "“You’ve put on weight”, caring at home, is very rude here.",
+              "ru": "«Ты поправился», заботливое у нас, здесь звучит очень грубо."
             }
           }
         ]
@@ -1259,6 +1608,58 @@
               "en": "Portions are large, so asking for a box to take leftovers home is completely normal and common.",
               "ru": "Порции в США большие, поэтому попросить контейнер и забрать недоеденное с собой — обычное дело."
             }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Bəxşiş: 18–22%",
+              "en": "Tipping: 18–22%",
+              "ru": "Чаевые: 18–22%"
+            },
+            "detail": {
+              "az": "Restoranda bəxşiş ofisiantın maaşının bir hissəsidir; taksidə də 15–20%.",
+              "en": "At restaurants the tip is part of the server’s wage; 15–20% in taxis too.",
+              "ru": "В ресторане чаевые — часть зарплаты официанта; в такси тоже 15–20%."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Ad ilə müraciət",
+              "en": "First names are normal",
+              "ru": "Обращение по имени"
+            },
+            "detail": {
+              "az": "Müəllim və müdirə də adla müraciət etmək normaldır.",
+              "en": "Even teachers and bosses are often called by first name.",
+              "ru": "Даже к учителям и начальникам часто обращаются по имени."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Qapını arxadakı üçün saxlamaq",
+              "en": "Holding the door",
+              "ru": "Придерживать дверь"
+            },
+            "detail": {
+              "az": "Arxadan gələnə qapını saxlamaq gözlənilir.",
+              "en": "Holding the door for the person behind you is expected.",
+              "ru": "Придержать дверь идущему сзади — само собой разумеется."
+            }
+          },
+          {
+            "severity": "low",
+            "title": {
+              "az": "Səmimi tərif",
+              "en": "Easy compliments",
+              "ru": "Лёгкие комплименты"
+            },
+            "detail": {
+              "az": "Tanımadığınız adam geyiminizi tərifləyə bilər — sadəcə \"Thanks!\" deyin.",
+              "en": "Strangers may compliment your outfit; just say “Thanks!”.",
+              "ru": "Незнакомцы могут похвалить вашу одежду — просто скажите «Thanks!»."
+            }
           }
         ]
       },
@@ -1290,6 +1691,58 @@
               "en": "If pulled over by police, stay inside the car, keep your hands visible on the steering wheel, and follow instructions.",
               "ru": "Если вас остановила полиция на машине, не выходите из салона, держите руки на руле и ждите указаний."
             }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Keçidi qırmızıda keçmək",
+              "en": "Jaywalking",
+              "ru": "Переход на красный"
+            },
+            "detail": {
+              "az": "Nyu-Yorkda bu adi olsa da, bəzi ştatlarda cərimə edilir. Ehtiyatlı olun.",
+              "en": "Common in New York, but fined in some states. Be careful.",
+              "ru": "В Нью-Йорке это обычное дело, но в некоторых штатах штрафуют. Будьте осторожны."
+            }
+          },
+          {
+            "severity": "high",
+            "title": {
+              "az": "Səhiyyə çox bahadır",
+              "en": "Healthcare is very expensive",
+              "ru": "Медицина очень дорогая"
+            },
+            "detail": {
+              "az": "Səyahət sığortası olmadan təcili yardım minlərlə dollara başa gələ bilər.",
+              "en": "Without travel insurance an ER visit can cost thousands of dollars.",
+              "ru": "Без страховки визит в неотложку может стоить тысячи долларов."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Taksidə Uber/Lyft və sarı taksi",
+              "en": "Use licensed taxis or apps",
+              "ru": "Лицензионное такси или приложения"
+            },
+            "detail": {
+              "az": "Hava limanında sizi çağıran \"taksiçilərə\" getməyin — rəsmi növbədən minin.",
+              "en": "At airports ignore drivers who approach you; use the official queue.",
+              "ru": "В аэропорту не идите с зазывалами — садитесь в официальной очереди."
+            }
+          },
+          {
+            "severity": "medium",
+            "title": {
+              "az": "Siqaret parklarda da qadağandır",
+              "en": "No smoking in parks",
+              "ru": "Курить в парках нельзя"
+            },
+            "detail": {
+              "az": "Nyu-Yorkda park, çimərlik və meydanlarda siqaret çəkmək cərimə ilə cəzalanır.",
+              "en": "In NYC smoking in parks, beaches and plazas is fined.",
+              "ru": "В Нью-Йорке за курение в парках, на пляжах и площадях штрафуют."
+            }
           }
         ]
       }
@@ -1298,12 +1751,12 @@
       {
         "severity": "medium",
         "title": {
-          "az": "Etiket qiymətinə vergi və bəxşiş daxil deyil",
+          "az": "Göstərilən qiymətə vergi və bəxşiş daxil deyil",
           "en": "Prices exclude sales tax and tipping",
           "ru": "Цены указаны без налога и чаевых"
         },
         "detail": {
-          "az": "Mağazada və menyuda gördüyünüz qiymətə kassada ştat vergisi, restoranda isə əlavə 15–20% bəxşiş gəlir.",
+          "az": "Mağazada və menyuda gördüyünüz qiymətə kassada ştat vergisi, restoranda isə əlavə 15–20% bəxşiş əlavə olunur.",
           "en": "Displayed prices do not include sales tax added at checkout, and restaurant bills expect an extra 15–20% tip.",
           "ru": "К цене на ценнике на кассе добавляется налог штата, а в ресторанах сверху ожидаются 15–20% чаевых."
         }
@@ -1346,6 +1799,58 @@
           "en": "Strangers in elevators or coffee lines often compliment your jacket or chat briefly as a friendly gesture.",
           "ru": "Незнакомцы в лифте или очереди часто делают комплимент или перебрасываются парой дружелюбных фраз."
         }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Ölçülər fərqlidir",
+          "en": "Different units",
+          "ru": "Другие единицы измерения"
+        },
+        "detail": {
+          "az": "Mil, funt və Fahrenheit işlədilir: 70°F ≈ 21°C.",
+          "en": "Miles, pounds and Fahrenheit: 70°F ≈ 21°C.",
+          "ru": "Мили, фунты и Фаренгейт: 70°F ≈ 21°C."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Hər yerdə buzlu içki",
+          "en": "Ice in every drink",
+          "ru": "Лёд в каждом напитке"
+        },
+        "detail": {
+          "az": "Buzsuz istəyirsinizsə, \"no ice\" deyin.",
+          "en": "Say “no ice” if you don’t want it.",
+          "ru": "Если не хотите льда, скажите «no ice»."
+        }
+      },
+      {
+        "severity": "low",
+        "title": {
+          "az": "Metro gecə-gündüz işləyir",
+          "en": "The subway runs 24/7",
+          "ru": "Метро работает круглосуточно"
+        },
+        "detail": {
+          "az": "Nyu-York metrosu gecə də işləyir, amma gecə qatarlar seyrək olur.",
+          "en": "The NYC subway runs all night, though trains are sparse late.",
+          "ru": "Метро Нью-Йорка работает всю ночь, но поздно поезда ходят реже."
+        }
+      },
+      {
+        "severity": "medium",
+        "title": {
+          "az": "Kirayə və qiymətlər çox yüksək",
+          "en": "Very high prices",
+          "ru": "Очень высокие цены"
+        },
+        "detail": {
+          "az": "Bir fincan kofe 5–7 dollar ola bilər. Büdcəni əvvəlcədən hesablayın.",
+          "en": "A coffee can cost $5–7. Budget ahead.",
+          "ru": "Кофе может стоить 5–7 долларов. Рассчитайте бюджет заранее."
+        }
       }
     ],
     "similarities": [
@@ -1363,7 +1868,7 @@
       },
       {
         "title": {
-          "az": "Mətbəx müxtəlifliyi və tədbir sevgisi",
+          "az": "Mətbəx müxtəlifliyi və bayram sevgisi",
           "en": "Love for diverse food and celebrations",
           "ru": "Любовь к разной кухне и праздникам"
         },
@@ -1396,16 +1901,64 @@
           "en": "Starting businesses and striving for personal achievement are admired in both cultures.",
           "ru": "Стремление к успеху и предпринимательская инициатива высоко ценятся в обоих обществах."
         }
+      },
+      {
+        "title": {
+          "az": "Böyük bayram süfrələri",
+          "en": "Big holiday tables",
+          "ru": "Большие праздничные столы"
+        },
+        "detail": {
+          "az": "Şükran günü süfrəsi bizim bayram süfrəsi qədər bol olur.",
+          "en": "A Thanksgiving table is as generous as our holiday spreads.",
+          "ru": "Стол на День благодарения так же щедр, как наш праздничный."
+        }
+      },
+      {
+        "title": {
+          "az": "İmmiqrant icmaları",
+          "en": "Immigrant communities",
+          "ru": "Иммигрантские общины"
+        },
+        "detail": {
+          "az": "Böyük şəhərlərdə türk, iran və azərbaycanlı icmalarını tapmaq olar.",
+          "en": "Big cities have Turkish, Iranian and Azerbaijani communities.",
+          "ru": "В крупных городах есть турецкие, иранские и азербайджанские общины."
+        }
+      },
+      {
+        "title": {
+          "az": "Ailəyə bağlılıq",
+          "en": "Devotion to family",
+          "ru": "Преданность семье"
+        },
+        "detail": {
+          "az": "Bayramlarda uzaq ştatlardan evə gəlmək adətdir.",
+          "en": "People travel across states to be home for holidays.",
+          "ru": "На праздники едут домой даже из других штатов."
+        }
+      },
+      {
+        "title": {
+          "az": "Toy və bayram coşqusu",
+          "en": "Big celebrations",
+          "ru": "Размах праздников"
+        },
+        "detail": {
+          "az": "Toylar, ad günləri və məzuniyyət böyük təmtəraqla keçirilir.",
+          "en": "Weddings, birthdays and graduations are celebrated lavishly.",
+          "ru": "Свадьбы, дни рождения и выпускные отмечают с размахом."
+        }
       }
     ],
     "tips": {
       "tipping": {
-        "az": "Restoranlarda 15–20%, taksilərdə 10–15% bəxşiş mütləq kimi qəbul olunur. Kafelərdə piştaxtada kiçik qutu olur.",
+        "az": "Restoranlarda 15–20%, taksilərdə 10–15% bəxşiş demək olar ki, məcburidir. Kafelərdə isə piştaxtanın üstündə bəxşiş qutusu olur.",
         "en": "Tip 15–20% at sit-down restaurants and 10–15% for taxis or rideshares. Counter-service cafés appreciate a dollar or two.",
         "ru": "В ресторанах принято оставлять 15–20%, в такси — 10–15%. В кофейнях у стойки обычно оставляют 1–2 доллара."
       },
       "greeting": {
-        "az": "Gülümsəyib əl sıxaraq \"Hi, nice to meet you\" deyin. Yaxın dostlar arasında qısa qucaqlaşma yayğındır.",
+        "az": "Gülümsəyib əl sıxaraq \"Hi, nice to meet you\" deyin. Yaxın dostlar arasında qısa qucaqlaşma geniş yayılıb.",
         "en": "Smile, offer a firm handshake, and say \"Hi, nice to meet you.\" Quick hugs are common among friends.",
         "ru": "Улыбнитесь, пожмите руку и скажите «Hi, nice to meet you». Друзья при встрече часто коротко обнимаются."
       },
@@ -1462,6 +2015,60 @@
             "az": "Gününüz xoş keçsin",
             "en": "Have a good day",
             "ru": "Хорошего дня"
+          }
+        },
+        {
+          "local": "How much is it?",
+          "pronunciation": "how MUCH iz it",
+          "meaning": {
+            "az": "Neçəyədir?",
+            "en": "How much is it?",
+            "ru": "Сколько стоит?"
+          }
+        },
+        {
+          "local": "No ice, please",
+          "pronunciation": "no AIS, pleez",
+          "meaning": {
+            "az": "Buzsuz, zəhmət olmasa",
+            "en": "No ice, please",
+            "ru": "Без льда, пожалуйста"
+          }
+        },
+        {
+          "local": "Where’s the restroom?",
+          "pronunciation": "wairz the REST-room",
+          "meaning": {
+            "az": "Tualet haradadır?",
+            "en": "Where’s the toilet?",
+            "ru": "Где туалет?"
+          }
+        },
+        {
+          "local": "Is this halal?",
+          "pronunciation": "iz this ha-LAL",
+          "meaning": {
+            "az": "Bu halaldır?",
+            "en": "Is this halal?",
+            "ru": "Это халяль?"
+          }
+        },
+        {
+          "local": "Which way is uptown?",
+          "pronunciation": "which WAY iz UP-town",
+          "meaning": {
+            "az": "Şimal (uptown) hansı tərəfdir?",
+            "en": "Which way is uptown?",
+            "ru": "В какую сторону аптаун?"
+          }
+        },
+        {
+          "local": "I’m just looking, thanks",
+          "pronunciation": "aim just LOO-king, thanks",
+          "meaning": {
+            "az": "Sadəcə baxıram, sağ olun",
+            "en": "I’m just looking, thanks",
+            "ru": "Я просто смотрю, спасибо"
           }
         }
       ]

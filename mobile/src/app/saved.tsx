@@ -1,8 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Image } from 'expo-image';
 import { Icon } from '../components/Icon';
-import { Badge, Card, H1, Muted, PricePill, Screen } from '../components/ui';
-import { attractions, events, restaurants } from '../data/tokyo';
+import { Badge, Card, H1, Muted, PricePill, RatesCredit, Screen } from '../components/ui';
+import { allAttractions, findEvent, findRestaurant } from '../data/cities';
 import { pick, useT, type StringKey } from '../i18n';
 import { useAppStore } from '../state/useAppStore';
 import { colors, palette } from '../theme';
@@ -37,8 +39,8 @@ export default function Saved() {
       <View style={styles.tabs}>
         {(Object.keys(titles) as Kind[]).map((k) => (
           <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: k === kind }} onPress={() => router.setParams({ kind: k })}
-            style={[styles.tab, k === kind && { backgroundColor: palette.tealStrong, borderColor: palette.tealStrong }]}>
-            <Text style={[styles.tabText, k === kind && { color: '#fff' }]}>{t(titles[k])} · {saved[k].length}</Text>
+            style={[styles.tab, k === kind && { backgroundColor: palette.accentFill, borderColor: palette.accentFill }]}>
+            <Text style={[styles.tabText, k === kind && { color: palette.onAccent }]}>{t(titles[k])} · {saved[k].length}</Text>
           </Pressable>
         ))}
       </View>
@@ -46,15 +48,17 @@ export default function Saved() {
       {ids.length === 0 && <Card><Muted>{t('savedEmpty')}</Muted></Card>}
 
       {kind === 'restaurants' && ids.map((id) => {
-        const r = restaurants.find((x) => x.id === id);
+        const r = findRestaurant(id);
         if (!r) return null;
         return (
           <Card key={id} style={styles.row}>
-            <View style={styles.thumb}><Icon name="food" size={24} color={palette.tealStrong} strokeWidth={1.6} /></View>
+            {r.photo !== undefined
+                  ? <Image source={r.photo} style={styles.thumb} contentFit="cover" accessibilityLabel={r.name} />
+                  : <View style={styles.thumb}><Icon name="food" size={24} color={palette.tealStrong} strokeWidth={1.6} /></View>}
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={styles.name}>{r.name}</Text>
-              <Muted>{pick(r.kind, lang)} · ★ {r.rating.toFixed(1).replace('.', ',')}</Muted>
-              <PricePill price={r.price} />
+              <Muted>{pick(r.kind, lang)}{r.rating !== undefined && ` · ★ ${r.rating.toFixed(1).replace('.', ',')}`}</Muted>
+              {r.price && <PricePill price={r.price} />}
             </View>
             <RemoveBtn id={id} />
           </Card>
@@ -62,14 +66,15 @@ export default function Saved() {
       })}
 
       {kind === 'events' && ids.map((id) => {
-        const e = events.find((x) => x.id === id);
+        const e = findEvent(id);
         if (!e) return null;
         return (
           <Card key={id} style={styles.row}>
+            {e.photo !== undefined && <Image source={e.photo} style={styles.thumb} contentFit="cover" accessibilityLabel={pick(e.title, lang)} />}
             <View style={{ flex: 1, gap: 6 }}>
               <Badge label={pick(e.date, lang)} bg={palette.coralStrong} fg="#fff" />
               <Text style={styles.name}>{pick(e.title, lang)}</Text>
-              <PricePill price={e.price} />
+              {e.price && <PricePill price={e.price} />}
             </View>
             <RemoveBtn id={id} />
           </Card>
@@ -77,7 +82,7 @@ export default function Saved() {
       })}
 
       {kind === 'routes' && ids.map((id) => {
-        const stops = id.split('+').map((sid) => attractions.find((a) => a.id === sid)).filter((a): a is NonNullable<typeof a> => !!a);
+        const stops = id.split('+').map((sid) => allAttractions.find((a) => a.id === sid)).filter((a): a is NonNullable<typeof a> => !!a);
         return (
           <Pressable key={id} accessibilityRole="link" onPress={() => router.navigate({ pathname: '/route-result', params: { ids: stops.map((a) => a.id).join(',') } })}>
             <Card style={styles.row}>
@@ -91,6 +96,7 @@ export default function Saved() {
           </Pressable>
         );
       })}
+      <RatesCredit />
     </Screen>
   );
 }

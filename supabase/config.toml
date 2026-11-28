@@ -1,0 +1,10 @@
+# Only settings that differ from the CLI defaults.
+project_id = "zeroshock"
+
+# Both functions are open to guests, so the gateway does not check for a login token.
+# `guide` verifies signed-in users itself and rate-limits everyone.
+[functions.guide]
+verify_jwt = false
+
+[functions.fx]
+verify_jwt = false

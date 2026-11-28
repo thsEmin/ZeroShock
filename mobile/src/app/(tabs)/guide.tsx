@@ -1,9 +1,11 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../components/Icon';
-import { askGuide, type ChatTurn } from '../../lib/guide';
-import { useT, type StringKey } from '../../i18n';
+import { askGuide, GuideBusyError, type ChatTurn } from '../../lib/guide';
+import { findCity } from '../../data/cities';
+import { pick, useT, type StringKey } from '../../i18n';
 import { useAppStore } from '../../state/useAppStore';
 import { colors, palette } from '../../theme';
 
@@ -11,8 +13,10 @@ type Msg = ChatTurn & { sources?: string[]; demo?: boolean; error?: boolean };
 const quick: StringKey[] = ['q1', 'q2', 'q3', 'q4'];
 
 export default function Guide() {
-  const { t, lang } = useT();
+  const { t, tf, lang } = useT();
   const store = useAppStore();
+  const city = findCity(store.destIso2);
+  const cityName = pick(city.name, lang);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -28,15 +32,15 @@ export default function Guide() {
     try {
       const answer = await askGuide(
         history.map(({ role, content }) => ({ role, content })),
-        { lang, home_iso2: store.homeIso2, dest_iso2: store.destIso2, city: 'Tokyo', traveler_type: store.travelerType, diets: store.diets },
+        { lang, home_iso2: store.homeIso2, dest_iso2: store.destIso2, city: city.name.en, traveler_type: store.travelerType, diets: store.diets },
         (soFar) => {
           setMessages([...history, { role: 'assistant', content: soFar }]);
           scroll.current?.scrollToEnd({ animated: false });
         }
       );
       setMessages([...history, { role: 'assistant', content: answer.text, sources: answer.sources, demo: answer.demo }]);
-    } catch {
-      setMessages([...history, { role: 'assistant', content: t('guideError'), error: true }]);
+    } catch (err) {
+      setMessages([...history, { role: 'assistant', content: t(err instanceof GuideBusyError ? 'guideBusy' : 'guideError'), error: true }]);
     } finally {
       setBusy(false);
       setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
@@ -56,13 +60,13 @@ export default function Guide() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }} keyboardVerticalOffset={0}>
         <View style={styles.header}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-            <View style={styles.avatar}><Icon name="sparkle" size={20} color="#fff" strokeWidth={2} /></View>
+            <View style={styles.avatar}><Icon name="sparkle" size={20} color={palette.onAccent} strokeWidth={2} /></View>
             <View style={{ flex: 1 }}>
               <Text style={styles.title} accessibilityRole="header">{t('guideTitle')}</Text>
-              <Text style={styles.sub}>{t('guideSub')}</Text>
+              <Text style={styles.sub}>{tf('guideSub', { city: cityName })}</Text>
             </View>
           </View>
-          <Pressable accessibilityRole="button" onPress={() => Linking.openURL('tel:110')} style={styles.sos}>
+          <Pressable accessibilityRole="button" onPress={() => Linking.openURL(`tel:${city.emergency}`)} style={styles.sos}>
             <Icon name="phone" size={16} color={palette.coralStrong} strokeWidth={2} />
             <Text style={styles.sosText}>{t('emergency')}</Text>
           </Pressable>
@@ -72,8 +76,8 @@ export default function Guide() {
           <View style={styles.inner}>
             {messages.length === 0 && (
               <View style={styles.aiRow}>
-                <View style={styles.aiIcon}><Icon name="sparkle" size={14} color="#fff" strokeWidth={2.4} /></View>
-                <View style={styles.aiBubble}><Text style={styles.body}>{t('guideWelcome')}</Text></View>
+                <View style={styles.aiIcon}><Icon name="sparkle" size={14} color={palette.onAccent} strokeWidth={2.4} /></View>
+                <View style={styles.aiBubble}><Text style={styles.body}>{tf('guideWelcome', { city: cityName })}</Text></View>
               </View>
             )}
             {messages.map((m, i) =>
@@ -81,11 +85,11 @@ export default function Guide() {
                 <View key={i} style={styles.userBubble}><Text style={styles.userText}>{m.content}</Text></View>
               ) : (
                 <View key={i} style={styles.aiRow}>
-                  <View style={styles.aiIcon}><Icon name="sparkle" size={14} color="#fff" strokeWidth={2.4} /></View>
+                  <View style={styles.aiIcon}><Icon name="sparkle" size={14} color={palette.onAccent} strokeWidth={2.4} /></View>
                   <View style={[styles.aiBubble, m.error && { borderColor: palette.coralTintBorder }]}>
                     {m.content ? <Text style={styles.body}>{m.content}</Text> : (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                        <ActivityIndicator color={palette.oceanTeal} />
+                        <ActivityIndicator color={palette.tealStrong} />
                         <Text style={styles.sub}>{t('thinking')}</Text>
                       </View>
                     )}
@@ -127,10 +131,11 @@ export default function Guide() {
             accessibilityLabel={t('askPh')}
             onSubmitEditing={() => send(input)}
             returnKeyType="send"
+            maxLength={1000}
             style={styles.input}
           />
           <Pressable accessibilityRole="button" accessibilityLabel={t('send')} onPress={() => send(input)} disabled={busy} style={[styles.send, busy && { opacity: 0.5 }]}>
-            <Icon name="send" size={22} color="#fff" strokeWidth={2.2} />
+            <Icon name="send" size={22} color={palette.onAccent} strokeWidth={2.2} />
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -164,5 +169,5 @@ const styles = StyleSheet.create({
   quickText: { fontSize: 14, color: palette.pricePillText, fontWeight: '500' },
   inputRow: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, width: '100%', maxWidth: 600, alignSelf: 'center' },
   input: { flex: 1, height: 52, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, borderRadius: 26, paddingHorizontal: 18, fontSize: 15, color: colors.text },
-  send: { width: 52, height: 52, borderRadius: 26, backgroundColor: palette.tealStrong, alignItems: 'center', justifyContent: 'center' },
+  send: { width: 52, height: 52, borderRadius: 26, backgroundColor: palette.accentFill, alignItems: 'center', justifyContent: 'center' },
 });

@@ -7,7 +7,7 @@ export type IconName =
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number; fill?: string };
 
-export function Icon({ name, size = 22, color = '#0F2537', strokeWidth = 1.9, fill = 'none' }: Props) {
+export function Icon({ name, size = 22, color = '#000000', strokeWidth = 1.9, fill = 'none' }: Props) {
   const p = { stroke: color, strokeWidth, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">

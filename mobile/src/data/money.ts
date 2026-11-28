@@ -1,15 +1,19 @@
-// Sample exchange rates (units per 1 USD). Replaced by a live FX API on the backend later.
+import { useRates } from '../state/useRates';
+
+// Sample exchange rates (units per 1 USD), used until live rates arrive from the backend.
+// Taken from the live source in November 2026; sample prices in ./cities are built on them.
 export const SAMPLE_RATES_PER_USD: Record<string, number> = {
-  USD: 1, AZN: 1.7, JPY: 150, EUR: 0.92, TRY: 34, GBP: 0.79, CNY: 7.2, THB: 35, AED: 3.67,
-  EGP: 49, MAD: 10, ZAR: 18, TND: 3.1, KES: 129, CAD: 1.37, MXN: 18, CUP: 24, DOP: 60,
-  BRL: 5.6, ARS: 1000, PEN: 3.8, COP: 4100, CLP: 950, AUD: 1.52, NZD: 1.67, FJD: 2.25, PGK: 3.9, WST: 2.7,
+  USD: 1, AZN: 1.7, JPY: 159.5, EUR: 0.9136, TRY: 50.77, GBP: 0.763, CNY: 6.671, THB: 33.95, AED: 3.672,
+  EGP: 54.82, MAD: 10.02, ZAR: 17.36, TND: 3.072, KES: 130.2, CAD: 1.424, MXN: 19.63, CUP: 24, DOP: 60.04,
+  BRL: 5.584, ARS: 1601, PEN: 3.464, COP: 3575, CLP: 1040, AUD: 1.504, NZD: 1.829, FJD: 2.296, PGK: 4.542, WST: 2.792,
 };
 
 const ZERO_DECIMALS = new Set(['JPY', 'CLP', 'COP', 'KES', 'ARS']);
 
 export function convert(amount: number, from: string, to: string): number {
-  const a = SAMPLE_RATES_PER_USD[from];
-  const b = SAMPLE_RATES_PER_USD[to];
+  const live = useRates.getState().rates;
+  const a = live[from] ?? SAMPLE_RATES_PER_USD[from];
+  const b = live[to] ?? SAMPLE_RATES_PER_USD[to];
   if (!a || !b) return NaN;
   return (amount / a) * b;
 }

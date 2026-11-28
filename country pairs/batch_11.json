@@ -128,7 +128,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "İspan dilinin işləməməsi və kiril/latın əlifbası",
+          "az": "İspan dilinin az bilinməsi və kiril/latın əlifbası",
           "en": "Spanish is rarely spoken; Azerbaijani and Russian used",
           "ru": "Испанский не понимают; азербайджанский и русский языки"
         },
@@ -141,7 +141,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Yeməklərin acısız və plov-kabab əsaslı olması",
+          "az": "Acı olmayan mətbəx: plov və kabab",
           "en": "Mild herb-rich dishes instead of spicy ceviche",
           "ru": "Неострая кухня с пловом и шашлыком"
         },
@@ -404,7 +404,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Yüksək gecə təhlükəsizliyi",
+          "az": "Gecələr yüksək təhlükəsizlik",
           "en": "Remarkable late-night safety in cities",
           "ru": "Высокая безопасность на улицах ночью"
         },
@@ -430,12 +430,12 @@
       {
         "severity": "low",
         "title": {
-          "az": "Daha birbaşa və az emosional xidmət üslubu",
+          "az": "Daha sadə və təmkinli xidmət üslubu",
           "en": "More direct service style than Colombia",
           "ru": "Более сдержанный стиль обслуживания"
         },
         "detail": {
-          "az": "Xidmət işçiləri Kolumbiyadakı kimi daim \"Con mucho gusto\" deməsələr də, yardımsevərdirlər.",
+          "az": "Xidmət işçiləri Kolumbiyadakı kimi daim \"Con mucho gusto\" deməsələr də, köməksevərdirlər.",
           "en": "Staff may sound more matter-of-fact than Colombian warmth, though they are polite and helpful.",
           "ru": "Персонал здесь более сдержан, чем в Колумбии, но всегда вежлив и готов помочь."
         }
@@ -461,7 +461,7 @@
           "ru": "Крепкие семейные ценности"
         },
         "detail": {
-          "az": "Valideynlərə ehtiram və həftəsonu ailə süfrələri hər iki cəmiyyətdə əsasdır.",
+          "az": "Valideynlərə ehtiram və həftə sonu ailə süfrələri hər iki cəmiyyətdə əsasdır.",
           "en": "Respect for elders and weekend family gatherings are central to both cultures.",
           "ru": "Уважение к старшим и семейные застолья по выходным важны в обеих культурах."
         }
@@ -485,7 +485,7 @@
           "ru": "Вежливое обращение на «вы» (siz)"
         },
         "detail": {
-          "az": "Yaşlılara və yeni tanışlara hörmətli \"siz\" müraciəti Kolumbiyadakı \"usted\" qədər yayğındır.",
+          "az": "Yaşlılara və yeni tanışlara hörmətli \"siz\" müraciəti Kolumbiyadakı \"usted\" qədər geniş yayılıb.",
           "en": "Using polite \"siz\" with elders and strangers mirrors Colombia's widespread use of \"usted\".",
           "ru": "Вежливое «siz» со старшими и незнакомцами напоминает колумбийское обращение «usted»."
         }
@@ -680,7 +680,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "İspan dilinin işləməməsi",
+          "az": "İspan dilinin işə yaramaması",
           "en": "Spanish is rarely spoken; Azerbaijani and Russian used",
           "ru": "Испанский не понимают; азербайджанский и русский языки"
         },
@@ -693,7 +693,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Qonaq hesabını ev sahibinin ödəməsi",
+          "az": "Qonağın hesabını ev sahibinin ödəməsi",
           "en": "Hosts insisting on paying the whole bill",
           "ru": "Хозяева настаивают оплатить весь счёт"
         },
@@ -761,7 +761,7 @@
           "ru": "Крепкие семейные узы"
         },
         "detail": {
-          "az": "Həftəsonları ailə ilə bir araya gəlmək hər iki xalqda önəmlidir.",
+          "az": "Həftə sonları ailə ilə bir araya gəlmək hər iki xalqda önəmlidir.",
           "en": "Weekend family gatherings remain central in both societies.",
           "ru": "Семейные встречи по выходным одинаково важны в обоих обществах."
         }
@@ -931,7 +931,7 @@
               "ru": "Правостороннее движение"
             },
             "detail": {
-              "az": "Avstraliyadan fərqli olaraq avtomobillər sağ zolaqda sürülür; yolu keçəndə əvvəlcə sola baxın.",
+              "az": "Avstraliyadan fərqli olaraq avtomobillər yolun sağ tərəfi ilə hərəkət edir; yolu keçəndə əvvəlcə sola baxın.",
               "en": "Unlike Australia, cars drive on the right; look left first when crossing streets.",
               "ru": "В отличие от Австралии, движение правостороннее: переходя дорогу, смотрите сначала налево."
             }
@@ -956,7 +956,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Kafe və mağazaların gecəyarısına kimi açıq olması",
+          "az": "Gecəyarısına kimi açıq kafe və mağazalar",
           "en": "Cafés and shops open until midnight",
           "ru": "Кафе и магазины открыты до полуночи"
         },
@@ -1001,7 +1001,7 @@
           "ru": "Любовь к барбекю на природе"
         },
         "detail": {
-          "az": "Həftəsonları təbiətdə və ya bağçada manqal qurmaq hər iki ölkədə sevilən ənənədir.",
+          "az": "Həftə sonları təbiətdə və ya bağçada manqal qurmaq hər iki ölkədə sevilən ənənədir.",
           "en": "Gathering outdoors with family and friends around a grill feels just like an Aussie barbie.",
           "ru": "Собираться на природе у мангала или барбекю любят в обеих странах."
         }
@@ -1037,7 +1037,7 @@
           "ru": "Развитая культура кафе"
         },
         "detail": {
-          "az": "Bakıda həm ənənəvi çayxanalar, həm də müasir üçüncü dalğa qəhvə dükanları geniş yayılıb.",
+          "az": "Bakıda həm ənənəvi çayxanalar, həm də müasir qəhvə dükanları geniş yayılıb.",
           "en": "Alongside traditional tea houses, Baku has a thriving specialty coffee scene.",
           "ru": "Наряду с чайными, в Баку отлично развита культура спешелти-кофеен."
         }
@@ -1207,7 +1207,7 @@
               "ru": "Правостороннее движение"
             },
             "detail": {
-              "az": "Yeni Zelandiyadan fərqli olaraq avtomobillər sağ zolaqda sürülür; yolu keçəndə əvvəlcə sola baxın.",
+              "az": "Yeni Zelandiyadan fərqli olaraq avtomobillər yolun sağ tərəfi ilə hərəkət edir; yolu keçəndə əvvəlcə sola baxın.",
               "en": "Unlike New Zealand, cars drive on the right; look left first when crossing streets.",
               "ru": "В отличие от Новой Зеландии, движение правостороннее: переходя дорогу, смотрите сначала налево."
             }
@@ -1277,7 +1277,7 @@
           "ru": "Любовь к баранине и свежим молочным продуктам"
         },
         "detail": {
-          "az": "Azərbaycanın təzə quzu əti və pendir-qatıq məhsulları Yeni Zelandiya qonaqlarına çox xoş gəlir.",
+          "az": "Azərbaycanın təzə quzu əti və pendir-qatıq məhsulları yenizelandiyalı qonaqlara çox xoş gəlir.",
           "en": "Azerbaijan's tender lamb dishes and fresh dairy suit New Zealand tastes naturally.",
           "ru": "Нежная баранина и свежие молочные продукты в Азербайджане очень близки вкусу новозеландцев."
         }
@@ -1289,7 +1289,7 @@
           "ru": "Любовь к горам и озёрам"
         },
         "detail": {
-          "az": "Qafqaz dağları və təmiz göllər Yeni Zelandiyalıların təbiət sevgisinə cavab verir.",
+          "az": "Qafqaz dağları və təmiz göllər yenizelandiyalıların təbiət sevgisinə uyğundur.",
           "en": "Caucasus peaks and alpine lakes appeal strongly to nature-loving Kiwis.",
           "ru": "Кавказские вершины и горные озёра вызывают искренний восторг у гостей из Новой Зеландии."
         }
@@ -1301,7 +1301,7 @@
           "ru": "Привычка снимать обувь дома"
         },
         "detail": {
-          "az": "Qapıda ayaqqabını çıxarmaq hər iki ölkədə ev hörmətinin təbii hissəsidir.",
+          "az": "Qapıda ayaqqabını çıxarmaq hər iki ölkədə evə hörmətin təbii əlamətidir.",
           "en": "Taking off outdoor shoes at the front door is a shared habit.",
           "ru": "Снимать уличную обувь у порога — общая привычка в обеих странах."
         }

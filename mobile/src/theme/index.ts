@@ -1,26 +1,32 @@
 // ZeroShock brand tokens. Components import from here — never hard-code hex values.
+// Look & feel follows a clean travel-site style: white canvas, black ink,
+// baby blue accent, black pill buttons, rounded cards.
+// Key names are kept from the original palette so screens don't need to change;
+// the values are what define the look.
 
 export const palette = {
-  midnightNavy: '#0F2537',
-  oceanTeal: '#0D9488',
-  warmCoral: '#F97316',
-  softCloud: '#F8FAFC',
+  midnightNavy: '#000000', // ink: headings, body text, dark fills
+  oceanTeal: '#89CFF0', // baby blue accent (toggles, outlines, decorative shapes; too light for text or icons on white)
+  warmCoral: '#F2683C', // warnings / attention
+  softCloud: '#FFFFFF',
   pureWhite: '#FFFFFF',
-  border: '#E2E8F0',
-  slate: '#64748B',
-  tealTint: '#F0FDFA',
-  tealTintBorder: '#99F6E4',
-  coralTint: '#FFF7ED',
-  coralTintBorder: '#FED7AA',
-  pricePillBg: '#CCFBF1',
-  pricePillText: '#115E59',
-  // contrast helpers — same hue families, reach 4.5:1 with white / on white
-  tealStrong: '#0F766E',
+  border: '#E0E0E0',
+  slate: '#5E5E5E',
+  tealTint: '#EDF7FD',
+  tealTintBorder: '#B9E1F6',
+  coralTint: '#FFF1EC',
+  coralTintBorder: '#FBC7B4',
+  pricePillBg: '#F2F2F2',
+  pricePillText: '#000000',
+  // contrast helpers — reach 4.5:1 with white / on white
+  tealStrong: '#1B6A94', // deep blue for text and icons on white
+  accentFill: '#89CFF0', // baby blue fills; pair with onAccent
+  onAccent: '#000000', // text and icons on baby blue
   coralStrong: '#C2410C',
-  navMuted: '#94A3B8',
-  navActive: '#2DD4BF',
-  navySoft: '#CBD5E1',
-  track: '#E2E8F0',
+  navMuted: '#8C8C8C',
+  navActive: '#89CFF0', // baby blue, for use on dark backgrounds
+  navySoft: '#D9D9D9',
+  track: '#E0E0E0',
 } as const;
 
 export const colors = {
@@ -30,30 +36,25 @@ export const colors = {
   text: palette.midnightNavy,
   textMuted: palette.slate,
   brand: palette.oceanTeal,
-  brandFill: palette.tealStrong,
+  brandFill: palette.accentFill,
   link: palette.tealStrong,
-  action: palette.warmCoral,
-  actionFill: palette.coralStrong,
+  action: palette.midnightNavy,
+  actionFill: palette.midnightNavy, // primary buttons are black pills
   onFill: palette.pureWhite,
-  navBar: palette.midnightNavy,
-  navActive: palette.navActive,
+  navBar: palette.pureWhite,
+  navActive: palette.midnightNavy,
   navInactive: palette.navMuted,
-  severity: {
-    high: { bg: palette.warmCoral, text: palette.midnightNavy },
-    medium: { bg: '#FFEDD5', text: '#9A3412' },
-    low: { bg: '#F1F5F9', text: '#475569' },
-  },
 } as const;
 
-export const radius = { sm: 8, md: 12, lg: 16, xl: 20, pill: 999 } as const;
+export const radius = { sm: 8, md: 12, lg: 12, xl: 16, pill: 999 } as const;
 
 export const shadow = {
   card: {
-    shadowColor: palette.midnightNavy,
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
+    shadowColor: '#000000',
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
+    elevation: 2,
   },
 } as const;
 
@@ -64,3 +65,21 @@ export const font = {
   bold: '700',
   heavy: '800',
 } as const;
+
+/** One font file per weight; family names match the keys passed to useFonts in the root layout. */
+export const fontFamily = {
+  regular: 'DMSans_400Regular',
+  medium: 'DMSans_500Medium',
+  semibold: 'DMSans_600SemiBold',
+  bold: 'DMSans_700Bold',
+  heavy: 'DMSans_800ExtraBold',
+} as const;
+
+export function fontFamilyFor(weight?: string | number): string {
+  const w = Number(weight === 'bold' ? 700 : weight === 'normal' || weight == null ? 400 : weight) || 400;
+  if (w >= 800) return fontFamily.heavy;
+  if (w >= 700) return fontFamily.bold;
+  if (w >= 600) return fontFamily.semibold;
+  if (w >= 500) return fontFamily.medium;
+  return fontFamily.regular;
+}

@@ -1,25 +1,27 @@
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../components/Icon';
-import { Card, Muted, PricePill, PrimaryButton, Screen } from '../components/ui';
-import { attractions } from '../data/tokyo';
+import { Card, Muted, PricePill, RatesCredit, PrimaryButton, Screen } from '../components/ui';
+import { allAttractions, cityForAttraction } from '../data/cities';
 import { optimize } from '../lib/optimizer';
 import { pick, useT } from '../i18n';
 import { useAppStore } from '../state/useAppStore';
 import { colors, palette } from '../theme';
 
 export default function RouteResult() {
-  const { t, lang } = useT();
+  const { t, tf, lang } = useT();
   const { ids } = useLocalSearchParams<{ ids?: string }>();
   const toggleSaved = useAppStore((s) => s.toggleSaved);
   const savedRoutes = useAppStore((s) => s.saved.routes);
 
   const selected = useMemo(
-    () => (ids ?? '').split(',').map((id) => attractions.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => !!a),
+    () => (ids ?? '').split(',').map((id) => allAttractions.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => !!a),
     [ids]
   );
-  const plan = useMemo(() => optimize(selected), [selected]);
+  const city = cityForAttraction(selected[0]?.id ?? '');
+  const plan = useMemo(() => optimize(selected, city), [selected, city]);
   const routeId = selected.map((a) => a.id).sort().join('+');
   const isSaved = savedRoutes.includes(routeId);
 
@@ -44,15 +46,15 @@ export default function RouteResult() {
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <View style={styles.stat}><Text style={styles.statLabel}>{t('duration')}</Text><Text style={styles.statValue}>09:00–{plan.end}</Text></View>
-          <View style={styles.stat}><Text style={styles.statLabel}>{t('transport')}</Text><PricePill price={{ amount: plan.transportJpy, currency: 'JPY', approx: true }} /></View>
-          <View style={styles.stat}><Text style={styles.statLabel}>{t('totalCost')}</Text><PricePill price={{ amount: plan.transportJpy + plan.entryJpy, currency: 'JPY', approx: true }} /></View>
+          <View style={styles.stat}><Text style={styles.statLabel}>{t('transport')}</Text><PricePill price={{ amount: plan.transport, currency: plan.currency, approx: true }} /></View>
+          <View style={styles.stat}><Text style={styles.statLabel}>{t('totalCost')}</Text><PricePill price={{ amount: plan.transport + plan.entry, currency: plan.currency, approx: true }} /></View>
         </View>
       </View>
 
       <Card>
         <View style={styles.stopRow}>
           <View style={styles.hotelDot} />
-          <Text style={[styles.stopName, { fontSize: 14 }]}>{t('hotel')}</Text>
+          <Text style={[styles.stopName, { fontSize: 14 }]}>{tf('hotel', { city: pick(city.name, lang) })}</Text>
           <Muted>09:00</Muted>
         </View>
         {plan.stops.map((s, i) => (
@@ -67,7 +69,7 @@ export default function RouteResult() {
                   </View>
                 ) : (
                   <>
-                    <View style={[styles.lineBadge, { backgroundColor: s.leg.lineColor ?? palette.border }]}><Text style={styles.lineBadgeText}>{s.leg.line}</Text></View>
+                    <View style={[styles.lineBadge, { backgroundColor: s.leg.lineColor ?? palette.border }]}><Text style={styles.lineBadgeText}>{s.leg.line === 'Bus' ? t('bus') : s.leg.line}</Text></View>
                     {s.leg.detail && <Muted>{pick(s.leg.detail, lang)}</Muted>}
                   </>
                 )}
@@ -76,8 +78,8 @@ export default function RouteResult() {
               </View>
             </View>
             <View style={styles.stopRow}>
-              <View style={[styles.num, { backgroundColor: i === 0 ? palette.warmCoral : palette.tealStrong }]}>
-                <Text style={[styles.numText, { color: i === 0 ? palette.midnightNavy : '#fff' }]}>{i + 1}</Text>
+              <View style={[styles.num, { backgroundColor: i === 0 ? palette.warmCoral : palette.accentFill }]}>
+                <Text style={[styles.numText, { color: i === 0 ? palette.midnightNavy : palette.onAccent }]}>{i + 1}</Text>
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.stopName}>{pick(s.attraction.name, lang)}</Text>
@@ -92,6 +94,7 @@ export default function RouteResult() {
       </Card>
 
       <PrimaryButton label={t('startRoute')} icon="play" onPress={() => router.navigate({ pathname: '/navigate', params: { ids: plan.stops.map((s) => s.attraction.id).join(',') } })} />
+      <RatesCredit />
     </Screen>
   );
 }

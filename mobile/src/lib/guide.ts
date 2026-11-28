@@ -1,6 +1,9 @@
 import { fetch as expoFetch } from 'expo/fetch';
 import { supabase } from './supabase';
 import { demoAnswers } from '../data/tokyo';
+import { findCity } from '../data/cities';
+import { findComparison } from '../data/comparisons';
+import { dictionaries } from '../i18n/strings';
 import type { Language } from '../i18n/strings';
 import type { TravelerType } from '../state/useAppStore';
 import type { Diet } from '../data/tokyo';
@@ -17,7 +20,21 @@ export type GuideContext = {
   diets: Diet[];
 };
 
+/** Too many questions in a short time. */
+export class GuideBusyError extends Error {}
+
 const FUNCTION_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ? `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/guide` : null;
+
+/** Demo answers for cities other than Tokyo, built from the bundled city and comparison data. */
+function demoFor(context: GuideContext, question: string): { answer: Record<Language, string>; sources: string[] } {
+  const city = findCity(context.dest_iso2);
+  const fill = (key: 'demoOther' | 'demoEmergency') =>
+    Object.fromEntries((['az', 'en', 'ru'] as const).map((l) => [l, dictionaries[l][key].replace('{city}', city.name[l]).replace('{n}', city.emergency)])) as Record<Language, string>;
+  const tipping = findComparison(context.home_iso2, context.dest_iso2)?.tips.tipping;
+  if (tipping && /bəxşiş|tip|чаев/i.test(question)) return { answer: tipping, sources: ['Cultural comparison'] };
+  if (/təcili|emergency|экстрен|polis|police|полиц/i.test(question)) return { answer: fill('demoEmergency'), sources: [] };
+  return { answer: fill('demoOther'), sources: [] };
+}
 
 /**
  * Asks the RAG guide and streams the answer through `onDelta` as it is written.
@@ -27,17 +44,17 @@ const FUNCTION_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ? `${process.env.EXPO_
 export async function askGuide(history: ChatTurn[], context: GuideContext, onDelta: (textSoFar: string) => void): Promise<GuideAnswer> {
   if (supabase && FUNCTION_URL) {
     const { data } = await supabase.auth.getSession();
-    const anon = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!;
     const res = await expoFetch(FUNCTION_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'text/event-stream',
-        apikey: anon,
-        Authorization: `Bearer ${data.session?.access_token ?? anon}`,
+        apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
+        ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}),
       },
       body: JSON.stringify({ messages: history, context, stream: true }),
     });
+    if (res.status === 429) throw new GuideBusyError();
     if (!res.ok || !res.body) throw new Error(`guide ${res.status}`);
 
     const reader = res.body.getReader();
@@ -45,6 +62,7 @@ export async function askGuide(history: ChatTurn[], context: GuideContext, onDel
     let buffer = '';
     let text = '';
     let sources: string[] = [];
+    let finished = false;
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -56,16 +74,17 @@ export async function askGuide(history: ChatTurn[], context: GuideContext, onDel
         if (!line.startsWith('data:')) continue;
         const evt = JSON.parse(line.slice(5));
         if (evt.type === 'delta') { text += evt.text; onDelta(text); }
-        else if (evt.type === 'done') { sources = evt.sources ?? []; if (evt.text) text = evt.text; }
-        else if (evt.type === 'error') throw new Error(evt.error);
+        else if (evt.type === 'done') { sources = evt.sources ?? []; if (evt.text) text = evt.text; finished = true; }
+        else if (evt.type === 'error') throw evt.error === 'rate_limited' ? new GuideBusyError() : new Error(evt.error);
       }
     }
+    if (!finished || !text) throw new Error('guide answer was cut off');
     return { text, sources };
   }
 
   // Demo mode: reveal a matching sample answer word by word.
   const question = history[history.length - 1]?.content ?? '';
-  const hit = demoAnswers.find((d) => d.match.test(question)) ?? demoAnswers[0];
+  const hit = context.dest_iso2 === 'JP' ? demoAnswers.find((d) => d.match.test(question)) ?? demoAnswers[0] : demoFor(context, question);
   const full = hit.answer[context.lang];
   const words = full.split(' ');
   for (let i = 1; i <= words.length; i++) {

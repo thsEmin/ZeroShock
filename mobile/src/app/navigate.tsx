@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../components/Icon';
-import { Card, Muted, PricePill, PrimaryButton, Screen } from '../components/ui';
-import { attractions, HOTEL } from '../data/tokyo';
+import { Card, Muted, PricePill, RatesCredit, PrimaryButton, Screen } from '../components/ui';
+import { allAttractions, cityForAttraction } from '../data/cities';
 import { optimize } from '../lib/optimizer';
 import { pick, useT } from '../i18n';
 import { colors, palette } from '../theme';
@@ -17,10 +18,11 @@ export default function Navigate() {
   const { t, tf, lang } = useT();
   const { ids } = useLocalSearchParams<{ ids?: string }>();
   const selected = useMemo(
-    () => (ids ?? '').split(',').map((id) => attractions.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => !!a),
+    () => (ids ?? '').split(',').map((id) => allAttractions.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => !!a),
     [ids]
   );
-  const plan = useMemo(() => optimize(selected), [selected]);
+  const city = cityForAttraction(selected[0]?.id ?? '');
+  const plan = useMemo(() => optimize(selected, city), [selected, city]);
   const steps: Step[] = plan.stops.flatMap((_, index) => [{ kind: 'leg', index } as Step, { kind: 'stop', index } as Step]);
   const [cur, setCur] = useState(0);
   const done = cur >= steps.length;
@@ -28,7 +30,7 @@ export default function Navigate() {
 
   const openInMaps = (index: number) => {
     const to = plan.stops[index].attraction;
-    const from = index === 0 ? HOTEL : plan.stops[index - 1].attraction;
+    const from = index === 0 ? city.center : plan.stops[index - 1].attraction;
     const mode = plan.stops[index].leg.mode === 'walk' ? 'walking' : 'transit';
     Linking.openURL(`https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${to.lat},${to.lng}&travelmode=${mode}`);
   };
@@ -52,7 +54,7 @@ export default function Navigate() {
 
       {done ? (
         <Card style={{ alignItems: 'center', paddingVertical: 32 }}>
-          <View style={[styles.bigIcon, { backgroundColor: palette.tealStrong }]}><Icon name="check" size={32} color="#fff" strokeWidth={3} /></View>
+          <View style={[styles.bigIcon, { backgroundColor: palette.accentFill }]}><Icon name="check" size={32} color={palette.onAccent} strokeWidth={3} /></View>
           <Text style={styles.headline}>{t('routeDone')}</Text>
         </Card>
       ) : step.kind === 'leg' ? (
@@ -65,7 +67,7 @@ export default function Navigate() {
                 <Icon name={s.leg.mode === 'walk' ? 'walk' : 'route'} size={30} color={palette.midnightNavy} strokeWidth={2} />
               </View>
               <Text style={styles.headline} accessibilityRole="header">
-                {s.leg.mode === 'walk' ? tf('walkTo', { place }) : tf('rideTo', { line: s.leg.line ?? 'Metro', place })}
+                {s.leg.mode === 'walk' ? tf('walkTo', { place }) : tf('rideTo', { line: s.leg.line === 'Bus' ? t('bus') : (s.leg.line ?? 'Metro'), place })}
               </Text>
               {s.leg.detail && <Muted style={{ fontSize: 15 }}>{pick(s.leg.detail, lang)}</Muted>}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -115,14 +117,15 @@ export default function Navigate() {
         const active = Math.floor(cur / 2) === i && !done;
         return (
           <View key={s.attraction.id} style={styles.upRow}>
-            <View style={[styles.upDot, { backgroundColor: passed ? palette.tealStrong : active ? palette.warmCoral : palette.border }]}>
-              {passed ? <Icon name="check" size={12} color="#fff" strokeWidth={3} /> : <Text style={styles.upNum}>{i + 1}</Text>}
+            <View style={[styles.upDot, { backgroundColor: passed ? palette.accentFill : active ? palette.warmCoral : palette.border }]}>
+              {passed ? <Icon name="check" size={12} color={palette.onAccent} strokeWidth={3} /> : <Text style={styles.upNum}>{i + 1}</Text>}
             </View>
             <Text style={[styles.upName, passed && { color: colors.textMuted, textDecorationLine: 'line-through' }]}>{pick(s.attraction.name, lang)}</Text>
             <Muted>{s.arrive}</Muted>
           </View>
         );
       })}
+      <RatesCredit />
     </Screen>
   );
 }

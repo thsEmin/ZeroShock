@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { CountryPicker } from '../components/CountryPicker';
@@ -30,7 +31,7 @@ export default function Onboarding() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Image source={mark} style={{ width: 56, height: 29 }} contentFit="contain" accessibilityLabel="ZeroShock" />
+        <Image source={mark} style={{ width: 20, height: 32 }} contentFit="contain" accessibilityLabel="ZeroShock" />
         <View style={styles.progress} accessibilityLabel={tf('obStep', { n: step })}>
           <View style={[styles.progressFill, { width: `${(step / 3) * 100}%` }]} />
         </View>
@@ -56,8 +57,8 @@ export default function Onboarding() {
             return (
               <Pressable key={ty.id} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => s.setTravelerType(ty.id)}
                 style={[styles.type, on && { borderColor: palette.oceanTeal, borderWidth: 2, backgroundColor: palette.tealTint }]}>
-                <View style={[styles.typeIcon, on && { backgroundColor: palette.tealStrong }]}>
-                  <Icon name={ty.icon} size={20} color={on ? '#fff' : palette.tealStrong} strokeWidth={2} />
+                <View style={[styles.typeIcon, on && { backgroundColor: palette.accentFill }]}>
+                  <Icon name={ty.icon} size={20} color={on ? palette.onAccent : palette.tealStrong} strokeWidth={2} />
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.typeLabel}>{t(ty.label)}</Text>

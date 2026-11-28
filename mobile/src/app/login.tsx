@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../components/AppText';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -104,7 +105,7 @@ export default function Login() {
             </View>
 
             <View style={{ alignItems: 'center', gap: 4 }}>
-              <Image source={logo} style={{ width: 132, height: 100 }} contentFit="contain" accessibilityLabel="ZeroShock — Bridge Your Journey" />
+              <Image source={logo} style={{ width: 64, height: 100 }} contentFit="contain" accessibilityLabel="ZeroShock" />
               <Text style={styles.heading} accessibilityRole="header">{login ? t('loginHeading') : t('signupHeading')}</Text>
               <Text style={styles.sub}>{login ? t('loginSub') : t('signupSub')}</Text>
             </View>
@@ -191,15 +192,15 @@ const styles = StyleSheet.create({
   langWrap: { alignSelf: 'flex-end', alignItems: 'flex-end', zIndex: 10, gap: 6, marginBottom: -36 },
   langBtn: { height: 36, paddingHorizontal: 10, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', gap: 6 },
   langCode: { fontWeight: '700', fontSize: 13, color: colors.text },
-  langMenu: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 4, minWidth: 180, shadowColor: '#0F2537', shadowOpacity: 0.14, shadowRadius: 16, elevation: 6 },
+  langMenu: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 4, minWidth: 180, shadowColor: '#000000', shadowOpacity: 0.14, shadowRadius: 16, elevation: 6 },
   langItem: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, borderRadius: 8 },
   langItemCode: { width: 26, fontSize: 11, fontWeight: '700', color: colors.textMuted },
   langItemName: { flex: 1, fontSize: 14, color: colors.text },
   heading: { fontSize: 22, fontWeight: '800', color: colors.text, textAlign: 'center', marginTop: 4 },
   sub: { fontSize: 14, color: colors.textMuted, textAlign: 'center' },
-  googleBtn: { height: 50, borderRadius: 12, borderWidth: 1, borderColor: '#CBD5E1', backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  googleBtn: { height: 50, borderRadius: 999, borderWidth: 1, borderColor: palette.midnightNavy, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   googleText: { fontSize: 15, fontWeight: '600', color: colors.text },
-  appleBtn: { height: 50, borderRadius: 12, backgroundColor: palette.midnightNavy, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  appleBtn: { height: 50, borderRadius: 999, backgroundColor: palette.midnightNavy, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   appleText: { fontSize: 15, fontWeight: '600', color: '#fff' },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   divider: { flex: 1, height: 1, backgroundColor: colors.border },

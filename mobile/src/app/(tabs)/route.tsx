@@ -1,19 +1,28 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../components/Icon';
 import { TripMap } from '../../components/TripMap';
-import { Muted, PricePill, PrimaryButton } from '../../components/ui';
-import { attractions } from '../../data/tokyo';
+import { Muted, PricePill, RatesCredit, PrimaryButton } from '../../components/ui';
+import { findCity, type City } from '../../data/cities';
+import { useAppStore } from '../../state/useAppStore';
 import { pick, useT } from '../../i18n';
 import { colors, palette } from '../../theme';
 
 type Filter = 'all' | 'temple' | 'museum' | 'park';
 
 export default function RoutePicker() {
+  const dest = useAppStore((s) => s.destIso2);
+  // Keyed by country so the picks reset when the destination changes.
+  return <CityRoute key={dest} city={findCity(dest)} />;
+}
+
+function CityRoute({ city }: { city: City }) {
   const { t, lang } = useT();
-  const [picked, setPicked] = useState<string[]>(['ueno', 'museum', 'senso', 'skytree']);
+  const attractions = city.attractions;
+  const [picked, setPicked] = useState<string[]>(() => attractions.slice(0, 4).map((a) => a.id));
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
 
@@ -34,7 +43,7 @@ export default function RoutePicker() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#EEF2F5' }} edges={['top']}>
       <View style={{ flex: 1 }}>
-        <TripMap places={visible} picked={picked} onToggle={toggle} topInset={120} />
+        <TripMap places={visible} picked={picked} onToggle={toggle} topInset={120} center={city.center} fitPlaces={attractions} />
         <View style={styles.top} pointerEvents="box-none">
           <View style={styles.search}>
             <Icon name="search" size={18} color={colors.textMuted} />
@@ -44,8 +53,8 @@ export default function RoutePicker() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {filters.map((f) => (
               <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: filter === f.id }} onPress={() => setFilter(f.id)}
-                style={[styles.chip, filter === f.id && { backgroundColor: palette.tealStrong, borderColor: palette.tealStrong }]}>
-                <Text style={[styles.chipText, filter === f.id && { color: '#fff' }]}>{f.label}</Text>
+                style={[styles.chip, filter === f.id && { backgroundColor: palette.accentFill, borderColor: palette.accentFill }]}>
+                <Text style={[styles.chipText, filter === f.id && { color: palette.onAccent }]}>{f.label}</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -72,6 +81,7 @@ export default function RoutePicker() {
           disabled={chosen.length < 2}
           onPress={() => router.navigate({ pathname: '/route-result', params: { ids: picked.join(',') } })}
         />
+        <RatesCredit />
       </View>
     </SafeAreaView>
   );

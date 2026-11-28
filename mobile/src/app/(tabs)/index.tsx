@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { CountryPicker } from '../../components/CountryPicker';
@@ -30,15 +31,12 @@ export default function Home() {
     <Screen>
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Image source={mark} style={{ width: 72, height: 37 }} contentFit="contain" accessibilityLabel="ZeroShock" />
+          <Image source={mark} style={{ width: 26, height: 42 }} contentFit="contain" accessibilityLabel="ZeroShock" />
           <View>
             <Text style={styles.brand}>ZeroShock</Text>
             <Text style={styles.tagline}>{t('tagline')}</Text>
           </View>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('tabProfile')} onPress={() => router.navigate('/profile')} style={styles.avatar}>
-          <Icon name="user" size={20} />
-        </Pressable>
       </View>
 
       <Text style={styles.intro}>
@@ -64,7 +62,7 @@ export default function Home() {
       <View style={styles.grid}>
         {features.map((f) => (
           <Pressable key={f.title} accessibilityRole="link" onPress={() => router.navigate(f.href)} style={styles.feature}>
-            <View style={styles.featureIcon}><Icon name={f.icon} size={20} color={palette.oceanTeal} strokeWidth={2} /></View>
+            <View style={styles.featureIcon}><Icon name={f.icon} size={20} color={palette.tealStrong} strokeWidth={2} /></View>
             <Text style={styles.featureTitle}>{t(f.title)}</Text>
             <Text style={styles.featureDesc}>{t(f.desc)}</Text>
           </Pressable>
@@ -78,7 +76,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   brand: { fontSize: 26, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
   tagline: { fontSize: 13, fontWeight: '600', color: palette.tealStrong },
-  avatar: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   intro: { fontSize: 14.5, lineHeight: 22, color: colors.text },
   swapRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   line: { flex: 1, height: 1, backgroundColor: colors.border },

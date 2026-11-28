@@ -54,12 +54,12 @@
           {
             "severity": "low",
             "title": {
-              "az": "Mate çayının paylaşılma qaydası",
+              "az": "Mate çayını növbə ilə içmə qaydası",
               "en": "Mate tea sharing etiquette",
               "ru": "Этикет совместного питья мате"
             },
             "detail": {
-              "az": "Dairəvi məclisdə sizə \"mate\" uzadılsa, metal borucuğu (bombilla) qarışdırmayın və bitirib sahibinə qaytarın; \"Gracias\" desəniz, daha istəmədiyinizi bildirir.",
+              "az": "Dairəvi məclisdə sizə \"mate\" uzadılsa, metal borucuqla (bombilla) çayı qarışdırmayın, içib bitirin və qabı sahibinə qaytarın; \"Gracias\" desəniz, daha istəmədiyiniz anlaşılır.",
               "en": "When passed a shared mate gourd, do not stir the metal straw; drink it and hand it back. Saying \"Gracias\" means you have had enough.",
               "ru": "Когда вам передают мате, не мешайте трубочкой; выпейте и верните хозяину. Слово «Gracias» означает, что вы больше не хотите."
             }
@@ -67,7 +67,7 @@
           {
             "severity": "low",
             "title": {
-              "az": "Çox gec şam yeməyinə hazır olmaq",
+              "az": "Çox gec şam yeməyinə hazır olun",
               "en": "Late-night dinner dining hours",
               "ru": "Очень поздний ужин"
             },
@@ -128,7 +128,7 @@
       {
         "severity": "medium",
         "title": {
-          "az": "Valyuta məzənnələri və nağd pul üstünlüyü",
+          "az": "Dəyişən məzənnələr və nağd ödənişin üstünlüyü",
           "en": "Cash discounts and changing exchange rates",
           "ru": "Скидки за наличные и особенности курса валют"
         },
@@ -159,7 +159,7 @@
           "ru": "Дневной перекус «мерьенда» со сладостями"
         },
         "detail": {
-          "az": "Axşam yeməyi gec olduğu üçün saat 17:00–19:00 arası kafelərdə qəhvə və ya mate ilə şirniyyat yemək (merienda) çox yayğındır.",
+          "az": "Axşam yeməyi gec olduğu üçün saat 17:00–19:00 arası kafelərdə qəhvə və ya mate ilə şirniyyat yemək (merienda) çox geniş yayılıb.",
           "en": "Because dinner is so late, cafés fill up between 17:00 and 19:00 for \"merienda\"—coffee or mate with pastries.",
           "ru": "Из-за позднего ужина с 17:00 до 19:00 все пьют кофе или мате с выпечкой на традиционную «мерьенду»."
         }
@@ -344,7 +344,7 @@
               "ru": "Беречь силы на большой высоте"
             },
             "detail": {
-              "az": "Kusko və Puno kimi şəhərlər 3400 metrdən yüksəkdədir. İlk günlər ağır yeməkdən qaçın, bol su və koka çayı için.",
+              "az": "Kusko və Puno kimi şəhərlər 3400 metrdən yüksəkdədir. İlk günlər ağır yeməklərdən uzaq durun, bol su və koka çayı için.",
               "en": "Cusco sits above 3,400 meters. Eat lightly, rest on your first day, and stay hydrated to adjust smoothly.",
               "ru": "Куско расположен выше 3400 метров. В первые дни ешьте лёгкую пищу, отдыхайте и пейте больше воды."
             }
@@ -352,7 +352,7 @@
           {
             "severity": "low",
             "title": {
-              "az": "Kran suyundan içməmək",
+              "az": "Kran suyunu içməmək",
               "en": "Avoid drinking tap water",
               "ru": "Не пить воду из-под крана"
             },
@@ -370,7 +370,7 @@
               "ru": "Мягкий торг на ремесленных рынках"
             },
             "detail": {
-              "az": "Əl işi toxumalar və suvenirlər alarkən qiyməti hörmətlə danışın; əl əməyinə dəyər verin.",
+              "az": "Əl işi toxumalar və suvenirlər alarkən nəzakətlə bazarlıq edin; əl əməyinə dəyər verin.",
               "en": "Keep bargaining gentle and respectful at artisan markets, recognizing the handwork behind textiles.",
               "ru": "На рынках ремёсел торгуйтесь мягко и уважительно, ценя ручной труд мастеров."
             }
@@ -507,7 +507,7 @@
         "ru": "В хороших ресторанах принято оставлять 10%; в простых местных кафе чаевые не обязательны."
       },
       "greeting": {
-        "az": "\"Buenos días\" və ya \"Hola\" deyib əl sıxın. Tanışlar arasında bir yanaqdan yüngül öpüşmə yayğındır.",
+        "az": "\"Buenos días\" və ya \"Hola\" deyib əl sıxın. Tanışlar arasında bir yanaqdan yüngül öpüşmə geniş yayılıb.",
         "en": "Greet with \"Buenos días\" or \"Hola\" and a handshake. Friends often exchange a light cheek kiss.",
         "ru": "Здоровайтесь фразами «Buenos días» или «Hola» с рукопожатием. Друзья обмениваются лёгким поцелуем в щёку."
       },
@@ -571,12 +571,12 @@
           {
             "severity": "high",
             "title": {
-              "az": "Narkotik və keçmiş münaqişə zarafatları",
+              "az": "Narkotik və keçmiş münaqişə barədə zarafatlar",
               "en": "Jokes about drugs or Pablo Escobar",
               "ru": "Шутки о наркотиках и Пабло Эскобаре"
             },
             "detail": {
-              "az": "Kolumbiyalılar ölkələrinin müsbət imici və mədəniyyəti ilə fəxr edirlər. Narkotik və Pablo Eskobar barədə sual və zarafatlar ciddi inciklik yaradır.",
+              "az": "Kolumbiyalılar ölkələrinin müsbət imici və mədəniyyəti ilə fəxr edirlər. Narkotik və Pablo Eskobar barədə sual və zarafatlar ciddi narazılıq yaradır.",
               "en": "Colombians are proud of their country's progress and culture. Never joke about Pablo Escobar or illegal drugs.",
               "ru": "Колумбийцы гордятся развитием и культурой страны. Никогда не шутите о Пабло Эскобаре или наркотиках."
             }
@@ -589,7 +589,7 @@
               "ru": "Демонстрировать ценные вещи на улице"
             },
             "detail": {
-              "az": "Yerli ifadə ilə \"no dar papaya\" — telefon və ya pulu açıq şəkildə nümayiş etdirərək oğurluğa fürsət verməmək deməkdir.",
+              "az": "Yerli \"no dar papaya\" ifadəsi telefonu və ya pulu ortada göstərib oğurluğa fürsət verməmək deməkdir.",
               "en": "Locals live by \"no dar papaya\"—don't make yourself an easy target by flashing phones or jewelry on crowded streets.",
               "ru": "Местное правило «no dar papaya» значит не давать повода для кражи, держа телефон и украшения подальше от глаз на улице."
             }
@@ -602,7 +602,7 @@
           {
             "severity": "low",
             "title": {
-              "az": "Salamlaşmadan əvvəl \"Buenos días\" demək",
+              "az": "Söhbətə \"Buenos días\" ilə başlamaq",
               "en": "Greeting warmly before any request",
               "ru": "Обязательно здороваться перед просьбой"
             },
@@ -646,7 +646,7 @@
               "ru": "Длинные брюки в Боготе и Медельине"
             },
             "detail": {
-              "az": "Kartaxena sahilindən fərqli olaraq Boqota və Medelyində yerli sakinlər adətən şalvar və səliqəli geyim geyinirlər.",
+              "az": "Kartaxena sahilindən fərqli olaraq Boqota və Medelyində yerli sakinlər adətən şalvar geyinir və səliqəli görünürlər.",
               "en": "Unlike coastal Cartagena, locals in Bogotá and Medellín usually wear long pants and neat city attire.",
               "ru": "В отличие от жаркой Картахены, в Боготе и Медельине местные обычно носят длинные брюки и городскую одежду."
             }
@@ -689,7 +689,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "İnsanların qeyri-adi dərəcədə nəzakətli olması",
+          "az": "İnsanların heyrətləndirici nəzakəti",
           "en": "Extraordinary warmth and politeness",
           "ru": "Исключительная вежливость и доброжелательность"
         },
@@ -702,7 +702,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Şəhərdən-şəhərə tam fərqli iqlim",
+          "az": "Şəhərdən şəhərə tam fərqli iqlim",
           "en": "Dramatically different climates by city",
           "ru": "Резкая смена климата между городами"
         },
@@ -715,12 +715,12 @@
       {
         "severity": "low",
         "title": {
-          "az": "Restoranda könüllü xidmət haqqı sualı",
+          "az": "Restoranda könüllü xidmət haqqının soruşulması",
           "en": "Waiters asking to include the tip",
           "ru": "Вопрос официанта о включении чаевых"
         },
         "detail": {
-          "az": "Hesabı istəyəndə ofisiant \"¿Desea incluir el servicio?\" (10% xidməti əlavə edək?) deyə soruşur; bu, adi və şəffaf qaydadır.",
+          "az": "Hesabı istəyəndə ofisiant \"¿Desea incluir el servicio?\" (10% xidmət haqqını əlavə edək?) deyə soruşur; bu, adi və şəffaf qaydadır.",
           "en": "Before printing the bill, waiters politely ask if you want to include the 10% voluntary service charge.",
           "ru": "Перед печатью счёта официант вежливо спрашивает, включить ли добровольные 10% за обслуживание."
         }
@@ -734,7 +734,7 @@
           "ru": "Радушие и готовность помочь гостю"
         },
         "detail": {
-          "az": "Kolumbiyalılar da azərbaycanlılar kimi qonağı sevindirir, yol göstərir və təhlükəsizliyi üçün narahat olurlar.",
+          "az": "Kolumbiyalılar da azərbaycanlılar kimi qonağa qayğı göstərir, yol göstərir və onun təhlükəsizliyindən narahat olurlar.",
           "en": "Just like Azerbaijanis, Colombians go out of their way to help guests feel safe and welcome.",
           "ru": "Как и азербайджанцы, колумбийцы искренне заботятся о том, чтобы гость чувствовал себя в безопасности и как дома."
         }
@@ -778,12 +778,12 @@
     ],
     "tips": {
       "tipping": {
-        "az": "Restoranlarda 10% könüllü xidmət haqqı soruşulur və adətən qəbul edilir. Taksidə bəxşiş lazım deyil.",
+        "az": "Restoranlarda 10% könüllü xidmət haqqı təklif olunur və adətən qəbul edilir. Taksidə bəxşiş lazım deyil.",
         "en": "Agreeing to the optional 10% service charge at restaurants is standard. Taxis do not expect tips.",
         "ru": "В ресторанах обычно соглашаются на добровольные 10% в счёте. В такси чаевые не обязательны."
       },
       "greeting": {
-        "az": "\"Buenos días\" və ya \"Buenas tardes\" deyin. Əl sıxmaq normaldır; dostlar arasında bir yanaqdan öpüşmə yayğındır.",
+        "az": "\"Buenos días\" və ya \"Buenas tardes\" deyin. Əl sıxmaq normaldır; dostlar arasında bir yanaqdan öpüşmə geniş yayılıb.",
         "en": "Say \"Buenos días\" or \"Buenas tardes\" with a handshake. Friends often greet with a light cheek kiss.",
         "ru": "Здоровайтесь «Buenos días» или «Buenas tardes» с рукопожатием. Друзья обмениваются лёгким поцелуем в щёку."
       },
@@ -860,12 +860,12 @@
           {
             "severity": "low",
             "title": {
-              "az": "Yeməyi əllə yemək (hətta bəzi qəlyanaltıları)",
+              "az": "Qəlyanaltını belə əllə yeməmək",
               "en": "Eating snacks bare-handed at tables",
               "ru": "Есть сэндвичи и закуски голыми руками"
             },
             "detail": {
-              "az": "Restoranda hətta sendviç və ya empanadanı da salfetlə tutmaq və ya çəngəl-bıçaqla yemək daha mədəni sayılır.",
+              "az": "Restoranda hətta sendviç və ya empanadanı da salfetlə tutmaq və ya çəngəl-bıçaqla yemək daha ədəbli sayılır.",
               "en": "At sit-down cafés, locals often hold empanadas with a napkin or use cutlery rather than bare hands.",
               "ru": "В кафе и ресторанах сэндвичи и эмпанады принято держать через салфетку или есть с помощью приборов."
             }
@@ -883,7 +883,7 @@
               "ru": "Сдержанный и вежливый стиль общения"
             },
             "detail": {
-              "az": "Çilililər bəzi qonşu ölkələrə nisbətən daha sakit və təmkinlidirlər. İctimai yerlərdə səs tonunu orta saxlayın.",
+              "az": "Çilililər bəzi qonşu ölkələrə nisbətən daha sakit və təmkinlidirlər. İctimai yerlərdə ucadan danışmayın.",
               "en": "Chileans tend to be slightly more reserved and formal than some neighbors. Keep a calm, polite tone.",
               "ru": "Чилийцы несколько более сдержанны и спокойны, чем жители соседних стран. Говорите в умеренном тоне."
             }
@@ -909,7 +909,7 @@
               "ru": "Просить счёт самостоятельно"
             },
             "detail": {
-              "az": "Ofisiantlar sizi tələsdirməmək üçün hesabı özbaşına gətirmirlər. Bitirdikdə özünüz istəyin.",
+              "az": "Ofisiantlar sizi tələsdirməmək üçün hesabı özbaşına gətirmirlər. Yeməyi bitirəndə özünüz istəyin.",
               "en": "Waiters let you relax and will not bring the bill until you ask for it.",
               "ru": "Официанты не приносят счёт без просьбы, чтобы не торопить гостей."
             }
@@ -978,7 +978,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Tez-tez baş verən kiçik zəlzələlərə sakit reaksiya",
+          "az": "Kiçik zəlzələlərə sakit münasibət",
           "en": "Calm attitude toward minor earthquakes",
           "ru": "Спокойное отношение к небольшим землетрясениям"
         },
@@ -1041,7 +1041,7 @@
       },
       {
         "title": {
-          "az": "Ailə dəyərləri və həftəsonu gəzintiləri",
+          "az": "Ailə dəyərləri və həftə sonu gəzintiləri",
           "en": "Close family bonds and weekend outings",
           "ru": "Семейные ценности и прогулки по выходным"
         },
@@ -1128,7 +1128,7 @@
               "ru": "Хвастовство и высокомерие"
             },
             "detail": {
-              "az": "Avstraliyada təvazökarlıq və bərabərlik çox önəmlidir. Bahalı status göstərmək və ya özünü üstün tutmaq xoş qarşılanmır.",
+              "az": "Avstraliyada təvazökarlıq və bərabərlik çox önəmlidir. Var-dövlətini nümayiş etdirmək və ya özünü üstün tutmaq xoş qarşılanmır.",
               "en": "Australia values modesty and egalitarianism (\"Tall Poppy Syndrome\"). Bragging about wealth or status is frowned upon.",
               "ru": "В Австралии ценят скромность и равенство. Хвастаться деньгами или статусом здесь не принято."
             }
@@ -1149,7 +1149,7 @@
           {
             "severity": "medium",
             "title": {
-              "az": "Çimərlikdə bayraqların kənarında üzmək",
+              "az": "Bayraqlardan kənarda üzmək",
               "en": "Swimming outside red-and-yellow flags",
               "ru": "Купаться за пределами флагов на пляже"
             },
@@ -1180,7 +1180,7 @@
           {
             "severity": "low",
             "title": {
-              "az": "Taksidə tək səyahətdə ön oturacaqda oturmaq",
+              "az": "Taksidə tək olanda qabaqda oturmaq",
               "en": "Sitting in the front seat of taxis (optional)",
               "ru": "Садиться вперёд в такси при поездке в одиночку"
             },
@@ -1198,7 +1198,7 @@
               "ru": "Формат «BYO» (можно со своим) в кафе"
             },
             "detail": {
-              "az": "Qapısında \"BYO\" yazılan restoranlara öz içkinizi gətirə bilərsiniz (kiçik açılış haqqı ola bilər).",
+              "az": "Qapısında \"BYO\" yazılan restoranlara öz içkinizi gətirə bilərsiniz (bunun üçün kiçik haqq ala bilərlər).",
               "en": "Restaurants marked \"BYO\" (Bring Your Own) allow you to bring your own wine, sometimes for a small corkage fee.",
               "ru": "В ресторанах с пометкой «BYO» можно принести своё вино (иногда за небольшой пробковый сбор)."
             }
@@ -1242,7 +1242,7 @@
               "ru": "Левостороннее движение"
             },
             "detail": {
-              "az": "Avtomobillər solda sürülür; yolu keçərkən əvvəlcə sağa, sonra sola baxın.",
+              "az": "Avtomobillər yolun sol tərəfi ilə hərəkət edir; yolu keçərkən əvvəlcə sağa, sonra sola baxın.",
               "en": "Traffic drives on the left; look right first before stepping off any curb.",
               "ru": "Движение левостороннее: переходя дорогу, сначала посмотрите направо."
             }
@@ -1267,7 +1267,7 @@
       {
         "severity": "low",
         "title": {
-          "az": "Yüksək qəhvə mədəniyyəti və bəxşişin vacib olmaması",
+          "az": "Güclü qəhvə mədəniyyəti və məcburi olmayan bəxşiş",
           "en": "World-class coffee and no tipping pressure",
           "ru": "Отличный кофе и необязательные чаевые"
         },
@@ -1280,12 +1280,12 @@
       {
         "severity": "low",
         "title": {
-          "az": "Təbiətdə gəzərkən ayaqyalın insanların görünməsi",
+          "az": "Küçədə ayaqyalın gəzən insanlar",
           "en": "People walking barefoot in beach suburbs",
           "ru": "Люди ходят босиком в прибрежных районах"
         },
         "detail": {
-          "az": "Sahil qəsəbələrində insanların supermarketə və ya küçəyə ayaqyalın çıxması normal rahatlıq sayılır.",
+          "az": "Sahil qəsəbələrində insanların supermarketə və ya küçəyə ayaqyalın çıxması adi haldır.",
           "en": "Seeing locals walk barefoot into coastal cafés or grocery stores is a relaxed everyday sight.",
           "ru": "В прибрежных районах местные спокойно заходят босиком в магазины и кафе."
         }
@@ -1311,7 +1311,7 @@
           "ru": "Любовь к спорту и активному отдыху"
         },
         "detail": {
-          "az": "İdman yarışlarına baxmaq və açıq havada vaxt keçirmək hər iki cəmiyyətdə güclüdür.",
+          "az": "İdman yarışlarına baxmaq və açıq havada vaxt keçirmək hər iki cəmiyyətdə sevilir.",
           "en": "Passion for sports and spending time outdoors connects people across both cultures.",
           "ru": "Увлечение спортом и отдыхом на свежем воздухе объединяет оба общества."
         }
@@ -1375,7 +1375,7 @@
           "local": "Cheers",
           "pronunciation": "çierz",
           "meaning": {
-            "az": "Təşəkkür / Sağlığa",
+            "az": "Sağ ol / Sağlığa",
             "en": "Thanks / Cheers",
             "ru": "Спасибо / Будем здоровы"
           }
@@ -1393,7 +1393,7 @@
           "local": "Flat white, please",
           "pronunciation": "flat uayt pliz",
           "meaning": {
-            "az": "Bir flet uayt qəhvə, zəhmət olmasa",
+            "az": "Bir flat white, zəhmət olmasa",
             "en": "A flat white coffee, please",
             "ru": "Флэт-уайт, пожалуйста"
           }

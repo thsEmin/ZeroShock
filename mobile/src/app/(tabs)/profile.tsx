@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/AppText';
 import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { Icon } from '../../components/Icon';
 import { Card, Chip, CountryCode, H1, Muted, PrimaryButton, Screen, Segmented, Toggle } from '../../components/ui';
+import { findCity } from '../../data/cities';
 import { findCountry } from '../../data/countries';
 import type { Diet } from '../../data/tokyo';
 import { languages, pick, useT, type StringKey } from '../../i18n';
@@ -22,7 +24,7 @@ const dietKeys: { id: Diet; key: StringKey }[] = [
 const typeHints: Record<TravelerType, StringKey> = { tourist: 'touristHint', student: 'studentHint', expat: 'expatHint' };
 
 export default function Profile() {
-  const { t, lang } = useT();
+  const { t, tf, lang } = useT();
   const s = useAppStore();
   const { session } = useSession();
   const [copied, setCopied] = useState(false);
@@ -83,7 +85,7 @@ export default function Profile() {
 
           <View style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Icon name="globe" size={15} color={palette.oceanTeal} strokeWidth={2} />
+              <Icon name="globe" size={15} color={palette.tealStrong} strokeWidth={2} />
               <Text style={styles.label}>{t('appLanguage')}</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="radiogroup">
@@ -135,7 +137,7 @@ export default function Profile() {
             <View style={styles.forward}>
               <Text style={styles.forwardText} selectable>{FORWARD_ADDRESS}</Text>
               <Pressable accessibilityRole="button" onPress={copy} style={styles.copyBtn}>
-                <Icon name="copy" size={14} color="#fff" strokeWidth={2.2} />
+                <Icon name="copy" size={14} color={palette.onAccent} strokeWidth={2.2} />
                 <Text style={styles.copyText}>{copied ? t('copied') : t('copy')}</Text>
               </Pressable>
             </View>
@@ -147,11 +149,11 @@ export default function Profile() {
               <View style={styles.daysBadge}><Text style={styles.daysText}>12 {t('daysLeft')}</Text></View>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View><Text style={styles.iata}>GYD</Text><Muted>Bakı</Muted></View>
+              <View><Text style={styles.iata}>{findCity(s.homeIso2).airport}</Text><Muted>{pick(findCity(s.homeIso2).name, lang)}</Muted></View>
               <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <View style={styles.tripLine} /><Icon name="plane" size={18} color={palette.oceanTeal} strokeWidth={2} /><View style={styles.tripLine} />
+                <View style={styles.tripLine} /><Icon name="plane" size={18} color={palette.tealStrong} strokeWidth={2} /><View style={styles.tripLine} />
               </View>
-              <View style={{ alignItems: 'flex-end' }}><Text style={styles.iata}>NRT</Text><Muted>Tokio</Muted></View>
+              <View style={{ alignItems: 'flex-end' }}><Text style={styles.iata}>{findCity(s.destIso2).airport}</Text><Muted>{pick(findCity(s.destIso2).name, lang)}</Muted></View>
             </View>
             <Muted>14.12.2026 · [UÇUŞ] · {t('foundInEmail')}</Muted>
             <PrimaryButton label={t('checklist')} onPress={() => router.navigate('/culture')} />
@@ -163,8 +165,8 @@ export default function Profile() {
               const on = s.alerts[key];
               return (
                 <Pressable key={key} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => s.setAlert(key, !on)} style={styles.checkRow}>
-                  <View style={[styles.box, on ? { backgroundColor: palette.tealStrong, borderWidth: 0 } : null]}>
-                    {on && <Icon name="check" size={14} color="#fff" strokeWidth={3.2} />}
+                  <View style={[styles.box, on ? { backgroundColor: palette.accentFill, borderWidth: 0 } : null]}>
+                    {on && <Icon name="check" size={14} color={palette.onAccent} strokeWidth={3.2} />}
                   </View>
                   <Text style={styles.toggleLabel}>{t(label)}</Text>
                 </Pressable>
@@ -196,11 +198,11 @@ export default function Profile() {
 
       {banner && (
         <Animated.View style={[styles.banner, { transform: [{ translateY: slide }] }]} accessibilityRole="alert">
-          <View style={styles.bannerIcon}><Image source={mark} style={{ width: 34, height: 18 }} contentFit="contain" /></View>
+          <View style={styles.bannerIcon}><Image source={mark} style={{ width: 17, height: 28 }} contentFit="contain" /></View>
           <Pressable style={{ flex: 1, gap: 3 }} onPress={() => { setBanner(false); router.navigate('/culture'); }}>
             <Text style={styles.bannerNow}>{t('notifNow')}</Text>
-            <Text style={styles.bannerTitle}>{t('notifTitle')}</Text>
-            <Text style={styles.bannerBody}>{t('notifBody')}</Text>
+            <Text style={styles.bannerTitle}>{tf('notifTitle', { city: pick(findCity(s.destIso2).name, lang) })}</Text>
+            <Text style={styles.bannerBody}>{tf('notifBody', { country: pick(dest.name, lang) })}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={t('close')} onPress={() => setBanner(false)} style={styles.bannerClose}>
             <Icon name="close" size={14} color="#fff" strokeWidth={2.6} />
@@ -213,12 +215,12 @@ export default function Profile() {
 
 const styles = StyleSheet.create({
   header: { backgroundColor: palette.midnightNavy, borderRadius: 18, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' },
-  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#1E3A52', borderWidth: 2, borderColor: palette.navActive, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: palette.midnightNavy, borderWidth: 2, borderColor: palette.navActive, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: '#fff', fontSize: 18, fontWeight: '800' },
   name: { color: '#fff', fontSize: 18, fontWeight: '700' },
   route: { color: palette.navySoft, fontSize: 13 },
-  status: { alignSelf: 'flex-start', backgroundColor: palette.tealStrong, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  statusText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  status: { alignSelf: 'flex-start', backgroundColor: palette.accentFill, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  statusText: { color: palette.onAccent, fontSize: 12, fontWeight: '700' },
   cardTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52 },
   rowLabel: { width: 96, fontSize: 13, color: colors.textMuted },
@@ -232,8 +234,8 @@ const styles = StyleSheet.create({
   toggleLabel: { fontSize: 15, fontWeight: '600', color: colors.text },
   forward: { height: 48, borderWidth: 1, borderStyle: 'dashed', borderColor: palette.oceanTeal, backgroundColor: palette.tealTint, borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 6, gap: 8 },
   forwardText: { flex: 1, fontSize: 14.5, fontWeight: '600', color: palette.pricePillText },
-  copyBtn: { height: 36, paddingHorizontal: 12, borderRadius: 9, backgroundColor: palette.tealStrong, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  copyText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  copyBtn: { height: 36, paddingHorizontal: 12, borderRadius: 9, backgroundColor: palette.accentFill, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  copyText: { color: palette.onAccent, fontWeight: '700', fontSize: 13 },
   trip: { borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 14, gap: 10, backgroundColor: colors.background },
   tripLabel: { fontSize: 12.5, fontWeight: '700', color: palette.tealStrong, letterSpacing: 0.4 },
   daysBadge: { backgroundColor: palette.coralStrong, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 },
@@ -249,7 +251,7 @@ const styles = StyleSheet.create({
   tileLabel: { fontSize: 13, fontWeight: '600', color: colors.text },
   signOut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 44 },
   signOutText: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
-  banner: { position: 'absolute', left: 10, right: 10, top: 50, backgroundColor: palette.midnightNavy, borderRadius: 18, padding: 12, flexDirection: 'row', gap: 12, alignItems: 'flex-start', shadowColor: '#0F2537', shadowOpacity: 0.35, shadowRadius: 20, elevation: 10, maxWidth: 560, alignSelf: 'center' },
+  banner: { position: 'absolute', left: 10, right: 10, top: 50, backgroundColor: palette.midnightNavy, borderRadius: 18, padding: 12, flexDirection: 'row', gap: 12, alignItems: 'flex-start', shadowColor: '#000000', shadowOpacity: 0.35, shadowRadius: 20, elevation: 10, maxWidth: 560, alignSelf: 'center' },
   bannerIcon: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   bannerNow: { fontSize: 12, color: palette.navySoft },
   bannerTitle: { fontSize: 15, fontWeight: '700', color: '#fff' },

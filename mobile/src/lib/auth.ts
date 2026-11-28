@@ -47,8 +47,25 @@ export async function signUpWithEmail(email: string, password: string, fullName:
 
 export async function sendPasswordReset(email: string): Promise<AuthResult> {
   if (!supabase) return { ok: false, demo: true };
-  const redirectTo = makeRedirectUri({ scheme: 'zeroshock', path: 'login' });
+  const redirectTo = makeRedirectUri({ scheme: 'zeroshock', path: 'reset' });
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+/** Opens the session from a password-reset link. On the web supabase-js reads the link itself. */
+export async function openResetLink(code: string | undefined): Promise<boolean> {
+  if (!supabase) return false;
+  if (Platform.OS !== 'web' && code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    return !error;
+  }
+  const { data } = await supabase.auth.getSession(); // waits for the link to be processed
+  return !!data.session;
+}
+
+export async function setNewPassword(password: string): Promise<AuthResult> {
+  if (!supabase) return { ok: false, demo: true };
+  const { error } = await supabase.auth.updateUser({ password });
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 

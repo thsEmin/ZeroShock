@@ -9,7 +9,8 @@ and see transparent prices (local + home currency) everywhere. Azerbaijani, Engl
 | Path | What it is |
 |---|---|
 | `mobile/` | Expo (React Native) app — web + Android from one codebase |
-| `supabase/` | Database migrations and the `guide` Edge Function (Claude-powered RAG guide) |
+| `country pairs/` | Cultural comparison data; `npm run data` in `mobile/` bundles it into the app |
+| `supabase/` | Database migrations and Edge Functions: `guide` (Claude-powered RAG guide) and `fx` (exchange rates) |
 | `DEPLOY.md` | How to run locally and deploy for free (Vercel, EAS, Supabase) |
 | `Medeni_Beledci_Spesifikasiya.docx` | Product spec (Azerbaijani) |
 | `theme/`, `app-state/` | Early drafts — superseded by `mobile/src/theme` and `mobile/src/state` |
@@ -23,5 +24,5 @@ npm run web        # http://localhost:8081
 npx expo start     # scan the QR code with Expo Go
 ```
 
-Without keys the app runs on built-in Tokyo sample data with guest sign-in.
+Without keys the app runs on bundled cultural comparisons and Tokyo sample data, with guest sign-in.
 To connect Supabase and Claude, follow `DEPLOY.md`.

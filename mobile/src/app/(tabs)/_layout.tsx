@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { ActivityIndicator, View, type ColorValue } from 'react-native';
 import { Redirect, Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -5,9 +6,10 @@ import { Icon, type IconName } from '../../components/Icon';
 import { OfflineBanner } from '../../components/OfflineBanner';
 import { useProfileSync } from '../../lib/profileSync';
 import { useT } from '../../i18n';
+import { refreshRates } from '../../lib/rates';
 import { useSession } from '../../lib/session';
 import { useAppStore } from '../../state/useAppStore';
-import { colors, palette } from '../../theme';
+import { colors, fontFamily, palette } from '../../theme';
 
 const tab = (icon: IconName) => {
   function TabIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
@@ -24,11 +26,12 @@ export default function TabsLayout() {
   const guest = useAppStore((s) => s.guest);
   const onboarded = useAppStore((s) => s.onboarded);
   useProfileSync(session);
+  useEffect(() => { void refreshRates(); }, []);
 
   if (loading || !hydrated) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
-        <ActivityIndicator color={palette.oceanTeal} />
+        <ActivityIndicator color={palette.tealStrong} />
       </View>
     );
   }
@@ -45,12 +48,13 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.navInactive,
         tabBarStyle: {
           backgroundColor: colors.navBar,
-          borderTopWidth: 0,
+          borderTopWidth: 1,
+          borderTopColor: colors.border,
           height: 62 + insets.bottom,
           paddingTop: 6,
           paddingBottom: Math.max(insets.bottom, 8),
         },
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '600', letterSpacing: -0.2 },
+        tabBarLabelStyle: { fontSize: 10.5, fontFamily: fontFamily.semibold, letterSpacing: -0.1 },
         tabBarItemStyle: { paddingHorizontal: 0 },
       }}
     >

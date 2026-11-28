@@ -25,8 +25,8 @@
       "favicon": "./assets/favicon.png",
       "output": "static",
       "name": "ZeroShock",
-      "themeColor": "#0F2537",
-      "backgroundColor": "#F8FAFC"
+      "themeColor": "#000000",
+      "backgroundColor": "#FFFFFF"
     },
     "plugins": [
       "expo-router",
@@ -36,11 +36,12 @@
         "expo-splash-screen",
         {
           "image": "./assets/zeroshock-logo.png",
-          "imageWidth": 220,
+          "imageWidth": 120,
           "resizeMode": "contain",
-          "backgroundColor": "#F8FAFC"
+          "backgroundColor": "#FFFFFF"
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true
