@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { Icon } from '../components/Icon';
 import { Badge, Card, H1, Muted, PricePill, RatesCredit, Screen } from '../components/ui';
+import { useOpenSite } from '../lib/useOpenSite';
 import { allAttractions, findEvent, findRestaurant } from '../data/cities';
 import { pick, useT, type StringKey } from '../i18n';
 import { useAppStore } from '../state/useAppStore';
@@ -14,6 +15,7 @@ const titles: Record<Kind, StringKey> = { restaurants: 'restaurants', events: 'e
 
 export default function Saved() {
   const { t, lang } = useT();
+  const openSite = useOpenSite();
   const { kind: raw } = useLocalSearchParams<{ kind?: string }>();
   const kind: Kind = raw === 'events' || raw === 'routes' ? raw : 'restaurants';
   const saved = useAppStore((s) => s.saved);
@@ -48,10 +50,11 @@ export default function Saved() {
       {ids.length === 0 && <Card><Muted>{t('savedEmpty')}</Muted></Card>}
 
       {kind === 'restaurants' && ids.map((id) => {
-        const r = findRestaurant(id);
+        const r = findRestaurant(id, lang);
         if (!r) return null;
         return (
-          <Card key={id} style={styles.row}>
+          <Pressable key={id} accessibilityRole="link" accessibilityLabel={r.name} onPress={() => openSite(r.name, r.website)}>
+          <Card style={styles.row}>
             {r.photo !== undefined
                   ? <Image source={r.photo} style={styles.thumb} contentFit="cover" accessibilityLabel={r.name} />
                   : <View style={styles.thumb}><Icon name="food" size={24} color={palette.tealStrong} strokeWidth={1.6} /></View>}
@@ -62,6 +65,7 @@ export default function Saved() {
             </View>
             <RemoveBtn id={id} />
           </Card>
+          </Pressable>
         );
       })}
 
@@ -69,7 +73,8 @@ export default function Saved() {
         const e = findEvent(id);
         if (!e) return null;
         return (
-          <Card key={id} style={styles.row}>
+          <Pressable key={id} accessibilityRole="link" accessibilityLabel={pick(e.title, lang)} onPress={() => openSite(pick(e.title, lang), e.website ?? e.ticketUrl)}>
+          <Card style={styles.row}>
             {e.photo !== undefined && <Image source={e.photo} style={styles.thumb} contentFit="cover" accessibilityLabel={pick(e.title, lang)} />}
             <View style={{ flex: 1, gap: 6 }}>
               <Badge label={pick(e.date, lang)} bg={palette.coralStrong} fg="#fff" />
@@ -78,6 +83,7 @@ export default function Saved() {
             </View>
             <RemoveBtn id={id} />
           </Card>
+          </Pressable>
         );
       })}
 

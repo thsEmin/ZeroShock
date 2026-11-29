@@ -1,17 +1,21 @@
 // One main city per supported country: what the Explore, Route, Guide and Profile tabs show
 // for the selected destination. Tokyo keeps its detailed demo data from ./tokyo.
-// Everything here is SAMPLE data (approximate prices, placeholder restaurant and event names);
-// the real app replaces it with Google Places/Routes and events APIs.
+// Restaurants and events are real for the cities in ./restaurants and ./events; the rest is SAMPLE data
+// (approximate prices, placeholder names) until Google Places/Routes and events APIs are connected.
 import type { Language } from '../i18n/strings';
 import { SAMPLE_RATES_PER_USD, type Price } from './money';
 import { findCountry } from './countries';
 import * as tokyo from './tokyo';
-import type { Attraction, Diet, EventItem, Restaurant } from './tokyo';
+import type { Attraction, Diet, EventItem, Restaurant, Tier } from './tokyo';
 import { dishes } from './food';
+import { eventSites } from './eventSites';
+import { familiarFor, localPlaces, photoPlaceSites, restaurantPhotos } from './restaurants';
 import { categoryLabels, dateLabel, realEvents } from './events';
 import { eventArt, foodArt } from './art';
 import { dishPhotos, eventPhotos, placePhotos } from './photos';
 import { extraSpots } from './extraSpots';
+import { mainCitySpots, routeAreas } from './routeSpots';
+import { tierOf } from './tiers';
 
 type L = Record<Language, string>;
 const l = (az: string, en: string, ru: string): L => ({ az, en, ru });
@@ -40,13 +44,24 @@ type Cat = Attraction['category'];
 type Spot = [id: string, cat: Cat, lat: number, lng: number, mins: number, usd: number, name: L, short?: L];
 const spot = (...s: Spot) => s;
 
+const toAttraction = (country: string, currency: string, [id, category, lat, lng, mins, usd, full, short]: Spot, tier: Tier): Attraction => ({
+  id: `${country}-${id}`, category, lat, lng, mins, name: full, short: short ?? full, price: local(usd, currency), tier,
+});
+
+/** Must-see places first; the order inside each tier is kept. */
+const sortByTier = (list: Attraction[]) => [...list].sort((a, b) => tierOfPlace(a) - tierOfPlace(b));
+export const tierOfPlace = (a: Attraction): Tier => a.tier ?? 2;
+
 /** Base sights plus the extra ones from ./extraSpots, priced in the local currency. */
 const toAttractions = (country: string, spots: Spot[]): Attraction[] => {
   const currency = findCountry(country).currency;
-  return [...spots, ...(extraSpots[country] ?? [])].map(([id, category, la, ln, mins, usd, full, short]) => ({
-    id: `${country}-${id}`, category, lat: la, lng: ln, mins, name: full, short: short ?? full, price: local(usd, currency),
-  }));
+  return sortByTier([
+    ...spots.map((spot) => toAttraction(country, currency, spot, tierOf(country, spot[0], 2))),
+    ...(extraSpots[country] ?? []).map((spot) => toAttraction(country, currency, spot, tierOf(country, spot[0], 3))),
+    ...(mainCitySpots[country] ?? []).map(({ tier, spot }) => toAttraction(country, currency, spot, tier)),
+  ]);
 };
+
 
 function city(
   country: string, name: L, airport: string, lat: number, lng: number, transit: City['transit'], fareUsd: number,
@@ -113,7 +128,7 @@ const cityList: City[] = [
   {
     country: 'JP', name: l('Tokio', 'Tokyo', 'Токио'), airport: 'NRT', center: tokyo.HOTEL, transit: 'metro', fareUsd: 1.3, emergency: '110',
     cuisines: [l('Ramen', 'Ramen', 'Рамен'), l('Suşi', 'Sushi', 'Суши'), l('İzakaya', 'Izakaya', 'Идзакая')],
-    attractions: [...tokyo.attractions, ...toAttractions('JP', [])],
+    attractions: sortByTier([...tokyo.attractions.map((a) => ({ ...a, tier: tierOf('JP', a.id, 2) })), ...toAttractions('JP', [])]),
   },
   city('CN', l('Pekin', 'Beijing', 'Пекин'), 'PEK', 39.9055, 116.3976, 'metro', 0.6, '110',
     [l('Pekin ördəyi', 'Peking duck', 'Утка по-пекински'), l('Jiaozi (düşbərə)', 'Dumplings (jiaozi)', 'Пельмени цзяоцзы'), l('Hotpot', 'Hotpot', 'Хого')], [
@@ -151,7 +166,7 @@ const cityList: City[] = [
       spot('azhar', 'temple', 30.0457, 31.2627, 30, 0, l('Əl-Əzhər məscidi', 'Al-Azhar Mosque', 'Мечеть аль-Азхар'), l('Əl-Əzhər', 'Al-Azhar', 'Аль-Азхар')),
       spot('azharpark', 'park', 30.0407, 31.265, 60, 0.6, l('Əl-Əzhər parkı', 'Al-Azhar Park', 'Парк аль-Азхар')),
     ]),
-  city('MA', l('Marrakeş', 'Marrakesh', 'Марракеш'), 'RAK', 31.6295, -7.9811, 'bus', 0.8, '19',
+  city('MA', l('Marrakeş', 'Marrakesh', 'Марракеш'), 'RAK', 31.6295, -7.9811, 'bus', 0.8, '190',
     [l('Tajin', 'Tagine', 'Таджин'), l('Kuskus', 'Couscous', 'Кускус'), l('Nanə çayı və şirniyyat', 'Mint tea & pastries', 'Мятный чай и сладости')], [
       spot('jemaa', 'landmark', 31.6258, -7.9891, 60, 0, l('Cəmaə əl-Fna meydanı', 'Jemaa el-Fnaa', 'Площадь Джемаа-эль-Фна'), l('Cəmaə əl-Fna', 'Jemaa el-Fnaa', 'Джемаа-эль-Фна')),
       spot('koutoubia', 'temple', 31.6237, -7.9936, 20, 0, l('Kutubiyyə məscidi', 'Koutoubia Mosque', 'Мечеть Кутубия'), l('Kutubiyyə', 'Koutoubia', 'Кутубия')),
@@ -313,7 +328,7 @@ const cityList: City[] = [
       spot('cathedral', 'temple', -9.478, 147.153, 20, 0, l('Müqəddəs Məryəm kilsəsi', 'St Mary’s Cathedral', 'Собор Св. Марии'), l('Kilsə', 'Cathedral', 'Собор')),
       spot('paga', 'landmark', -9.486, 147.15, 45, 0, l('Paqa təpəsi', 'Paga Hill', 'Холм Пага')),
     ]),
-  city('WS', l('Apia', 'Apia', 'Апиа'), 'APW', -13.8333, -171.7667, 'bus', 1, '112',
+  city('WS', l('Apia', 'Apia', 'Апиа'), 'APW', -13.8333, -171.7667, 'bus', 1, '911',
     [l('Umu', 'Umu', 'Уму'), l('Oka', 'Oka', 'Ока'), l('Palusami', 'Palusami', 'Палусами')], [
       spot('stevenson', 'museum', -13.859, -171.769, 60, 8, l('Stivenson muzeyi', 'R. L. Stevenson Museum', 'Музей Стивенсона')),
       spot('cathedral', 'temple', -13.8315, -171.7625, 20, 0, l('Apia kilsəsi', 'Immaculate Conception Cathedral', 'Собор Непорочного зачатия'), l('Kilsə', 'Cathedral', 'Собор')),
@@ -327,11 +342,22 @@ const cityList: City[] = [
 const byCountry = new Map(cityList.map((c) => [c.country, c]));
 export const findCity = (country: string): City => byCountry.get(country) ?? byCountry.get('JP')!;
 
-/** Every attraction in every city, for looking up saved routes. */
-export const allAttractions = cityList.flatMap((c) => c.attractions);
+const routeCities = new Map<string, City[]>(cityList.map((main) => [main.country, [
+  main,
+  ...(routeAreas[main.country] ?? []).map((a): City => ({
+    ...main, name: a.name, center: a.center, transit: a.transit, fareUsd: a.fareUsd,
+    attractions: sortByTier(a.spots.map(({ tier, spot }) => toAttraction(main.country, findCountry(main.country).currency, spot, tier))),
+  })),
+]]));
+/** Cities a day route can be built in: the main city first, then the country's other popular ones. */
+export const citiesFor = (country: string): City[] => routeCities.get(country) ?? [findCity(country)];
 
+/** Every attraction in every city, for looking up saved routes. */
+export const allAttractions = cityList.flatMap((c) => citiesFor(c.country).flatMap((x) => x.attractions));
+
+const cityOfAttraction = new Map(cityList.flatMap((c) => citiesFor(c.country)).flatMap((c) => c.attractions.map((a) => [a.id, c] as const)));
 /** City an attraction belongs to (Tokyo ids have no country prefix). */
-export const cityForAttraction = (id: string) => findCity(/^([A-Z]{2})-/.exec(id)?.[1] ?? 'JP');
+export const cityForAttraction = (id: string) => cityOfAttraction.get(id) ?? findCity(/^([A-Z]{2})-/.exec(id)?.[1] ?? 'JP');
 
 // ---- restaurants: "familiar" = the traveller's home cuisine, "local" = the destination's
 const familiarShape: { diets: Diet[]; usd: [number, number]; m: number; rating: number; reviews: number; open: boolean; top?: boolean }[] = [
@@ -354,7 +380,7 @@ const listing = (i: number) => ({
   top: i === 0 || undefined,
 });
 
-export function restaurantsFor(home: string, dest: string): Restaurant[] {
+export function restaurantsFor(home: string, dest: string, lang: Language): Restaurant[] {
   const destCity = findCity(dest);
   const currency = findCountry(dest).currency;
   const idFor = (mode: Restaurant['mode'], i: number) => `${dest}:${mode === 'familiar' ? home : dest}:${mode}${i}`;
@@ -368,30 +394,43 @@ export function restaurantsFor(home: string, dest: string): Restaurant[] {
       };
     });
   const fromDishes = (mode: Restaurant['mode'], country: string, count: number, offset: number): Restaurant[] =>
-    dishes[country].slice(0, count).map((dish, i) => ({
-      id: idFor(mode, i), mode, name: `[Restoran ${offset + i + 1}]`, kind: dish.name, about: dish.about, diets: dish.diets,
-      ...listing(i), price: { ...local(dish.usd[0], currency), max: local(dish.usd[1], currency).amount },
-      photo: dishPhotos[`${country}-${i}`] ?? foodArt(dish.name.en),
-    }));
+    dishes[country].slice(0, count).map((dish, i) => {
+      const base = {
+        id: idFor(mode, i), mode, kind: dish.name, about: dish.about, diets: dish.diets,
+        price: { ...local(dish.usd[0], currency), max: local(dish.usd[1], currency).amount },
+        photo: dishPhotos[`${country}-${i}`] ?? foodArt(dish.name.en),
+      };
+      // Real places: no sample ratings or distances. The price is the usual one for the dish.
+      const places = mode === 'local' ? localPlaces[country] : undefined;
+      if (places) return places[i] ? { ...base, ...places[i], photo: restaurantPhotos[`${country}:${places[i].name}`] ?? base.photo } :{ ...base, name: dish.name[lang], kind: l('Yerli yemək', 'Local dish', 'Местное блюдо') };
+      return { ...base, name: `[Restoran ${offset + i + 1}]`, ...listing(i) };
+    });
   // Places from the photo folder: only the name and photo are known, so nothing else is shown.
-  const places: Restaurant[] = (placePhotos[dest] ?? []).map((p, i) => ({
+  const places: Restaurant[] = (placePhotos[dest] ?? []).map((p, i): Restaurant => ({
     id: `${dest}:${dest}:place${i}`, mode: 'local', name: p.name ?? '[Restoran]', kind: l('Restoran', 'Restaurant', 'Ресторан'), diets: [], photo: p.photo,
+    website: p.name ? photoPlaceSites[`${dest}:${p.name}`] : undefined,
+  })).filter((r) => !(localPlaces[dest] && r.name === '[Restoran]')); // photos of unidentified places are skipped next to real ones
+  // Real restaurants with the traveller's home cuisine, where they are known.
+  const real: Restaurant[] = familiarFor(home, dest).map((r, i) => ({
+    id: `${dest}:${home}:familiarReal${i}`, mode: 'familiar', name: r.name, area: r.area, kind: r.kind, diets: r.diets, website: r.website,
+    photo: r.photo ?? foodArt(r.kind.en),
   }));
-  // Tokyo keeps its hand-written "familiar" list for travellers from Azerbaijan.
-  const familiar = dest === 'JP' && home === 'AZ'
-    ? tokyo.restaurants.filter((r) => r.mode === 'familiar').map((r) => ({ ...r, photo: foodArt(r.kind.en) }))
+  const familiar = real.length ? real
     : dishes[home] ? fromDishes('familiar', home, 5, 0) : make('familiar', findCity(home).cuisines, familiarShape, 0);
   const localList = dishes[dest] ? fromDishes('local', dest, dishes[dest].length, familiar.length) : make('local', destCity.cuisines, localShape, familiar.length);
   return [...familiar, ...places, ...localList];
 }
 
 /** Finds a saved restaurant by id, whichever trip it was saved on. */
-export function findRestaurant(id: string): Restaurant | undefined {
+export function findRestaurant(id: string, lang: Language): Restaurant | undefined {
+  // Older profiles have these two placeholders saved by default.
+  if (id === 'r1') return findRestaurant('JP:AZ:familiarReal0', lang);
+  if (id === 'r5') return findRestaurant('JP:JP:local0', lang);
   const tokyoHit = tokyo.restaurants.find((r) => r.id === id);
   if (tokyoHit) return { ...tokyoHit, photo: foodArt(tokyoHit.kind.en) };
   const [dest, other] = id.split(':');
   if (!dest || !other) return undefined;
-  return restaurantsFor(id.includes(':familiar') ? other : 'AZ', dest).find((r) => r.id === id);
+  return restaurantsFor(id.includes(':familiar') ? other : 'AZ', dest, lang).find((r) => r.id === id);
 }
 
 // ---- events: real annual events for the main destinations; other cities get marked placeholders
@@ -400,12 +439,12 @@ export function eventsFor(dest: string): EventItem[] {
   const real = realEvents[dest];
   if (real) {
     const items: EventItem[] = real.map((ev) => ({
-      id: ev.id, start: ev.start, end: ev.end, date: dateLabel(ev), title: ev.title, category: categoryLabels[ev.category],
+      id: ev.id, start: ev.start, end: ev.end, date: dateLabel(ev), title: ev.title, category: categoryLabels[ev.category], website: eventSites[ev.id],
       price: ev.usd < 0 ? undefined : ev.usd > 0 ? local(ev.usd, currency) : { amount: 0, currency },
       photo: eventPhotos[ev.id] ?? eventArt[ev.category],
     }));
     // Tokyo's hand-written real events (the placeholders among them are dropped).
-    const extra = dest === 'JP' ? tokyo.events.filter((ev) => !ev.title.en.startsWith('[')).map((ev) => ({ ...ev, photo: eventArt[ev.id === 'e3' ? 'city' : 'festival'] })) : [];
+    const extra = dest === 'JP' ? tokyo.events.filter((ev) => !ev.title.en.startsWith('[')).map((ev) => ({ ...ev, website: eventSites[ev.id], photo: eventArt[ev.id === 'e3' ? 'city' : 'festival'] })) : [];
     return [...extra, ...items].sort((x, y) => x.start.localeCompare(y.start));
   }
   return [

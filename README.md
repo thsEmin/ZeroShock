@@ -10,7 +10,7 @@ and see transparent prices (local + home currency) everywhere. Azerbaijani, Engl
 |---|---|
 | `mobile/` | Expo (React Native) app — web + Android from one codebase |
 | `country pairs/` | Cultural comparison data; `npm run data` in `mobile/` bundles it into the app |
-| `supabase/` | Database migrations and Edge Functions: `guide` (Claude-powered RAG guide) and `fx` (exchange rates) |
+| `supabase/` | Database migrations and Edge Functions: `guide` (Claude-powered RAG guide), `fx` (exchange rates), `places`, `events`, `transit` (live data), `inbound-email`, `alerts` (flights and notifications), `delete-account`; tests in `supabase/tests` |
 | `DEPLOY.md` | How to run locally and deploy for free (Vercel, EAS, Supabase) |
 | `Medeni_Beledci_Spesifikasiya.docx` | Product spec (Azerbaijani) |
 | `theme/`, `app-state/` | Early drafts — superseded by `mobile/src/theme` and `mobile/src/state` |

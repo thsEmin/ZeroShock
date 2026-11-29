@@ -36,12 +36,13 @@
         "expo-splash-screen",
         {
           "image": "./assets/zeroshock-logo.png",
-          "imageWidth": 120,
+          "imageWidth": 150,
           "resizeMode": "contain",
           "backgroundColor": "#FFFFFF"
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true

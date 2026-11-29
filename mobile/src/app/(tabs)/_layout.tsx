@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../../components/Icon';
 import { OfflineBanner } from '../../components/OfflineBanner';
 import { useProfileSync } from '../../lib/profileSync';
+import { registerForPush, usePushTaps } from '../../lib/push';
 import { useT } from '../../i18n';
 import { refreshRates } from '../../lib/rates';
 import { useSession } from '../../lib/session';
@@ -27,6 +28,10 @@ export default function TabsLayout() {
   const onboarded = useAppStore((s) => s.onboarded);
   useProfileSync(session);
   useEffect(() => { void refreshRates(); }, []);
+  // Alerts are sent to signed-in people only, so that is when permission is asked.
+  const userId = session?.user.id;
+  useEffect(() => { if (userId && onboarded) void registerForPush(); }, [userId, onboarded]);
+  usePushTaps();
 
   if (loading || !hydrated) {
     return (

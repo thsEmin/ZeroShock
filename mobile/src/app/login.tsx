@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../components/AppText';
 import { Image } from 'expo-image';
@@ -8,7 +8,8 @@ import Svg, { Path } from 'react-native-svg';
 import { Icon } from '../components/Icon';
 import { PrimaryButton, Segmented } from '../components/ui';
 import { languages, useT } from '../i18n';
-import { signInWithEmail, signInWithProvider, signUpWithEmail, type AuthResult } from '../lib/auth';
+import { enabledProviders, signInWithEmail, signInWithProvider, signUpWithEmail, type AuthResult, type Providers } from '../lib/auth';
+import { useSession } from '../lib/session';
 import { useAppStore } from '../state/useAppStore';
 import { colors, palette } from '../theme';
 
@@ -45,6 +46,16 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const login = mode === 'login';
+  const [providers, setProviders] = useState<Providers>({ google: false, apple: false });
+  const { session } = useSession();
+
+  useEffect(() => {
+    let cancelled = false;
+    enabledProviders().then((p) => { if (!cancelled) setProviders(p); });
+    return () => { cancelled = true; };
+  }, []);
+  // After Google sign-in on the web the browser comes back here already signed in.
+  useEffect(() => { if (session) router.replace('/'); }, [session]);
 
   const notify = (msg: string) => (Platform.OS === 'web' ? window.alert(msg) : Alert.alert('ZeroShock', msg));
 
@@ -61,6 +72,11 @@ export default function Login() {
       notify(t('demoAuth'));
       setGuest(true);
       router.replace('/');
+      return;
+    }
+    if ('exists' in r) {
+      setMode('login');
+      notify(t('accountExists'));
       return;
     }
     notify(`${t('authError')}: ${r.error}`);
@@ -105,7 +121,7 @@ export default function Login() {
             </View>
 
             <View style={{ alignItems: 'center', gap: 4 }}>
-              <Image source={logo} style={{ width: 64, height: 100 }} contentFit="contain" accessibilityLabel="ZeroShock" />
+              <Image source={logo} style={{ width: 96, height: 100 }} contentFit="contain" accessibilityLabel="ZeroShock" />
               <Text style={styles.heading} accessibilityRole="header">{login ? t('loginHeading') : t('signupHeading')}</Text>
               <Text style={styles.sub}>{login ? t('loginSub') : t('signupSub')}</Text>
             </View>
@@ -116,20 +132,26 @@ export default function Login() {
               options={[{ value: 'login', label: t('tabLogin') }, { value: 'signup', label: t('tabSignup') }]}
             />
 
-            <Pressable accessibilityRole="button" onPress={() => handle(signInWithProvider('google'))} style={styles.googleBtn}>
-              <GoogleG />
-              <Text style={styles.googleText}>{t('google')}</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => handle(signInWithProvider('apple'))} style={styles.appleBtn}>
-              <AppleLogo />
-              <Text style={styles.appleText}>{t('apple')}</Text>
-            </Pressable>
+            {providers.google && (
+              <Pressable accessibilityRole="button" onPress={() => handle(signInWithProvider('google'))} style={styles.googleBtn}>
+                <GoogleG />
+                <Text style={styles.googleText}>{t('google')}</Text>
+              </Pressable>
+            )}
+            {providers.apple && (
+              <Pressable accessibilityRole="button" onPress={() => handle(signInWithProvider('apple'))} style={styles.appleBtn}>
+                <AppleLogo />
+                <Text style={styles.appleText}>{t('apple')}</Text>
+              </Pressable>
+            )}
 
-            <View style={styles.dividerRow}>
-              <View style={styles.divider} />
-              <Text style={styles.dividerText}>{t('orEmail')}</Text>
-              <View style={styles.divider} />
-            </View>
+            {(providers.google || providers.apple) && (
+              <View style={styles.dividerRow}>
+                <View style={styles.divider} />
+                <Text style={styles.dividerText}>{t('orEmail')}</Text>
+                <View style={styles.divider} />
+              </View>
+            )}
 
             {!login && (
               <View style={styles.field}>

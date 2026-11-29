@@ -39,7 +39,7 @@ const dateTba: L = { az: 'Tarix dəqiqləşir', en: 'Date to be confirmed', ru: 
 const allYear: L = { az: 'Bütün il', en: 'All year', ru: 'Круглый год' };
 
 /** "16 DEK", "17–19 DEK", "18 DEK – 10 YAN"; "~" when the date is an estimate. */
-export function dateLabel(ev: RealEvent): L {
+export function dateLabel(ev: Pick<RealEvent, 'start' | 'end' | 'approx'>): L {
   if (ev.start === TBA[0]) return dateTba;
   if (ev.start === ALL_YEAR[0] && ev.end === ALL_YEAR[1]) return allYear;
   const [, sm, sd] = ev.start.split('-').map(Number);
@@ -74,14 +74,20 @@ export const realEvents: Record<string, RealEvent[]> = {
     e('TR-x3', '2027-02-08', '2027-03-09', 'Sultanəhmətdə Ramazan bazarı və iftar', 'Ramadan market & iftar in Sultanahmet', 'Рамадан-базар и ифтар в Султанахмете', 'religious', 0, true),
     e('TR-x4', '2027-03-10', '2027-03-12', 'Ramazan bayramı', 'Ramazan Bayramı (Eid al-Fitr)', 'Рамазан-байрам', 'religious', 0, true),
     e('TR-x5', '2027-04-01', '2027-04-30', 'İstanbul Lalə Festivalı (Emirgan parkı)', 'Istanbul Tulip Festival (Emirgan Park)', 'Фестиваль тюльпанов (парк Эмирган)', 'festival', 0, true),
-    e('TR-x6', '2027-04-09', '2027-04-20', 'İstanbul Film Festivalı', 'Istanbul Film Festival', 'Стамбульский кинофестиваль', 'film', 8, true),
+    e('TR-x6', '2027-04-08', '2027-04-18', 'İstanbul Film Festivalı', 'Istanbul Film Festival', 'Стамбульский кинофестиваль', 'film', 8),
     e('TR-x7', '2027-05-16', '2027-05-19', 'Qurban bayramı', 'Kurban Bayramı (Eid al-Adha)', 'Курбан-байрам', 'religious', 0, true),
     e('TR-x8', '2027-07-01', '2027-07-20', 'İstanbul Caz Festivalı', 'Istanbul Jazz Festival', 'Стамбульский джазовый фестиваль', 'concert', 30, true),
     e('TR-x9', '2027-10-29', '2027-10-29', 'Cümhuriyyət Günü atəşfəşanlığı', 'Republic Day fireworks', 'Салют в День Республики', 'holiday'),
     e('TR-p1', '2027-05-05', '2027-05-06', 'Hıdırellez: bahar şənliyi', 'Hıdırellez spring festival', 'Хыдырэллез: весенний праздник', 'festival', NO_PRICE),
-    e('TR-p2', ...TBA, 'İstanbul Teatr Festivalı', 'Istanbul Theatre Festival', 'Стамбульский театральный фестиваль', 'festival', NO_PRICE),
+    e('TR-p2', '2026-10-22', '2026-12-03', 'İstanbul Teatr Festivalı', 'Istanbul Theatre Festival', 'Стамбульский театральный фестиваль', 'festival', NO_PRICE),
     e('TR-p3', ...ALL_YEAR, 'Boğazda qayıq turu', 'Bosphorus boat cruise', 'Прогулка на лодке по Босфору', 'city', NO_PRICE),
     e('TR-p4', ...TBA, 'Dilək fənərləri gecəsi', 'Wish lantern night', 'Ночь небесных фонариков', 'festival', NO_PRICE),
+    e('TR-r1', '2026-09-29', '2027-01-31', 'Frank Bowling sərgisi (Pera muzeyi)', 'Frank Bowling (Pera Museum)', 'Фрэнк Боулинг (музей Пера)', 'exhibition', NO_PRICE),
+    e('TR-r2', '2026-06-25', '2026-12-27', 'Yoko Ono sərgisi (Sakıp Sabancı muzeyi)', 'Yoko Ono (Sakıp Sabancı Museum)', 'Йоко Оно (музей Сакыпа Сабанджи)', 'exhibition', NO_PRICE),
+    e('TR-r3', '2026-09-19', '2027-03-28', 'Gökyüzü Şekerdendi sərgisi (Arter)', 'Gökyüzü Şekerdendi (Arter)', 'Выставка Gökyüzü Şekerdendi (Arter)', 'exhibition', NO_PRICE),
+    e('TR-r4', '2026-12-15', '2026-12-31', '“Şelkunçik” baleti (AKM)', 'The Nutcracker (AKM)', '«Щелкунчик» (AKM)', 'concert', NO_PRICE, true),
+    e('TR-r5', '2027-06-09', '2027-06-26', 'İstanbul Musiqi Festivalı', 'Istanbul Music Festival', 'Стамбульский музыкальный фестиваль', 'concert', NO_PRICE, true),
+    e('TR-r6', '2027-09-18', '2027-11-14', 'İstanbul Biennalesi', 'Istanbul Biennial', 'Стамбульская биеннале', 'exhibition', NO_PRICE, true),
   ],
   AE: [
     e('AE-x1', '2026-10-15', '2027-05-09', 'Global Village', 'Global Village', 'Global Village', 'city', 7, true),
@@ -107,6 +113,13 @@ export const realEvents: Record<string, RealEvent[]> = {
     e('FR-x9', '2027-09-18', '2027-09-19', 'Avropa İrs Günləri: bağlı binalar açılır', 'European Heritage Days: closed buildings open up', 'Дни наследия: открываются закрытые здания', 'exhibition'),
     e('FR-p1', '2027-03-01', '2027-03-09', 'Paris Moda Həftəsi', 'Paris Fashion Week', 'Неделя моды в Париже', 'city', NO_PRICE, true),
     e('FR-p2', ...TBA, 'Nuit Blanche: gecə boyu incəsənət', 'Nuit Blanche: all-night art', 'Нюи Бланш: ночь искусства', 'festival', NO_PRICE),
+    e('FR-r1', '2026-12-09', '2027-03-21', 'Girls sərgisi (Grand Palais)', 'Girls: Adolescence, Fashion, Rebellion (Grand Palais)', 'Выставка Girls (Гран-Пале)', 'exhibition', NO_PRICE),
+    e('FR-r2', '2026-12-16', '2027-03-21', 'Mika Ninagawa: Alive with Shadows (Grand Palais)', 'Mika Ninagawa: Alive with Shadows (Grand Palais)', 'Mika Ninagawa: Alive with Shadows (Гран-Пале)', 'exhibition', NO_PRICE),
+    e('FR-r3', '2026-12-12', '2027-01-06', 'Grand Palais buz meydançası (Grand Palais de Glace)', 'Le Grand Palais de Glace ice rink', 'Каток Le Grand Palais de Glace', 'city', NO_PRICE),
+    e('FR-r4', '2026-09-23', '2027-01-17', 'Sezan və biz (Grand Palais)', 'Cezanne and Us (Grand Palais)', '«Сезанн и мы» (Гран-Пале)', 'exhibition', NO_PRICE),
+    e('FR-r5', '2026-10-06', '2027-01-31', 'Mary Cassatt (Orse muzeyi)', 'Mary Cassatt (Musée d’Orsay)', 'Мэри Кассат (Музей Орсе)', 'exhibition', NO_PRICE),
+    e('FR-r6', '2026-11-10', '2027-04-25', 'Brüssel 1900 (Petit Palais)', 'Brussels 1900 (Petit Palais)', '«Брюссель 1900» (Пти-Пале)', 'exhibition', NO_PRICE),
+    e('FR-r7', '2026-12-09', '2026-12-20', 'Orelsan konsertləri (Accor Arena)', 'Orelsan (Accor Arena)', 'Концерты Orelsan (Accor Arena)', 'concert', NO_PRICE, true),
   ],
   ES: [
     e('ES-x1', '2026-11-26', '2027-01-06', 'Madridin Milad işıqları', 'Madrid Christmas lights', 'Рождественские огни Мадрида', 'city', 0, true),
@@ -119,6 +132,12 @@ export const realEvents: Record<string, RealEvent[]> = {
     e('ES-x8', '2027-07-01', '2027-08-31', 'Veranos de la Villa: yay konsertləri', 'Veranos de la Villa: summer concerts', 'Veranos de la Villa: летние концерты', 'concert', 15, true),
     e('ES-x9', '2027-08-12', '2027-08-15', 'La Paloma bayramı', 'Fiestas de La Paloma', 'Праздник Ла-Палома', 'festival', 0, true),
     e('ES-p1', '2027-02-05', '2027-02-10', 'Madrid karnavalı', 'Madrid Carnival', 'Карнавал в Мадриде', 'festival', NO_PRICE, true),
+    e('ES-r1', '2026-10-20', '2027-01-24', 'Dali: Freyd dünyası (Thyssen muzeyi)', 'Dalí: The Freudian Universe (Thyssen)', 'Дали: фрейдистская вселенная (музей Тиссена)', 'exhibition', NO_PRICE),
+    e('ES-r2', '2026-10-09', '2027-01-10', 'Mauritshuis şedevrləri (Thyssen muzeyi)', 'Masterpieces from the Mauritshuis (Thyssen)', 'Шедевры Маурицхёйса (музей Тиссена)', 'exhibition', NO_PRICE),
+    e('ES-r3', '2026-09-29', '2027-01-17', 'Kenny Scharf (Thyssen muzeyi)', 'Kenny Scharf (Thyssen)', 'Кенни Шарф (музей Тиссена)', 'exhibition', NO_PRICE),
+    e('ES-r4', '2026-11-24', '2027-03-07', 'Hans Baldung Grien (Prado muzeyi)', 'Hans Baldung Grien (Prado)', 'Ханс Бальдунг Грин (Прадо)', 'exhibition', NO_PRICE, true),
+    e('ES-r5', '2026-12-18', '2026-12-18', 'Miguel Poveda konserti (Movistar Arena)', 'Miguel Poveda (Movistar Arena)', 'Концерт Miguel Poveda (Movistar Arena)', 'concert', NO_PRICE, true),
+    e('ES-r6', '2026-12-20', '2026-12-20', 'Hakuna Group Music konserti (Movistar Arena)', 'Hakuna Group Music (Movistar Arena)', 'Концерт Hakuna Group Music (Movistar Arena)', 'concert', NO_PRICE),
   ],
   IT: [
     e('IT-x1', ...ALL_YEAR, 'Papanın çərşənbə auditoriyası (Müqəddəs Pyotr meydanı)', 'Papal general audience on Wednesdays (St. Peter’s Square)', 'Общая аудиенция Папы по средам (пл. Св. Петра)', 'religious'),
@@ -131,6 +150,11 @@ export const realEvents: Record<string, RealEvent[]> = {
     e('IT-x8', '2027-06-02', '2027-06-02', 'Respublika Günü paradı', 'Republic Day parade', 'Парад в День Республики', 'holiday'),
     e('IT-x9', '2027-10-14', '2027-10-24', 'Roma Kino Festivalı', 'Rome Film Fest', 'Римский кинофестиваль', 'film', 15, true),
     e('IT-p1', '2027-07-17', '2027-07-25', 'Festa de’ Noantri: Trasteverenin bayramı', 'Festa de’ Noantri in Trastevere', 'Феста-де-Ноантри в Трастевере', 'festival', NO_PRICE, true),
+    e('IT-r1', '2026-09-15', '2027-02-14', 'Kandinski (Palazzo Bonaparte)', 'Kandinsky (Palazzo Bonaparte)', 'Кандинский (Палаццо Бонапарте)', 'exhibition', NO_PRICE),
+    e('IT-r2', '2026-10-09', '2027-02-07', 'Pontormo (Scuderie del Quirinale)', 'Pontormo (Scuderie del Quirinale)', 'Понтормо (Скудерие-дель-Квиринале)', 'exhibition', NO_PRICE),
+    e('IT-r3', '2026-10-06', '2027-04-11', 'Keith Haring (Palazzo Braschi)', 'Keith Haring (Palazzo Braschi)', 'Кит Харинг (Палаццо Браски)', 'exhibition', NO_PRICE),
+    e('IT-r4', '2026-12-17', '2026-12-31', '“Qu gölü” baleti (Roma Opera Teatrı)', 'Swan Lake (Teatro dell’Opera di Roma)', '«Лебединое озеро» (Римская опера)', 'concert', NO_PRICE),
+    e('IT-r5', '2026-12-17', '2026-12-17', 'Il Volo konserti (Palazzo dello Sport)', 'Il Volo (Palazzo dello Sport)', 'Концерт Il Volo (Палаццо-делло-Спорт)', 'concert', NO_PRICE, true),
   ],
   GB: [
     e('GB-x1', '2026-11-20', '2027-01-03', 'Hyde Park Winter Wonderland', 'Hyde Park Winter Wonderland', 'Hyde Park Winter Wonderland', 'market', 10, true),
@@ -171,6 +195,12 @@ export const realEvents: Record<string, RealEvent[]> = {
     e('JP-p2', '2027-08-13', '2027-08-15', 'Fukaqava Haçiman Matsuri: su atma festivalı', 'Fukagawa Hachiman Matsuri: water-splashing festival', 'Фукагава Хатиман Мацури: праздник с обливанием', 'festival', NO_PRICE, true),
     e('JP-p3', '2027-05-13', '2027-05-16', 'Kanda Matsuri', 'Kanda Matsuri', 'Канда Мацури', 'festival', NO_PRICE, true),
     e('JP-p4', '2026-11-15', '2027-02-14', 'Tokionun qış işıqlandırmaları', 'Tokyo winter illuminations', 'Зимняя иллюминация Токио', 'city', NO_PRICE, true),
+    e('JP-r1', '2026-12-19', '2026-12-20', 'Jump Festa 2027 (Makuhari Messe, əvvəlcədən qeydiyyatla)', 'Jump Festa 2027 (Makuhari Messe, advance registration)', 'Jump Festa 2027 (Makuhari Messe, по предварительной регистрации)', 'festival'),
+    e('JP-r2', '2026-12-11', '2026-12-13', 'Tokyo Comic Con 2026 (Makuhari Messe)', 'Tokyo Comic Con 2026 (Makuhari Messe)', 'Tokyo Comic Con 2026 (Makuhari Messe)', 'festival', NO_PRICE),
+    e('JP-r3', '2026-12-13', '2026-12-15', 'BIGBANG konserti (Tokyo Dome)', 'BIGBANG at Tokyo Dome', 'Концерт BIGBANG (Tokyo Dome)', 'concert', NO_PRICE),
+    e('JP-r4', '2026-11-03', '2027-01-24', 'İmperator xəzinələri (Sannomaru Shōzōkan muzeyi)', 'Imperial Treasures (Sannomaru Shōzōkan)', 'Императорские сокровища (музей Санномару Сёдзокан)', 'exhibition', NO_PRICE),
+    e('JP-r5', '2026-12-05', '2027-01-17', 'Carved Lacquer sərgisi (Nezu muzeyi)', 'Carved Lacquer (Nezu Museum)', 'Выставка «Резной лак» (музей Нэдзу)', 'exhibition', NO_PRICE),
+    e('JP-r6', '2026-12-29', '2026-12-31', 'Comic Market 109 (Tokyo Big Sight)', 'Comic Market 109 (Tokyo Big Sight)', 'Comic Market 109 (Tokyo Big Sight)', 'festival', NO_PRICE),
   ],
   CN: [
     e('CN-x1', ...ALL_YEAR, 'Tyananmen meydanında sübh bayraq qaldırılması', 'Dawn flag-raising at Tiananmen Square', 'Подъём флага на рассвете на площади Тяньаньмэнь', 'city'),
@@ -185,6 +215,9 @@ export const realEvents: Record<string, RealEvent[]> = {
     e('CN-p1', '2027-02-06', '2027-02-12', 'Çanqdyan məbəd yarmarkası (Liulichan)', 'Changdian temple fair (Liulichang)', 'Храмовая ярмарка Чандянь (Люличан)', 'market', NO_PRICE, true),
     e('CN-p2', '2027-04-05', '2027-04-05', 'Tsinmin bayramı', 'Qingming Festival (Tomb-Sweeping Day)', 'Праздник Цинмин', 'holiday', NO_PRICE),
     e('CN-p3', '2027-10-15', '2027-11-10', 'Syanşanda qırmızı yarpaqlar festivalı', 'Xiangshan red leaves festival', 'Фестиваль красных листьев в Сяншане', 'festival', NO_PRICE, true),
+    e('CN-r1', '2026-07-14', '2027-01-31', 'Carsten Höller: Two (UCCA, 798)', 'Carsten Höller: Two (UCCA, 798)', 'Carsten Höller: Two (UCCA, 798)', 'exhibition', NO_PRICE),
+    e('CN-r2', '2026-12-18', '2026-12-19', 'NCPA xorunun konserti', 'NCPA Chorus concert', 'Концерт хора NCPA', 'concert', NO_PRICE),
+    e('CN-r3', '2026-12-22', '2026-12-22', 'Maler, 9-cu simfoniya (NCPA)', 'Mahler Symphony No. 9 (NCPA)', 'Малер, симфония № 9 (NCPA)', 'concert', NO_PRICE, true),
   ],
   TH: [
     e('TH-x1', ...ALL_YEAR, 'Rajadamnern stadionunda Muay Thai döyüşləri', 'Muay Thai fights at Rajadamnern Stadium', 'Бои муай-тай на стадионе Раджадамнерн', 'sport', 50),

@@ -46,6 +46,9 @@ export const colors = {
   navInactive: palette.navMuted,
 } as const;
 
+/** Route map groups: 1 = must-see (stands out), 2 = recommended, 3 = more to explore. All reach 4.5:1 with white. */
+export const tierColors = { 1: '#D6201F', 2: palette.tealStrong, 3: palette.slate } as const;
+
 export const radius = { sm: 8, md: 12, lg: 12, xl: 16, pill: 999 } as const;
 
 export const shadow = {

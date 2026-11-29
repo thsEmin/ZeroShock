@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../components/Icon';
 import { Muted, PrimaryButton, Screen } from '../components/ui';
 import { useT } from '../i18n';
-import { openResetLink, setNewPassword } from '../lib/auth';
+import { openEmailLink, setNewPassword } from '../lib/auth';
 import { colors, palette } from '../theme';
 
 /** Opened from the password-reset email: choose a new password. */
@@ -18,7 +18,7 @@ export default function Reset() {
 
   useEffect(() => {
     let cancelled = false;
-    (error_code ? Promise.resolve(false) : openResetLink(code)).then((ok) => {
+    (error_code ? Promise.resolve(false) : openEmailLink(code)).then((ok) => {
       if (!cancelled) setState(ok ? 'ready' : 'invalid');
     });
     return () => { cancelled = true; };

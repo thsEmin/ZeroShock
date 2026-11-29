@@ -1,8 +1,9 @@
-// Turns the cultural comparisons into guide knowledge (`kb_chunks`) and uploads it to Supabase.
+// Turns the cultural comparisons and the practical essentials into guide knowledge (`kb_chunks`) and uploads it to Supabase.
 // Run `npm run data` first, then `npm run kb` (or `npm run kb -- --dry-run` to only count rows).
 // Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in ../supabase/.env (never commit that file).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { essentialChunks } from './essentials.mjs';
 
 const LANGS = ['az', 'en', 'ru'];
 const TITLES = {
@@ -18,7 +19,7 @@ export function buildChunks(pairs) {
   for (const [key, p] of Object.entries(pairs)) {
     for (const lang of LANGS) {
       const add = (topic, id, title, text) =>
-        rows.push({ country_iso2: p.dest, home_iso2: p.home, lang, topic, title, text, source_key: `${key}:${id}:${lang}` });
+        rows.push({ country_iso2: p.dest, home_iso2: p.home, lang, topic, title, text, source_url: null, source_key: `${key}:${id}:${lang}` });
       for (const g of p.groups) g.items.forEach((x, i) => add(GROUP_TOPIC[g.key], `${g.key}.${i}`, x.title[lang], x.detail[lang]));
       p.shocks.forEach((x, i) => add('shock', `shocks.${i}`, x.title[lang], x.detail[lang]));
       p.similarities.forEach((x, i) => add('similarity', `similarities.${i}`, x.title[lang], x.detail[lang]));
@@ -32,7 +33,7 @@ export function buildChunks(pairs) {
 
 async function main() {
   const file = fileURLToPath(new URL('../src/data/comparisons.json', import.meta.url));
-  const rows = buildChunks(JSON.parse(readFileSync(file, 'utf8')));
+  const rows = [...buildChunks(JSON.parse(readFileSync(file, 'utf8'))), ...essentialChunks()];
   console.log(`${rows.length} knowledge entries built`);
   if (process.argv.includes('--dry-run')) return;
 

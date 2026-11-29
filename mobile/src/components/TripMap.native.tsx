@@ -1,16 +1,15 @@
-// Phone version: a real map (Google Maps on Android, Apple Maps on iOS) with
-// numbered stop markers and the route line. Works in Expo Go; release Android
+// Phone version: a real map (Google Maps on Android, Apple Maps on iOS) with a pin per place,
+// coloured by how recommended it is. Works in Expo Go; release Android
 // builds need a Google Maps API key in app.json (android.config.googleMaps.apiKey).
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from './AppText';
-import MapView, { Marker, Polyline } from 'react-native-maps';
-import type { Attraction } from '../data/tokyo';
+import MapView, { Marker, type Region } from 'react-native-maps';
+import { layoutPins, PinBody } from './mapPins';
 import { pick, useT } from '../i18n';
-import { colors, palette } from '../theme';
 import type { TripMapProps } from './TripMap';
 
-/** Region that fits the city centre and every place, with some margin. */
-function regionFor(points: { lat: number; lng: number }[]) {
+/** Region that fits the city centre and the given places, with some margin. */
+function regionFor(points: { lat: number; lng: number }[]): Region {
   const lats = points.map((p) => p.lat), lngs = points.map((p) => p.lng);
   const [minLat, maxLat, minLng, maxLng] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
   return {
@@ -19,39 +18,31 @@ function regionFor(points: { lat: number; lng: number }[]) {
   };
 }
 
-export function TripMap({ places, picked, onToggle, topInset, center, fitPlaces }: TripMapProps) {
+export function TripMap({ places, picked, onToggle, topInset, covered, center, fitPlaces }: TripMapProps) {
   const { lang } = useT();
-  const chosen = picked.map((id) => places.find((a) => a.id === id)).filter((a): a is Attraction => !!a);
+  const [initial] = useState(() => regionFor([center, ...fitPlaces]));
+  const [region, setRegion] = useState(initial);
+  const [size, setSize] = useState({ w: 360, h: 420 });
+  const pins = layoutPins(places, picked, lang, (lat, lng) => ({
+    x: ((lng - region.longitude) / region.longitudeDelta + 0.5) * size.w,
+    y: (0.5 - (lat - region.latitude) / region.latitudeDelta) * size.h,
+  }));
 
   return (
-    <MapView key={`${center.lat},${center.lng}`} style={StyleSheet.absoluteFill} initialRegion={regionFor([center, ...fitPlaces])} mapPadding={{ top: topInset, right: 0, bottom: 0, left: 0 }}
-      toolbarEnabled={false}>
-      {chosen.length > 1 && (
-        <Polyline coordinates={chosen.map((a) => ({ latitude: a.lat, longitude: a.lng }))} strokeColor={palette.tealStrong} strokeWidth={4} lineDashPattern={[2, 8]} />
-      )}
-      {places.map((a) => {
-        const i = picked.indexOf(a.id);
-        const on = i >= 0;
-        const next = i === 0;
-        return (
-          <Marker key={a.id} coordinate={{ latitude: a.lat, longitude: a.lng }} onPress={() => onToggle(a.id)}
-            accessibilityLabel={pick(a.name, lang)} tracksViewChanges={false}>
-            <View style={[styles.pin, { backgroundColor: on ? (next ? palette.warmCoral : palette.accentFill) : '#fff' }]}>
-              <View style={[styles.dot, { backgroundColor: on ? '#fff' : palette.border }]}>
-                <Text style={[styles.num, { color: on ? (next ? palette.coralStrong : palette.tealStrong) : colors.text }]}>{on ? i + 1 : '+'}</Text>
-              </View>
-              <Text style={[styles.label, { color: on ? palette.onAccent : colors.text }]}>{pick(a.short, lang)}</Text>
-            </View>
+    <View style={StyleSheet.absoluteFill} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      <MapView style={StyleSheet.absoluteFill} initialRegion={initial} onRegionChangeComplete={setRegion}
+        mapPadding={{ top: topInset, right: 0, bottom: covered, left: 0 }} toolbarEnabled={false}>
+        {pins.map((pin) => (
+          // Markers are drawn once (tracksViewChanges off), so the key changes with the look.
+          <Marker key={`${pin.place.id}/${pin.order}/${pin.labelled}/${lang}`} coordinate={{ latitude: pin.place.lat, longitude: pin.place.lng }}
+            onPress={() => onToggle(pin.place.id)} accessibilityLabel={pick(pin.place.name, lang)} tracksViewChanges={false}
+            zIndex={pin.order >= 0 ? 10 : 4 - pin.tier}
+            anchor={pin.labelled ? { x: (pin.dot / 2 + 4) / pin.width, y: 0.5 } : { x: 0.5, y: 0.5 }}
+            centerOffset={pin.labelled ? { x: pin.width / 2 - pin.dot / 2 - 4, y: 0 } : { x: 0, y: 0 }}>
+            <PinBody pin={pin} />
           </Marker>
-        );
-      })}
-    </MapView>
+        ))}
+      </MapView>
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  pin: { height: 34, paddingLeft: 3, paddingRight: 10, borderRadius: 17, flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: colors.border },
-  dot: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  num: { fontSize: 12, fontWeight: '800' },
-  label: { fontSize: 12, fontWeight: '700' },
-});

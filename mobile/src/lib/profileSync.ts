@@ -1,73 +1,104 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { useAppStore } from '../state/useAppStore';
 
+type Store = ReturnType<typeof useAppStore.getState>;
 type Row = {
-  id: string;
-  language: 'az' | 'en' | 'ru';
+  language: Store['language'];
   home_iso2: string;
   dest_iso2: string;
-  traveler_type: 'tourist' | 'student' | 'expat';
-  diets: string[];
-  saved: { restaurants: string[]; events: string[]; routes: string[] } | null;
+  traveler_type: Store['travelerType'];
+  diets: Store['diets'];
+  saved: Store['saved'];
+  trip_start: string | null;
+  trip_end: string | null;
+  sync: Store['sync'];
+  alerts: Store['alerts'];
 };
 
-const toRow = (id: string): Row => {
-  const s = useAppStore.getState();
-  return { id, language: s.language, home_iso2: s.homeIso2, dest_iso2: s.destIso2, traveler_type: s.travelerType, diets: s.diets, saved: s.saved };
-};
+const toRow = (s: Store): Row => ({
+  language: s.language, home_iso2: s.homeIso2, dest_iso2: s.destIso2, traveler_type: s.travelerType, diets: s.diets, saved: s.saved,
+  trip_start: s.trip.start, trip_end: s.trip.end, sync: s.sync, alerts: s.alerts,
+});
+
+const apply = (r: Row) => useAppStore.getState().applyRemote({
+  language: r.language, homeIso2: r.home_iso2, destIso2: r.dest_iso2, travelerType: r.traveler_type, diets: r.diets,
+  ...(r.saved ? { saved: r.saved } : {}),
+  ...(r.trip_start && r.trip_end ? { trip: { start: r.trip_start, end: r.trip_end } } : {}),
+  ...(r.sync ? { sync: r.sync } : {}),
+  ...(r.alerts ? { alerts: r.alerts } : {}),
+});
 
 /**
  * Keeps profile choices in Supabase so they follow the user to other devices.
- * On sign-in: loads the stored profile (or creates it from local choices),
- * then saves every later change (debounced). Does nothing for guests or without Supabase.
+ * On sign-in: loads the stored profile (or creates it from local choices), then saves every later
+ * change (debounced, changed fields only, so a trip found in a forwarded ticket is not overwritten).
+ * Reloads when the app comes back to the front. Does nothing for guests or without Supabase.
  */
 export function useProfileSync(session: Session | null) {
   const userId = session?.user.id;
-  const loaded = useRef<string | null>(null);
 
   useEffect(() => {
     if (!supabase || !userId) return;
+    const db = supabase;
     let cancelled = false;
+    let loaded = false;
+    let applying = false; // changes that came from the server are not sent back
+    let pending: Partial<Row> = {};
     let timer: ReturnType<typeof setTimeout> | undefined;
     let retry: ReturnType<typeof setTimeout> | undefined;
-    loaded.current = null;
 
-    // Nothing is saved until the stored profile has been read: otherwise a failed
-    // read would let this device's defaults overwrite it.
-    const load = async (attempt = 0) => {
-      const again = () => {
-        if (!cancelled) retry = setTimeout(() => load(attempt + 1), Math.min(60_000, 2000 * 2 ** attempt));
-      };
-      const { data, error } = await supabase!.from('profiles').select('*').eq('id', userId).maybeSingle<Row>();
+    const load = async (attempt = 0): Promise<void> => {
+      const { data, error } = await db.from('profiles').select('*').eq('id', userId).maybeSingle<Row>();
       if (cancelled) return;
-      if (error) return again();
+      let failed = !!error;
       if (data) {
-        useAppStore.getState().applyRemote({
-          language: data.language, homeIso2: data.home_iso2, destIso2: data.dest_iso2,
-          travelerType: data.traveler_type, diets: data.diets as never,
-          ...(data.saved ? { saved: data.saved } : {}),
-        });
-      } else {
-        const { error: insertError } = await supabase!.from('profiles').insert(toRow(userId));
+        if (Object.keys(pending).length) return; // a local change is on its way
+        applying = true;
+        apply(data);
+        applying = false;
+      } else if (!error) {
+        const { error: insertError } = await db.from('profiles').insert({ id: userId, ...toRow(useAppStore.getState()) });
         if (cancelled) return;
-        if (insertError) return again();
+        failed = !!insertError;
       }
-      loaded.current = userId;
+      // Nothing is saved until the stored profile has been read: otherwise a failed
+      // read would let this device's defaults overwrite it.
+      if (failed) retry = setTimeout(() => void load(attempt + 1), Math.min(60_000, 2000 * 2 ** attempt));
+      else loaded = true;
     };
-    load();
+    void load();
+
+    const save = async () => {
+      const sent = pending;
+      pending = {};
+      const { error } = await db.from('profiles').update(sent).eq('id', userId);
+      if (!error || cancelled) return;
+      console.warn('Profile was not saved:', error.message);
+      pending = { ...sent, ...pending }; // goes out with the next change or when the app is reopened
+    };
 
     const unsub = useAppStore.subscribe((state, prev) => {
-      if (loaded.current !== userId) return;
-      const changed =
-        state.language !== prev.language || state.homeIso2 !== prev.homeIso2 || state.destIso2 !== prev.destIso2 ||
-        state.travelerType !== prev.travelerType || state.diets !== prev.diets || state.saved !== prev.saved;
-      if (!changed) return;
+      if (!loaded || applying || cancelled) return;
+      const now = toRow(state);
+      const before = toRow(prev);
+      const changed = (Object.keys(now) as (keyof Row)[]).filter((k) => now[k] !== before[k]);
+      // The two trip dates always travel together.
+      if (changed.includes('trip_start') || changed.includes('trip_end')) changed.push('trip_start', 'trip_end');
+      if (!changed.length) return;
+      pending = { ...pending, ...Object.fromEntries(changed.map((k) => [k, now[k]])) };
       clearTimeout(timer);
-      timer = setTimeout(() => { supabase?.from('profiles').upsert(toRow(userId)).then(({ error }) => { if (error) console.warn('Profile was not saved:', error.message); }); }, 800);
+      timer = setTimeout(() => void save(), 800);
     });
 
-    return () => { cancelled = true; clearTimeout(timer); clearTimeout(retry); unsub(); };
+    const focus = AppState.addEventListener('change', (status) => {
+      if (status !== 'active' || !loaded) return;
+      if (Object.keys(pending).length) void save();
+      else void load();
+    });
+
+    return () => { cancelled = true; clearTimeout(timer); clearTimeout(retry); unsub(); focus.remove(); };
   }, [userId]);
 }

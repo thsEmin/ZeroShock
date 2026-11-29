@@ -1,10 +1,44 @@
 # Only settings that differ from the CLI defaults.
 project_id = "zeroshock"
 
-# Both functions are open to guests, so the gateway does not check for a login token.
-# `guide` verifies signed-in users itself and rate-limits everyone.
+# Where confirmation, password-reset and Google sign-in links may lead.
+# Add the website here once it is deployed: its address as site_url, and + /login, /reset and /confirm below.
+[auth]
+site_url = "http://localhost:8081"
+additional_redirect_urls = [
+  "zeroshock://login",
+  "zeroshock://reset",
+  "zeroshock://confirm",
+  "http://localhost:8081/login",
+  "http://localhost:8081/reset",
+  "http://localhost:8081/confirm",
+]
+
+[auth.email]
+enable_confirmations = true
+
+# The gateway does not check for a login token: guests may call these functions, and each function
+# verifies signed-in users or its own secret itself.
 [functions.guide]
 verify_jwt = false
 
 [functions.fx]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false
+
+[functions.inbound-email]
+verify_jwt = false
+
+[functions.alerts]
+verify_jwt = false
+
+[functions.places]
+verify_jwt = false
+
+[functions.events]
+verify_jwt = false
+
+[functions.transit]
 verify_jwt = false

@@ -10,13 +10,15 @@ import { findCity } from '../../data/cities';
 import { findCountry } from '../../data/countries';
 import type { Diet } from '../../data/tokyo';
 import { languages, pick, useT, type StringKey } from '../../i18n';
-import { signOut } from '../../lib/auth';
+import { TripDates } from '../../components/TripDates';
+import { deleteAccount, signOut } from '../../lib/auth';
+import { confirmAction, showMessage } from '../../lib/confirm';
 import { useSession } from '../../lib/session';
+import { daysUntil, showDate, useForwardAddress, useNextFlight } from '../../lib/trip';
 import { useAppStore, type TravelerType } from '../../state/useAppStore';
 import { colors, palette } from '../../theme';
 
 const mark = require('../../../assets/zeroshock-mark.png');
-const FORWARD_ADDRESS = 'my-trips@zeroshock.app';
 
 const dietKeys: { id: Diet; key: StringKey }[] = [
   { id: 'halal', key: 'halal' }, { id: 'vegetarian', key: 'vegetarian' }, { id: 'vegan', key: 'vegan' }, { id: 'gluten_free', key: 'glutenFree' },
@@ -36,13 +38,24 @@ export default function Profile() {
     Animated.spring(slide, { toValue: 0, useNativeDriver: Platform.OS !== 'web', friction: 8 }).start();
   };
 
-  const fullName: string = (session?.user.user_metadata?.full_name as string) || session?.user.email || '[Ad Soyad]';
-  const initials = fullName.split(/[\s@]+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'ZS';
+  const fullName: string = (session?.user.user_metadata?.full_name as string | undefined)?.trim() || 'User';
   const home = findCountry(s.homeIso2);
   const dest = findCountry(s.destIso2);
 
-  const copy = async () => { await Clipboard.setStringAsync(FORWARD_ADDRESS); setCopied(true); };
-  const logOut = async () => { await signOut(); s.setGuest(false); router.replace('/login'); };
+  const forwardAddress = useForwardAddress(session);
+  const flight = useNextFlight(session);
+  const [busy, setBusy] = useState(false);
+  const daysLeft = daysUntil(s.trip.start);
+
+  const copy = async () => { if (forwardAddress) { await Clipboard.setStringAsync(forwardAddress); setCopied(true); } };
+  const removeAccount = () => confirmAction(t('deleteTitle'), t('deleteBody'), t('cancel'), t('deleteConfirm'), async () => {
+    setBusy(true);
+    const ok = await deleteAccount();
+    setBusy(false);
+    if (ok) router.replace('/login');
+    showMessage(t(ok ? 'deleteDone' : 'deleteFailed'));
+  });
+  const logOut = async () => { await signOut(); router.replace('/login'); };
 
   const savedTiles: { n: number; label: StringKey; href: Href }[] = [
     { n: s.saved.restaurants.length, label: 'restaurants', href: '/saved?kind=restaurants' },
@@ -56,16 +69,13 @@ export default function Profile() {
         <H1>{t('profileTitle')}</H1>
 
         <View style={styles.header}>
-          <View style={styles.avatar}><Text style={styles.avatarText}>{initials}</Text></View>
-          <View style={{ flex: 1, gap: 6 }}>
-            <Text style={styles.name} numberOfLines={1}>{fullName}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              <CountryCode code={home.code} /><Text style={styles.route}>{pick(home.name, lang)}</Text>
-              <Icon name="arrowRight" size={14} color={palette.navActive} strokeWidth={2.4} />
-              <CountryCode code={dest.code} /><Text style={styles.route}>{pick(dest.name, lang)}</Text>
-            </View>
-            <View style={styles.status}><Text style={styles.statusText}>{t(s.travelerType)} · {t('active')}</Text></View>
+          <Text style={styles.name} numberOfLines={1}>{fullName}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <CountryCode code={home.code} /><Text style={styles.route}>{pick(home.name, lang)}</Text>
+            <Icon name="arrowRight" size={14} color={palette.onAccent} strokeWidth={2.4} />
+            <CountryCode code={dest.code} /><Text style={styles.route}>{pick(dest.name, lang)}</Text>
           </View>
+          <View style={styles.status}><Text style={styles.statusText}>{t(s.travelerType)} · {t('active')}</Text></View>
         </View>
 
         <Card>
@@ -82,6 +92,7 @@ export default function Profile() {
             <Text style={styles.rowValue}>{pick(dest.name, lang)}</Text>
             <Text style={styles.link}>{t('change')}</Text>
           </Pressable>
+          <TripDates />
 
           <View style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -132,30 +143,30 @@ export default function Profile() {
             </View>
           ))}
 
-          <View style={{ gap: 6 }}>
+          {forwardAddress && <View style={{ gap: 6 }}>
             <Text style={styles.label}>{t('forwardAddress')}</Text>
             <View style={styles.forward}>
-              <Text style={styles.forwardText} selectable>{FORWARD_ADDRESS}</Text>
+              <Text style={styles.forwardText} selectable numberOfLines={2}>{forwardAddress}</Text>
               <Pressable accessibilityRole="button" onPress={copy} style={styles.copyBtn}>
                 <Icon name="copy" size={14} color={palette.onAccent} strokeWidth={2.2} />
                 <Text style={styles.copyText}>{copied ? t('copied') : t('copy')}</Text>
               </Pressable>
             </View>
-          </View>
+          </View>}
 
           <View style={styles.trip}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={styles.tripLabel}>{t('detectedTrip')}</Text>
-              <View style={styles.daysBadge}><Text style={styles.daysText}>12 {t('daysLeft')}</Text></View>
+              <Text style={styles.tripLabel}>{t(flight ? 'detectedTrip' : 'yourTrip')}</Text>
+              {daysLeft >= 0 && <View style={styles.daysBadge}><Text style={styles.daysText}>{daysLeft} {t('daysLeft')}</Text></View>}
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View><Text style={styles.iata}>{findCity(s.homeIso2).airport}</Text><Muted>{pick(findCity(s.homeIso2).name, lang)}</Muted></View>
+              <View><Text style={styles.iata}>{flight?.from_iata ?? findCity(s.homeIso2).airport}</Text><Muted>{pick(findCity(s.homeIso2).name, lang)}</Muted></View>
               <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <View style={styles.tripLine} /><Icon name="plane" size={18} color={palette.tealStrong} strokeWidth={2} /><View style={styles.tripLine} />
               </View>
-              <View style={{ alignItems: 'flex-end' }}><Text style={styles.iata}>{findCity(s.destIso2).airport}</Text><Muted>{pick(findCity(s.destIso2).name, lang)}</Muted></View>
+              <View style={{ alignItems: 'flex-end' }}><Text style={styles.iata}>{flight?.to_iata ?? findCity(s.destIso2).airport}</Text><Muted>{pick(findCity(s.destIso2).name, lang)}</Muted></View>
             </View>
-            <Muted>14.12.2026 · [UÇUŞ] · {t('foundInEmail')}</Muted>
+            <Muted>{flight ? `${showDate(flight.departs_on)} · ${flight.flight_number} · ${t('foundInEmail')}` : `${showDate(s.trip.start)} – ${showDate(s.trip.end)}`}</Muted>
             <PrimaryButton label={t('checklist')} onPress={() => router.navigate('/culture')} />
           </View>
 
@@ -194,11 +205,16 @@ export default function Profile() {
           <Icon name="logout" size={18} color={colors.textMuted} />
           <Text style={styles.signOutText}>{t('signOut')}</Text>
         </Pressable>
+        {session && (
+          <Pressable accessibilityRole="button" disabled={busy} onPress={removeAccount} style={[styles.signOut, busy && { opacity: 0.5 }]}>
+            <Text style={[styles.signOutText, { color: palette.coralStrong }]}>{t('deleteAccount')}</Text>
+          </Pressable>
+        )}
       </Screen>
 
       {banner && (
         <Animated.View style={[styles.banner, { transform: [{ translateY: slide }] }]} accessibilityRole="alert">
-          <View style={styles.bannerIcon}><Image source={mark} style={{ width: 17, height: 28 }} contentFit="contain" /></View>
+          <View style={styles.bannerIcon}><Image source={mark} style={{ width: 28, height: 29 }} contentFit="contain" /></View>
           <Pressable style={{ flex: 1, gap: 3 }} onPress={() => { setBanner(false); router.navigate('/culture'); }}>
             <Text style={styles.bannerNow}>{t('notifNow')}</Text>
             <Text style={styles.bannerTitle}>{tf('notifTitle', { city: pick(findCity(s.destIso2).name, lang) })}</Text>
@@ -214,13 +230,11 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
-  header: { backgroundColor: palette.midnightNavy, borderRadius: 18, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' },
-  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: palette.midnightNavy, borderWidth: 2, borderColor: palette.navActive, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: '#fff', fontSize: 18, fontWeight: '800' },
-  name: { color: '#fff', fontSize: 18, fontWeight: '700' },
-  route: { color: palette.navySoft, fontSize: 13 },
-  status: { alignSelf: 'flex-start', backgroundColor: palette.accentFill, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  statusText: { color: palette.onAccent, fontSize: 12, fontWeight: '700' },
+  header: { backgroundColor: palette.accentFill, borderRadius: 18, padding: 16, gap: 6, alignItems: 'center' },
+  name: { color: palette.onAccent, fontSize: 18, fontWeight: '700' },
+  route: { color: palette.onAccent, fontSize: 13 },
+  status: { backgroundColor: palette.midnightNavy, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  statusText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   cardTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52 },
   rowLabel: { width: 96, fontSize: 13, color: colors.textMuted },

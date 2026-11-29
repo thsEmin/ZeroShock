@@ -31,7 +31,7 @@ export default function Onboarding() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Image source={mark} style={{ width: 20, height: 32 }} contentFit="contain" accessibilityLabel="ZeroShock" />
+        <Image source={mark} style={{ width: 31, height: 32 }} contentFit="contain" accessibilityLabel="ZeroShock" />
         <View style={styles.progress} accessibilityLabel={tf('obStep', { n: step })}>
           <View style={[styles.progressFill, { width: `${(step / 3) * 100}%` }]} />
         </View>

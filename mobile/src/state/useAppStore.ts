@@ -28,9 +28,12 @@ interface AppState {
   alerts: { onBooking: boolean; fiveDaysBefore: boolean; onLanding: boolean };
   saved: Saved;
 
+  /** Forgets this person's choices. The app language stays, and the introduction is not shown again. */
+  resetUser: () => void;
+  setTrip: (start: string, end: string) => void;
   setGuest: (g: boolean) => void;
   setOnboarded: (v: boolean) => void;
-  applyRemote: (p: Partial<Pick<AppState, 'language' | 'homeIso2' | 'destIso2' | 'travelerType' | 'diets' | 'saved'>>) => void;
+  applyRemote: (p: Partial<Pick<AppState, 'language' | 'homeIso2' | 'destIso2' | 'travelerType' | 'diets' | 'saved' | 'trip' | 'sync' | 'alerts'>>) => void;
   setLanguage: (l: Language) => void;
   setCountryPair: (home: string, dest: string) => void;
   swapCountries: () => void;
@@ -41,23 +44,29 @@ interface AppState {
   toggleSaved: (kind: keyof Saved, id: string) => void;
 }
 
+const defaults = {
+  guest: false,
+  onboarded: false,
+  trip: { start: '2026-12-14', end: '2026-12-20' },
+  homeIso2: 'AZ',
+  destIso2: 'JP',
+  travelerType: 'tourist' as TravelerType,
+  diets: [] as Diet[],
+  currencyMode: 'local_home' as CurrencyMode,
+  sync: { email: true, calendar: false },
+  alerts: { onBooking: true, fiveDaysBefore: true, onLanding: true },
+  saved: { restaurants: ['JP:AZ:familiarReal0', 'JP:JP:local0'], events: ['e1'], routes: [] } as Saved,
+};
+
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       hydrated: false,
-      guest: false,
-      onboarded: false,
-      trip: { start: '2026-12-14', end: '2026-12-20' },
       language: 'az',
-      homeIso2: 'AZ',
-      destIso2: 'JP',
-      travelerType: 'tourist',
-      diets: [],
-      currencyMode: 'local_home',
-      sync: { email: true, calendar: false },
-      alerts: { onBooking: true, fiveDaysBefore: true, onLanding: true },
-      saved: { restaurants: ['r1', 'r5'], events: ['e1'], routes: [] },
+      ...defaults,
 
+      resetUser: () => set({ ...defaults, onboarded: get().onboarded }),
+      setTrip: (start, end) => set({ trip: { start, end } }),
       setGuest: (guest) => set({ guest }),
       setOnboarded: (onboarded) => set({ onboarded }),
       applyRemote: (p) => set(p),

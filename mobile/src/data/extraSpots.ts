@@ -42,7 +42,6 @@ export const extraSpots: Record<string, Spot[]> = {
   ],
   FR: [
     s('arc', 'landmark', 48.8738, 2.295, 45, 16, l('Zəfər tağı', 'Arc de Triomphe', 'Триумфальная арка')),
-    s('pompidou', 'museum', 48.8606, 2.3522, 90, 15, l('Pompidu mərkəzi', 'Centre Pompidou', 'Центр Помпиду'), l('Pompidu', 'Pompidou', 'Помпиду')),
     s('saintechapelle', 'temple', 48.8554, 2.345, 45, 13, l('Sent-Şapel', 'Sainte-Chapelle', 'Сент-Шапель')),
     s('invalides', 'museum', 48.8566, 2.3125, 90, 17, l('Əlillər evi', 'Les Invalides', 'Дом инвалидов')),
     s('tuileries', 'park', 48.8635, 2.3275, 30, 0, l('Tüilri bağı', 'Tuileries Garden', 'Сад Тюильри')),

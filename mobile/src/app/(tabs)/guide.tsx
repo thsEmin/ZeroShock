@@ -1,6 +1,7 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../../components/AppText';
+import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../components/Icon';
 import { askGuide, GuideBusyError, type ChatTurn } from '../../lib/guide';
@@ -11,6 +12,16 @@ import { colors, palette } from '../../theme';
 
 type Msg = ChatTurn & { sources?: string[]; demo?: boolean; error?: boolean };
 const quick: StringKey[] = ['q1', 'q2', 'q3', 'q4'];
+const face = require('../../../assets/guide-avatar.png');
+
+/** The guide's face on a baby blue circle. */
+function GuideAvatar({ size }: { size: number }) {
+  return (
+    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}>
+      <Image source={face} style={{ width: size * 0.84, height: size * 0.84 }} contentFit="contain" accessible={false} />
+    </View>
+  );
+}
 
 export default function Guide() {
   const { t, tf, lang } = useT();
@@ -60,7 +71,7 @@ export default function Guide() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }} keyboardVerticalOffset={0}>
         <View style={styles.header}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-            <View style={styles.avatar}><Icon name="sparkle" size={20} color={palette.onAccent} strokeWidth={2} /></View>
+            <GuideAvatar size={48} />
             <View style={{ flex: 1 }}>
               <Text style={styles.title} accessibilityRole="header">{t('guideTitle')}</Text>
               <Text style={styles.sub}>{tf('guideSub', { city: cityName })}</Text>
@@ -76,7 +87,7 @@ export default function Guide() {
           <View style={styles.inner}>
             {messages.length === 0 && (
               <View style={styles.aiRow}>
-                <View style={styles.aiIcon}><Icon name="sparkle" size={14} color={palette.onAccent} strokeWidth={2.4} /></View>
+                <GuideAvatar size={34} />
                 <View style={styles.aiBubble}><Text style={styles.body}>{tf('guideWelcome', { city: cityName })}</Text></View>
               </View>
             )}
@@ -85,7 +96,7 @@ export default function Guide() {
                 <View key={i} style={styles.userBubble}><Text style={styles.userText}>{m.content}</Text></View>
               ) : (
                 <View key={i} style={styles.aiRow}>
-                  <View style={styles.aiIcon}><Icon name="sparkle" size={14} color={palette.onAccent} strokeWidth={2.4} /></View>
+                  <GuideAvatar size={34} />
                   <View style={[styles.aiBubble, m.error && { borderColor: palette.coralTintBorder }]}>
                     {m.content ? <Text style={styles.body}>{m.content}</Text> : (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -145,7 +156,7 @@ export default function Guide() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8, width: '100%', maxWidth: 600, alignSelf: 'center' },
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: palette.oceanTeal, alignItems: 'center', justifyContent: 'center' },
+  avatar: { backgroundColor: palette.oceanTeal, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 24, fontWeight: '800', color: colors.text, letterSpacing: -0.4 },
   sub: { fontSize: 12.5, color: colors.textMuted },
   sos: { height: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: palette.coralTint, borderWidth: 1, borderColor: palette.coralTintBorder, flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -155,7 +166,6 @@ const styles = StyleSheet.create({
   userBubble: { alignSelf: 'flex-end', maxWidth: '80%', backgroundColor: palette.midnightNavy, borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 12 },
   userText: { color: '#fff', fontSize: 15, lineHeight: 21 },
   aiRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', maxWidth: '94%' },
-  aiIcon: { width: 28, height: 28, borderRadius: 14, backgroundColor: palette.oceanTeal, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   aiBubble: { flexShrink: 1, backgroundColor: '#fff', borderWidth: 1.5, borderColor: palette.oceanTeal, borderRadius: 18, borderTopLeftRadius: 4, padding: 14, gap: 10 },
   body: { fontSize: 15, lineHeight: 22, color: colors.text },
   sources: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10, gap: 4 },

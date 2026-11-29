@@ -55,7 +55,7 @@ export function RatesCredit() {
   const live = useRates((s) => s.updatedAt > 0);
   if (!live) return null;
   return (
-    <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://www.exchangerate-api.com')} style={{ alignSelf: 'center', padding: 8 }}>
+    <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://www.exchangerate-api.com')} hitSlop={8} style={{ alignSelf: 'center', paddingHorizontal: 8, paddingVertical: 2 }}>
       <Text style={styles.credit}>Rates By Exchange Rate API</Text>
     </Pressable>
   );
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   h2: { fontSize: 18, fontWeight: '700', color: colors.text, letterSpacing: -0.2 },
   muted: { fontSize: 13, color: colors.textMuted, lineHeight: 18 },
   pill: { alignSelf: 'flex-start', backgroundColor: palette.pricePillBg, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3 },
-  credit: { fontSize: 11.5, color: colors.textMuted, textDecorationLine: 'underline' },
+  credit: { fontSize: 9, color: palette.navMuted },
   pillLarge: { paddingHorizontal: 12, paddingVertical: 6 },
   pillText: { color: palette.pricePillText, fontWeight: '700', fontSize: 12.5 },
   badge: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3, alignSelf: 'flex-start' },

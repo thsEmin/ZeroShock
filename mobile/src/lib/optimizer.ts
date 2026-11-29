@@ -1,11 +1,13 @@
 // Visit-order optimizer: nearest neighbour + 2-opt over estimated travel minutes.
-// Real travel times come from the Google Routes API (computeRouteMatrix) once connected.
+// The order always uses estimates (asking Google for every pair would be costly); ./live then replaces
+// the legs of the chosen order with real ones when live transit is on.
 import { transitFare, type City } from '../data/cities';
+import { convert } from '../data/money';
 import { knownLegs, type Attraction, type Leg } from '../data/tokyo';
 
 type Pt = { lat: number; lng: number };
 
-function km(a: Pt, b: Pt) {
+export function km(a: Pt, b: Pt) {
   const R = 6371;
   const dLat = ((b.lat - a.lat) * Math.PI) / 180;
   const dLng = ((b.lng - a.lng) * Math.PI) / 180;
@@ -46,9 +48,12 @@ function routeMinutes(order: Attraction[], city: City): number {
 export type PlannedStop = { attraction: Attraction; leg: Leg; arrive: string; leave: string };
 export type Plan = { stops: PlannedStop[]; savedMinutes: number; transport: number; entry: number; currency: string; end: string };
 
-const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const DAY = 24 * 60;
+/** HH:MM; times after midnight are marked with the number of days later (01:10 +1). */
+const clock = (m: number) =>
+  `${String(Math.floor((m % DAY) / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}${m >= DAY ? ` +${Math.floor(m / DAY)}` : ''}`;
 
-export function optimize(selected: Attraction[], city: City, startMinutes = 9 * 60): Plan {
+export function orderedStops(selected: Attraction[], city: City): Attraction[] {
   // nearest neighbour from the hotel (city centre)
   const left = [...selected];
   const order: Attraction[] = [];
@@ -76,17 +81,24 @@ export function optimize(selected: Attraction[], city: City, startMinutes = 9 * 
     }
   }
 
+  return order;
+}
+
+/** `liveLegs`: real legs for the optimised order, one per stop; null keeps the estimate. */
+export function optimize(selected: Attraction[], city: City, startMinutes = 9 * 60, liveLegs?: (Leg | null)[]): Plan {
+  const order = orderedStops(selected, city);
+  const currency = transitFare(city).currency;
   let t = startMinutes;
   let prevId = 'hotel';
   let prev: Pt = city.center;
   let transport = 0;
   let entry = 0;
-  const stops = order.map((a) => {
-    const leg = legBetween(prevId, prev, a, city);
+  const stops = order.map((a, i) => {
+    const leg = liveLegs?.[i] ?? legBetween(prevId, prev, a, city);
     t += leg.minutes;
     const arrive = clock(t);
     t += a.mins;
-    transport += leg.fare?.amount ?? 0;
+    if (leg.fare) transport += leg.fare.currency === currency ? leg.fare.amount : convert(leg.fare.amount, leg.fare.currency, currency) || 0;
     entry += a.price.amount;
     prevId = a.id;
     prev = a;
@@ -94,6 +106,5 @@ export function optimize(selected: Attraction[], city: City, startMinutes = 9 * 
   });
 
   const naive = routeMinutes(selected, city);
-  const currency = transitFare(city).currency;
   return { stops, savedMinutes: Math.max(0, naive - routeMinutes(order, city)), transport, entry, currency, end: clock(t) };
 }

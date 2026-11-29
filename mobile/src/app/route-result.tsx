@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../components/Icon';
 import { Card, Muted, PricePill, RatesCredit, PrimaryButton, Screen } from '../components/ui';
 import { allAttractions, cityForAttraction } from '../data/cities';
-import { optimize } from '../lib/optimizer';
+import { usePlan } from '../lib/live';
 import { pick, useT } from '../i18n';
 import { useAppStore } from '../state/useAppStore';
 import { colors, palette } from '../theme';
@@ -21,7 +21,7 @@ export default function RouteResult() {
     [ids]
   );
   const city = cityForAttraction(selected[0]?.id ?? '');
-  const plan = useMemo(() => optimize(selected, city), [selected, city]);
+  const plan = usePlan(selected, city);
   const routeId = selected.map((a) => a.id).sort().join('+');
   const isSaved = savedRoutes.includes(routeId);
 

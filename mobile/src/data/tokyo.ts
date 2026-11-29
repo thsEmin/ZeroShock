@@ -9,7 +9,7 @@ const l = (az: string, en: string, ru: string): L => ({ az, en, ru });
 
 export type Diet = 'halal' | 'vegetarian' | 'vegan' | 'gluten_free';
 export type Restaurant = {
-  id: string; mode: 'familiar' | 'local'; name: string; kind: L; about?: L; distanceM?: number;
+  id: string; mode: 'familiar' | 'local'; name: string; kind: L; area?: string; website?: string; about?: L; distanceM?: number;
   rating?: number; reviews?: number; price?: Price; diets: Diet[]; openNow?: boolean; top?: boolean; photo?: number;
 };
 
@@ -24,19 +24,21 @@ export const restaurants: Restaurant[] = [
   { id: 'r8', mode: 'local', name: '[Restoran 8]', kind: l('Şojin ryori (vegan)', 'Shojin ryori (vegan)', 'Сёдзин рёри (веган)'), distanceM: 1300, rating: 4.4, reviews: 354, price: { amount: 2000, max: 3000, currency: 'JPY', approx: true }, diets: ['vegetarian', 'vegan'], openNow: true },
 ];
 
-export type EventItem = { id: string; start: string; end: string; date: L; title: L; category: L; price?: Price; ticketUrl?: string; photo?: number };
+export type EventItem = { id: string; venue?: string; start: string; end: string; date: L; title: L; category: L; price?: Price; ticketUrl?: string; website?: string; photo?: number };
 export const events: EventItem[] = [
   { id: 'e1', start: '2026-12-17', end: '2026-12-19', date: l('17–19 DEK', '17–19 DEC', '17–19 ДЕК'), title: l('Hagoita-ichi yarmarkası, Sensō-ji', 'Hagoita-ichi fair, Sensō-ji', 'Ярмарка Хагоита-ити, Сэнсо-дзи'), category: l('Festival', 'Festival', 'Фестиваль'), price: { amount: 0, currency: 'JPY' } },
   { id: 'e2', start: '2026-12-16', end: '2026-12-16', date: l('16 DEK', '16 DEC', '16 ДЕК'), title: l('[Tədbir adı] · konsert', '[Event name] · concert', '[Название] · концерт'), category: l('Konsert', 'Concert', 'Концерт'), price: { amount: 6500, currency: 'JPY', approx: true }, ticketUrl: 'https://t.pia.jp/' },
-  { id: 'e3', start: '2026-11-15', end: '2027-02-15', date: l('NOY – FEV', 'NOV – FEB', 'НОЯ – ФЕВ'), title: l('Marunouchi qış işıqları', 'Marunouchi winter illumination', 'Зимняя иллюминация Маруноути'), category: l('Şəhər', 'City', 'Город'), price: { amount: 0, currency: 'JPY' } },
+  { id: 'e3', start: '2026-11-15', end: '2027-02-14', date: l('NOY – FEV', 'NOV – FEB', 'НОЯ – ФЕВ'), title: l('Marunouchi qış işıqları', 'Marunouchi winter illumination', 'Зимняя иллюминация Маруноути'), category: l('Şəhər', 'City', 'Город'), price: { amount: 0, currency: 'JPY' } },
   { id: 'e4', start: '2026-12-31', end: '2027-01-01', date: l('31 DEK', '31 DEC', '31 ДЕК'), title: l('[Tədbir adı] · Yeni il axşamı', '[Event name] · New Year’s Eve', '[Название] · Новогодняя ночь'), category: l('Bayram', 'Holiday', 'Праздник'), price: { amount: 4000, currency: 'JPY', approx: true }, ticketUrl: 'https://t.pia.jp/' },
 ];
 
 /** True when the event overlaps the trip dates (ISO strings compare correctly). */
 export const overlapsTrip = (e: EventItem, trip: { start: string; end: string }) => e.start <= trip.end && e.end >= trip.start;
 
+/** How strongly a place is recommended: 1 = must-see, 2 = recommended, 3 = more to explore. */
+export type Tier = 1 | 2 | 3;
 export type Attraction = {
-  id: string; short: L; name: L; category: 'temple' | 'museum' | 'park' | 'landmark';
+  tier?: Tier; id: string; short: L; name: L; category: 'temple' | 'museum' | 'park' | 'landmark';
   lat: number; lng: number; mins: number; price: Price;
 };
 

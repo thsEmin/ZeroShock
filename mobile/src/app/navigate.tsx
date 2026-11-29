@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../components/Icon';
 import { Card, Muted, PricePill, RatesCredit, PrimaryButton, Screen } from '../components/ui';
 import { allAttractions, cityForAttraction } from '../data/cities';
-import { optimize } from '../lib/optimizer';
+import { usePlan } from '../lib/live';
 import { pick, useT } from '../i18n';
 import { colors, palette } from '../theme';
 
@@ -22,7 +22,7 @@ export default function Navigate() {
     [ids]
   );
   const city = cityForAttraction(selected[0]?.id ?? '');
-  const plan = useMemo(() => optimize(selected, city), [selected, city]);
+  const plan = usePlan(selected, city);
   const steps: Step[] = plan.stops.flatMap((_, index) => [{ kind: 'leg', index } as Step, { kind: 'stop', index } as Step]);
   const [cur, setCur] = useState(0);
   const done = cur >= steps.length;

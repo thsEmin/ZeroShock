@@ -5,13 +5,9 @@
 // Server-Sent Events: {type:"delta",text} … then {type:"done",text,sources}.
 // Open to guests, so every request is validated and rate-limited before Claude is called.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { cors, fail } from '../_shared/http.ts';
+import { db, envNumber, takeSlot, whoIsAsking, type Limits } from '../_shared/db.ts';
 import { MAX_BODY_BYTES, parseRequest, type Context } from './validate.ts';
-
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, accept',
-};
 
 type Chunk = { title: string; text: string; source_url: string | null };
 
@@ -19,25 +15,13 @@ const LANG_NAME = { az: 'Azerbaijani', en: 'English', ru: 'Russian' } as const;
 const REFUSAL_TEXT = { az: 'Bağışlayın, bu suala cavab verə bilmirəm.', en: 'Sorry, I can’t help with that question.', ru: 'Извините, с этим вопросом я помочь не могу.' };
 
 const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
-const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
-// Requests per minute / per day for one person, and per day for everyone together.
-// The last one caps the Claude bill; change it with `supabase secrets set GUIDE_DAILY_LIMIT=...`.
-const LIMITS = { user: [10, 200], guest: [5, 40] } as const;
-const DAILY_LIMIT = Number(Deno.env.get('GUIDE_DAILY_LIMIT')) || 2000;
-
-/** The signed-in user's id, or a hash of the caller's IP address for guests. */
-async function whoIsAsking(req: Request): Promise<{ id: string; kind: keyof typeof LIMITS }> {
-  const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
-  if (token && token.split('.').length === 3) { // publishable keys are not JWTs
-    const { data } = await db.auth.getUser(token);
-    if (data.user) return { id: `u:${data.user.id}`, kind: 'user' };
-  }
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
-  const salted = new TextEncoder().encode(`${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}:${ip}`);
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', salted));
-  return { id: 'g:' + Array.from(digest.slice(0, 12), (b) => b.toString(16).padStart(2, '0')).join(''), kind: 'guest' };
-}
+// [per minute, per day] for one person, then per day for all guests and for everyone together.
+// The last two cap the Claude bill: `supabase secrets set GUIDE_DAILY_LIMIT=... GUIDE_GUEST_DAILY_LIMIT=...`.
+const LIMITS = {
+  user: [10, 200], guest: [5, 40],
+  guestsPerDay: envNumber('GUIDE_GUEST_DAILY_LIMIT', 1000), totalPerDay: envNumber('GUIDE_DAILY_LIMIT', 2000),
+} satisfies Limits;
 
 async function retrieve(context: Context, question: string): Promise<Chunk[]> {
   const { data, error } = await db.rpc('search_kb', {
@@ -80,7 +64,6 @@ function errorBody(err: unknown) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
 
-  const fail = (status: number, error: string) => Response.json({ error }, { status, headers: cors });
   if (req.method !== 'POST') return fail(405, 'method_not_allowed');
 
   if (Number(req.headers.get('content-length')) > MAX_BODY_BYTES) return fail(413, 'too_long');
@@ -96,16 +79,7 @@ Deno.serve(async (req) => {
 
   let chunks: Chunk[];
   try {
-    const who = await whoIsAsking(req);
-    const [perMinute, perDay] = LIMITS[who.kind];
-    const { data: limited, error } = await db.rpc('take_guide_slot', {
-      p_who: who.id, p_per_minute: perMinute, p_per_day: perDay, p_global_per_day: DAILY_LIMIT,
-    });
-    if (error) throw new Error(`rate limit check failed: ${error.message}`);
-    if (limited) {
-      if (limited === 'global') console.error('guide: daily limit for all users reached');
-      return fail(429, 'rate_limited');
-    }
+    if (!(await takeSlot('guide', await whoIsAsking(req), LIMITS))) return fail(429, 'rate_limited');
     chunks = await retrieve(context, messages[messages.length - 1].content);
   } catch (err) {
     console.error(err);

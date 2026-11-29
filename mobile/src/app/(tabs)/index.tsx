@@ -31,7 +31,7 @@ export default function Home() {
     <Screen>
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Image source={mark} style={{ width: 26, height: 42 }} contentFit="contain" accessibilityLabel="ZeroShock" />
+          <Image source={mark} style={{ width: 40, height: 42 }} contentFit="contain" accessibilityLabel="ZeroShock" />
           <View>
             <Text style={styles.brand}>ZeroShock</Text>
             <Text style={styles.tagline}>{t('tagline')}</Text>

@@ -1,0 +1,132 @@
+// Runs the migrations in PGlite (Postgres in-process) and checks access rules, limits and alerts.
+// The schedule migration is left out: it needs pg_cron, pg_net and Vault, which only Supabase has.
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { before, test } from 'node:test';
+import { PGlite } from '@electric-sql/pglite';
+
+const dir = new URL('../migrations/', import.meta.url);
+const A = '00000000-0000-0000-0000-00000000000a';
+const B = '00000000-0000-0000-0000-00000000000b';
+let db;
+
+const rows = async (sql, params) => (await db.query(sql, params)).rows;
+/** Runs SQL the way the API does for a role, then goes back to the owner. */
+async function as(role, user, sql, params) {
+  await db.exec(`set role ${role}; select set_config('test.uid', '${user ?? ''}', false);`);
+  try {
+    return await rows(sql, params);
+  } finally {
+    await db.exec(`reset role; select set_config('test.uid', '', false);`);
+  }
+}
+
+before(async () => {
+  db = new PGlite();
+  // What Supabase provides: roles, auth.users, auth.uid() and grants on new tables.
+  await db.exec(`
+    create role anon; create role authenticated; create role service_role bypassrls;
+    create schema auth; grant usage on schema auth to anon, authenticated, service_role;
+    create table auth.users (id uuid primary key);
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+    alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+    alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`);
+  for (const file of readdirSync(dir).sort()) {
+    if (!file.includes('alert_schedule')) await db.exec(readFileSync(new URL(file, dir), 'utf8'));
+  }
+  await db.exec(`insert into auth.users values ('${A}'), ('${B}');
+    insert into public.profiles (id, language) values ('${A}', 'en'), ('${B}', 'ru');`);
+});
+
+test('people see and change only their own profile', async () => {
+  assert.equal((await as('authenticated', A, 'select id from profiles')).length, 1);
+  assert.equal((await as('authenticated', A, `update profiles set language = 'az' where id = '${B}' returning id`)).length, 0);
+  assert.equal((await as('anon', null, 'select id from profiles').catch(() => [])).length, 0);
+  await assert.rejects(as('authenticated', A, `update profiles set trip_start = '2026-12-20', trip_end = '2026-12-10' where id = '${A}'`));
+  assert.equal((await as('authenticated', A, `update profiles set trip_start = '2026-12-10', trip_end = '2026-12-20' where id = '${A}' returning id`)).length, 1);
+});
+
+test('server-only tables and functions stay closed', async () => {
+  for (const role of ['anon', 'authenticated']) {
+    for (const t of ['push_tokens', 'inbound_addresses', 'live_cache']) await assert.rejects(as(role, A, `select * from ${t}`), new RegExp('permission denied'), `${role} ${t}`);
+    for (const t of ['guide_usage', 'fx_rates']) assert.equal((await as(role, A, `select * from ${t}`)).length, 0, `${role} ${t}`);
+    await assert.rejects(as(role, A, `select take_slot('x','y',1,1,'guest',1,1)`), /permission denied/);
+    await assert.rejects(as(role, A, 'select * from take_due_alerts()'), /permission denied/);
+    await assert.rejects(as(role, A, `insert into flights (user_id) values ('${A}')`), /permission denied/);
+  }
+  for (const f of [`save_push_token('ExpoPushToken[x]')`, 'my_inbound_token()']) await assert.rejects(as('anon', null, `select ${f}`), /permission denied/);
+});
+
+test('rate limit: each level, and refusals do not use up wider limits', async () => {
+  const take = async (who, group, m = 2, d = 3, g = 5, total = 8) =>
+    (await as('service_role', null, 'select take_slot($1,$2,$3,$4,$5,$6,$7) as r', ['t', who, m, d, group, g, total]))[0].r;
+  assert.equal(await take('a', 'guest'), null);
+  assert.equal(await take('a', 'guest'), null);
+  assert.equal(await take('a', 'guest'), 'minute');
+  assert.equal(await take('a', 'guest', 99, 2), 'day');
+  // Two guest requests counted so far; three more fit, then guests stop while users go on.
+  for (const w of ['b', 'c', 'd']) assert.equal(await take(w, 'guest'), null);
+  assert.equal(await take('e', 'guest'), 'group');
+  assert.equal(await take('u1', 'user', 2, 3, 8), null);
+  assert.equal(await take('u2', 'user', 2, 3, 8), null);
+  assert.equal(await take('u3', 'user', 2, 3, 8), null);
+  assert.equal(await take('u4', 'user', 2, 3, 8), 'total');
+});
+
+test('push tokens move to the newest owner and only the owner can drop them', async () => {
+  const save = (u, t) => as('authenticated', u, 'select save_push_token($1)', [t]);
+  await save(A, 'ExponentPushToken[one]');
+  await save(B, 'ExponentPushToken[one]');
+  assert.deepEqual(await rows('select user_id from push_tokens'), [{ user_id: B }]);
+  await as('authenticated', A, 'select drop_push_token($1)', ['ExponentPushToken[one]']);
+  assert.equal((await rows('select 1 from push_tokens')).length, 1);
+  await assert.rejects(save(A, 'not a token'));
+  for (let i = 0; i < 12; i++) await save(A, `ExponentPushToken[${i}]`);
+  assert.equal((await rows('select 1 from push_tokens where user_id = $1', [A])).length, 10);
+  assert.equal((await rows(`select 1 from push_tokens where token = 'ExponentPushToken[11]'`)).length, 1);
+});
+
+test('forwarding address: one private token per person', async () => {
+  const mine = async (u) => (await as('authenticated', u, 'select my_inbound_token() as t'))[0].t;
+  const a = await mine(A);
+  assert.match(a, /^[0-9a-f]{32}$/);
+  assert.equal(await mine(A), a);
+  assert.notEqual(await mine(B), a);
+});
+
+test('alerts: due once, only for the main flight, and respecting the settings', async () => {
+  const add = (user, number, departs, arrives, alerts = true) => rows(
+    `insert into flights (user_id, flight_number, from_iata, to_iata, dest_iso2, departs_at, arrives_at, departs_on, sends_alerts)
+     values ($1, $2, 'GYD', 'HND', 'JP', now() + $3::interval, now() + $4::interval, current_date, $5)`, [user, number, departs, arrives, alerts]);
+  await add(A, 'J21', '4 days 12 hours', '5 days');
+  await add(A, 'J22', '-10 hours', '-5 minutes');
+  await add(A, 'J23', '-9 hours', '-5 minutes', false);
+  await add(A, 'J24', '2 days', '3 days');
+  await add(A, 'J25', '-20 hours', '-8 hours');
+  await add(B, 'J26', '4 days 12 hours', '5 days');
+  await rows(`update profiles set alerts = '{"fiveDaysBefore": false}' where id = $1`, [B]);
+  const due = await as('service_role', null, 'select * from take_due_alerts() order by kind');
+  assert.deepEqual(due, [
+    { kind: 'fiveDaysBefore', user_id: A, dest_iso2: 'JP', lang: 'en' },
+    { kind: 'onLanding', user_id: A, dest_iso2: 'JP', lang: 'en' },
+  ]);
+  assert.equal((await as('service_role', null, 'select * from take_due_alerts()')).length, 0);
+  assert.equal((await as('authenticated', B, 'select flight_number from flights')).length, 1);
+});
+
+test('guide search finds entries in Azerbaijani typed without accents', async () => {
+  const hit = await as('service_role', null, `select title from search_kb('JP', 'AZ', 'az', 'bexsis vermek lazimdir?', 3)`);
+  assert.equal(hit[0].title, 'Yaponiya: bəxşiş');
+});
+
+test('the unused comparisons table is gone', async () => {
+  assert.equal((await rows(`select to_regclass('public.comparisons') as t`))[0].t, null);
+});
+
+test('deleting an account removes everything stored for it', async () => {
+  await rows('delete from auth.users where id = $1', [A]);
+  for (const t of ['profiles where id', 'flights where user_id', 'push_tokens where user_id', 'inbound_addresses where user_id']) {
+    assert.equal((await rows(`select 1 from ${t} = $1`, [A])).length, 0, t);
+  }
+  assert.equal((await rows('select 1 from profiles where id = $1', [B])).length, 1);
+});

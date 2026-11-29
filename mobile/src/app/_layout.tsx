@@ -32,6 +32,7 @@ export default function RootLayout() {
         <Stack.Screen name="onboarding" />
         <Stack.Screen name="forgot" />
         <Stack.Screen name="reset" />
+        <Stack.Screen name="confirm" />
         <Stack.Screen name="saved" />
         <Stack.Screen name="navigate" />
       </Stack>
