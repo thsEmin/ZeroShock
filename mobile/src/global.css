@@ -1,0 +1,13 @@
+/* Web only (native ignores global CSS): one hover style for everything clickable.
+   Uses `filter` so it never overrides a component's own opacity or colours.
+   brightness() shades white buttons, opacity() lifts black ones. */
+@media (hover: hover) {
+  :is(button, a[href], [role='button'], [role='link'], [role='tab'], [role='radio'], [role='checkbox'], [role='switch']) {
+    transition: filter 120ms ease;
+  }
+
+  :is(button, a[href], [role='button'], [role='link'], [role='tab'], [role='radio'], [role='checkbox'], [role='switch']):not(:disabled, [aria-disabled='true']):hover {
+    cursor: pointer;
+    filter: brightness(0.95) opacity(0.82);
+  }
+}

@@ -40,7 +40,6 @@ interface AppState {
   setTravelerType: (t: TravelerType) => void;
   toggleDiet: (d: Diet) => void;
   setSync: (key: keyof AppState['sync'], on: boolean) => void;
-  setAlert: (key: keyof AppState['alerts'], on: boolean) => void;
   toggleSaved: (kind: keyof Saved, id: string) => void;
 }
 
@@ -79,7 +78,6 @@ export const useAppStore = create<AppState>()(
         set({ diets: diets.includes(d) ? diets.filter((x) => x !== d) : [...diets, d] });
       },
       setSync: (key, on) => set({ sync: { ...get().sync, [key]: on } }),
-      setAlert: (key, on) => set({ alerts: { ...get().alerts, [key]: on } }),
       toggleSaved: (kind, id) => {
         const list = get().saved[kind];
         set({ saved: { ...get().saved, [kind]: list.includes(id) ? list.filter((x) => x !== id) : [...list, id] } });

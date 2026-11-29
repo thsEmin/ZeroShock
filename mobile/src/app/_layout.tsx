@@ -10,6 +10,7 @@ import {
   DMSans_800ExtraBold,
 } from '@expo-google-fonts/dm-sans';
 import { colors } from '../theme';
+import '../global.css';
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({

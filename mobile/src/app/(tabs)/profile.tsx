@@ -1,24 +1,23 @@
 import { useState } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/AppText';
 import * as Clipboard from 'expo-clipboard';
-import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { Icon } from '../../components/Icon';
-import { Card, Chip, CountryCode, H1, Muted, PrimaryButton, Screen, Segmented, Toggle } from '../../components/ui';
+import { Card, Chip, CountryCode, H1, Muted, Screen, Segmented, Toggle } from '../../components/ui';
 import { findCity } from '../../data/cities';
 import { findCountry } from '../../data/countries';
+import { ticketSites, type TicketSearch } from '../../data/ticketSites';
 import type { Diet } from '../../data/tokyo';
 import { languages, pick, useT, type StringKey } from '../../i18n';
 import { TripDates } from '../../components/TripDates';
 import { deleteAccount, signOut } from '../../lib/auth';
 import { confirmAction, showMessage } from '../../lib/confirm';
 import { useSession } from '../../lib/session';
-import { daysUntil, showDate, useForwardAddress, useNextFlight } from '../../lib/trip';
+import { today, useForwardAddress } from '../../lib/trip';
+import { useOpenSite } from '../../lib/useOpenSite';
 import { useAppStore, type TravelerType } from '../../state/useAppStore';
 import { colors, palette } from '../../theme';
-
-const mark = require('../../../assets/zeroshock-mark.png');
 
 const dietKeys: { id: Diet; key: StringKey }[] = [
   { id: 'halal', key: 'halal' }, { id: 'vegetarian', key: 'vegetarian' }, { id: 'vegan', key: 'vegan' }, { id: 'gluten_free', key: 'glutenFree' },
@@ -26,26 +25,22 @@ const dietKeys: { id: Diet; key: StringKey }[] = [
 const typeHints: Record<TravelerType, StringKey> = { tourist: 'touristHint', student: 'studentHint', expat: 'expatHint' };
 
 export default function Profile() {
-  const { t, tf, lang } = useT();
+  const { t, lang } = useT();
   const s = useAppStore();
   const { session } = useSession();
   const [copied, setCopied] = useState(false);
-  const [banner, setBanner] = useState(false);
-  const [slide] = useState(() => new Animated.Value(-180));
-  const showBanner = () => {
-    slide.setValue(-180);
-    setBanner(true);
-    Animated.spring(slide, { toValue: 0, useNativeDriver: Platform.OS !== 'web', friction: 8 }).start();
-  };
 
   const fullName: string = (session?.user.user_metadata?.full_name as string | undefined)?.trim() || 'User';
   const home = findCountry(s.homeIso2);
   const dest = findCountry(s.destIso2);
 
   const forwardAddress = useForwardAddress(session);
-  const flight = useNextFlight(session);
   const [busy, setBusy] = useState(false);
-  const daysLeft = daysUntil(s.trip.start);
+  const openSite = useOpenSite();
+  const search: TicketSearch = {
+    from: findCity(s.homeIso2).airport, to: findCity(s.destIso2).airport,
+    dates: s.trip.start >= today() ? s.trip : null, // no search for days that have passed
+  };
 
   const copy = async () => { if (forwardAddress) { await Clipboard.setStringAsync(forwardAddress); setCopied(true); } };
   const removeAccount = () => confirmAction(t('deleteTitle'), t('deleteBody'), t('cancel'), t('deleteConfirm'), async () => {
@@ -153,43 +148,38 @@ export default function Profile() {
               </Pressable>
             </View>
           </View>}
-
-          <View style={styles.trip}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={styles.tripLabel}>{t(flight ? 'detectedTrip' : 'yourTrip')}</Text>
-              {daysLeft >= 0 && <View style={styles.daysBadge}><Text style={styles.daysText}>{daysLeft} {t('daysLeft')}</Text></View>}
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View><Text style={styles.iata}>{flight?.from_iata ?? findCity(s.homeIso2).airport}</Text><Muted>{pick(findCity(s.homeIso2).name, lang)}</Muted></View>
-              <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <View style={styles.tripLine} /><Icon name="plane" size={18} color={palette.tealStrong} strokeWidth={2} /><View style={styles.tripLine} />
-              </View>
-              <View style={{ alignItems: 'flex-end' }}><Text style={styles.iata}>{flight?.to_iata ?? findCity(s.destIso2).airport}</Text><Muted>{pick(findCity(s.destIso2).name, lang)}</Muted></View>
-            </View>
-            <Muted>{flight ? `${showDate(flight.departs_on)} · ${flight.flight_number} · ${t('foundInEmail')}` : `${showDate(s.trip.start)} – ${showDate(s.trip.end)}`}</Muted>
-            <PrimaryButton label={t('checklist')} onPress={() => router.navigate('/culture')} />
-          </View>
-
-          <View style={{ gap: 4 }}>
-            <Text style={styles.label}>{t('alertTimes')}</Text>
-            {([['onBooking', 'onBooking'], ['fiveDaysBefore', 'fiveDays'], ['onLanding', 'onLanding']] as const).map(([key, label]) => {
-              const on = s.alerts[key];
-              return (
-                <Pressable key={key} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => s.setAlert(key, !on)} style={styles.checkRow}>
-                  <View style={[styles.box, on ? { backgroundColor: palette.accentFill, borderWidth: 0 } : null]}>
-                    {on && <Icon name="check" size={14} color={palette.onAccent} strokeWidth={3.2} />}
-                  </View>
-                  <Text style={styles.toggleLabel}>{t(label)}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          <Pressable accessibilityRole="button" onPress={showBanner} style={styles.simulate}>
-            <Icon name="play" size={14} color={colors.textMuted} />
-            <Text style={styles.simulateText}>{t('simulate')}</Text>
-          </Pressable>
         </Card>
+
+        {home.code !== dest.code && (
+          <Card>
+            <Text style={styles.cardTitle}>{t('ticketsTitle')}</Text>
+            <View style={{ gap: 2 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Text style={styles.iata}>{search.from}</Text>
+                <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <View style={styles.tripLine} /><Icon name="plane" size={18} color={palette.tealStrong} strokeWidth={2} /><View style={styles.tripLine} />
+                </View>
+                <Text style={styles.iata}>{search.to}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+                <Muted style={{ flex: 1 }}>{pick(findCity(s.homeIso2).name, lang)}, {pick(home.name, lang)}</Muted>
+                <Muted style={{ flex: 1, textAlign: 'right' }}>{pick(findCity(s.destIso2).name, lang)}, {pick(dest.name, lang)}</Muted>
+              </View>
+            </View>
+            {!search.dates && <Muted>{t('ticketsNoDates')}</Muted>}
+            <View>
+              {ticketSites.map((site, i) => (
+                <Pressable key={site.name} accessibilityRole="link" onPress={() => openSite(site.name, site.url(search))}
+                  style={[styles.siteRow, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}>
+                  <Text style={[styles.toggleLabel, { flex: 1 }]}>{site.name}</Text>
+                  <Text style={styles.link}>{t('ticketsFind')}</Text>
+                  <Icon name="external" size={16} color={colors.link} strokeWidth={2.2} />
+                </Pressable>
+              ))}
+            </View>
+            <Muted>{t('ticketsHint')}</Muted>
+          </Card>
+        )}
 
         <Text style={[styles.cardTitle, { marginTop: 4 }]}>{t('savedItems')}</Text>
         <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -211,20 +201,6 @@ export default function Profile() {
           </Pressable>
         )}
       </Screen>
-
-      {banner && (
-        <Animated.View style={[styles.banner, { transform: [{ translateY: slide }] }]} accessibilityRole="alert">
-          <View style={styles.bannerIcon}><Image source={mark} style={{ width: 28, height: 29 }} contentFit="contain" /></View>
-          <Pressable style={{ flex: 1, gap: 3 }} onPress={() => { setBanner(false); router.navigate('/culture'); }}>
-            <Text style={styles.bannerNow}>{t('notifNow')}</Text>
-            <Text style={styles.bannerTitle}>{tf('notifTitle', { city: pick(findCity(s.destIso2).name, lang) })}</Text>
-            <Text style={styles.bannerBody}>{tf('notifBody', { country: pick(dest.name, lang) })}</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('close')} onPress={() => setBanner(false)} style={styles.bannerClose}>
-            <Icon name="close" size={14} color="#fff" strokeWidth={2.6} />
-          </Pressable>
-        </Animated.View>
-      )}
     </View>
   );
 }
@@ -250,25 +226,12 @@ const styles = StyleSheet.create({
   forwardText: { flex: 1, fontSize: 14.5, fontWeight: '600', color: palette.pricePillText },
   copyBtn: { height: 36, paddingHorizontal: 12, borderRadius: 9, backgroundColor: palette.accentFill, flexDirection: 'row', alignItems: 'center', gap: 6 },
   copyText: { color: palette.onAccent, fontWeight: '700', fontSize: 13 },
-  trip: { borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 14, gap: 10, backgroundColor: colors.background },
-  tripLabel: { fontSize: 12.5, fontWeight: '700', color: palette.tealStrong, letterSpacing: 0.4 },
-  daysBadge: { backgroundColor: palette.coralStrong, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 },
-  daysText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   iata: { fontSize: 22, fontWeight: '800', color: colors.text },
   tripLine: { flex: 1, height: 2, backgroundColor: palette.oceanTeal },
-  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 44 },
-  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: palette.navMuted, alignItems: 'center', justifyContent: 'center' },
-  simulate: { height: 40, borderRadius: 10, borderWidth: 1, borderStyle: 'dashed', borderColor: palette.navMuted, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  simulateText: { fontSize: 13, fontWeight: '600', color: colors.textMuted },
+  siteRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 },
   tile: { flex: 1, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 12, gap: 4 },
   tileNum: { fontSize: 24, fontWeight: '800', color: palette.tealStrong },
   tileLabel: { fontSize: 13, fontWeight: '600', color: colors.text },
   signOut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 44 },
   signOutText: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
-  banner: { position: 'absolute', left: 10, right: 10, top: 50, backgroundColor: palette.midnightNavy, borderRadius: 18, padding: 12, flexDirection: 'row', gap: 12, alignItems: 'flex-start', shadowColor: '#000000', shadowOpacity: 0.35, shadowRadius: 20, elevation: 10, maxWidth: 560, alignSelf: 'center' },
-  bannerIcon: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  bannerNow: { fontSize: 12, color: palette.navySoft },
-  bannerTitle: { fontSize: 15, fontWeight: '700', color: '#fff' },
-  bannerBody: { fontSize: 13.5, color: '#E2E8F0', lineHeight: 19 },
-  bannerClose: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
 });

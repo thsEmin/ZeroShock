@@ -45,7 +45,7 @@ export async function signUpWithEmail(email: string, password: string, fullName:
   // Without this the confirmation link opens the project's default Site URL instead of the app.
   const emailRedirectTo = makeRedirectUri({ scheme: 'zeroshock', path: 'confirm' });
   const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo } });
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: error.message, ...(error.code === 'user_already_exists' ? { exists: true as const } : {}) };
   // For an email that already has an account Supabase answers as if it worked, but sends nothing.
   if (data.user?.identities?.length === 0) return { ok: false, error: 'This email already has an account', exists: true };
   return { ok: true, needsConfirm: !data.session };
