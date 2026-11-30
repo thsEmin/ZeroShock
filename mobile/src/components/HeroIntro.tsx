@@ -16,21 +16,12 @@ export function HeroIntro({ onStart }: Props) {
 
   const [introAnim] = useState(() => new Animated.Value(0));
   const [floatAnim] = useState(() => new Animated.Value(0));
-  const [barAnim] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     Animated.timing(introAnim, {
       toValue: 1,
       duration: 620,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-
-    Animated.timing(barAnim, {
-      toValue: 1,
-      duration: 850,
-      delay: 220,
-      easing: Easing.out(Easing.back(1.2)),
       useNativeDriver: true,
     }).start();
 
@@ -42,7 +33,7 @@ export function HeroIntro({ onStart }: Props) {
     );
     loop.start();
     return () => loop.stop();
-  }, [introAnim, floatAnim, barAnim]);
+  }, [introAnim, floatAnim]);
 
   const cardSlide = {
     opacity: introAnim,
@@ -119,9 +110,9 @@ export function HeroIntro({ onStart }: Props) {
             pressed && { opacity: 0.85 },
           ]}
         >
-          <View style={[styles.gaugeRing, { borderColor: palette.royalBlue }]}>
-            <Text style={[styles.metricLg, { color: colors.text }]}>
-              30<Text style={[styles.metricSub, { color: palette.royalBlue }]}>+</Text>
+          <View style={styles.statBlock}>
+            <Text style={[styles.metricHero, { color: colors.text }]}>
+              30<Text style={[styles.metricHeroSub, { color: palette.royalBlue }]}>+</Text>
             </Text>
             <Text style={[styles.metricCaption, { color: colors.textMuted }]}>{t('heroStatCountries')}</Text>
           </View>
@@ -144,26 +135,11 @@ export function HeroIntro({ onStart }: Props) {
               pressed && { opacity: 0.85 },
             ]}
           >
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, gap: 2 }}>
               <Text style={[styles.metricLg, { color: colors.text }]}>
                 1.6k<Text style={[styles.metricSub, { color: palette.royalBlue }]}>+</Text>
               </Text>
               <Text style={[styles.metricCaption, { color: colors.textMuted }]}>{t('heroStatSpots')}</Text>
-            </View>
-            <View style={styles.barsRow}>
-              {[0.44, 0.72, 1].map((h, i) => (
-                <Animated.View
-                  key={i}
-                  style={[
-                    styles.bar,
-                    {
-                      height: Math.round(32 * h),
-                      backgroundColor: i === 2 ? palette.royalBlue : isDark ? 'rgba(218,217,251,0.28)' : palette.lavender,
-                      transform: [{ scaleY: barAnim }],
-                    },
-                  ]}
-                />
-              ))}
             </View>
           </Pressable>
 
@@ -239,10 +215,18 @@ const styles = StyleSheet.create({
     gap: 12,
     minHeight: 142,
   },
-  gaugeRing: {
-    borderLeftWidth: 3,
-    paddingLeft: 10,
+  statBlock: {
     gap: 2,
+  },
+  metricHero: {
+    fontSize: 32,
+    lineHeight: 36,
+    fontWeight: '800',
+    letterSpacing: -0.8,
+  },
+  metricHeroSub: {
+    fontSize: 22,
+    fontWeight: '700',
   },
   metricLg: {
     fontSize: 23,
@@ -270,20 +254,8 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
-    padding: 12,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 8,
-  },
-  barsRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 5,
-    height: 34,
-  },
-  bar: {
-    width: 10,
-    borderRadius: 4,
+    padding: 14,
+    justifyContent: 'center',
   },
   cta: {
     height: 44,
