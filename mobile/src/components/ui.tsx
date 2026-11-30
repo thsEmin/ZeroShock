@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
   segmentItem: { flex: 1, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   segmentText: { fontSize: 13, fontWeight: '600' },
   segmentSub: { fontSize: 11, fontWeight: '500' },
-  chip: { height: 36, paddingHorizontal: 14, borderRadius: 18, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  chip: { height: 36, paddingHorizontal: 13, borderRadius: 11, flexDirection: 'row', alignItems: 'center', gap: 6 },
   chipText: { fontSize: 13, fontWeight: '600' },
   track: { width: 52, height: 32, borderRadius: 16, padding: 3, justifyContent: 'center' },
   knob: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff' },

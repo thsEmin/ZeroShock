@@ -78,6 +78,8 @@ type DbPlaceRow = {
   diets: string[];
   website: string | null;
   photo_url: string | null;
+  lat: number | null;
+  lng: number | null;
   rating: number | null;
   reviews_count: number | null;
   usd_min: number | null;
@@ -341,6 +343,8 @@ function mapPlace(p: DbPlaceRow, currency: string): CatalogPlace {
     fallbackPhoto: fallback,
     rating: p.rating ?? undefined,
     reviews: p.reviews_count ?? undefined,
+    lat: p.lat ?? undefined,
+    lng: p.lng ?? undefined,
     price,
     top: p.top_pick ?? undefined,
     openNow: p.open_now ?? undefined,

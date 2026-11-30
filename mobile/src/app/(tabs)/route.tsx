@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../../components/AppText';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DropdownSelect } from '../../components/DropdownSelect';
 import { DraggableSheet, type Snap } from '../../components/DraggableSheet';
 import { Icon } from '../../components/Icon';
 import { TripMap } from '../../components/TripMap';
@@ -63,7 +64,11 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
     (a) => (filter === 'all' || a.category === filter) && (!q || Object.values(a.name).some((n) => n.toLocaleLowerCase().includes(q)))
   );
   const visible = attractions.filter((a) => picked.includes(a.id) || matching.includes(a));
-  const topInset = cities.length > 1 ? 168 : 120;
+  const cityOptions = useMemo(
+    () => cities.map((c, idx) => ({ value: String(idx), label: pick(c.name, lang) })),
+    [cities, lang]
+  );
+  const topInset = 152;
   const half = Math.max(headerH, Math.round(Math.min(Math.max(areaH * 0.45, 320), areaH - 80)));
   const heights = { peek: headerH, half, full: Math.max(half, areaH) };
   const covered = snap === 'peek' ? heights.peek : heights.half; // map height hidden behind the list
@@ -84,32 +89,30 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
         {areaH > 0 && <TripMap places={visible} picked={picked} onToggle={toggle} topInset={topInset} bottomInset={heights.half} covered={covered}
           center={city.center} fitPlaces={core} />}
         <View style={styles.top} pointerEvents="box-none">
-          <View style={[styles.search, shadow.card, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
-            <Icon name="search" size={18} color={colors.textMuted} />
-            <TextInput value={query} onChangeText={setQuery} placeholder={t('searchCity')} placeholderTextColor={colors.textMuted}
-              accessibilityLabel={t('searchCity')} style={{ flex: 1, fontSize: 15, color: colors.text }} />
-            {query.length > 0 && (
-              <Pressable accessibilityRole="button" accessibilityLabel={t('cancel')} onPress={() => setQuery('')} hitSlop={8}>
-                <Icon name="close" size={16} color={colors.textMuted} />
-              </Pressable>
+          <View style={styles.searchRow}>
+            <View style={[styles.search, shadow.card, { flex: 1, backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
+              <Icon name="search" size={18} color={colors.textMuted} />
+              <TextInput value={query} onChangeText={setQuery} placeholder={t('searchCity')} placeholderTextColor={colors.textMuted}
+                accessibilityLabel={t('searchCity')} style={{ flex: 1, fontSize: 15, color: colors.text }} />
+              {query.length > 0 && (
+                <Pressable accessibilityRole="button" accessibilityLabel={t('cancel')} onPress={() => setQuery('')} hitSlop={8}>
+                  <Icon name="close" size={16} color={colors.textMuted} />
+                </Pressable>
+              )}
+            </View>
+            {cities.length > 1 && (
+              <DropdownSelect
+                value={String(cities.indexOf(city))}
+                options={cityOptions}
+                onChange={(v) => onCity(Number(v))}
+                icon="mapPin"
+                title={t('allCities')}
+                searchable
+                searchPlaceholder={t('searchCityPh')}
+                triggerStyle={{ width: 136, height: 48, borderRadius: 12 }}
+              />
             )}
           </View>
-          {cities.length > 1 && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow} contentContainerStyle={{ gap: 8 }}>
-              {cities.map((c, i) => (
-                <Pressable key={c.name.en} accessibilityRole="button" accessibilityState={{ selected: c === city }} onPress={() => onCity(i)}
-                  style={({ pressed }) => [
-                    styles.chip,
-                    !isDark && shadow.card,
-                    { backgroundColor: colors.surface, borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
-                    c === city && { backgroundColor: palette.royalBlue, borderWidth: 0 },
-                    pressed && { opacity: 0.8 },
-                  ]}>
-                  <Text style={[styles.chipText, { color: colors.text }, c === city && { color: '#FFFFFF', fontWeight: '700' }]}>{pick(c.name, lang)}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-          )}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow} contentContainerStyle={{ gap: 8 }}>
             {filters.map((f) => (
               <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: filter === f.id }} onPress={() => setFilter(f.id)}
@@ -202,8 +205,9 @@ function PlaceRow({ place, on, onPress }: { place: Attraction; on: boolean; onPr
 
 const styles = StyleSheet.create({
   top: { position: 'absolute', left: 16, right: 16, top: 8, gap: 10 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   search: { height: 48, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 },
-  chip: { height: 38, paddingHorizontal: 14, borderRadius: 19, justifyContent: 'center' },
+  chip: { height: 38, paddingHorizontal: 14, borderRadius: 11, justifyContent: 'center' },
   chipText: { fontSize: 13.5, fontWeight: '600' },
   chipRow: { flexGrow: 0 },
   legend: { position: 'absolute', left: 12, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 10, paddingVertical: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 10, maxWidth: '94%' },

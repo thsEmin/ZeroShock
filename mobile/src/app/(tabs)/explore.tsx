@@ -1,18 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Text } from '../../components/AppText';
 import { confirmOpenUrl } from '../../lib/confirm';
 import { useOpenSite } from '../../lib/useOpenSite';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
+import { DropdownSelect, type DropdownOption } from '../../components/DropdownSelect';
 import { Icon } from '../../components/Icon';
 import { Badge, Card, Chip, H1, Muted, PricePill, RatesCredit, Screen, Segmented } from '../../components/ui';
 import { useCountryCatalog } from '../../lib/catalog';
 import { liveFeatures, searchPlaces, useLiveEvents } from '../../lib/live';
+import { km } from '../../lib/optimizer';
 import { overlapsTrip, type Diet, type Restaurant } from '../../data/tokyo';
 import { pick, useT, type StringKey } from '../../i18n';
 import { useAppStore } from '../../state/useAppStore';
 import { useTheme } from '../../theme';
+
+type SortMode = 'recommended' | 'nearest' | 'popular' | 'affordable' | 'topRated';
 
 const dietLabels: { id: Diet; key: StringKey }[] = [
   { id: 'halal', key: 'halal' },
@@ -29,7 +33,7 @@ export default function Explore() {
   const [section, setSection] = useState<'food' | 'events'>(params.tab === 'events' ? 'events' : 'food');
   const [mode, setMode] = useState<'familiar' | 'local'>('familiar');
   const [openOnly, setOpenOnly] = useState(false);
-  const [near, setNear] = useState(false);
+  const [sortBy, setSortBy] = useState<SortMode>('recommended');
   const home = useAppStore((s) => s.homeIso2);
   const dest = useAppStore((s) => s.destIso2);
   const { loading: catalogLoading, cities, mainCity, places: restaurants, events: baseEvents } = useCountryCatalog(dest, home, lang);
@@ -40,7 +44,7 @@ export default function Explore() {
     setCityFilter('all');
   }
   const activeCity = cities.find((c) => c.slug === cityFilter) ?? mainCity;
-  const cityName = pick(activeCity.name, lang);
+  const cityName = cityFilter === 'all' && cities.length > 1 ? pick(cities[0].name, lang) : pick(activeCity.name, lang);
   const diets = useAppStore((s) => s.diets);
   const toggleDiet = useAppStore((s) => s.toggleDiet);
   const saved = useAppStore((s) => s.saved);
@@ -48,9 +52,34 @@ export default function Explore() {
   const trip = useAppStore((s) => s.trip);
   const [tripOnly, setTripOnly] = useState(true);
   const liveEvents = useLiveEvents(dest);
-  const shownEvents = [...liveEvents, ...baseEvents]
-    .filter((e) => !tripOnly || overlapsTrip(e, trip))
-    .sort((a, b) => a.start.localeCompare(b.start));
+  const shownEvents = useMemo(
+    () =>
+      [...liveEvents, ...baseEvents]
+        .filter((e) => cityFilter === 'all' || !('citySlug' in e) || !e.citySlug || e.citySlug === cityFilter)
+        .filter((e) => !tripOnly || overlapsTrip(e, trip))
+        .sort((a, b) => a.start.localeCompare(b.start)),
+    [liveEvents, baseEvents, cityFilter, tripOnly, trip]
+  );
+
+  const cityOptions = useMemo<DropdownOption<string>[]>(
+    () => [
+      { value: 'all', label: t('allCities') },
+      ...cities.map((c) => ({ value: c.slug, label: pick(c.name, lang) })),
+    ],
+    [cities, lang, t]
+  );
+
+  const sortOptions = useMemo<DropdownOption<SortMode>[]>(
+    () => [
+      { value: 'recommended', label: t('sortRecommended') },
+      { value: 'nearest', label: t('sortNearest') },
+      { value: 'popular', label: t('sortPopular') },
+      { value: 'affordable', label: t('sortAffordable') },
+      { value: 'topRated', label: t('sortTopRated') },
+    ],
+    [t]
+  );
+
   // Live Google results are asked for on tap only: every search counts against a small daily allowance.
   const [live, setLive] = useState(false);
   const [found, setFound] = useState<{ key: string; list: Restaurant[] | null }>({ key: '', list: null });
@@ -62,14 +91,12 @@ export default function Explore() {
     setSection(params.tab === 'events' ? 'events' : 'food');
   }
 
-  // Real places have no opening hours or distances yet, so those filters only apply where the data exists.
   const query = (mode === 'familiar' ? restaurants.find((r) => r.mode === 'familiar')?.kind.en : undefined) ?? mainCity.cuisines[0].en;
   const cuisine = query.replace(/\(.*?\)/g, '').replace(/[^\p{L}\p{M} &'’-]+/gu, ' ').trim().slice(0, 40);
   const liveKey = `${dest}:${mode}:${cuisine}:${lang}:${diets.join(',')}`;
   useEffect(() => {
     if (!live) return;
     let cancelled = false;
-    // Waits a moment, so that tapping several diet filters sends one search.
     const timer = setTimeout(() => {
       searchPlaces(dest, cuisine, mode, diets, lang).then((list) => { if (!cancelled) setFound({ key: liveKey, list }); });
     }, 900);
@@ -79,18 +106,33 @@ export default function Explore() {
   const showLive = liveReady && found.list !== null;
   const inMode = useMemo(() => {
     if (showLive && found.list) return found.list;
-    return restaurants.filter((r) => r.mode === mode && (cityFilter === 'all' || !r.citySlug || r.citySlug === cityFilter));
-  }, [restaurants, mode, cityFilter, showLive, found.list]);
-  const hasOpen = inMode.some((r) => r.openNow !== undefined);
-  const hasDistance = inMode.some((r) => r.distanceM !== undefined);
-  const list = useMemo(
-    () =>
-      inMode
-        .filter((r) => !openOnly || !hasOpen || r.openNow)
-        .filter((r) => !near || !hasDistance || (r.distanceM !== undefined && r.distanceM <= 1000))
-        .filter((r) => diets.every((d) => r.diets.includes(d))),
-    [inMode, hasOpen, hasDistance, openOnly, near, diets]
-  );
+    const cityCenters = new Map(cities.map((c) => [c.slug, c.center]));
+    return restaurants
+      .filter((r) => r.mode === mode && (cityFilter === 'all' || !r.citySlug || r.citySlug === cityFilter))
+      .map((r) => {
+        if (r.distanceM !== undefined || r.lat == null || r.lng == null) return r;
+        const ref = (r.citySlug ? cityCenters.get(r.citySlug) : undefined) ?? activeCity.center;
+        const distM = Math.round(km(ref, { lat: r.lat, lng: r.lng }) * 1000);
+        return { ...r, distanceM: distM };
+      });
+  }, [restaurants, cities, activeCity.center, mode, cityFilter, showLive, found.list]);
+
+  const list = useMemo(() => {
+    const filtered = inMode
+      .filter((r) => !openOnly || r.openNow === true)
+      .filter((r) => diets.every((d) => r.diets.includes(d)));
+    const copy = [...filtered];
+    if (sortBy === 'nearest') {
+      copy.sort((a, b) => (a.distanceM ?? 999999) - (b.distanceM ?? 999999));
+    } else if (sortBy === 'popular') {
+      copy.sort((a, b) => ((b.reviews ?? 0) - (a.reviews ?? 0)) || ((b.rating ?? 0) - (a.rating ?? 0)));
+    } else if (sortBy === 'affordable') {
+      copy.sort((a, b) => (a.price?.amount ?? 999999) - (b.price?.amount ?? 999999));
+    } else if (sortBy === 'topRated') {
+      copy.sort((a, b) => ((b.rating ?? 0) - (a.rating ?? 0)) || ((b.reviews ?? 0) - (a.reviews ?? 0)));
+    }
+    return copy;
+  }, [inMode, openOnly, diets, sortBy]);
 
   const fmtDist = (m: number) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 
@@ -124,18 +166,50 @@ export default function Explore() {
             { value: 'familiar', label: t('familiar'), sub: t('familiarSub') },
             { value: 'local', label: t('local'), sub: t('localSub') },
           ]} />
-          {cities.length > 1 && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-              <Chip label={t('allCities')} on={cityFilter === 'all'} onPress={() => setCityFilter('all')} />
-              {cities.map((c) => (
-                <Chip key={c.slug} label={pick(c.name, lang)} on={cityFilter === c.slug} onPress={() => setCityFilter(c.slug)} />
-              ))}
-            </ScrollView>
-          )}
+          <View style={styles.toolbar}>
+            <DropdownSelect
+              value={cityFilter}
+              options={cityOptions}
+              onChange={setCityFilter}
+              icon="mapPin"
+              title={t('allCities')}
+              searchable
+              searchPlaceholder={t('searchCityPh')}
+              triggerStyle={{ flex: 1, minWidth: 100 }}
+            />
+            <DropdownSelect
+              value={sortBy}
+              options={sortOptions}
+              onChange={setSortBy}
+              icon="sliders"
+              title={t('sortLabel')}
+              triggerStyle={{ flex: 1, minWidth: 100 }}
+            />
+            <Pressable
+              accessibilityRole="switch"
+              accessibilityState={{ checked: openOnly }}
+              accessibilityLabel={t('openNow')}
+              onPress={() => setOpenOnly((v) => !v)}
+              style={[
+                styles.switchWrap,
+                {
+                  backgroundColor: isDark ? '#0D0D12' : colors.surface,
+                  borderColor: openOnly ? (isDark ? palette.lime : palette.royalBlue) : colors.borderSubtle,
+                },
+              ]}
+            >
+              <Text style={[styles.switchLabel, { color: colors.text }]} numberOfLines={1}>{t('openNow')}</Text>
+              <Switch
+                value={openOnly}
+                onValueChange={setOpenOnly}
+                trackColor={{ false: colors.segmentBg, true: isDark ? palette.lime : palette.royalBlue }}
+                thumbColor={openOnly && isDark ? '#17161B' : '#FFFFFF'}
+                style={styles.switchControl}
+              />
+            </Pressable>
+          </View>
           <View style={styles.filters}>
             {liveFeatures.places && <Chip label={t('liveResults')} on={live} onPress={() => setLive(!live)} />}
-            {hasOpen && <Chip label={t('openNow')} on={openOnly} onPress={() => setOpenOnly(!openOnly)} />}
-            {hasDistance && <Chip label={t('within1km')} on={near} onPress={() => setNear(!near)} />}
             {dietLabels.map((d) => (
               <Chip key={d.id} label={t(d.key)} on={diets.includes(d.id)} onPress={() => toggleDiet(d.id)} />
             ))}
@@ -185,7 +259,17 @@ export default function Explore() {
         </>
       ) : (
         <>
-        <View style={styles.filters}>
+        <View style={styles.toolbar}>
+          <DropdownSelect
+            value={cityFilter}
+            options={cityOptions}
+            onChange={setCityFilter}
+            icon="mapPin"
+            title={t('allCities')}
+            searchable
+            searchPlaceholder={t('searchCityPh')}
+            triggerStyle={{ flex: 1, minWidth: 120 }}
+          />
           <Chip label={t('tripDatesOnly')} on={tripOnly} onPress={() => setTripOnly(!tripOnly)} />
         </View>
         {shownEvents.length === 0 && <Card><Muted>{t('noEvents')}</Muted></Card>}
@@ -239,9 +323,22 @@ export default function Explore() {
 }
 
 const styles = StyleSheet.create({
-  tabs: { flexDirection: 'row', borderRadius: 16, padding: 4, gap: 4 },
-  tab: { flex: 1, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  tabs: { flexDirection: 'row', borderRadius: 14, padding: 4, gap: 4 },
+  tab: { flex: 1, height: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   tabText: { fontSize: 14, fontWeight: '600' },
+  toolbar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  switchWrap: {
+    height: 40,
+    borderRadius: 11,
+    borderWidth: 1,
+    paddingLeft: 10,
+    paddingRight: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  switchLabel: { fontSize: 12.5, fontWeight: '600' },
+  switchControl: { transform: [{ scaleX: 0.82 }, { scaleY: 0.82 }] },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   thumb: { width: 76, height: 76, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   banner: { width: '100%', aspectRatio: 16 / 9, borderRadius: 14 },

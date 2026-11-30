@@ -12,6 +12,7 @@ export type Diet = 'halal' | 'vegetarian' | 'vegan' | 'gluten_free';
 export type PhotoSource = ImageSource | number;
 export type Restaurant = {
   id: string; mode: 'familiar' | 'local'; name: string; kind: L; area?: string; website?: string; about?: L; distanceM?: number;
+  lat?: number; lng?: number;
   rating?: number; reviews?: number; price?: Price; diets: Diet[]; openNow?: boolean; top?: boolean; photo?: PhotoSource; fallbackPhoto?: number;
 };
 
