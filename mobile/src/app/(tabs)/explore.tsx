@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/AppText';
 import { confirmOpenUrl } from '../../lib/confirm';
 import { useOpenSite } from '../../lib/useOpenSite';
@@ -7,8 +7,7 @@ import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { Icon } from '../../components/Icon';
 import { Badge, Card, Chip, H1, Muted, PricePill, RatesCredit, Screen, Segmented } from '../../components/ui';
-import { eventsFor, findCity, restaurantsFor } from '../../data/cities';
-import { useRemoteCatalog } from '../../lib/catalog';
+import { useCountryCatalog } from '../../lib/catalog';
 import { liveFeatures, searchPlaces, useLiveEvents } from '../../lib/live';
 import { overlapsTrip, type Diet, type Restaurant } from '../../data/tokyo';
 import { pick, useT, type StringKey } from '../../i18n';
@@ -33,14 +32,15 @@ export default function Explore() {
   const [near, setNear] = useState(false);
   const home = useAppStore((s) => s.homeIso2);
   const dest = useAppStore((s) => s.destIso2);
-  const { dbPlaces, dbEvents } = useRemoteCatalog(dest, home);
-  const restaurants = useMemo(() => {
-    const base = restaurantsFor(home, dest, lang);
-    const seen = new Set(base.map((r) => `${r.mode}:${r.name.toLowerCase()}`));
-    const extra = dbPlaces.filter((r) => !seen.has(`${r.mode}:${r.name.toLowerCase()}`));
-    return [...base, ...extra];
-  }, [home, dest, lang, dbPlaces]);
-  const cityName = pick(findCity(dest).name, lang);
+  const { loading: catalogLoading, cities, mainCity, places: restaurants, events: baseEvents } = useCountryCatalog(dest, home, lang);
+  const [cityFilter, setCityFilter] = useState<string>('all');
+  const [lastDest, setLastDest] = useState(dest);
+  if (dest !== lastDest) {
+    setLastDest(dest);
+    setCityFilter('all');
+  }
+  const activeCity = cities.find((c) => c.slug === cityFilter) ?? mainCity;
+  const cityName = pick(activeCity.name, lang);
   const diets = useAppStore((s) => s.diets);
   const toggleDiet = useAppStore((s) => s.toggleDiet);
   const saved = useAppStore((s) => s.saved);
@@ -48,12 +48,9 @@ export default function Explore() {
   const trip = useAppStore((s) => s.trip);
   const [tripOnly, setTripOnly] = useState(true);
   const liveEvents = useLiveEvents(dest);
-  const baseEvents = useMemo(() => {
-    const local = eventsFor(dest);
-    const seen = new Set(local.map((e) => e.id));
-    return [...local, ...dbEvents.filter((e) => !seen.has(e.id))];
-  }, [dest, dbEvents]);
-  const shownEvents = [...liveEvents, ...baseEvents].filter((e) => !tripOnly || overlapsTrip(e, trip)).sort((a, b) => a.start.localeCompare(b.start));
+  const shownEvents = [...liveEvents, ...baseEvents]
+    .filter((e) => !tripOnly || overlapsTrip(e, trip))
+    .sort((a, b) => a.start.localeCompare(b.start));
   // Live Google results are asked for on tap only: every search counts against a small daily allowance.
   const [live, setLive] = useState(false);
   const [found, setFound] = useState<{ key: string; list: Restaurant[] | null }>({ key: '', list: null });
@@ -66,7 +63,7 @@ export default function Explore() {
   }
 
   // Real places have no opening hours or distances yet, so those filters only apply where the data exists.
-  const query = (mode === 'familiar' ? restaurants.find((r) => r.mode === 'familiar')?.kind.en : undefined) ?? findCity(dest).cuisines[0].en;
+  const query = (mode === 'familiar' ? restaurants.find((r) => r.mode === 'familiar')?.kind.en : undefined) ?? mainCity.cuisines[0].en;
   const cuisine = query.replace(/\(.*?\)/g, '').replace(/[^\p{L}\p{M} &'’-]+/gu, ' ').trim().slice(0, 40);
   const liveKey = `${dest}:${mode}:${cuisine}:${lang}:${diets.join(',')}`;
   useEffect(() => {
@@ -80,7 +77,10 @@ export default function Explore() {
   }, [live, liveKey, dest, cuisine, mode, diets, lang]);
   const liveReady = live && found.key === liveKey;
   const showLive = liveReady && found.list !== null;
-  const inMode = useMemo(() => (showLive && found.list ? found.list : restaurants.filter((r) => r.mode === mode)), [restaurants, mode, showLive, found.list]);
+  const inMode = useMemo(() => {
+    if (showLive && found.list) return found.list;
+    return restaurants.filter((r) => r.mode === mode && (cityFilter === 'all' || !r.citySlug || r.citySlug === cityFilter));
+  }, [restaurants, mode, cityFilter, showLive, found.list]);
   const hasOpen = inMode.some((r) => r.openNow !== undefined);
   const hasDistance = inMode.some((r) => r.distanceM !== undefined);
   const list = useMemo(
@@ -124,6 +124,14 @@ export default function Explore() {
             { value: 'familiar', label: t('familiar'), sub: t('familiarSub') },
             { value: 'local', label: t('local'), sub: t('localSub') },
           ]} />
+          {cities.length > 1 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+              <Chip label={t('allCities')} on={cityFilter === 'all'} onPress={() => setCityFilter('all')} />
+              {cities.map((c) => (
+                <Chip key={c.slug} label={pick(c.name, lang)} on={cityFilter === c.slug} onPress={() => setCityFilter(c.slug)} />
+              ))}
+            </ScrollView>
+          )}
           <View style={styles.filters}>
             {liveFeatures.places && <Chip label={t('liveResults')} on={live} onPress={() => setLive(!live)} />}
             {hasOpen && <Chip label={t('openNow')} on={openOnly} onPress={() => setOpenOnly(!openOnly)} />}
@@ -132,6 +140,7 @@ export default function Explore() {
               <Chip key={d.id} label={t(d.key)} on={diets.includes(d.id)} onPress={() => toggleDiet(d.id)} />
             ))}
           </View>
+          {catalogLoading && <ActivityIndicator color={palette.royalBlue} />}
           {live && !liveReady && <ActivityIndicator color={palette.tealStrong} />}
           {liveReady && !showLive && <Muted>{t('liveUnavailable')}</Muted>}
           {showLive && <Muted>Google Maps</Muted>}

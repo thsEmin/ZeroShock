@@ -4,7 +4,7 @@ import { Text } from '../components/AppText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../components/Icon';
 import { Card, Muted, PricePill, RatesCredit, PrimaryButton, Screen } from '../components/ui';
-import { allAttractions, cityForAttraction } from '../data/cities';
+import { useRouteCatalogLookup } from '../lib/catalog';
 import { usePlan } from '../lib/live';
 import { pick, useT } from '../i18n';
 import { useAppStore } from '../state/useAppStore';
@@ -17,11 +17,8 @@ export default function RouteResult() {
   const toggleSaved = useAppStore((s) => s.toggleSaved);
   const savedRoutes = useAppStore((s) => s.saved.routes);
 
-  const selected = useMemo(
-    () => (ids ?? '').split(',').map((id) => allAttractions.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => !!a),
-    [ids]
-  );
-  const city = cityForAttraction(selected[0]?.id ?? '');
+  const idList = useMemo(() => (ids ?? '').split(',').filter(Boolean), [ids]);
+  const { selected, city } = useRouteCatalogLookup(idList);
   const plan = usePlan(selected, city);
   const routeId = selected.map((a) => a.id).sort().join('+');
   const isSaved = savedRoutes.includes(routeId);

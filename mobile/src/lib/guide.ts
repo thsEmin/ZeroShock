@@ -1,7 +1,7 @@
 import { fetch as expoFetch } from 'expo/fetch';
 import { supabase } from './supabase';
+import { getCatalogCity } from './catalog';
 import { demoAnswers } from '../data/tokyo';
-import { findCity } from '../data/cities';
 import { findComparison } from '../data/comparisons';
 import { dictionaries } from '../i18n/strings';
 import type { Language } from '../i18n/strings';
@@ -27,7 +27,7 @@ const FUNCTION_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ? `${process.env.EXPO_
 
 /** Demo answers for cities other than Tokyo, built from the bundled city and comparison data. */
 function demoFor(context: GuideContext, question: string): { answer: Record<Language, string>; sources: string[] } {
-  const city = findCity(context.dest_iso2);
+  const city = getCatalogCity(context.dest_iso2);
   const fill = (key: 'demoOther' | 'demoEmergency') =>
     Object.fromEntries((['az', 'en', 'ru'] as const).map((l) => [l, dictionaries[l][key].replace('{city}', city.name[l]).replace('{n}', city.emergency)])) as Record<Language, string>;
   const tipping = findComparison(context.home_iso2, context.dest_iso2)?.tips.tipping;

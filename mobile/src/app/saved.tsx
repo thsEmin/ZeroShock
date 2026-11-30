@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { Icon } from '../components/Icon';
 import { Card, H1, Muted, PricePill, RatesCredit, Screen } from '../components/ui';
 import { useOpenSite } from '../lib/useOpenSite';
-import { allAttractions, findEvent, findRestaurant } from '../data/cities';
+import { useSavedCatalog } from '../lib/catalog';
 import { pick, useT, type StringKey } from '../i18n';
 import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
@@ -21,6 +21,7 @@ export default function Saved() {
   const kind: Kind = raw === 'events' || raw === 'routes' ? raw : 'restaurants';
   const saved = useAppStore((s) => s.saved);
   const toggleSaved = useAppStore((s) => s.toggleSaved);
+  const { resolveRestaurant, resolveEvent, resolveAttraction } = useSavedCatalog(saved, lang);
   const ids = saved[kind];
 
   const RemoveBtn = ({ id }: { id: string }) => (
@@ -83,7 +84,7 @@ export default function Saved() {
       {ids.length === 0 && <Card><Muted>{t('savedEmpty')}</Muted></Card>}
 
       {kind === 'restaurants' && ids.map((id) => {
-        const r = findRestaurant(id, lang);
+        const r = resolveRestaurant(id);
         if (!r) return null;
         return (
           <Pressable
@@ -109,7 +110,7 @@ export default function Saved() {
       })}
 
       {kind === 'events' && ids.map((id) => {
-        const e = findEvent(id);
+        const e = resolveEvent(id);
         if (!e) return null;
         return (
           <Pressable
@@ -136,7 +137,7 @@ export default function Saved() {
       })}
 
       {kind === 'routes' && ids.map((id) => {
-        const stops = id.split('+').map((sid) => allAttractions.find((a) => a.id === sid)).filter((a): a is NonNullable<typeof a> => !!a);
+        const stops = id.split('+').map((sid) => resolveAttraction(sid)).filter((a): a is NonNullable<typeof a> => !!a);
         return (
           <Pressable
             key={id}

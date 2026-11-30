@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from './AppText';
-import { countries, findCountry } from '../data/countries';
+import { useCountriesCatalog } from '../lib/catalog';
 import { pick, useT } from '../i18n';
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
@@ -13,9 +13,10 @@ type Props = { label: string; value: string; exclude: string; onChange: (code: s
 export function CountryPicker({ label, value, exclude, onChange, dark }: Props) {
   const { t, lang } = useT();
   const { colors, palette, shadow } = useTheme();
+  const countries = useCountriesCatalog();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
-  const current = findCountry(value);
+  const current = countries.find((x) => x.code === value) ?? countries[5] ?? countries[0];
 
   const options = useMemo(() => {
     const needle = q.trim().toLocaleLowerCase();
@@ -27,7 +28,7 @@ export function CountryPicker({ label, value, exclude, onChange, dark }: Props) 
         || c.currency.toLocaleLowerCase().includes(needle)
         || Object.values(c.name).some((n) => n.toLocaleLowerCase().includes(needle)),
       );
-  }, [q, exclude]);
+  }, [countries, q, exclude]);
 
   return (
     <View style={{ gap: 6 }}>

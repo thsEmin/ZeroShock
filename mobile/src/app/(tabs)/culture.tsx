@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { Icon } from '../../components/Icon';
 import { Card, CountryFlag, H1, H2, Muted, PrimaryButton, Screen, Segmented } from '../../components/ui';
 import { findComparison, type Entry, type Severity } from '../../data/comparisons';
-import { findCountry } from '../../data/countries';
+import { useCountry, useCountryCatalog } from '../../lib/catalog';
 import { pick, useT } from '../../i18n';
 import { useAppStore } from '../../state/useAppStore';
 import { useTheme } from '../../theme';
@@ -27,9 +27,13 @@ export default function Culture() {
   const setPair = useAppStore((s) => s.setCountryPair);
   const swapCountries = useAppStore((s) => s.swapCountries);
   const [tab, setTab] = useState<'diff' | 'shock' | 'sim' | 'tips'>('diff');
-  const homeName = pick(findCountry(home).name, lang);
-  const destName = pick(findCountry(dest).name, lang);
-  const azName = pick(findCountry('AZ').name, lang);
+  const homeCountry = useCountry(home);
+  const destCountry = useCountry(dest);
+  const azCountry = useCountry('AZ');
+  useCountryCatalog(dest, home, lang);
+  const homeName = pick(homeCountry.name, lang);
+  const destName = pick(destCountry.name, lang);
+  const azName = pick(azCountry.name, lang);
 
   const cmp = findComparison(home, dest);
   const diffCount = cmp ? cmp.groups.reduce((n, g) => n + g.items.length, 0) : 0;

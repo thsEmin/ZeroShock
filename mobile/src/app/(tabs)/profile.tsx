@@ -6,8 +6,7 @@ import * as Clipboard from 'expo-clipboard';
 import { router, type Href } from 'expo-router';
 import { Icon, type IconName } from '../../components/Icon';
 import { Card, Chip, CountryFlag, H1, Muted, Screen, Segmented, Toggle } from '../../components/ui';
-import { findCity } from '../../data/cities';
-import { findCountry } from '../../data/countries';
+import { useCountry, useCountryCatalog } from '../../lib/catalog';
 import { ticketSites, type TicketSearch } from '../../data/ticketSites';
 import type { Diet } from '../../data/tokyo';
 import { languages, pick, useT, type StringKey } from '../../i18n';
@@ -91,14 +90,16 @@ export default function Profile() {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('') || 'U';
-  const home = findCountry(s.homeIso2);
-  const dest = findCountry(s.destIso2);
+  const home = useCountry(s.homeIso2);
+  const dest = useCountry(s.destIso2);
+  const { mainCity: homeCity } = useCountryCatalog(s.homeIso2, s.homeIso2, lang);
+  const { mainCity: destCity } = useCountryCatalog(s.destIso2, s.homeIso2, lang);
 
   const forwardAddress = useForwardAddress(session);
   const [busy, setBusy] = useState(false);
   const openSite = useOpenSite();
   const search: TicketSearch = {
-    from: findCity(s.homeIso2).airport, to: findCity(s.destIso2).airport,
+    from: homeCity.airport, to: destCity.airport,
     dates: s.trip.start >= today() ? s.trip : null, // no search for days that have passed
   };
 
@@ -426,8 +427,8 @@ export default function Profile() {
                 <Text style={[styles.iata, { color: colors.text }]}>{search.to}</Text>
               </View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
-                <Muted style={{ flex: 1 }}>{pick(findCity(s.homeIso2).name, lang)}, {pick(home.name, lang)}</Muted>
-                <Muted style={{ flex: 1, textAlign: 'right' }}>{pick(findCity(s.destIso2).name, lang)}, {pick(dest.name, lang)}</Muted>
+                <Muted style={{ flex: 1 }}>{pick(homeCity.name, lang)}, {pick(home.name, lang)}</Muted>
+                <Muted style={{ flex: 1, textAlign: 'right' }}>{pick(destCity.name, lang)}, {pick(dest.name, lang)}</Muted>
               </View>
             </View>
             {!search.dates && <Muted>{t('ticketsNoDates')}</Muted>}

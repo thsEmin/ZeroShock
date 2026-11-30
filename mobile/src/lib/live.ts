@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from './supabase';
 import { optimize, orderedStops } from './optimizer';
-import { findCity, type City } from '../data/cities';
+import { getCatalogCity } from './catalog';
+import { type City } from '../data/cities';
 import { categoryLabels, dateLabel, type EventCategory } from '../data/events';
 import { eventArt } from '../data/art';
 import type { Attraction, Diet, EventItem, Leg, Restaurant } from '../data/tokyo';
@@ -45,7 +46,7 @@ type LivePlace = { id: string; name: string; kind: string; area?: string; distan
 
 /** Restaurants from Google for one cuisine, nearest the city centre. null = not available right now. */
 export async function searchPlaces(dest: string, query: string, mode: Restaurant['mode'], diets: Diet[], lang: Language): Promise<Restaurant[] | null> {
-  const { center } = findCity(dest);
+  const { center } = getCatalogCity(dest);
   const answer = await call<{ places: LivePlace[] }>('places', { ...center, query, lang, diets });
   return answer?.places.map((p): Restaurant => ({
     id: `google:${p.id}`, mode, name: p.name, kind: { az: p.kind, en: p.kind, ru: p.kind }, area: p.area, distanceM: p.distanceM,
@@ -66,7 +67,7 @@ export function useLiveEvents(dest: string): EventItem[] {
   useEffect(() => {
     if (!liveFeatures.events) return;
     let cancelled = false;
-    const { center } = findCity(dest);
+    const { center } = getCatalogCity(dest);
     const params = new URLSearchParams({ lat: String(center.lat), lng: String(center.lng), start: trip.start, end: trip.end });
     call<{ events: LiveEvent[] }>(`events?${params}`).then((answer) => {
       if (cancelled || !answer) return;

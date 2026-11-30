@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../components/Icon';
 import { askGuide, GuideBusyError, type ChatTurn } from '../../lib/guide';
-import { findCity } from '../../data/cities';
+import { useCountryCatalog } from '../../lib/catalog';
 import { pick, useT, type StringKey } from '../../i18n';
 import { useAppStore } from '../../state/useAppStore';
 import { useTheme } from '../../theme';
@@ -28,7 +28,7 @@ export default function Guide() {
   const { t, tf, lang } = useT();
   const { colors, palette, isDark } = useTheme();
   const store = useAppStore();
-  const city = findCity(store.destIso2);
+  const { mainCity: city } = useCountryCatalog(store.destIso2, store.homeIso2, lang);
   const cityName = pick(city.name, lang);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');

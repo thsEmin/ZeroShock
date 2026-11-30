@@ -7,7 +7,8 @@ import { DraggableSheet, type Snap } from '../../components/DraggableSheet';
 import { Icon } from '../../components/Icon';
 import { TripMap } from '../../components/TripMap';
 import { Muted, PricePill, RatesCredit, PrimaryButton } from '../../components/ui';
-import { citiesFor, tierOfPlace, type City } from '../../data/cities';
+import { tierOfPlace, type City } from '../../data/cities';
+import { useCountryCatalog } from '../../lib/catalog';
 import type { Attraction, Tier } from '../../data/tokyo';
 import { km } from '../../lib/optimizer';
 import { useAppStore } from '../../state/useAppStore';
@@ -28,9 +29,12 @@ const coreOf = (city: City) => {
 const startPicks = (city: City) => city.attractions.filter((a) => km(city.center, a) < 12).slice(0, 4).map((a) => a.id);
 
 export default function RoutePicker() {
+  const { lang } = useT();
   const dest = useAppStore((s) => s.destIso2);
-  // Keyed by country so the city and picks reset when the destination changes.
-  return <CountryRoute key={dest} cities={citiesFor(dest)} />;
+  const home = useAppStore((s) => s.homeIso2);
+  const { cities } = useCountryCatalog(dest, home, lang);
+  // Keyed by country + city count so DB cities hydrate cleanly when loaded.
+  return <CountryRoute key={`${dest}:${cities.map((c) => c.slug).join(',')}`} cities={cities} />;
 }
 
 function CountryRoute({ cities }: { cities: City[] }) {

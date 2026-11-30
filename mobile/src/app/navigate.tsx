@@ -4,7 +4,7 @@ import { Text } from '../components/AppText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../components/Icon';
 import { Card, Muted, PricePill, RatesCredit, PrimaryButton, Screen } from '../components/ui';
-import { allAttractions, cityForAttraction } from '../data/cities';
+import { useRouteCatalogLookup } from '../lib/catalog';
 import { usePlan } from '../lib/live';
 import { pick, useT } from '../i18n';
 import { useTheme } from '../theme';
@@ -18,11 +18,8 @@ export default function Navigate() {
   const { t, tf, lang } = useT();
   const { colors, palette } = useTheme();
   const { ids } = useLocalSearchParams<{ ids?: string }>();
-  const selected = useMemo(
-    () => (ids ?? '').split(',').map((id) => allAttractions.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => !!a),
-    [ids]
-  );
-  const city = cityForAttraction(selected[0]?.id ?? '');
+  const idList = useMemo(() => (ids ?? '').split(',').filter(Boolean), [ids]);
+  const { selected, city } = useRouteCatalogLookup(idList);
   const plan = usePlan(selected, city);
   const steps: Step[] = plan.stops.flatMap((_, index) => [{ kind: 'leg', index } as Step, { kind: 'stop', index } as Step]);
   const [cur, setCur] = useState(0);
