@@ -97,8 +97,12 @@ export async function signInWithProvider(provider: 'google' | 'apple'): Promise<
 export async function signInWithEmail(email: string, password: string): Promise<AuthResult> {
   if (!supabase) return { ok: false, demo: true };
   try {
-    const { error } = await supabase.auth.signInWithPassword({ email: normalizeEmail(email), password });
-    return error ? { ok: false, code: mapAuthError(error) } : { ok: true };
+    const { data, error } = await supabase.auth.signInWithPassword({ email: normalizeEmail(email), password });
+    if (error) return { ok: false, code: mapAuthError(error) };
+    if (data.user?.user_metadata?.frozen_at) {
+      void supabase.auth.updateUser({ data: { frozen_at: null } });
+    }
+    return { ok: true };
   } catch {
     return { ok: false, code: 'networkError' };
   }
@@ -202,17 +206,90 @@ export async function signOut() {
   useAppStore.getState().resetUser();
 }
 
-/** Temporarily freezes the account (pauses alerts/sync, marks paused metadata, and signs out). */
-export async function freezeAccount(): Promise<boolean> {
+/** True when the signed-in user has an email+password login on Supabase. */
+export function hasPasswordIdentity(user: { app_metadata?: Record<string, unknown>; identities?: { provider?: string }[] } | null | undefined): boolean {
+  if (!user) return false;
+  if (user.app_metadata?.provider === 'email') return true;
+  return Array.isArray(user.identities) && user.identities.some((i) => i.provider === 'email');
+}
+
+/** Verifies the signed-in user's password (or email for OAuth accounts without a password) before sensitive operations. */
+export async function verifySensitiveAction(secret: string): Promise<{ ok: true } | { ok: false; errorKey: StringKey }> {
+  const input = secret.trim();
+  if (!input) return { ok: false, errorKey: 'passwordRequired' };
+  if (!supabase) return { ok: true };
+  const { data: sessData } = await supabase.auth.getSession();
+  const user = sessData.session?.user;
+  const email = user?.email;
+  if (!user || !email) return { ok: false, errorKey: 'signInRequiredAction' };
+
+  if (!hasPasswordIdentity(user)) {
+    return normalizeEmail(input) === normalizeEmail(email)
+      ? { ok: true }
+      : { ok: false, errorKey: 'emailMismatch' };
+  }
+  try {
+    const { error } = await supabase.auth.signInWithPassword({ email, password: secret });
+    if (!error) return { ok: true };
+    return { ok: false, errorKey: mapAuthError(error) === 'rateLimited' ? 'authRateLimited' : 'authInvalidCreds' };
+  } catch {
+    return { ok: false, errorKey: 'authNetworkError' };
+  }
+}
+
+/** Resets all saved items, trip settings and preferences in Supabase (if signed in) and on this device. */
+export async function resetAccountData(): Promise<boolean> {
   if (supabase) {
     try {
-      await forgetPushToken();
-      await supabase.auth.updateUser({ data: { frozen_at: new Date().toISOString() } });
-      const { error } = await supabase.auth.signOut();
-      if (error) await supabase.auth.signOut({ scope: 'local' });
+      const { data: sessData } = await supabase.auth.getSession();
+      const userId = sessData.session?.user.id;
+      if (userId) {
+        await forgetPushToken();
+        const { error } = await supabase
+          .from('profiles')
+          .update({
+            home_iso2: 'AZ',
+            dest_iso2: 'JP',
+            traveler_type: 'tourist',
+            diets: [],
+            saved: { restaurants: [], events: [], routes: [] },
+            trip_start: '2026-12-14',
+            trip_end: '2026-12-20',
+            sync: { email: false, calendar: false },
+            alerts: { onBooking: true, fiveDaysBefore: true, onLanding: true },
+          })
+          .eq('id', userId);
+        if (error) return false;
+      }
     } catch {
       return false;
     }
+  }
+  useAppStore.getState().clearUserData();
+  return true;
+}
+
+/** Temporarily freezes the account (pauses alerts/sync, marks paused metadata, and signs out). */
+export async function freezeAccount(): Promise<boolean> {
+  if (!supabase) return false;
+  try {
+    const { data: sessData } = await supabase.auth.getSession();
+    const userId = sessData.session?.user.id;
+    if (!userId) return false;
+    await forgetPushToken();
+    await supabase
+      .from('profiles')
+      .update({
+        sync: { email: false, calendar: false },
+        alerts: { onBooking: false, fiveDaysBefore: false, onLanding: false },
+      })
+      .eq('id', userId);
+    const { error: metaErr } = await supabase.auth.updateUser({ data: { frozen_at: new Date().toISOString() } });
+    if (metaErr) return false;
+    const { error } = await supabase.auth.signOut();
+    if (error) await supabase.auth.signOut({ scope: 'local' });
+  } catch {
+    return false;
   }
   useAppStore.getState().setSync('email', false);
   useAppStore.getState().setSync('calendar', false);
@@ -226,6 +303,6 @@ export async function deleteAccount(): Promise<boolean> {
   const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
   if (error) return false;
   await supabase.auth.signOut({ scope: 'local' }); // the account is gone, so only this device is left
-  useAppStore.getState().resetUser();
+  useAppStore.getState().clearUserData();
   return true;
 }

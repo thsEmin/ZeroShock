@@ -499,7 +499,7 @@ export default function Profile() {
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={t('dangerZone')}
-          onPress={() => router.navigate('/danger-zone')}
+          onPress={() => router.push('/danger-zone')}
           style={({ pressed }) => [pressed && { opacity: 0.84 }]}
         >
           <Card style={styles.dangerCard}>
