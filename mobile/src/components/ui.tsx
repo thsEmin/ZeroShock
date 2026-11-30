@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Image, type ImageSource } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle, Linking } from 'react-native';
 import { Text } from './AppText';
@@ -11,13 +11,23 @@ import { countryFlag, countryFlagUrl } from '../data/countries';
 import { priceLabel, type Price } from '../data/money';
 import { Icon, type IconName } from './Icon';
 
-export function Screen({ children, scroll = true, padded = true }: { children: ReactNode; scroll?: boolean; padded?: boolean }) {
+export function Screen({
+  children,
+  scroll = true,
+  padded = true,
+  scrollRef,
+}: {
+  children: ReactNode;
+  scroll?: boolean;
+  padded?: boolean;
+  scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
+}) {
   const { colors } = useTheme();
   const inner = padded ? styles.padded : undefined;
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]} edges={['top']}>
       {scroll ? (
-        <ScrollView contentContainerStyle={[inner, styles.scrollContent]} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scrollRef} contentContainerStyle={[inner, styles.scrollContent]} keyboardShouldPersistTaps="handled">
           <View style={styles.maxWidth}>{children}</View>
         </ScrollView>
       ) : (

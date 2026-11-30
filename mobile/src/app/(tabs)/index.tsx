@@ -1,8 +1,11 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/AppText';
 import { router, type Href } from 'expo-router';
 import { CountryPicker } from '../../components/CountryPicker';
+import { HeroIntro } from '../../components/HeroIntro';
 import { Icon, type IconName } from '../../components/Icon';
+import { NotificationsModal, useAppNotifications } from '../../components/NotificationsModal';
 import { BrandLogo, Card, H2, Muted, PrimaryButton, Screen } from '../../components/ui';
 import { useT, type StringKey } from '../../i18n';
 import { useAppStore } from '../../state/useAppStore';
@@ -27,63 +30,89 @@ export default function Home() {
   const setPair = useAppStore((s) => s.setCountryPair);
   const swap = useAppStore((s) => s.swapCountries);
   const savedCount = useAppStore((s) => s.saved.restaurants.length + s.saved.events.length + s.saved.routes.length);
+  const { unreadCount } = useAppNotifications();
+  const [notifOpen, setNotifOpen] = useState(false);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView> | null>(null);
+  const planY = useRef(0);
   const [heroFeature, leftTile, rightTile, ...listFeatures] = features;
 
+  const scrollToPlan = () => {
+    scrollRef.current?.scrollTo({ y: Math.max(0, planY.current - 12), animated: true });
+  };
+
   return (
-    <Screen>
+    <Screen scrollRef={scrollRef}>
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <BrandLogo source={mark} width={40} height={42} rounded={12} padding={4} />
+          <BrandLogo source={mark} width={50} height={52} />
           <View>
             <Text style={[styles.brand, { color: colors.text }]}>ZeroShock</Text>
             <Text style={[styles.tagline, { color: colors.textMuted }]}>{t('tagline')}</Text>
           </View>
         </View>
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel={t('savedItems')}
-          onPress={() => router.navigate('/saved')}
-          style={({ pressed }) => [
-            styles.savedPill,
-            shadow.card,
-            { backgroundColor: colors.surface, borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
-            pressed && { opacity: 0.78 },
-          ]}
-        >
-          <Icon name="bookmark" size={16} color={colors.text} strokeWidth={1.7} />
-          <View style={[styles.savedCountBadge, { backgroundColor: palette.lime }]}>
-            <Text style={styles.savedPillNum}>{savedCount}</Text>
-          </View>
-        </Pressable>
-      </View>
-
-      <Text style={[styles.intro, { color: colors.textMuted }]}>
-        {t('homeIntroA')}<Text style={{ fontWeight: '700', color: colors.text }}>{t('homeIntroB')}</Text>{t('homeIntroC')}
-      </Text>
-
-      <Card>
-        <H2>{t('planTrip')}</H2>
-        <CountryPicker label={t('fromQ')} value={home} exclude={dest} onChange={(c) => setPair(c, dest)} dark />
-        <View style={styles.swapRow}>
-          <View style={[styles.line, { backgroundColor: colors.borderSubtle }]} />
+        <View style={styles.headerRight}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('swap')}
-            onPress={swap}
+            accessibilityLabel={t('notifications')}
+            onPress={() => setNotifOpen(true)}
             style={({ pressed }) => [
-              styles.swapBtn,
-              { backgroundColor: colors.surfaceSubtle },
+              styles.notifBtn,
+              shadow.card,
+              { backgroundColor: colors.surface, borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
               pressed && { opacity: 0.78 },
             ]}
           >
-            <Icon name="swap" size={17} color={colors.text} strokeWidth={1.7} />
+            <Icon name="bell" size={18} color={colors.text} strokeWidth={1.7} />
+            {unreadCount > 0 && (
+              <View style={[styles.notifDot, { backgroundColor: isDark ? palette.lime : palette.royalBlue }]} />
+            )}
           </Pressable>
-          <View style={[styles.line, { backgroundColor: colors.borderSubtle }]} />
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={t('savedItems')}
+            onPress={() => router.navigate('/saved')}
+            style={({ pressed }) => [
+              styles.savedPill,
+              shadow.card,
+              { backgroundColor: colors.surface, borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
+              pressed && { opacity: 0.78 },
+            ]}
+          >
+            <Icon name="bookmark" size={16} color={colors.text} strokeWidth={1.7} />
+            <View style={[styles.savedCountBadge, { backgroundColor: palette.lime }]}>
+              <Text style={styles.savedPillNum}>{savedCount}</Text>
+            </View>
+          </Pressable>
         </View>
-        <CountryPicker label={t('toQ')} value={dest} exclude={home} onChange={(c) => setPair(home, c)} />
-        <PrimaryButton label={t('compareStart')} icon="arrowRight" onPress={() => router.navigate('/culture')} />
-        <Muted style={{ textAlign: 'center', fontSize: 12.5 }}>{t('savedEverywhere')}</Muted>
-      </Card>
+      </View>
+
+      <HeroIntro onStart={scrollToPlan} />
+
+      <View onLayout={(e) => { planY.current = e.nativeEvent.layout.y; }}>
+        <Card>
+          <H2>{t('planTrip')}</H2>
+          <CountryPicker label={t('fromQ')} value={home} exclude={dest} onChange={(c) => setPair(c, dest)} dark />
+          <View style={styles.swapRow}>
+            <View style={[styles.line, { backgroundColor: colors.borderSubtle }]} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('swap')}
+              onPress={swap}
+              style={({ pressed }) => [
+                styles.swapBtn,
+                { backgroundColor: colors.surfaceSubtle },
+                pressed && { opacity: 0.78 },
+              ]}
+            >
+              <Icon name="swap" size={17} color={colors.text} strokeWidth={1.7} />
+            </Pressable>
+            <View style={[styles.line, { backgroundColor: colors.borderSubtle }]} />
+          </View>
+          <CountryPicker label={t('toQ')} value={dest} exclude={home} onChange={(c) => setPair(home, c)} />
+          <PrimaryButton label={t('compareStart')} icon="arrowRight" onPress={() => router.navigate('/culture')} />
+          <Muted style={{ textAlign: 'center', fontSize: 12.5 }}>{t('savedEverywhere')}</Muted>
+        </Card>
+      </View>
 
       <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('whatWeDo')}</Text>
 
@@ -178,18 +207,21 @@ export default function Home() {
           </Pressable>
         ))}
       </Card>
+      <NotificationsModal visible={notifOpen} onClose={() => setNotifOpen(false)} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  notifBtn: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  notifDot: { position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4 },
   savedPill: { height: 42, paddingLeft: 13, paddingRight: 8, borderRadius: 21, flexDirection: 'row', alignItems: 'center', gap: 8 },
   savedCountBadge: { minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
   savedPillNum: { fontSize: 12.5, fontWeight: '700', color: '#17161B' },
-  brand: { fontSize: 23, fontWeight: '700', letterSpacing: -0.5 },
-  tagline: { fontSize: 12.5, fontWeight: '500' },
-  intro: { fontSize: 14, lineHeight: 21 },
+  brand: { fontSize: 19, fontWeight: '700', letterSpacing: -0.4 },
+  tagline: { fontSize: 11.5, fontWeight: '500' },
   swapRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   line: { flex: 1, height: StyleSheet.hairlineWidth },
   swapBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },

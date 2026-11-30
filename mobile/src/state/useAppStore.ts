@@ -32,6 +32,7 @@ interface AppState {
   sync: { email: boolean; calendar: boolean };
   alerts: { onBooking: boolean; fiveDaysBefore: boolean; onLanding: boolean };
   saved: Saved;
+  readNotifs: string[];
 
   /** Forgets this person's choices. The app language stays, and the introduction is not shown again. */
   resetUser: () => void;
@@ -51,6 +52,7 @@ interface AppState {
   clearUserData: () => void;
   setSync: (key: keyof AppState['sync'], on: boolean) => void;
   toggleSaved: (kind: keyof Saved, id: string) => void;
+  markNotifsRead: (ids: string[]) => void;
 }
 
 const defaults = {
@@ -67,6 +69,7 @@ const defaults = {
   sync: { email: true, calendar: false },
   alerts: { onBooking: true, fiveDaysBefore: true, onLanding: true },
   saved: { restaurants: ['JP:AZ:familiarReal0', 'JP:JP:local0'], events: ['e1'], routes: [] } as Saved,
+  readNotifs: [] as string[],
 };
 
 export const useAppStore = create<AppState>()(
@@ -99,6 +102,10 @@ export const useAppStore = create<AppState>()(
       toggleSaved: (kind, id) => {
         const list = get().saved[kind];
         set({ saved: { ...get().saved, [kind]: list.includes(id) ? list.filter((x) => x !== id) : [...list, id] } });
+      },
+      markNotifsRead: (ids) => {
+        const next = [...new Set([...get().readNotifs, ...ids])];
+        set({ readNotifs: next });
       },
     }),
     {
