@@ -74,9 +74,7 @@ export default function DangerZone() {
 
       <Card style={{ gap: 14 }}>
         <View style={styles.item}>
-          <View style={[styles.iconBox, { backgroundColor: colors.surfaceSubtle }]}>
-            <Icon name="swap" size={18} color={colors.textMuted} strokeWidth={1.8} />
-          </View>
+          <Icon name="swap" size={18} color={colors.textMuted} strokeWidth={1.8} />
           <View style={styles.itemBody}>
             <Text style={[styles.itemTitle, { color: colors.text }]}>{t('resetData')}</Text>
             <Muted>{t('resetDataDesc')}</Muted>
@@ -98,9 +96,7 @@ export default function DangerZone() {
 
       <Card style={{ gap: 14 }}>
         <View style={styles.item}>
-          <View style={[styles.iconBox, { backgroundColor: colors.surfaceSubtle }]}>
-            <Icon name="moon" size={18} color={colors.textMuted} strokeWidth={1.8} />
-          </View>
+          <Icon name="moon" size={18} color={colors.textMuted} strokeWidth={1.8} />
           <View style={styles.itemBody}>
             <Text style={[styles.itemTitle, { color: colors.text }]}>{t('freezeAccount')}</Text>
             <Muted>{t('freezeAccountDesc')}</Muted>
@@ -121,11 +117,9 @@ export default function DangerZone() {
         </Pressable>
       </Card>
 
-      <Card style={{ gap: 14, borderWidth: 1, borderColor: palette.coralTint }}>
+      <Card style={{ gap: 14 }}>
         <View style={styles.item}>
-          <View style={[styles.iconBox, { backgroundColor: palette.coralTint }]}>
-            <Icon name="warning" size={18} color={palette.coralStrong} strokeWidth={1.8} />
-          </View>
+          <Icon name="warning" size={18} color={palette.coralStrong} strokeWidth={1.8} />
           <View style={styles.itemBody}>
             <Text style={[styles.itemTitle, { color: palette.coralStrong }]}>{t('deleteAccount')}</Text>
             <Muted>{t('deleteAccountDesc')}</Muted>
@@ -153,7 +147,6 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   back: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   item: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  iconBox: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   itemBody: { flex: 1, gap: 3 },
   itemTitle: { fontSize: 15.5, fontWeight: '700' },
   btn: { height: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },

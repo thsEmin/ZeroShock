@@ -502,10 +502,8 @@ export default function Profile() {
           onPress={() => router.navigate('/danger-zone')}
           style={({ pressed }) => [pressed && { opacity: 0.84 }]}
         >
-          <Card style={[styles.dangerCard, { borderWidth: 1, borderColor: palette.coralTint }]}>
-            <View style={[styles.dangerIconWrap, { backgroundColor: palette.coralTint }]}>
-              <Icon name="warning" size={18} color={palette.coralStrong} strokeWidth={1.8} />
-            </View>
+          <Card style={styles.dangerCard}>
+            <Icon name="warning" size={18} color={palette.coralStrong} strokeWidth={1.8} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={[styles.toggleLabel, { color: palette.coralStrong }]}>{t('dangerZone')}</Text>
               <Muted>{t('dangerZoneSub')}</Muted>
@@ -590,7 +588,6 @@ const styles = StyleSheet.create({
   tileNum: { fontSize: 22, fontWeight: '800' },
   tileLabel: { fontSize: 12.5, fontWeight: '600' },
   dangerCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
-  dangerIconWrap: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   signOut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: 12 },
   signOutText: { fontSize: 14, fontWeight: '600' },
 });
