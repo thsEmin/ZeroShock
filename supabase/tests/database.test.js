@@ -27,15 +27,16 @@ before(async () => {
   await db.exec(`
     create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; grant usage on schema auth to anon, authenticated, service_role;
-    create table auth.users (id uuid primary key);
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb default '{}'::jsonb);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
     alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`);
   for (const file of readdirSync(dir).sort()) {
     if (!file.includes('alert_schedule')) await db.exec(readFileSync(new URL(file, dir), 'utf8'));
   }
-  await db.exec(`insert into auth.users values ('${A}'), ('${B}');
-    insert into public.profiles (id, language) values ('${A}', 'en'), ('${B}', 'ru');`);
+  await db.exec(`insert into auth.users (id, raw_user_meta_data) values ('${A}', '{"full_name":"Alice Example"}'), ('${B}', '{}');
+    insert into public.profiles (id, language) values ('${A}', 'en'), ('${B}', 'ru')
+    on conflict (id) do update set language = excluded.language;`);
 });
 
 test('people see and change only their own profile', async () => {
