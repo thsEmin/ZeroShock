@@ -3,7 +3,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/AppText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../components/Icon';
-import { Card, Muted, PricePill, RatesCredit, PrimaryButton, Screen } from '../components/ui';
+import { Card, EmptyState, Muted, PricePill, RatesCredit, PrimaryButton, Screen } from '../components/ui';
 import { useRouteCatalogLookup } from '../lib/catalog';
 import { usePlan } from '../lib/live';
 import { pick, useT } from '../i18n';
@@ -34,7 +34,16 @@ export default function Navigate() {
   };
 
   if (!steps.length) {
-    return <Screen><Muted>{t('pickTwo')}</Muted></Screen>;
+    return (
+      <Screen>
+        <EmptyState
+          icon="route"
+          message={t('pickTwo')}
+          actionLabel={t('tabRoute')}
+          onAction={() => router.navigate('/route')}
+        />
+      </Screen>
+    );
   }
 
   return (

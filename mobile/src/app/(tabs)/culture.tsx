@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/AppText';
 import { router } from 'expo-router';
 import { Icon } from '../../components/Icon';
-import { Card, CountryFlag, H1, H2, Muted, PrimaryButton, Screen, Segmented } from '../../components/ui';
+import { Card, CountryFlag, EmptyState, H1, H2, Muted, PrimaryButton, Screen, Segmented } from '../../components/ui';
 import { findComparison, type Entry, type Severity } from '../../data/comparisons';
 import { useCountry, useCountryCatalog } from '../../lib/catalog';
 import { pick, useT } from '../../i18n';
@@ -94,7 +94,7 @@ export default function Culture() {
         {!cmp ? (
           // Every pair involving Azerbaijan exists, so offer the two closest ones.
           <Card>
-            <Muted>{t('noComparison')}</Muted>
+            <EmptyState card={false} icon="globe" message={t('noComparison')} />
             <PrimaryButton tone="brand" label={`${azName} → ${destName}`} onPress={() => setPair('AZ', dest)} />
             <PrimaryButton tone="brand" label={`${homeName} → ${azName}`} onPress={() => setPair(home, 'AZ')} />
           </Card>

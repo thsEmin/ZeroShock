@@ -49,6 +49,7 @@ export default function RootLayout() {
         <Stack.Screen name="navigate" />
         <Stack.Screen name="terms" />
         <Stack.Screen name="privacy" />
+        <Stack.Screen name="danger-zone" />
       </Stack>
       <AppDialogHost />
     </SafeAreaProvider>

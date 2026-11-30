@@ -5,7 +5,7 @@ import { useCountriesCatalog } from '../lib/catalog';
 import { pick, useT } from '../i18n';
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
-import { CountryFlag } from './ui';
+import { CountryFlag, EmptyState } from './ui';
 
 type Props = { label: string; value: string; exclude: string; onChange: (code: string) => void; dark?: boolean };
 
@@ -70,9 +70,13 @@ export function CountryPicker({ label, value, exclude, onChange, dark }: Props) 
           </View>
           <ScrollView style={{ maxHeight: 220 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
             {options.length === 0 ? (
-              <View style={styles.empty}>
-                <Text style={[styles.emptyText, { color: colors.textMuted }]}>{t('noResults')}</Text>
-              </View>
+              <EmptyState
+                card={false}
+                icon="globe"
+                message={t('noResults')}
+                actionLabel={t('clearSearch')}
+                onAction={() => setQ('')}
+              />
             ) : options.map((c, idx) => (
               <Pressable
                 key={c.code}
@@ -108,6 +112,4 @@ const styles = StyleSheet.create({
   optionText: { flex: 1, fontSize: 14 },
   codeBadge: { fontSize: 12, fontWeight: '700' },
   currency: { fontSize: 12 },
-  empty: { paddingVertical: 18, alignItems: 'center' },
-  emptyText: { fontSize: 13 },
 });

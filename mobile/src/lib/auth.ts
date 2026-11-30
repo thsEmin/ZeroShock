@@ -202,6 +202,24 @@ export async function signOut() {
   useAppStore.getState().resetUser();
 }
 
+/** Temporarily freezes the account (pauses alerts/sync, marks paused metadata, and signs out). */
+export async function freezeAccount(): Promise<boolean> {
+  if (supabase) {
+    try {
+      await forgetPushToken();
+      await supabase.auth.updateUser({ data: { frozen_at: new Date().toISOString() } });
+      const { error } = await supabase.auth.signOut();
+      if (error) await supabase.auth.signOut({ scope: 'local' });
+    } catch {
+      return false;
+    }
+  }
+  useAppStore.getState().setSync('email', false);
+  useAppStore.getState().setSync('calendar', false);
+  useAppStore.getState().resetUser();
+  return true;
+}
+
 /** Permanently deletes the signed-in account and everything stored for it. */
 export async function deleteAccount(): Promise<boolean> {
   if (!supabase) return false;

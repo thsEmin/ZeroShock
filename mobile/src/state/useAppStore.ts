@@ -47,6 +47,8 @@ interface AppState {
   swapCountries: () => void;
   setTravelerType: (t: TravelerType) => void;
   toggleDiet: (d: Diet) => void;
+  clearDiets: () => void;
+  clearUserData: () => void;
   setSync: (key: keyof AppState['sync'], on: boolean) => void;
   toggleSaved: (kind: keyof Saved, id: string) => void;
 }
@@ -91,6 +93,8 @@ export const useAppStore = create<AppState>()(
         const diets = get().diets;
         set({ diets: diets.includes(d) ? diets.filter((x) => x !== d) : [...diets, d] });
       },
+      clearDiets: () => set({ diets: [] }),
+      clearUserData: () => set({ ...defaults, saved: { restaurants: [], events: [], routes: [] }, onboarded: get().onboarded, guest: get().guest }),
       setSync: (key, on) => set({ sync: { ...get().sync, [key]: on } }),
       toggleSaved: (kind, id) => {
         const list = get().saved[kind];

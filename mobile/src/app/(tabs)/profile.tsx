@@ -11,7 +11,7 @@ import { ticketSites, type TicketSearch } from '../../data/ticketSites';
 import type { Diet } from '../../data/tokyo';
 import { languages, pick, useT, type StringKey } from '../../i18n';
 import { TripDates } from '../../components/TripDates';
-import { deleteAccount, signOut } from '../../lib/auth';
+import { signOut } from '../../lib/auth';
 import { confirmAction, showMessage } from '../../lib/confirm';
 import { useSession } from '../../lib/session';
 import { today, useForwardAddress } from '../../lib/trip';
@@ -96,7 +96,6 @@ export default function Profile() {
   const { mainCity: destCity } = useCountryCatalog(s.destIso2, s.homeIso2, lang);
 
   const forwardAddress = useForwardAddress(session);
-  const [busy, setBusy] = useState(false);
   const openSite = useOpenSite();
   const search: TicketSearch = {
     from: homeCity.airport, to: destCity.airport,
@@ -104,13 +103,6 @@ export default function Profile() {
   };
 
   const copy = async () => { if (forwardAddress) { await Clipboard.setStringAsync(forwardAddress); setCopied(true); } };
-  const removeAccount = () => confirmAction(t('deleteTitle'), t('deleteBody'), t('cancel'), t('deleteConfirm'), async () => {
-    setBusy(true);
-    const ok = await deleteAccount();
-    setBusy(false);
-    if (ok) router.replace('/login');
-    showMessage(t(ok ? 'deleteDone' : 'deleteFailed'), t(ok ? 'deleteConfirm' : 'authError'), ok ? 'success' : 'warning');
-  }, 'danger');
   const logOut = () => confirmAction(t('signOutTitle'), t('signOutBody'), t('cancel'), t('signOut'), async () => {
     await signOut();
     router.replace('/login');
@@ -504,7 +496,27 @@ export default function Profile() {
           ))}
         </Card>
 
-        <View style={{ gap: 8, marginTop: 4 }}>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={t('dangerZone')}
+          onPress={() => router.navigate('/danger-zone')}
+          style={({ pressed }) => [pressed && { opacity: 0.84 }]}
+        >
+          <Card style={[styles.dangerCard, { borderWidth: 1, borderColor: palette.coralTint }]}>
+            <View style={[styles.dangerIconWrap, { backgroundColor: palette.coralTint }]}>
+              <Icon name="warning" size={18} color={palette.coralStrong} strokeWidth={1.8} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[styles.toggleLabel, { color: palette.coralStrong }]}>{t('dangerZone')}</Text>
+              <Muted>{t('dangerZoneSub')}</Muted>
+            </View>
+            <View style={{ transform: [{ rotate: '180deg' }] }}>
+              <Icon name="chevronLeft" size={16} color={palette.coralStrong} strokeWidth={1.8} />
+            </View>
+          </Card>
+        </Pressable>
+
+        <View style={{ marginTop: 4 }}>
           <Pressable
             accessibilityRole="button"
             onPress={logOut}
@@ -518,21 +530,6 @@ export default function Profile() {
             <Icon name="logout" size={18} color={colors.textMuted} />
             <Text style={[styles.signOutText, { color: colors.text }]}>{t('signOut')}</Text>
           </Pressable>
-          {session && (
-            <Pressable
-              accessibilityRole="button"
-              disabled={busy}
-              onPress={removeAccount}
-              style={({ pressed }) => [
-                styles.signOut,
-                { backgroundColor: palette.coralTint, borderColor: 'transparent' },
-                busy && { opacity: 0.5 },
-                pressed && { opacity: 0.78 },
-              ]}
-            >
-              <Text style={[styles.signOutText, { color: palette.coralStrong }]}>{t('deleteAccount')}</Text>
-            </Pressable>
-          )}
         </View>
       </Screen>
     </View>
@@ -592,6 +589,8 @@ const styles = StyleSheet.create({
   tileCorner: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tileNum: { fontSize: 22, fontWeight: '800' },
   tileLabel: { fontSize: 12.5, fontWeight: '600' },
-  signOut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: 24 },
+  dangerCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
+  dangerIconWrap: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  signOut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: 12 },
   signOutText: { fontSize: 14, fontWeight: '600' },
 });

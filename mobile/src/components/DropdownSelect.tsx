@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from './AppText';
 import { Icon, type IconName } from './Icon';
+import { EmptyState } from './ui';
 import { useTheme } from '../theme';
 import { useT } from '../i18n';
 
@@ -114,9 +115,13 @@ export function DropdownSelect<T extends string>({
 
             <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
               {filtered.length === 0 ? (
-                <View style={styles.empty}>
-                  <Text style={[styles.emptyText, { color: colors.textMuted }]}>{t('noResults')}</Text>
-                </View>
+                <EmptyState
+                  card={false}
+                  icon="search"
+                  message={t('noResults')}
+                  actionLabel={t('clearSearch')}
+                  onAction={() => setQuery('')}
+                />
               ) : (
                 filtered.map((opt, idx) => {
                   const active = opt.value === value;
@@ -235,12 +240,5 @@ const styles = StyleSheet.create({
   optionSub: {
     fontSize: 12,
     marginTop: 2,
-  },
-  empty: {
-    paddingVertical: 28,
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 13.5,
   },
 });

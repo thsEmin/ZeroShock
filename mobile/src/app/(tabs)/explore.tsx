@@ -7,7 +7,7 @@ import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { DropdownSelect, type DropdownOption } from '../../components/DropdownSelect';
 import { Icon } from '../../components/Icon';
-import { Badge, Card, Chip, H1, Muted, PricePill, RatesCredit, Screen, Segmented } from '../../components/ui';
+import { Badge, Card, Chip, EmptyState, H1, Muted, PricePill, RatesCredit, Screen, Segmented } from '../../components/ui';
 import { useCountryCatalog } from '../../lib/catalog';
 import { liveFeatures, searchPlaces, useLiveEvents } from '../../lib/live';
 import { km } from '../../lib/optimizer';
@@ -47,6 +47,7 @@ export default function Explore() {
   const cityName = cityFilter === 'all' && cities.length > 1 ? pick(cities[0].name, lang) : pick(activeCity.name, lang);
   const diets = useAppStore((s) => s.diets);
   const toggleDiet = useAppStore((s) => s.toggleDiet);
+  const clearDiets = useAppStore((s) => s.clearDiets);
   const saved = useAppStore((s) => s.saved);
   const toggleSaved = useAppStore((s) => s.toggleSaved);
   const trip = useAppStore((s) => s.trip);
@@ -219,7 +220,20 @@ export default function Explore() {
           {liveReady && !showLive && <Muted>{t('liveUnavailable')}</Muted>}
           {showLive && <Muted>Google Maps</Muted>}
           <Muted>{tf(mode === 'familiar' ? 'familiarCaption' : 'localCaption', { city: cityName })}</Muted>
-          {list.length === 0 && <Card><Muted>{t('noResults')}</Muted></Card>}
+          {list.length === 0 && (
+            <EmptyState
+              icon="food"
+              message={t('noResults')}
+              actionLabel={t('resetFilters')}
+              onAction={() => {
+                setCityFilter('all');
+                setSortBy('recommended');
+                setOpenOnly(false);
+                setLive(false);
+                clearDiets();
+              }}
+            />
+          )}
           {list.map((r) => {
             const isSaved = saved.restaurants.includes(r.id);
             return (
@@ -236,7 +250,7 @@ export default function Explore() {
                   <Muted>
                     {pick(r.kind, lang)}
                     {r.area && ` · ${r.area}`}
-                    {r.distanceM !== undefined && ` · ${fmtDist(r.distanceM)}`}
+                    {r.distanceM !== undefined && r.distanceM > 0 && ` · ${fmtDist(r.distanceM)}`}
                     {r.rating !== undefined && <> · <Text style={{ fontWeight: '600', color: colors.text }}>★ {r.rating.toFixed(1).replace('.', ',')}</Text> ({r.reviews})</>}
                   </Muted>
                   {r.about && <Text style={[styles.about, { color: colors.textMuted }]} numberOfLines={2}>{pick(r.about, lang)}</Text>}
@@ -272,7 +286,17 @@ export default function Explore() {
           />
           <Chip label={t('tripDatesOnly')} on={tripOnly} onPress={() => setTripOnly(!tripOnly)} />
         </View>
-        {shownEvents.length === 0 && <Card><Muted>{t('noEvents')}</Muted></Card>}
+        {shownEvents.length === 0 && (
+          <EmptyState
+            icon="calendar"
+            message={t('noEvents')}
+            actionLabel={t('resetFilters')}
+            onAction={() => {
+              setCityFilter('all');
+              setTripOnly(false);
+            }}
+          />
+        )}
         {shownEvents.map((e) => {
           const isSaved = saved.events.includes(e.id);
           return (

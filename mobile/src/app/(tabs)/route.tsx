@@ -7,7 +7,7 @@ import { DropdownSelect } from '../../components/DropdownSelect';
 import { DraggableSheet, type Snap } from '../../components/DraggableSheet';
 import { Icon } from '../../components/Icon';
 import { TripMap } from '../../components/TripMap';
-import { Muted, PricePill, RatesCredit, PrimaryButton } from '../../components/ui';
+import { EmptyState, PricePill, RatesCredit, PrimaryButton } from '../../components/ui';
 import { tierOfPlace, type City } from '../../data/cities';
 import { useCountryCatalog } from '../../lib/catalog';
 import type { Attraction, Tier } from '../../data/tokyo';
@@ -160,9 +160,25 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
             />
             <RatesCredit />
           </>}>
-          {tab === 'chosen' && chosen.length === 0 && <Muted>{t('pickTwo')}</Muted>}
+          {tab === 'chosen' && chosen.length === 0 && (
+            <EmptyState
+              card={false}
+              icon="route"
+              message={t('pickTwo')}
+              actionLabel={t('allPlaces')}
+              onAction={() => setTab('all')}
+            />
+          )}
           {tab === 'chosen' && chosen.map((a) => <PlaceRow key={a.id} place={a} on onPress={() => toggle(a.id)} />)}
-          {tab === 'all' && matching.length === 0 && <Muted>{t('noResults')}</Muted>}
+          {tab === 'all' && matching.length === 0 && (
+            <EmptyState
+              card={false}
+              icon="mapPin"
+              message={t('noResults')}
+              actionLabel={t('resetFilters')}
+              onAction={() => { setQuery(''); setFilter('all'); }}
+            />
+          )}
           {tab === 'all' && tiers.map((x) => {
             const group = matching.filter((a) => tierOfPlace(a) === x.id);
             if (!group.length) return null;

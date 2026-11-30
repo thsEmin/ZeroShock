@@ -64,6 +64,43 @@ export function Muted({ children, style }: { children: ReactNode; style?: object
   return <Text style={[styles.muted, { color: colors.textMuted }, style]}>{children}</Text>;
 }
 
+/** Centered empty state with a topic-matching muted icon, centered text, and optional lime action button. */
+export function EmptyState({
+  icon,
+  message,
+  actionLabel,
+  onAction,
+  card = true,
+}: {
+  icon: IconName;
+  message: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  card?: boolean;
+}) {
+  const { colors, palette } = useTheme();
+  const body = (
+    <View style={styles.emptyWrap}>
+      <Icon name={icon} size={32} color={colors.textMuted} strokeWidth={1.6} />
+      <Text style={[styles.emptyText, { color: colors.textMuted }]}>{message}</Text>
+      {actionLabel && onAction ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onAction}
+          style={({ pressed }) => [
+            styles.emptyBtn,
+            { backgroundColor: palette.lime },
+            pressed && { opacity: 0.85 },
+          ]}
+        >
+          <Text style={styles.emptyBtnText}>{actionLabel}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+  return card ? <Card style={styles.emptyCard}>{body}</Card> : body;
+}
+
 /** Universal price pill: local currency + the user's second currency. */
 export function PricePill({ price, large }: { price: Price; large?: boolean }) {
   const { palette } = useTheme();
@@ -266,6 +303,11 @@ const styles = StyleSheet.create({
   segmentSub: { fontSize: 11, fontWeight: '500' },
   chip: { height: 36, paddingHorizontal: 13, borderRadius: 11, flexDirection: 'row', alignItems: 'center', gap: 6 },
   chipText: { fontSize: 13, fontWeight: '600' },
+  emptyCard: { paddingVertical: 24, paddingHorizontal: 18 },
+  emptyWrap: { alignItems: 'center', justifyContent: 'center', gap: 12, paddingVertical: 6 },
+  emptyText: { fontSize: 13.5, lineHeight: 20, textAlign: 'center', maxWidth: 300 },
+  emptyBtn: { height: 38, paddingHorizontal: 16, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  emptyBtnText: { color: '#17161B', fontSize: 13, fontWeight: '700' },
   track: { width: 52, height: 32, borderRadius: 16, padding: 3, justifyContent: 'center' },
   knob: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff' },
   codeWrap: { flexDirection: 'row', alignItems: 'center', gap: 6 },

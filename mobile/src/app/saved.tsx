@@ -3,7 +3,7 @@ import { Text } from '../components/AppText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { Icon } from '../components/Icon';
-import { Card, H1, Muted, PricePill, RatesCredit, Screen } from '../components/ui';
+import { Card, EmptyState, H1, Muted, PricePill, RatesCredit, Screen } from '../components/ui';
 import { useOpenSite } from '../lib/useOpenSite';
 import { useSavedCatalog } from '../lib/catalog';
 import { pick, useT, type StringKey } from '../i18n';
@@ -81,7 +81,14 @@ export default function Saved() {
         })}
       </View>
 
-      {ids.length === 0 && <Card><Muted>{t('savedEmpty')}</Muted></Card>}
+      {ids.length === 0 && (
+        <EmptyState
+          icon={kind === 'restaurants' ? 'food' : kind === 'events' ? 'calendar' : 'route'}
+          message={t('savedEmpty')}
+          actionLabel={t(kind === 'routes' ? 'tabRoute' : 'exploreTitle')}
+          onAction={() => router.navigate(kind === 'routes' ? '/route' : kind === 'events' ? '/explore?tab=events' : '/explore')}
+        />
+      )}
 
       {kind === 'restaurants' && ids.map((id) => {
         const r = resolveRestaurant(id);
