@@ -21,11 +21,13 @@ const features: { icon: IconName; title: StringKey; desc: StringKey; href: Href 
 
 export default function Home() {
   const { t } = useT();
-  const { colors, palette, shadow } = useTheme();
+  const { colors, palette, shadow, isDark } = useTheme();
   const home = useAppStore((s) => s.homeIso2);
   const dest = useAppStore((s) => s.destIso2);
   const setPair = useAppStore((s) => s.setCountryPair);
   const swap = useAppStore((s) => s.swapCountries);
+  const savedCount = useAppStore((s) => s.saved.restaurants.length + s.saved.events.length + s.saved.routes.length);
+  const [heroFeature, leftTile, rightTile, ...listFeatures] = features;
 
   return (
     <Screen>
@@ -34,68 +36,181 @@ export default function Home() {
           <BrandLogo source={mark} width={40} height={42} rounded={12} padding={4} />
           <View>
             <Text style={[styles.brand, { color: colors.text }]}>ZeroShock</Text>
-            <Text style={[styles.tagline, { color: palette.tealStrong }]}>{t('tagline')}</Text>
+            <Text style={[styles.tagline, { color: colors.textMuted }]}>{t('tagline')}</Text>
           </View>
         </View>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={t('savedItems')}
+          onPress={() => router.navigate('/saved')}
+          style={({ pressed }) => [
+            styles.savedPill,
+            shadow.card,
+            { backgroundColor: colors.surface, borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
+            pressed && { opacity: 0.78 },
+          ]}
+        >
+          <Icon name="bookmark" size={16} color={colors.text} strokeWidth={1.7} />
+          <View style={[styles.savedCountBadge, { backgroundColor: palette.lime }]}>
+            <Text style={styles.savedPillNum}>{savedCount}</Text>
+          </View>
+        </Pressable>
       </View>
 
-      <Text style={[styles.intro, { color: colors.text }]}>
-        {t('homeIntroA')}<Text style={{ fontWeight: '700' }}>{t('homeIntroB')}</Text>{t('homeIntroC')}
+      <Text style={[styles.intro, { color: colors.textMuted }]}>
+        {t('homeIntroA')}<Text style={{ fontWeight: '700', color: colors.text }}>{t('homeIntroB')}</Text>{t('homeIntroC')}
       </Text>
 
-      <Card style={{ ...shadow.card, shadowOpacity: 0.1, shadowRadius: 14 }}>
+      <Card>
         <H2>{t('planTrip')}</H2>
         <CountryPicker label={t('fromQ')} value={home} exclude={dest} onChange={(c) => setPair(c, dest)} dark />
         <View style={styles.swapRow}>
-          <View style={[styles.line, { backgroundColor: colors.border }]} />
+          <View style={[styles.line, { backgroundColor: colors.borderSubtle }]} />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('swap')}
             onPress={swap}
-            style={[styles.swapBtn, { borderColor: palette.tealTintBorder, backgroundColor: palette.tealTint }]}
+            style={({ pressed }) => [
+              styles.swapBtn,
+              { backgroundColor: colors.surfaceSubtle },
+              pressed && { opacity: 0.78 },
+            ]}
           >
-            <Icon name="swap" size={18} color={palette.tealStrong} strokeWidth={2.2} />
+            <Icon name="swap" size={17} color={colors.text} strokeWidth={1.7} />
           </Pressable>
-          <View style={[styles.line, { backgroundColor: colors.border }]} />
+          <View style={[styles.line, { backgroundColor: colors.borderSubtle }]} />
         </View>
         <CountryPicker label={t('toQ')} value={dest} exclude={home} onChange={(c) => setPair(home, c)} />
         <PrimaryButton label={t('compareStart')} icon="arrowRight" onPress={() => router.navigate('/culture')} />
-        <Muted style={{ textAlign: 'center' }}>{t('savedEverywhere')}</Muted>
+        <Muted style={{ textAlign: 'center', fontSize: 12.5 }}>{t('savedEverywhere')}</Muted>
       </Card>
 
       <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('whatWeDo')}</Text>
-      <View style={styles.grid}>
-        {features.map((f) => (
+
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => router.navigate(heroFeature.href)}
+        style={({ pressed }) => [
+          styles.bentoHero,
+          shadow.card,
+          { backgroundColor: palette.royalBlue },
+          pressed && { opacity: 0.9 },
+        ]}
+      >
+        <View style={styles.bentoOrbLarge} pointerEvents="none" />
+        <View style={styles.bentoOrbSmall} pointerEvents="none" />
+        <View style={styles.bentoTop}>
+          <Text style={styles.bentoHeroKicker}>{home} → {dest}</Text>
+          <View style={[styles.bentoCorner, { backgroundColor: palette.lime }]}>
+            <Icon name="external" size={14} color="#17161B" strokeWidth={2} />
+          </View>
+        </View>
+        <Text style={styles.bentoHeroTitle}>{t(heroFeature.title)}</Text>
+        <Text style={styles.bentoHeroDesc}>{t(heroFeature.desc)}</Text>
+      </Pressable>
+
+      <View style={styles.bentoRow}>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.navigate(leftTile.href)}
+          style={({ pressed }) => [
+            styles.bentoTile,
+            shadow.card,
+            { backgroundColor: palette.lavender, borderWidth: isDark ? 1 : 0, borderColor: palette.tealTintBorder },
+            pressed && { opacity: 0.88 },
+          ]}
+        >
+          <View style={[styles.tileOrb, { backgroundColor: isDark ? 'rgba(218,217,251,0.08)' : 'rgba(255,255,255,0.45)' }]} pointerEvents="none" />
+          <View style={styles.bentoTop}>
+            <Icon name={leftTile.icon} size={20} color={palette.lavenderInk} strokeWidth={1.7} />
+            <View style={[styles.bentoCornerSm, { backgroundColor: palette.lime }]}>
+              <Icon name="external" size={12} color="#17161B" strokeWidth={2} />
+            </View>
+          </View>
+          <Text style={[styles.bentoTileTitle, { color: palette.lavenderInk }]}>{t(leftTile.title)}</Text>
+          <Text style={[styles.bentoTileDesc, { color: palette.lavenderInk, opacity: 0.74 }]}>{t(leftTile.desc)}</Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.navigate(rightTile.href)}
+          style={({ pressed }) => [
+            styles.bentoTile,
+            shadow.card,
+            { backgroundColor: colors.surface, borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
+            pressed && { opacity: 0.88 },
+          ]}
+        >
+          <View style={[styles.tileOrb, { backgroundColor: isDark ? 'rgba(55,96,249,0.12)' : 'rgba(218,217,251,0.35)' }]} pointerEvents="none" />
+          <View style={styles.bentoTop}>
+            <Icon name={rightTile.icon} size={20} color={colors.text} strokeWidth={1.7} />
+            <View style={[styles.bentoCornerSm, { backgroundColor: palette.lime }]}>
+              <Icon name="external" size={12} color="#17161B" strokeWidth={2} />
+            </View>
+          </View>
+          <Text style={[styles.bentoTileTitle, { color: colors.text }]}>{t(rightTile.title)}</Text>
+          <Text style={[styles.bentoTileDesc, { color: colors.textMuted }]}>{t(rightTile.desc)}</Text>
+        </Pressable>
+      </View>
+
+      <Card style={styles.featureCard}>
+        {listFeatures.map((f, i) => (
           <Pressable
             key={f.title}
             accessibilityRole="link"
             onPress={() => router.navigate(f.href)}
-            style={[styles.feature, shadow.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+            style={({ pressed }) => [
+              styles.featureRow,
+              i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle },
+              pressed && { opacity: 0.74 },
+            ]}
           >
-            <View style={[styles.featureIcon, { backgroundColor: palette.tealTint }]}>
-              <Icon name={f.icon} size={20} color={palette.tealStrong} strokeWidth={2} />
+            <Icon name={f.icon} size={20} color={colors.text} strokeWidth={1.65} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[styles.featureTitle, { color: colors.text }]}>{t(f.title)}</Text>
+              <Text style={[styles.featureDesc, { color: colors.textMuted }]}>{t(f.desc)}</Text>
             </View>
-            <Text style={[styles.featureTitle, { color: colors.text }]}>{t(f.title)}</Text>
-            <Text style={[styles.featureDesc, { color: colors.textMuted }]}>{t(f.desc)}</Text>
+            <View style={[styles.listPill, { backgroundColor: colors.surfaceSubtle }]}>
+              <View style={{ transform: [{ rotate: '180deg' }] }}>
+                <Icon name="chevronLeft" size={14} color={colors.textMuted} strokeWidth={1.8} />
+              </View>
+            </View>
           </Pressable>
         ))}
-      </View>
+      </Card>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  brand: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
-  tagline: { fontSize: 13, fontWeight: '600' },
-  intro: { fontSize: 14.5, lineHeight: 22 },
+  savedPill: { height: 42, paddingLeft: 13, paddingRight: 8, borderRadius: 21, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  savedCountBadge: { minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
+  savedPillNum: { fontSize: 12.5, fontWeight: '700', color: '#17161B' },
+  brand: { fontSize: 23, fontWeight: '700', letterSpacing: -0.5 },
+  tagline: { fontSize: 12.5, fontWeight: '500' },
+  intro: { fontSize: 14, lineHeight: 21 },
   swapRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  line: { flex: 1, height: 1 },
-  swapBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  sectionTitle: { fontSize: 19, fontWeight: '800', marginTop: 4 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  feature: { flexBasis: '47%', flexGrow: 1, borderWidth: 1, borderRadius: 14, padding: 12, gap: 8 },
-  featureIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  featureTitle: { fontSize: 14, fontWeight: '700' },
-  featureDesc: { fontSize: 12.5, lineHeight: 17 },
+  line: { flex: 1, height: StyleSheet.hairlineWidth },
+  swapBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  sectionTitle: { fontSize: 18, fontWeight: '700', marginTop: 4, letterSpacing: -0.3 },
+  bentoHero: { borderRadius: 22, padding: 18, gap: 6, overflow: 'hidden', position: 'relative' },
+  bentoOrbLarge: { position: 'absolute', right: -28, bottom: -44, width: 156, height: 156, borderRadius: 78, backgroundColor: 'rgba(255,255,255,0.12)' },
+  bentoOrbSmall: { position: 'absolute', right: 64, top: -36, width: 92, height: 92, borderRadius: 46, backgroundColor: 'rgba(255,255,255,0.08)' },
+  bentoTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  bentoHeroKicker: { color: '#DAD9FB', fontSize: 12.5, fontWeight: '600', letterSpacing: 0.4 },
+  bentoCorner: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  bentoCornerSm: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  bentoHeroTitle: { color: '#FFFFFF', fontSize: 20, fontWeight: '700', letterSpacing: -0.3, marginTop: 4 },
+  bentoHeroDesc: { color: 'rgba(255,255,255,0.84)', fontSize: 13, lineHeight: 19 },
+  bentoRow: { flexDirection: 'row', gap: 10 },
+  bentoTile: { flex: 1, borderRadius: 22, padding: 16, gap: 8, minHeight: 130, overflow: 'hidden', position: 'relative' },
+  tileOrb: { position: 'absolute', right: -22, bottom: -26, width: 96, height: 96, borderRadius: 48 },
+  bentoTileTitle: { fontSize: 15, fontWeight: '700', letterSpacing: -0.2, marginTop: 2 },
+  bentoTileDesc: { fontSize: 12, lineHeight: 17 },
+  featureCard: { padding: 0, gap: 0, overflow: 'hidden' },
+  featureRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
+  featureTitle: { fontSize: 14.5, fontWeight: '600' },
+  featureDesc: { fontSize: 12.5, lineHeight: 18 },
+  listPill: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
 });

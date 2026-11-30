@@ -30,7 +30,7 @@ export default function RouteResult() {
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('back')} onPress={() => (router.canGoBack() ? router.back() : router.navigate('/route'))} style={styles.iconBtn}>
-          <Icon name="chevronLeft" size={22} />
+          <Icon name="chevronLeft" size={22} color={colors.text} />
         </Pressable>
         <Text style={[styles.title, { color: colors.text }]}>{t('day1')}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel={isSaved ? t('saved') : t('save')} onPress={() => toggleSaved('routes', routeId)} style={styles.iconBtn}>
@@ -38,19 +38,21 @@ export default function RouteResult() {
         </Pressable>
       </View>
 
-      <View style={[styles.summary, { backgroundColor: colors.summaryBg, borderColor: colors.border, borderWidth: 1 }]}>
+      <View style={[styles.summary, { backgroundColor: palette.royalBlue }]}>
+        <View style={styles.summaryOrb1} pointerEvents="none" />
+        <View style={styles.summaryOrb2} pointerEvents="none" />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={[styles.summaryTitle, { color: colors.summaryText }]}>{t('optimalOrder')}</Text>
+          <Text style={[styles.summaryTitle, { color: '#FFFFFF' }]}>{t('optimalOrder')}</Text>
           {plan.savedMinutes > 0 && (
-            <View style={[styles.savedPill, { backgroundColor: palette.pricePillBg }]}>
-              <Text style={[styles.savedText, { color: palette.pricePillText }]}>{plan.savedMinutes} {t('savedMin')}</Text>
+            <View style={[styles.savedPill, { backgroundColor: palette.lime }]}>
+              <Text style={[styles.savedText, { color: '#17161B' }]}>{plan.savedMinutes} {t('savedMin')}</Text>
             </View>
           )}
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <View style={styles.stat}><Text style={[styles.statLabel, { color: colors.summaryMuted }]}>{t('duration')}</Text><Text style={[styles.statValue, { color: colors.summaryText }]}>09:00–{plan.end}</Text></View>
-          <View style={styles.stat}><Text style={[styles.statLabel, { color: colors.summaryMuted }]}>{t('transport')}</Text><PricePill price={{ amount: plan.transport, currency: plan.currency, approx: true }} /></View>
-          <View style={styles.stat}><Text style={[styles.statLabel, { color: colors.summaryMuted }]}>{t('totalCost')}</Text><PricePill price={{ amount: plan.transport + plan.entry, currency: plan.currency, approx: true }} /></View>
+          <View style={styles.stat}><Text style={[styles.statLabel, { color: '#DAD9FB' }]}>{t('duration')}</Text><Text style={[styles.statValue, { color: '#FFFFFF' }]}>09:00–{plan.end}</Text></View>
+          <View style={styles.stat}><Text style={[styles.statLabel, { color: '#DAD9FB' }]}>{t('transport')}</Text><PricePill price={{ amount: plan.transport, currency: plan.currency, approx: true }} /></View>
+          <View style={styles.stat}><Text style={[styles.statLabel, { color: '#DAD9FB' }]}>{t('totalCost')}</Text><PricePill price={{ amount: plan.transport + plan.entry, currency: plan.currency, approx: true }} /></View>
         </View>
       </View>
 
@@ -63,11 +65,11 @@ export default function RouteResult() {
         {plan.stops.map((s, i) => (
           <View key={s.attraction.id}>
             <View style={styles.legRow}>
-              <View style={styles.lineCol}><View style={[styles.line, { backgroundColor: palette.oceanTeal }]} /></View>
+              <View style={styles.lineCol}><View style={[styles.line, { backgroundColor: palette.lavender }]} /></View>
               <View style={styles.legInfo}>
                 {s.leg.mode === 'walk' ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <Icon name="walk" size={16} color={colors.text} strokeWidth={2} />
+                    <Icon name="walk" size={16} color={colors.text} strokeWidth={1.7} />
                     <Text style={[styles.legText, { color: colors.text }]}>{t('walk')}</Text>
                   </View>
                 ) : (
@@ -81,12 +83,12 @@ export default function RouteResult() {
               </View>
             </View>
             <View style={styles.stopRow}>
-              <View style={[styles.num, { backgroundColor: i === 0 ? palette.warmCoral : palette.accentFill }]}>
-                <Text style={[styles.numText, { color: '#000000' }]}>{i + 1}</Text>
+              <View style={[styles.num, { backgroundColor: i === 0 ? palette.lime : palette.lavender }]}>
+                <Text style={[styles.numText, { color: i === 0 ? '#17161B' : palette.lavenderInk }]}>{i + 1}</Text>
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[styles.stopName, { color: colors.text }]}>{pick(s.attraction.name, lang)}</Text>
-                <Text style={[styles.time, { color: colors.textMuted }, i === 0 && { color: palette.coralStrong, fontWeight: '700' }]}>
+                <Text style={[styles.time, { color: colors.textMuted }, i === 0 && { color: palette.royalBlue, fontWeight: '700' }]}>
                   {i === 0 ? `${t('next')} · ` : ''}{s.arrive}–{s.leave} · {s.attraction.mins} {t('min')}
                 </Text>
               </View>
@@ -105,9 +107,11 @@ export default function RouteResult() {
 const styles = StyleSheet.create({
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 16, fontWeight: '700' },
-  summary: { borderRadius: 18, padding: 16, gap: 12 },
-  summaryTitle: { fontSize: 20, fontWeight: '800' },
-  savedPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  summary: { borderRadius: 22, padding: 18, gap: 12, overflow: 'hidden', position: 'relative' },
+  summaryOrb1: { position: 'absolute', right: -30, bottom: -36, width: 140, height: 140, borderRadius: 70, backgroundColor: 'rgba(255,255,255,0.12)' },
+  summaryOrb2: { position: 'absolute', right: 56, top: -32, width: 88, height: 88, borderRadius: 44, backgroundColor: 'rgba(255,255,255,0.08)' },
+  summaryTitle: { fontSize: 20, fontWeight: '700' },
+  savedPill: { borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
   savedText: { fontWeight: '700', fontSize: 13 },
   stat: { flex: 1, gap: 4 },
   statLabel: { fontSize: 12 },
@@ -121,7 +125,7 @@ const styles = StyleSheet.create({
   legText: { fontSize: 12.5, fontWeight: '600' },
   lineBadge: { borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 },
   lineBadgeText: { fontSize: 12, fontWeight: '800', color: '#000000' },
-  num: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  num: { width: 28, height: 28, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   numText: { fontSize: 13, fontWeight: '800' },
   stopName: { fontSize: 15, fontWeight: '700', flexShrink: 1 },
   time: { fontSize: 12.5 },

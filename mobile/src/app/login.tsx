@@ -67,7 +67,7 @@ function AppleLogo({ color }: { color: string }) {
 
 export default function Login() {
   const { t, tf, lang } = useT();
-  const { colors, palette, isDark } = useTheme();
+  const { colors, palette, shadow } = useTheme();
   const setLanguage = useAppStore((s) => s.setLanguage);
   const themeMode = useAppStore((s) => s.themeMode);
   const setThemeMode = useAppStore((s) => s.setThemeMode);
@@ -281,14 +281,19 @@ export default function Login() {
                   accessibilityLabel={t('themeAria')}
                   accessibilityState={{ expanded: themeOpen }}
                   onPress={() => { setThemeOpen(!themeOpen); setLangOpen(false); }}
-                  style={[styles.pillBtn, { borderColor: colors.border, backgroundColor: colors.surface }]}
+                  style={({ pressed }) => [
+                    styles.pillBtn,
+                    shadow.card,
+                    { borderColor: colors.borderSubtle, backgroundColor: colors.surface },
+                    pressed && { opacity: 0.8 },
+                  ]}
                 >
-                  <Icon name={activeThemeOpt.icon} size={15} color={palette.tealStrong} strokeWidth={2} />
+                  <Icon name={activeThemeOpt.icon} size={15} color={colors.textMuted} strokeWidth={1.7} />
                   <Text style={[styles.pillCode, { color: colors.text }]}>{t(activeThemeOpt.labelKey)}</Text>
-                  <Icon name="chevronDown" size={14} color={colors.textMuted} strokeWidth={2.2} />
+                  <Icon name="chevronDown" size={14} color={colors.textMuted} strokeWidth={1.8} />
                 </Pressable>
                 {themeOpen && (
-                  <View style={[styles.dropdownMenu, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <View style={[styles.dropdownMenu, shadow.card, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
                     {THEME_OPTIONS.map((opt) => {
                       const on = opt.id === themeMode;
                       return (
@@ -297,11 +302,15 @@ export default function Login() {
                           accessibilityRole="button"
                           accessibilityState={{ selected: on }}
                           onPress={() => { setThemeMode(opt.id); setThemeOpen(false); }}
-                          style={[styles.dropdownItem, on && { backgroundColor: palette.tealTint }]}
+                          style={({ pressed }) => [
+                            styles.dropdownItem,
+                            on && { backgroundColor: colors.surfaceSubtle },
+                            pressed && { opacity: 0.78 },
+                          ]}
                         >
-                          <Icon name={opt.icon} size={16} color={on ? palette.tealStrong : colors.textMuted} strokeWidth={2} />
+                          <Icon name={opt.icon} size={16} color={on ? colors.text : colors.textMuted} strokeWidth={1.7} />
                           <Text style={[styles.dropdownName, { color: colors.text }, on && { fontWeight: '700' }]}>{t(opt.labelKey)}</Text>
-                          {on && <Icon name="check" size={16} color={palette.tealStrong} strokeWidth={3} />}
+                          {on && <Icon name="check" size={16} color={colors.text} strokeWidth={2.2} />}
                         </Pressable>
                       );
                     })}
@@ -315,25 +324,34 @@ export default function Login() {
                   accessibilityLabel={t('langAria')}
                   accessibilityState={{ expanded: langOpen }}
                   onPress={() => { setLangOpen(!langOpen); setThemeOpen(false); }}
-                  style={[styles.pillBtn, { borderColor: colors.border, backgroundColor: colors.surface }]}
+                  style={({ pressed }) => [
+                    styles.pillBtn,
+                    shadow.card,
+                    { borderColor: colors.borderSubtle, backgroundColor: colors.surface },
+                    pressed && { opacity: 0.8 },
+                  ]}
                 >
-                  <Icon name="globe" size={15} color={palette.tealStrong} strokeWidth={2} />
+                  <Icon name="globe" size={15} color={colors.textMuted} strokeWidth={1.7} />
                   <Text style={[styles.pillCode, { color: colors.text }]}>{lang.toUpperCase()}</Text>
-                  <Icon name="chevronDown" size={14} color={colors.textMuted} strokeWidth={2.2} />
+                  <Icon name="chevronDown" size={14} color={colors.textMuted} strokeWidth={1.8} />
                 </Pressable>
                 {langOpen && (
-                  <View style={[styles.dropdownMenu, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <View style={[styles.dropdownMenu, shadow.card, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
                     {languages.map((l) => (
                       <Pressable
                         key={l.id}
                         accessibilityRole="button"
                         accessibilityState={{ selected: l.id === lang }}
                         onPress={() => { setLanguage(l.id); setLangOpen(false); }}
-                        style={[styles.dropdownItem, l.id === lang && { backgroundColor: palette.tealTint }]}
+                        style={({ pressed }) => [
+                          styles.dropdownItem,
+                          l.id === lang && { backgroundColor: colors.surfaceSubtle },
+                          pressed && { opacity: 0.78 },
+                        ]}
                       >
                         <Text style={[styles.langItemCode, { color: colors.textMuted }]}>{l.code}</Text>
                         <Text style={[styles.dropdownName, { color: colors.text }, l.id === lang && { fontWeight: '700' }]}>{l.name}</Text>
-                        {l.id === lang && <Icon name="check" size={16} color={palette.tealStrong} strokeWidth={3} />}
+                        {l.id === lang && <Icon name="check" size={16} color={colors.text} strokeWidth={2.2} />}
                       </Pressable>
                     ))}
                   </View>
@@ -342,7 +360,7 @@ export default function Login() {
             </View>
 
             <View style={{ alignItems: 'center', gap: 4, marginTop: 28 }}>
-              <BrandLogo source={logo} width={96} height={100} rounded={24} padding={8} />
+              <BrandLogo source={logo} width={96} height={100} rounded={16} padding={8} />
               <Text style={[styles.heading, { color: colors.text }]} accessibilityRole="header">{login ? t('loginHeading') : t('signupHeading')}</Text>
               <Text style={[styles.sub, { color: colors.textMuted }]}>{login ? t('loginSub') : t('signupSub')}</Text>
             </View>
@@ -358,7 +376,13 @@ export default function Login() {
                 accessibilityRole="button"
                 disabled={busy}
                 onPress={() => handle(signInWithProvider('google'))}
-                style={[styles.googleBtn, { borderColor: isDark ? colors.border : colors.actionFill, backgroundColor: colors.surface }, busy && { opacity: 0.6 }]}
+                style={({ pressed }) => [
+                  styles.googleBtn,
+                  shadow.card,
+                  { borderColor: colors.border, backgroundColor: colors.surface },
+                  busy && { opacity: 0.6 },
+                  pressed && !busy && { opacity: 0.84 },
+                ]}
               >
                 <GoogleG />
                 <Text style={[styles.googleText, { color: colors.text }]}>{t('google')}</Text>
@@ -369,7 +393,12 @@ export default function Login() {
                 accessibilityRole="button"
                 disabled={busy}
                 onPress={() => handle(signInWithProvider('apple'))}
-                style={[styles.appleBtn, { backgroundColor: colors.actionFill }, busy && { opacity: 0.6 }]}
+                style={({ pressed }) => [
+                  styles.appleBtn,
+                  { backgroundColor: colors.actionFill },
+                  busy && { opacity: 0.6 },
+                  pressed && !busy && { opacity: 0.84 },
+                ]}
               >
                 <AppleLogo color={colors.onFill} />
                 <Text style={[styles.appleText, { color: colors.onFill }]}>{t('apple')}</Text>
@@ -378,9 +407,9 @@ export default function Login() {
 
             {(providers.google || providers.apple) && (
               <View style={styles.dividerRow}>
-                <View style={[styles.divider, { backgroundColor: colors.border }]} />
+                <View style={[styles.divider, { backgroundColor: colors.borderSubtle }]} />
                 <Text style={[styles.dividerText, { color: colors.textMuted }]}>{t('orEmail')}</Text>
-                <View style={[styles.divider, { backgroundColor: colors.border }]} />
+                <View style={[styles.divider, { backgroundColor: colors.borderSubtle }]} />
               </View>
             )}
 
@@ -485,7 +514,12 @@ export default function Login() {
               />
             )}
 
-            <Pressable accessibilityRole="button" disabled={busy} onPress={continueAsGuest} style={{ alignSelf: 'center', padding: 8 }}>
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              onPress={continueAsGuest}
+              style={({ pressed }) => [{ alignSelf: 'center', padding: 8 }, pressed && !busy && { opacity: 0.72 }]}
+            >
               <Text style={[styles.link, { color: colors.link, fontSize: 14 }]}>{t('guest')}</Text>
             </Pressable>
             <Text style={[styles.terms, { color: colors.textMuted }]}>
@@ -512,24 +546,24 @@ const styles = StyleSheet.create({
   inner: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: 12 },
   topControls: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, zIndex: 20, marginBottom: -36 },
   dropdownWrap: { position: 'relative', alignItems: 'flex-end' },
-  pillBtn: { height: 36, paddingHorizontal: 10, borderRadius: 18, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  pillBtn: { height: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', gap: 6 },
   pillCode: { fontWeight: '700', fontSize: 12.5 },
-  dropdownMenu: { position: 'absolute', top: 42, right: 0, zIndex: 30, borderWidth: 1, borderRadius: 12, padding: 4, minWidth: 168, shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
-  dropdownItem: { height: 42, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, borderRadius: 8 },
+  dropdownMenu: { position: 'absolute', top: 42, right: 0, zIndex: 30, borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, padding: 4, minWidth: 168, shadowColor: '#000000', shadowOpacity: 0.14, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  dropdownItem: { height: 42, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, borderRadius: 10 },
   langItemCode: { width: 26, fontSize: 11, fontWeight: '700' },
   dropdownName: { flex: 1, fontSize: 14 },
   heading: { fontSize: 22, fontWeight: '800', textAlign: 'center', marginTop: 4 },
   sub: { fontSize: 14, textAlign: 'center' },
-  googleBtn: { height: 50, borderRadius: 999, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  googleBtn: { height: 50, borderRadius: 25, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   googleText: { fontSize: 15, fontWeight: '600' },
-  appleBtn: { height: 50, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  appleBtn: { height: 50, borderRadius: 25, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   appleText: { fontSize: 15, fontWeight: '600' },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  divider: { flex: 1, height: 1 },
+  divider: { flex: 1, height: StyleSheet.hairlineWidth },
   dividerText: { fontSize: 12.5 },
   field: { gap: 4 },
   label: { fontSize: 12.5, fontWeight: '600' },
-  input: { height: 46, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, fontSize: 15 },
+  input: { height: 46, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, paddingHorizontal: 14, fontSize: 15 },
   link: { fontSize: 12.5, fontWeight: '600' },
   terms: { fontSize: 11.5, lineHeight: 17, textAlign: 'center' },
   termsLink: { fontWeight: '600', textDecorationLine: 'underline' },

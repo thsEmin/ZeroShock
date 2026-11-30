@@ -43,19 +43,24 @@ export default function Navigate() {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('back')} onPress={() => (router.canGoBack() ? router.back() : router.navigate('/route'))} style={styles.iconBtn}>
-          <Icon name="chevronLeft" size={22} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('back')}
+          onPress={() => (router.canGoBack() ? router.back() : router.navigate('/route'))}
+          style={({ pressed }) => [styles.iconBtn, pressed && { opacity: 0.7 }]}
+        >
+          <Icon name="chevronLeft" size={22} color={colors.text} />
         </Pressable>
         <Text style={[styles.title, { color: colors.text }]}>{t('navTitle')}</Text>
         <Text style={[styles.counter, { color: colors.textMuted }]}>{tf('stepOf', { a: Math.min(cur + 1, steps.length), b: steps.length })}</Text>
       </View>
-      <View style={[styles.progress, { backgroundColor: colors.border }]} accessibilityLabel={tf('stepOf', { a: Math.min(cur + 1, steps.length), b: steps.length })}>
-        <View style={[styles.progressFill, { width: `${(Math.min(cur, steps.length) / steps.length) * 100}%`, backgroundColor: palette.oceanTeal }]} />
+      <View style={[styles.progress, { backgroundColor: colors.borderSubtle }]} accessibilityLabel={tf('stepOf', { a: Math.min(cur + 1, steps.length), b: steps.length })}>
+        <View style={[styles.progressFill, { width: `${(Math.min(cur, steps.length) / steps.length) * 100}%`, backgroundColor: palette.royalBlue }]} />
       </View>
 
       {done ? (
         <Card style={{ alignItems: 'center', paddingVertical: 32 }}>
-          <View style={[styles.bigIcon, { backgroundColor: palette.accentFill }]}><Icon name="check" size={32} color={palette.onAccent} strokeWidth={3} /></View>
+          <View style={[styles.bigIcon, { backgroundColor: palette.lime }]}><Icon name="check" size={32} color="#17161B" strokeWidth={2.5} /></View>
           <Text style={[styles.headline, { color: colors.text }]}>{t('routeDone')}</Text>
         </Card>
       ) : step.kind === 'leg' ? (
@@ -64,8 +69,8 @@ export default function Navigate() {
           const place = pick(s.attraction.name, lang);
           return (
             <Card style={{ gap: 14 }}>
-              <View style={[styles.bigIcon, { backgroundColor: s.leg.mode === 'walk' ? palette.tealTint : (s.leg.lineColor ?? '#CBD5E1') }]}>
-                <Icon name={s.leg.mode === 'walk' ? 'walk' : 'route'} size={30} color={s.leg.mode === 'walk' ? palette.tealStrong : '#000000'} strokeWidth={2} />
+              <View style={[styles.bigIcon, { backgroundColor: s.leg.mode === 'walk' ? palette.lavender : (s.leg.lineColor ?? '#CBD5E1') }]}>
+                <Icon name={s.leg.mode === 'walk' ? 'walk' : 'route'} size={28} color={s.leg.mode === 'walk' ? palette.lavenderInk : '#000000'} strokeWidth={1.7} />
               </View>
               <Text style={[styles.headline, { color: colors.text }]} accessibilityRole="header">
                 {s.leg.mode === 'walk' ? tf('walkTo', { place }) : tf('rideTo', { line: s.leg.line === 'Bus' ? t('bus') : (s.leg.line ?? 'Metro'), place })}
@@ -75,10 +80,17 @@ export default function Navigate() {
                 <Text style={[styles.meta, { color: colors.text }]}>{s.leg.minutes} {t('min')}</Text>
                 {s.leg.fare && <PricePill price={s.leg.fare} large />}
               </View>
-              <Pressable accessibilityRole="link" onPress={() => openInMaps(step.index)}
-                style={[styles.mapsBtn, { borderColor: palette.tealTintBorder, backgroundColor: palette.tealTint }]}>
-                <Icon name="external" size={16} color={palette.tealStrong} strokeWidth={2.2} />
-                <Text style={[styles.mapsText, { color: palette.tealStrong }]}>{t('openInMaps')}</Text>
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => openInMaps(step.index)}
+                style={({ pressed }) => [
+                  styles.mapsBtn,
+                  { backgroundColor: colors.surfaceSubtle },
+                  pressed && { opacity: 0.78 },
+                ]}
+              >
+                <Icon name="external" size={16} color={colors.text} strokeWidth={1.8} />
+                <Text style={[styles.mapsText, { color: colors.text }]}>{t('openInMaps')}</Text>
               </Pressable>
             </Card>
           );
@@ -88,7 +100,7 @@ export default function Navigate() {
           const s = plan.stops[step.index];
           return (
             <Card style={{ gap: 14 }}>
-              <View style={[styles.bigIcon, { backgroundColor: palette.warmCoral }]}>
+              <View style={[styles.bigIcon, { backgroundColor: palette.lime }]}>
                 <Text style={styles.bigNum}>{step.index + 1}</Text>
               </View>
               <Text style={[styles.headline, { color: colors.text }]} accessibilityRole="header">{tf('arriveAt', { place: pick(s.attraction.name, lang) })}</Text>
@@ -100,9 +112,19 @@ export default function Navigate() {
       )}
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('prevStep')} disabled={cur === 0} onPress={() => setCur(cur - 1)}
-          style={[styles.prev, { borderColor: colors.border, backgroundColor: colors.surface }, cur === 0 && { opacity: 0.4 }]}>
-          <Icon name="chevronLeft" size={22} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('prevStep')}
+          disabled={cur === 0}
+          onPress={() => setCur(cur - 1)}
+          style={({ pressed }) => [
+            styles.prev,
+            { borderColor: colors.border, backgroundColor: colors.surface },
+            cur === 0 && { opacity: 0.4 },
+            pressed && cur > 0 && { opacity: 0.78 },
+          ]}
+        >
+          <Icon name="chevronLeft" size={22} color={colors.text} />
         </Pressable>
         <View style={{ flex: 1 }}>
           {done ? (
@@ -119,8 +141,8 @@ export default function Navigate() {
         const active = Math.floor(cur / 2) === i && !done;
         return (
           <View key={s.attraction.id} style={styles.upRow}>
-            <View style={[styles.upDot, { backgroundColor: passed ? palette.accentFill : active ? palette.warmCoral : palette.border }]}>
-              {passed ? <Icon name="check" size={12} color={palette.onAccent} strokeWidth={3} /> : <Text style={[styles.upNum, { color: active ? '#000000' : colors.text }]}>{i + 1}</Text>}
+            <View style={[styles.upDot, { backgroundColor: passed ? palette.royalBlue : active ? palette.lime : colors.surfaceSubtle }]}>
+              {passed ? <Icon name="check" size={12} color="#FFFFFF" strokeWidth={2.5} /> : <Text style={[styles.upNum, { color: active ? '#17161B' : colors.textMuted }]}>{i + 1}</Text>}
             </View>
             <Text style={[styles.upName, { color: colors.text }, passed && { color: colors.textMuted, textDecorationLine: 'line-through' }]}>{pick(s.attraction.name, lang)}</Text>
             <Muted>{s.arrive}</Muted>
@@ -142,9 +164,9 @@ const styles = StyleSheet.create({
   bigNum: { fontSize: 26, fontWeight: '800', color: '#000000' },
   headline: { fontSize: 22, fontWeight: '800', letterSpacing: -0.3, textAlign: 'left' },
   meta: { fontSize: 15, fontWeight: '700' },
-  mapsBtn: { height: 44, borderRadius: 12, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  mapsBtn: { height: 44, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   mapsText: { fontSize: 14, fontWeight: '700' },
-  prev: { width: 52, height: 52, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  prev: { width: 52, height: 52, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   upcomingTitle: { fontSize: 15, fontWeight: '700', marginTop: 4 },
   upRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   upDot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

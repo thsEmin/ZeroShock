@@ -11,6 +11,7 @@ import { findCountry } from '../data/countries';
 export type TravelerType = 'tourist' | 'student' | 'expat';
 export type CurrencyMode = 'local_usd' | 'local_home';
 export type ThemeMode = 'system' | 'light' | 'dark';
+export type BannerColor = 'ocean' | 'slate' | 'sage' | 'indigo' | 'terracotta' | 'charcoal';
 
 type Saved = { restaurants: string[]; events: string[]; routes: string[] };
 
@@ -21,6 +22,8 @@ interface AppState {
   trip: { start: string; end: string }; // ISO dates of the active trip
   language: Language;
   themeMode: ThemeMode;
+  avatarUri: string | null;
+  bannerColor: BannerColor;
   homeIso2: string;
   destIso2: string;
   travelerType: TravelerType;
@@ -38,6 +41,8 @@ interface AppState {
   applyRemote: (p: Partial<Pick<AppState, 'language' | 'homeIso2' | 'destIso2' | 'travelerType' | 'diets' | 'saved' | 'trip' | 'sync' | 'alerts'>>) => void;
   setLanguage: (l: Language) => void;
   setThemeMode: (m: ThemeMode) => void;
+  setAvatarUri: (uri: string | null) => void;
+  setBannerColor: (c: BannerColor) => void;
   setCountryPair: (home: string, dest: string) => void;
   swapCountries: () => void;
   setTravelerType: (t: TravelerType) => void;
@@ -49,6 +54,8 @@ interface AppState {
 const defaults = {
   guest: false,
   onboarded: false,
+  avatarUri: null as string | null,
+  bannerColor: 'ocean' as BannerColor,
   trip: { start: '2026-12-14', end: '2026-12-20' },
   homeIso2: 'AZ',
   destIso2: 'JP',
@@ -75,6 +82,8 @@ export const useAppStore = create<AppState>()(
       applyRemote: (p) => set(p),
       setLanguage: (language) => set({ language }),
       setThemeMode: (themeMode) => set({ themeMode }),
+      setAvatarUri: (avatarUri) => set({ avatarUri }),
+      setBannerColor: (bannerColor) => set({ bannerColor }),
       setCountryPair: (homeIso2, destIso2) => set({ homeIso2, destIso2 }),
       swapCountries: () => set({ homeIso2: get().destIso2, destIso2: get().homeIso2 }),
       setTravelerType: (travelerType) => set({ travelerType }),

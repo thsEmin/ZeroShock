@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ActivityIndicator, View, type ColorValue } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type ColorValue } from 'react-native';
 import { Redirect, Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../../components/Icon';
@@ -14,7 +14,12 @@ import { fontFamily, useTheme } from '../../theme';
 
 const tab = (icon: IconName) => {
   function TabIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
-    return <Icon name={icon} size={22} color={String(color)} strokeWidth={focused ? 2.1 : 1.8} />;
+    const { palette } = useTheme();
+    return (
+      <View style={focused ? [styles.activePill, { backgroundColor: palette.lime }] : undefined}>
+        <Icon name={icon} size={20} color={focused ? '#17161B' : String(color)} strokeWidth={focused ? 2 : 1.7} />
+      </View>
+    );
   }
   return TabIcon;
 };
@@ -54,10 +59,10 @@ export default function TabsLayout() {
           tabBarInactiveTintColor: colors.navInactive,
           tabBarStyle: {
             backgroundColor: colors.navBar,
-            borderTopWidth: 1,
-            borderTopColor: colors.border,
-            height: 62 + insets.bottom,
-            paddingTop: 6,
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderTopColor: colors.borderSubtle,
+            height: 64 + insets.bottom,
+            paddingTop: 8,
             paddingBottom: Math.max(insets.bottom, 8),
           },
           tabBarLabelStyle: { fontSize: 10.5, fontFamily: fontFamily.semibold, letterSpacing: -0.1 },
@@ -74,3 +79,7 @@ export default function TabsLayout() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  activePill: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12 },
+});

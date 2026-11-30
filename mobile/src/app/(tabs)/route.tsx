@@ -40,7 +40,7 @@ function CountryRoute({ cities }: { cities: City[] }) {
 
 function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCity: (i: number) => void }) {
   const { t, lang } = useT();
-  const { colors, palette, tierColors } = useTheme();
+  const { colors, palette, shadow, tierColors, isDark } = useTheme();
   const attractions = city.attractions;
   const [picked, setPicked] = useState<string[]>(() => startPicks(city));
   const [filter, setFilter] = useState<Filter>('all');
@@ -80,17 +80,28 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
         {areaH > 0 && <TripMap places={visible} picked={picked} onToggle={toggle} topInset={topInset} bottomInset={heights.half} covered={covered}
           center={city.center} fitPlaces={core} />}
         <View style={styles.top} pointerEvents="box-none">
-          <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={[styles.search, shadow.card, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
             <Icon name="search" size={18} color={colors.textMuted} />
             <TextInput value={query} onChangeText={setQuery} placeholder={t('searchCity')} placeholderTextColor={colors.textMuted}
               accessibilityLabel={t('searchCity')} style={{ flex: 1, fontSize: 15, color: colors.text }} />
+            {query.length > 0 && (
+              <Pressable accessibilityRole="button" accessibilityLabel={t('cancel')} onPress={() => setQuery('')} hitSlop={8}>
+                <Icon name="close" size={16} color={colors.textMuted} />
+              </Pressable>
+            )}
           </View>
           {cities.length > 1 && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow} contentContainerStyle={{ gap: 8 }}>
               {cities.map((c, i) => (
                 <Pressable key={c.name.en} accessibilityRole="button" accessibilityState={{ selected: c === city }} onPress={() => onCity(i)}
-                  style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.surface }, c === city && { backgroundColor: colors.actionFill, borderColor: colors.actionFill }]}>
-                  <Text style={[styles.chipText, { color: colors.text }, c === city && { color: colors.onFill }]}>{pick(c.name, lang)}</Text>
+                  style={({ pressed }) => [
+                    styles.chip,
+                    !isDark && shadow.card,
+                    { backgroundColor: colors.surface, borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
+                    c === city && { backgroundColor: palette.royalBlue, borderWidth: 0 },
+                    pressed && { opacity: 0.8 },
+                  ]}>
+                  <Text style={[styles.chipText, { color: colors.text }, c === city && { color: '#FFFFFF', fontWeight: '700' }]}>{pick(c.name, lang)}</Text>
                 </Pressable>
               ))}
             </ScrollView>
@@ -98,13 +109,19 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow} contentContainerStyle={{ gap: 8 }}>
             {filters.map((f) => (
               <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: filter === f.id }} onPress={() => setFilter(f.id)}
-                style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.surface }, filter === f.id && { backgroundColor: palette.accentFill, borderColor: palette.accentFill }]}>
-                <Text style={[styles.chipText, { color: colors.text }, filter === f.id && { color: palette.onAccent }]}>{f.label}</Text>
+                style={({ pressed }) => [
+                  styles.chip,
+                  !isDark && shadow.card,
+                  { backgroundColor: colors.surface, borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
+                  filter === f.id && { backgroundColor: palette.lime, borderWidth: 0 },
+                  pressed && { opacity: 0.8 },
+                ]}>
+                <Text style={[styles.chipText, { color: colors.text }, filter === f.id && { color: '#17161B', fontWeight: '700' }]}>{f.label}</Text>
               </Pressable>
             ))}
           </ScrollView>
         </View>
-        {areaH > 0 && <View style={[styles.legend, { bottom: covered + 8, backgroundColor: colors.mapOverlay, borderColor: colors.border }]} pointerEvents="none">
+        {areaH > 0 && <View style={[styles.legend, { bottom: covered + 8, backgroundColor: colors.mapOverlay, borderColor: colors.borderSubtle }]} pointerEvents="none">
           {tiers.map((x) => (
             <View key={x.id} style={styles.legendItem}><TierDot tier={x.id} /><Text style={[styles.legendText, { color: colors.text }]}>{t(x.label)}</Text></View>
           ))}
@@ -114,8 +131,13 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
             <View style={styles.tabs}>
               {([['chosen', t('chosenTab'), chosen.length], ['all', t('allPlaces'), matching.length]] as const).map(([id, label, n]) => (
                 <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} onPress={() => pickTab(id)}
-                  style={[styles.tab, { borderColor: colors.border }, tab === id && { backgroundColor: palette.accentFill, borderColor: palette.accentFill }]}>
-                  <Text style={[styles.chipText, { color: colors.text }, tab === id && { color: palette.onAccent }]}>{label} · {n}</Text>
+                  style={({ pressed }) => [
+                    styles.tab,
+                    { backgroundColor: colors.surfaceSubtle },
+                    tab === id && { backgroundColor: palette.royalBlue },
+                    pressed && { opacity: 0.8 },
+                  ]}>
+                  <Text style={[styles.chipText, { color: colors.textMuted }, tab === id && { color: '#FFFFFF' }]}>{label} · {n}</Text>
                 </Pressable>
               ))}
               <Text style={[styles.muted, styles.hours, { color: colors.textMuted }]} numberOfLines={2}>≈{Math.round(mins / 6) / 10} {t('hoursVisit')}</Text>
@@ -160,15 +182,15 @@ function PlaceRow({ place, on, onPress }: { place: Attraction; on: boolean; onPr
   const { colors, palette } = useTheme();
   return (
     <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={pick(place.name, lang)} onPress={onPress}
-      style={[styles.item, { borderBottomColor: colors.border }]}>
+      style={[styles.item, { borderBottomColor: colors.borderSubtle }]}>
       <TierDot tier={tierOfPlace(place)} />
       <View style={{ flex: 1 }}>
         <Text style={[styles.itemName, { color: colors.text }]}>{pick(place.name, lang)}</Text>
         <Text style={[styles.muted, { color: colors.textMuted }]}>{place.mins} {t('min')}</Text>
       </View>
       <PricePill price={place.price} />
-      <View style={[styles.check, { borderColor: colors.border }, on && { backgroundColor: palette.accentFill, borderColor: palette.accentFill }]}>
-        {on ? <Icon name="check" size={14} color={palette.onAccent} strokeWidth={3} /> : <Text style={[styles.plus, { color: colors.text }]}>+</Text>}
+      <View style={[styles.check, { borderColor: colors.borderSubtle }, on && { backgroundColor: palette.royalBlue, borderColor: palette.royalBlue }]}>
+        {on ? <Icon name="check" size={14} color="#FFFFFF" strokeWidth={2.5} /> : <Text style={[styles.plus, { color: colors.textMuted }]}>+</Text>}
       </View>
     </Pressable>
   );
@@ -176,23 +198,23 @@ function PlaceRow({ place, on, onPress }: { place: Attraction; on: boolean; onPr
 
 const styles = StyleSheet.create({
   top: { position: 'absolute', left: 16, right: 16, top: 8, gap: 10 },
-  search: { height: 48, borderRadius: 14, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 },
-  chip: { height: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, justifyContent: 'center' },
-  chipText: { fontSize: 14, fontWeight: '600' },
+  search: { height: 48, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 },
+  chip: { height: 38, paddingHorizontal: 14, borderRadius: 19, justifyContent: 'center' },
+  chipText: { fontSize: 13.5, fontWeight: '600' },
   chipRow: { flexGrow: 0 },
-  legend: { position: 'absolute', left: 12, borderRadius: 12, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 10, maxWidth: '94%' },
+  legend: { position: 'absolute', left: 12, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 10, paddingVertical: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 10, maxWidth: '94%' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   legendText: { fontSize: 11.5, fontWeight: '600' },
   tierDot: { width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   tierStar: { color: '#fff', fontSize: 9, lineHeight: 12 },
   hours: { flex: 1, textAlign: 'right' },
   tabs: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  tab: { height: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, justifyContent: 'center' },
+  tab: { height: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center' },
   groupTitle: { fontSize: 13, fontWeight: '800', paddingTop: 8, paddingBottom: 2 },
-  check: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 28, height: 28, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   plus: { fontSize: 15, lineHeight: 18, fontWeight: '700' },
   warn: { fontSize: 12.5, fontWeight: '600' },
   muted: { fontSize: 13 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderBottomWidth: 1 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   itemName: { fontSize: 14, fontWeight: '600' },
 });

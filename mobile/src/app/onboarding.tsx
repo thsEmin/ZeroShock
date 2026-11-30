@@ -20,7 +20,7 @@ const types: { id: TravelerType; label: StringKey; hint: StringKey; icon: 'plane
 /** First-run setup: home country → destination → traveler type. */
 export default function Onboarding() {
   const { t, tf } = useT();
-  const { colors, palette } = useTheme();
+  const { colors, palette, shadow, isDark } = useTheme();
   const s = useAppStore();
   const [step, setStep] = useState(1);
 
@@ -32,15 +32,15 @@ export default function Onboarding() {
     <Screen>
       <View style={styles.top}>
         <BrandLogo source={mark} width={31} height={32} rounded={10} padding={3} />
-        <View style={[styles.progress, { backgroundColor: colors.border }]} accessibilityLabel={tf('obStep', { n: step })}>
-          <View style={[styles.progressFill, { width: `${(step / 3) * 100}%`, backgroundColor: palette.oceanTeal }]} />
+        <View style={[styles.progress, { backgroundColor: colors.borderSubtle }]} accessibilityLabel={tf('obStep', { n: step })}>
+          <View style={[styles.progressFill, { width: `${(step / 3) * 100}%`, backgroundColor: palette.royalBlue }]} />
         </View>
-        <Pressable accessibilityRole="button" onPress={finish} style={{ padding: 8 }}>
-          <Text style={[styles.skip, { color: colors.textMuted }]}>{t('skip')}</Text>
+        <Pressable accessibilityRole="button" onPress={finish} style={({ pressed }) => [{ padding: 8 }, pressed && { opacity: 0.7 }]}>
+          <Text style={[styles.skip, { color: palette.royalBlue }]}>{t('skip')}</Text>
         </Pressable>
       </View>
 
-      <Text style={[styles.step, { color: palette.tealStrong }]}>{tf('obStep', { n: step })}</Text>
+      <Text style={[styles.step, { color: palette.royalBlue }]}>{tf('obStep', { n: step })}</Text>
       <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">{t(title)}</Text>
       <Muted style={{ fontSize: 15, lineHeight: 22 }}>{t(body)}</Muted>
 
@@ -60,18 +60,20 @@ export default function Onboarding() {
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
                 onPress={() => s.setTravelerType(ty.id)}
-                style={[
+                style={({ pressed }) => [
                   styles.type,
-                  { borderColor: colors.border, backgroundColor: colors.surface },
-                  on && { borderColor: palette.oceanTeal, borderWidth: 2, backgroundColor: palette.tealTint },
+                  shadow.card,
+                  { backgroundColor: colors.surface, borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
+                  on && { backgroundColor: palette.lavender, borderColor: palette.tealTintBorder },
+                  pressed && { opacity: 0.86 },
                 ]}
               >
-                <View style={[styles.typeIcon, { backgroundColor: palette.tealTint }, on && { backgroundColor: palette.accentFill }]}>
-                  <Icon name={ty.icon} size={20} color={on ? palette.onAccent : palette.tealStrong} strokeWidth={2} />
+                <View style={[styles.typeIcon, { backgroundColor: colors.surfaceSubtle }, on && { backgroundColor: palette.lime }]}>
+                  <Icon name={ty.icon} size={20} color={on ? '#17161B' : colors.text} strokeWidth={1.7} />
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={[styles.typeLabel, { color: colors.text }]}>{t(ty.label)}</Text>
-                  <Muted>{t(ty.hint)}</Muted>
+                  <Text style={[styles.typeLabel, { color: on ? palette.lavenderInk : colors.text }]}>{t(ty.label)}</Text>
+                  <Muted style={on ? { color: palette.lavenderInk, opacity: 0.75 } : undefined}>{t(ty.hint)}</Muted>
                 </View>
               </Pressable>
             );
@@ -86,9 +88,13 @@ export default function Onboarding() {
             accessibilityRole="button"
             accessibilityLabel={t('back')}
             onPress={() => setStep(step - 1)}
-            style={[styles.back, { borderColor: colors.border, backgroundColor: colors.surface }]}
+            style={({ pressed }) => [
+              styles.back,
+              { borderColor: colors.border, backgroundColor: colors.surface },
+              pressed && { opacity: 0.78 },
+            ]}
           >
-            <Icon name="chevronLeft" size={22} />
+            <Icon name="chevronLeft" size={22} color={colors.text} />
           </Pressable>
         )}
         <View style={{ flex: 1 }}>
@@ -101,13 +107,13 @@ export default function Onboarding() {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  progress: { flex: 1, height: 4, borderRadius: 2, overflow: 'hidden' },
-  progressFill: { height: 4 },
+  progress: { flex: 1, height: 6, borderRadius: 3, overflow: 'hidden' },
+  progressFill: { height: 6, borderRadius: 3 },
   skip: { fontSize: 14, fontWeight: '600' },
   step: { fontSize: 13, fontWeight: '700', marginTop: 8 },
   title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
-  type: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1 },
-  typeIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  type: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20 },
+  typeIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   typeLabel: { fontSize: 16, fontWeight: '700' },
-  back: { width: 52, height: 52, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  back: { width: 54, height: 54, borderRadius: 27, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
 });

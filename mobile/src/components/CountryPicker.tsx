@@ -12,7 +12,7 @@ type Props = { label: string; value: string; exclude: string; onChange: (code: s
 /** Searchable country dropdown (30 supported countries). */
 export function CountryPicker({ label, value, exclude, onChange, dark }: Props) {
   const { t, lang } = useT();
-  const { colors, palette } = useTheme();
+  const { colors, palette, shadow } = useTheme();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const current = findCountry(value);
@@ -37,10 +37,10 @@ export function CountryPicker({ label, value, exclude, onChange, dark }: Props) 
         accessibilityLabel={`${label}: ${pick(current.name, lang)}`}
         accessibilityState={{ expanded: open }}
         onPress={() => { setOpen(!open); setQ(''); }}
-        style={[
+        style={({ pressed }) => [
           styles.field,
-          { borderColor: colors.border, backgroundColor: colors.surface },
-          open && { borderColor: palette.oceanTeal, borderWidth: 2 },
+          { borderColor: open ? palette.royalBlue : colors.borderSubtle, backgroundColor: colors.surfaceSubtle },
+          pressed && { opacity: 0.88 },
         ]}
       >
         <CountryFlag code={current.code} size="lg" />
@@ -49,8 +49,8 @@ export function CountryPicker({ label, value, exclude, onChange, dark }: Props) 
         <Icon name="chevronDown" size={18} color={colors.textMuted} />
       </Pressable>
       {open && (
-        <View style={[styles.dropdown, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-          <View style={[styles.searchRow, { borderBottomColor: colors.border, backgroundColor: colors.surfaceSubtle }]}>
+        <View style={[styles.dropdown, shadow.card, { borderColor: colors.borderSubtle, backgroundColor: colors.surface }]}>
+          <View style={[styles.searchRow, { borderBottomColor: colors.borderSubtle, backgroundColor: colors.surfaceSubtle }]}>
             <Icon name="search" size={16} color={colors.textMuted} />
             <TextInput
               autoFocus
@@ -61,17 +61,27 @@ export function CountryPicker({ label, value, exclude, onChange, dark }: Props) 
               accessibilityLabel={t('searchCountry')}
               style={[styles.search, { color: colors.text }]}
             />
+            {q.length > 0 && (
+              <Pressable accessibilityRole="button" accessibilityLabel={t('cancel')} onPress={() => setQ('')} hitSlop={8}>
+                <Icon name="close" size={15} color={colors.textMuted} />
+              </Pressable>
+            )}
           </View>
           <ScrollView style={{ maxHeight: 220 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
-            {options.map((c) => (
+            {options.length === 0 ? (
+              <View style={styles.empty}>
+                <Text style={[styles.emptyText, { color: colors.textMuted }]}>{t('noResults')}</Text>
+              </View>
+            ) : options.map((c, idx) => (
               <Pressable
                 key={c.code}
                 accessibilityRole="button"
                 onPress={() => { onChange(c.code); setOpen(false); setQ(''); }}
-                style={[
+                style={({ pressed }) => [
                   styles.option,
-                  { borderBottomColor: colors.borderSubtle },
-                  c.code === value && { backgroundColor: palette.tealTint },
+                  idx < options.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSubtle },
+                  c.code === value && { backgroundColor: colors.surfaceSubtle },
+                  pressed && { opacity: 0.8 },
                 ]}
               >
                 <CountryFlag code={c.code} size="md" />
@@ -88,13 +98,15 @@ export function CountryPicker({ label, value, exclude, onChange, dark }: Props) 
 
 const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '600' },
-  field: { height: 52, borderRadius: 12, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
+  field: { height: 52, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
   value: { flex: 1, fontSize: 15, fontWeight: '600' },
-  dropdown: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
-  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 12, borderBottomWidth: 1 },
+  dropdown: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, overflow: 'hidden' },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   search: { flex: 1, fontSize: 14, height: 44 },
-  option: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderBottomWidth: 1 },
+  option: { height: 46, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
   optionText: { flex: 1, fontSize: 14 },
   codeBadge: { fontSize: 12, fontWeight: '700' },
   currency: { fontSize: 12 },
+  empty: { paddingVertical: 18, alignItems: 'center' },
+  emptyText: { fontSize: 13 },
 });

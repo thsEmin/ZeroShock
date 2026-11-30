@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { Text } from '../../components/AppText';
 import * as Clipboard from 'expo-clipboard';
 import { router, type Href } from 'expo-router';
 import { Icon, type IconName } from '../../components/Icon';
-import { Card, Chip, CountryCode, H1, Muted, Screen, Segmented, Toggle } from '../../components/ui';
+import { Card, Chip, CountryFlag, H1, Muted, Screen, Segmented, Toggle } from '../../components/ui';
 import { findCity } from '../../data/cities';
 import { findCountry } from '../../data/countries';
 import { ticketSites, type TicketSearch } from '../../data/ticketSites';
@@ -16,7 +17,7 @@ import { confirmAction, showMessage } from '../../lib/confirm';
 import { useSession } from '../../lib/session';
 import { today, useForwardAddress } from '../../lib/trip';
 import { useOpenSite } from '../../lib/useOpenSite';
-import { useAppStore, type ThemeMode, type TravelerType } from '../../state/useAppStore';
+import { useAppStore, type BannerColor, type ThemeMode, type TravelerType } from '../../state/useAppStore';
 import { useTheme } from '../../theme';
 
 const dietKeys: { id: Diet; key: StringKey }[] = [
@@ -28,18 +29,68 @@ const themeOptions: { id: ThemeMode; icon: IconName; key: StringKey }[] = [
   { id: 'light', icon: 'sun', key: 'themeLight' },
   { id: 'dark', icon: 'moon', key: 'themeDark' },
 ];
+const bannerThemes: { id: BannerColor; light: string; dark: string }[] = [
+  { id: 'ocean', light: '#3760F9', dark: '#3760F9' },
+  { id: 'slate', light: '#17161B', dark: '#0D0D14' },
+  { id: 'indigo', light: '#5A56D6', dark: '#2E2B7A' },
+  { id: 'sage', light: '#2D6A5E', dark: '#173E37' },
+  { id: 'terracotta', light: '#9E4B3B', dark: '#54241C' },
+  { id: 'charcoal', light: '#262834', dark: '#13131B' },
+];
+
+function pickWebAvatar(onSelect: (dataUrl: string) => void) {
+  if (typeof document === 'undefined') return;
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new window.Image();
+    img.onload = () => {
+      const max = 256;
+      const scale = Math.min(1, max / Math.max(img.width || max, img.height || max));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, w, h);
+        onSelect(canvas.toDataURL('image/jpeg', 0.85));
+      }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  };
+  input.click();
+}
 
 export default function Profile() {
   const { t, lang } = useT();
-  const { colors, palette } = useTheme();
+  const { colors, palette, shadow, isDark } = useTheme();
   const s = useAppStore();
   const { session } = useSession();
   const [copied, setCopied] = useState(false);
+  const [colorPickerOpen, setColorPickerOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
 
   const fullName: string = (
     (session?.user.user_metadata?.full_name as string | undefined) ||
     (session?.user.user_metadata?.name as string | undefined)
   )?.trim() || 'User';
+  const initials = fullName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('') || 'U';
   const home = findCountry(s.homeIso2);
   const dest = findCountry(s.destIso2);
 
@@ -70,77 +121,240 @@ export default function Profile() {
     { n: s.saved.routes.length, label: 'routes', href: '/saved?kind=routes' },
   ];
 
+  const activeBanner = bannerThemes.find((b) => b.id === s.bannerColor) ?? bannerThemes[0];
+  const bannerHex = isDark ? activeBanner.dark : activeBanner.light;
+  const activeLang = languages.find((l) => l.id === s.language) ?? languages[0];
+  const activeTheme = themeOptions.find((o) => o.id === s.themeMode) ?? themeOptions[0];
+
+  const handleUploadAvatar = () => {
+    if (Platform.OS === 'web') {
+      pickWebAvatar((dataUrl) => s.setAvatarUri(dataUrl));
+    } else {
+      showMessage(t('uploadPhoto'), t('photoWebOnly'), 'info');
+    }
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Screen>
         <H1>{t('profileTitle')}</H1>
 
-        <View style={[styles.header, { backgroundColor: palette.accentFill }]}>
-          <Text style={[styles.name, { color: palette.onAccent }]} numberOfLines={1}>{fullName}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <CountryCode code={home.code} /><Text style={[styles.route, { color: palette.onAccent }]}>{pick(home.name, lang)}</Text>
-            <Icon name="arrowRight" size={14} color={palette.onAccent} strokeWidth={2.4} />
-            <CountryCode code={dest.code} /><Text style={[styles.route, { color: palette.onAccent }]}>{pick(dest.name, lang)}</Text>
+        <Card style={styles.headerCard}>
+          <View style={[styles.bannerStrip, { backgroundColor: bannerHex }]}>
+            <View style={styles.bannerOrb1} pointerEvents="none" />
+            <View style={styles.bannerOrb2} pointerEvents="none" />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('bannerColor')}
+              onPress={() => setColorPickerOpen((v) => !v)}
+              style={({ pressed }) => [styles.bannerColorBtn, pressed && { opacity: 0.82 }]}
+            >
+              <View style={[styles.bannerDot, { backgroundColor: bannerHex }]} />
+              <Text style={styles.bannerColorBtnText}>{t('bannerColor')}</Text>
+              <Icon name="chevronDown" size={13} color="#FFFFFF" strokeWidth={2.4} />
+            </Pressable>
           </View>
-          <View style={styles.status}>
-            <Text style={styles.statusText}>{t(s.travelerType)} · {t('active')}</Text>
-          </View>
-        </View>
 
-        <Card>
+          <View style={styles.headerBody}>
+            <View style={styles.avatarRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('uploadPhoto')}
+                onPress={handleUploadAvatar}
+                style={({ pressed }) => [styles.avatarWrap, pressed && { opacity: 0.88 }]}
+              >
+                <View style={[styles.avatar, { backgroundColor: colors.surfaceSubtle, borderColor: colors.surface }]}>
+                  {s.avatarUri ? (
+                    <Image source={{ uri: s.avatarUri }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={fullName} />
+                  ) : (
+                    <Text style={[styles.avatarText, { color: colors.text }]}>{initials}</Text>
+                  )}
+                </View>
+                <View style={[styles.cameraBadge, shadow.card, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
+                  <Icon name="camera" size={12} color={colors.text} strokeWidth={1.8} />
+                </View>
+              </Pressable>
+
+              <View style={styles.headerBadges}>
+                {s.avatarUri && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('removePhoto')}
+                    onPress={() => s.setAvatarUri(null)}
+                    style={({ pressed }) => [
+                      styles.removePhotoBtn,
+                      { backgroundColor: colors.surfaceSubtle },
+                      pressed && { opacity: 0.78 },
+                    ]}
+                  >
+                    <Text style={[styles.removePhotoText, { color: colors.textMuted }]}>{t('removePhoto')}</Text>
+                  </Pressable>
+                )}
+                <View style={[styles.status, { backgroundColor: palette.lavender }]}>
+                  <Text style={[styles.statusText, { color: palette.lavenderInk }]}>{t(s.travelerType)}</Text>
+                </View>
+              </View>
+            </View>
+
+            <View style={{ gap: 4, marginTop: 10 }}>
+              <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{fullName}</Text>
+              <View style={styles.routeRow}>
+                <CountryFlag code={home.code} size="sm" />
+                <Text style={[styles.route, { color: colors.textMuted }]}>{pick(home.name, lang)}</Text>
+                <Icon name="arrowRight" size={13} color={colors.textMuted} strokeWidth={2.2} />
+                <CountryFlag code={dest.code} size="sm" />
+                <Text style={[styles.route, { color: colors.textMuted }]}>{pick(dest.name, lang)}</Text>
+              </View>
+            </View>
+
+            {colorPickerOpen && (
+              <View style={[styles.colorBar, { borderTopColor: colors.borderSubtle }]}>
+                <Text style={[styles.label, { color: colors.textMuted }]}>{t('bannerColor')}</Text>
+                <View style={styles.swatchRow}>
+                  {bannerThemes.map((b) => {
+                    const hex = isDark ? b.dark : b.light;
+                    const active = b.id === s.bannerColor;
+                    return (
+                      <Pressable
+                        key={b.id}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: active }}
+                        accessibilityLabel={b.id}
+                        onPress={() => s.setBannerColor(b.id)}
+                        style={({ pressed }) => [
+                          styles.swatch,
+                          { backgroundColor: hex, borderColor: active ? colors.text : 'transparent' },
+                          pressed && { opacity: 0.8 },
+                        ]}
+                      >
+                        {active && <Icon name="check" size={14} color="#FFFFFF" strokeWidth={2.8} />}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
+          </View>
+        </Card>
+
+        <Card style={(langOpen || themeOpen) ? { zIndex: 40 } : undefined}>
           <Text style={[styles.cardTitle, { color: colors.text }]}>{t('identity')}</Text>
-          <Pressable accessibilityRole="link" onPress={() => router.navigate('/')} style={[styles.linkRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.navigate('/')}
+            style={({ pressed }) => [
+              styles.linkRow,
+              { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSubtle },
+              pressed && { opacity: 0.72 },
+            ]}
+          >
             <Text style={[styles.rowLabel, { color: colors.textMuted }]}>{t('homeCountry')}</Text>
-            <CountryCode code={home.code} dark />
+            <CountryFlag code={home.code} size="md" />
             <Text style={[styles.rowValue, { color: colors.text }]}>{pick(home.name, lang)}</Text>
             <Text style={[styles.link, { color: colors.link }]}>{t('change')}</Text>
           </Pressable>
-          <Pressable accessibilityRole="link" onPress={() => router.navigate('/')} style={styles.linkRow}>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.navigate('/')}
+            style={({ pressed }) => [styles.linkRow, pressed && { opacity: 0.72 }]}
+          >
             <Text style={[styles.rowLabel, { color: colors.textMuted }]}>{t('destination')}</Text>
-            <CountryCode code={dest.code} />
+            <CountryFlag code={dest.code} size="md" />
             <Text style={[styles.rowValue, { color: colors.text }]}>{pick(dest.name, lang)}</Text>
             <Text style={[styles.link, { color: colors.link }]}>{t('change')}</Text>
           </Pressable>
           <TripDates />
 
-          <View style={{ gap: 8 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Icon name="globe" size={15} color={palette.tealStrong} strokeWidth={2} />
+          <View style={styles.prefRow}>
+            <View style={[styles.dropdownCol, langOpen && { zIndex: 30 }]}>
               <Text style={[styles.label, { color: colors.textMuted }]}>{t('appLanguage')}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('appLanguage')}
+                accessibilityState={{ expanded: langOpen }}
+                onPress={() => { setLangOpen((v) => !v); setThemeOpen(false); }}
+                style={({ pressed }) => [
+                  styles.selectBtn,
+                  { borderColor: langOpen ? colors.textMuted : colors.borderSubtle, backgroundColor: colors.surfaceSubtle },
+                  pressed && { opacity: 0.8 },
+                ]}
+              >
+                <Icon name="globe" size={15} color={colors.textMuted} strokeWidth={1.7} />
+                <Text style={[styles.selectText, { color: colors.text }]} numberOfLines={1}>{activeLang.name}</Text>
+                <Icon name="chevronDown" size={14} color={colors.textMuted} strokeWidth={1.8} />
+              </Pressable>
+              {langOpen && (
+                <View style={[styles.dropdownMenu, shadow.card, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
+                  {languages.map((l) => {
+                    const on = l.id === s.language;
+                    return (
+                      <Pressable
+                        key={l.id}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: on }}
+                        onPress={() => { s.setLanguage(l.id); setLangOpen(false); }}
+                        style={({ pressed }) => [
+                          styles.dropdownItem,
+                          on && { backgroundColor: colors.surfaceSubtle },
+                          pressed && { opacity: 0.78 },
+                        ]}
+                      >
+                        <Text style={[styles.dropdownCode, { color: colors.textMuted }]}>{l.code}</Text>
+                        <Text style={[styles.dropdownName, { color: colors.text }, on && { fontWeight: '700' }]} numberOfLines={1}>
+                          {l.name}
+                        </Text>
+                        {on && <Icon name="check" size={15} color={colors.text} strokeWidth={2.2} />}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
             </View>
-            <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="radiogroup">
-              {languages.map((l) => {
-                const on = l.id === s.language;
-                return (
-                  <Pressable key={l.id} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => s.setLanguage(l.id)}
-                    style={[styles.langCard, { borderColor: colors.border, backgroundColor: colors.surface }, on && { borderColor: palette.oceanTeal, borderWidth: 2, backgroundColor: palette.tealTint }]}>
-                    <Text style={[styles.langCode, { color: colors.textMuted }, on && { color: palette.tealStrong }]}>{l.code}</Text>
-                    <Text style={[styles.langName, { color: colors.text }]}>{l.name}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <Muted>{t('appLanguageHint')}</Muted>
-          </View>
 
-          <View style={{ gap: 8 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Icon name={s.themeMode === 'dark' ? 'moon' : s.themeMode === 'light' ? 'sun' : 'monitor'} size={15} color={palette.tealStrong} strokeWidth={2} />
+            <View style={[styles.dropdownCol, themeOpen && { zIndex: 30 }]}>
               <Text style={[styles.label, { color: colors.textMuted }]}>{t('appearance')}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('appearance')}
+                accessibilityState={{ expanded: themeOpen }}
+                onPress={() => { setThemeOpen((v) => !v); setLangOpen(false); }}
+                style={({ pressed }) => [
+                  styles.selectBtn,
+                  { borderColor: themeOpen ? colors.textMuted : colors.borderSubtle, backgroundColor: colors.surfaceSubtle },
+                  pressed && { opacity: 0.8 },
+                ]}
+              >
+                <Icon name={activeTheme.icon} size={15} color={colors.textMuted} strokeWidth={1.7} />
+                <Text style={[styles.selectText, { color: colors.text }]} numberOfLines={1}>{t(activeTheme.key)}</Text>
+                <Icon name="chevronDown" size={14} color={colors.textMuted} strokeWidth={1.8} />
+              </Pressable>
+              {themeOpen && (
+                <View style={[styles.dropdownMenu, shadow.card, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
+                  {themeOptions.map((opt) => {
+                    const on = opt.id === s.themeMode;
+                    return (
+                      <Pressable
+                        key={opt.id}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: on }}
+                        onPress={() => { s.setThemeMode(opt.id); setThemeOpen(false); }}
+                        style={({ pressed }) => [
+                          styles.dropdownItem,
+                          on && { backgroundColor: colors.surfaceSubtle },
+                          pressed && { opacity: 0.78 },
+                        ]}
+                      >
+                        <Icon name={opt.icon} size={15} color={on ? colors.text : colors.textMuted} strokeWidth={1.7} />
+                        <Text style={[styles.dropdownName, { color: colors.text }, on && { fontWeight: '700' }]} numberOfLines={1}>
+                          {t(opt.key)}
+                        </Text>
+                        {on && <Icon name="check" size={15} color={colors.text} strokeWidth={2.2} />}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
             </View>
-            <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="radiogroup">
-              {themeOptions.map((opt) => {
-                const on = opt.id === s.themeMode;
-                return (
-                  <Pressable key={opt.id} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => s.setThemeMode(opt.id)}
-                    style={[styles.langCard, { borderColor: colors.border, backgroundColor: colors.surface }, on && { borderColor: palette.oceanTeal, borderWidth: 2, backgroundColor: palette.tealTint }]}>
-                    <Icon name={opt.icon} size={16} color={on ? palette.tealStrong : colors.textMuted} strokeWidth={2} />
-                    <Text style={[styles.langName, { color: colors.text }, on && { color: palette.tealStrong, fontWeight: '700' }]}>{t(opt.key)}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <Muted>{t('themeHint')}</Muted>
           </View>
 
           <View style={{ gap: 8 }}>
@@ -162,8 +376,14 @@ export default function Profile() {
 
         <Card>
           <Text style={[styles.cardTitle, { color: colors.text }]}>{t('flightAlerts')}</Text>
-          {([['email', 'emailSync', 'emailSyncSub'], ['calendar', 'calendarSync', 'calendarSyncSub']] as const).map(([key, label, sub]) => (
-            <View key={key} style={[styles.toggleRow, { borderBottomColor: colors.border }]}>
+          {([['email', 'emailSync', 'emailSyncSub'], ['calendar', 'calendarSync', 'calendarSyncSub']] as const).map(([key, label, sub], i) => (
+            <View
+              key={key}
+              style={[
+                styles.toggleRow,
+                i === 0 ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSubtle } : { borderBottomWidth: 0 },
+              ]}
+            >
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[styles.toggleLabel, { color: colors.text }]}>{t(label)}</Text>
                 <Muted>{t(sub)}</Muted>
@@ -174,11 +394,19 @@ export default function Profile() {
 
           {forwardAddress && <View style={{ gap: 6 }}>
             <Text style={[styles.label, { color: colors.textMuted }]}>{t('forwardAddress')}</Text>
-            <View style={[styles.forward, { borderColor: palette.oceanTeal, backgroundColor: palette.tealTint }]}>
-              <Text style={[styles.forwardText, { color: palette.pricePillText }]} selectable numberOfLines={2}>{forwardAddress}</Text>
-              <Pressable accessibilityRole="button" onPress={copy} style={[styles.copyBtn, { backgroundColor: palette.accentFill }]}>
-                <Icon name="copy" size={14} color={palette.onAccent} strokeWidth={2.2} />
-                <Text style={[styles.copyText, { color: palette.onAccent }]}>{copied ? t('copied') : t('copy')}</Text>
+            <View style={[styles.forward, { backgroundColor: colors.surfaceSubtle }]}>
+              <Text style={[styles.forwardText, { color: colors.text }]} selectable numberOfLines={2}>{forwardAddress}</Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={copy}
+                style={({ pressed }) => [
+                  styles.copyBtn,
+                  { backgroundColor: colors.actionFill },
+                  pressed && { opacity: 0.84 },
+                ]}
+              >
+                <Icon name="copy" size={14} color={colors.onFill} strokeWidth={1.8} />
+                <Text style={[styles.copyText, { color: colors.onFill }]}>{copied ? t('copied') : t('copy')}</Text>
               </Pressable>
             </View>
           </View>}
@@ -190,10 +418,10 @@ export default function Profile() {
             <View style={{ gap: 2 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Text style={[styles.iata, { color: colors.text }]}>{search.from}</Text>
-                <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <View style={[styles.tripLine, { backgroundColor: palette.oceanTeal }]} />
-                  <Icon name="plane" size={18} color={palette.tealStrong} strokeWidth={2} />
-                  <View style={[styles.tripLine, { backgroundColor: palette.oceanTeal }]} />
+                <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <View style={[styles.tripLine, { backgroundColor: colors.borderSubtle }]} />
+                  <Icon name="plane" size={18} color={colors.textMuted} strokeWidth={1.7} />
+                  <View style={[styles.tripLine, { backgroundColor: colors.borderSubtle }]} />
                 </View>
                 <Text style={[styles.iata, { color: colors.text }]}>{search.to}</Text>
               </View>
@@ -205,8 +433,16 @@ export default function Profile() {
             {!search.dates && <Muted>{t('ticketsNoDates')}</Muted>}
             <View>
               {ticketSites.map((site, i) => (
-                <Pressable key={site.name} accessibilityRole="link" onPress={() => openSite(site.name, site.url(search))}
-                  style={[styles.siteRow, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}>
+                <Pressable
+                  key={site.name}
+                  accessibilityRole="link"
+                  onPress={() => openSite(site.name, site.url(search))}
+                  style={({ pressed }) => [
+                    styles.siteRow,
+                    i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle },
+                    pressed && { opacity: 0.72 },
+                  ]}
+                >
                   <Text style={[styles.toggleLabel, { flex: 1, color: colors.text }]}>{site.name}</Text>
                   <Text style={[styles.link, { color: colors.link }]}>{t('ticketsFind')}</Text>
                   <Icon name="external" size={16} color={colors.link} strokeWidth={2.2} />
@@ -219,11 +455,25 @@ export default function Profile() {
 
         <Text style={[styles.cardTitle, { marginTop: 4, color: colors.text }]}>{t('savedItems')}</Text>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          {savedTiles.map((tile) => (
-            <Pressable key={tile.label} accessibilityRole="link" onPress={() => router.navigate(tile.href)}
-              style={[styles.tile, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <Text style={[styles.tileNum, { color: palette.tealStrong }]}>{tile.n}</Text>
-              <Text style={[styles.tileLabel, { color: colors.text }]}>{t(tile.label)}</Text>
+          {savedTiles.map((tile, idx) => (
+            <Pressable
+              key={tile.label}
+              accessibilityRole="link"
+              onPress={() => router.navigate(tile.href)}
+              style={({ pressed }) => [
+                styles.tile,
+                shadow.card,
+                { backgroundColor: idx === 0 ? palette.lavender : colors.surface, borderWidth: isDark ? 1 : 0, borderColor: idx === 0 ? palette.tealTintBorder : colors.borderSubtle },
+                pressed && { opacity: 0.84 },
+              ]}
+            >
+              <View style={styles.tileTop}>
+                <Text style={[styles.tileNum, { color: idx === 0 ? palette.lavenderInk : colors.text }]}>{tile.n}</Text>
+                <View style={[styles.tileCorner, { backgroundColor: palette.lime }]}>
+                  <Icon name="external" size={11} color="#17161B" strokeWidth={2} />
+                </View>
+              </View>
+              <Text style={[styles.tileLabel, { color: idx === 0 ? palette.lavenderInk : colors.textMuted }]}>{t(tile.label)}</Text>
             </Pressable>
           ))}
         </View>
@@ -238,58 +488,109 @@ export default function Profile() {
               key={item.href as string}
               accessibilityRole="link"
               onPress={() => router.navigate(item.href)}
-              style={[styles.siteRow, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}
+              style={({ pressed }) => [
+                styles.siteRow,
+                i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle },
+                pressed && { opacity: 0.72 },
+              ]}
             >
-              <Icon name="shield" size={16} color={palette.tealStrong} strokeWidth={2} />
+              <Icon name="shield" size={16} color={colors.textMuted} strokeWidth={1.7} />
               <Text style={[styles.toggleLabel, { flex: 1, color: colors.text }]}>{item.label}</Text>
               <View style={{ transform: [{ rotate: '180deg' }] }}>
-                <Icon name="chevronLeft" size={16} color={colors.textMuted} strokeWidth={2} />
+                <Icon name="chevronLeft" size={16} color={colors.textMuted} strokeWidth={1.7} />
               </View>
             </Pressable>
           ))}
         </Card>
 
-        <Pressable accessibilityRole="button" onPress={logOut} style={styles.signOut}>
-          <Icon name="logout" size={18} color={colors.textMuted} />
-          <Text style={[styles.signOutText, { color: colors.textMuted }]}>{t('signOut')}</Text>
-        </Pressable>
-        {session && (
-          <Pressable accessibilityRole="button" disabled={busy} onPress={removeAccount} style={[styles.signOut, busy && { opacity: 0.5 }]}>
-            <Text style={[styles.signOutText, { color: palette.coralStrong }]}>{t('deleteAccount')}</Text>
+        <View style={{ gap: 8, marginTop: 4 }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={logOut}
+            style={({ pressed }) => [
+              styles.signOut,
+              shadow.card,
+              { backgroundColor: colors.surface, borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
+              pressed && { opacity: 0.78 },
+            ]}
+          >
+            <Icon name="logout" size={18} color={colors.textMuted} />
+            <Text style={[styles.signOutText, { color: colors.text }]}>{t('signOut')}</Text>
           </Pressable>
-        )}
+          {session && (
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              onPress={removeAccount}
+              style={({ pressed }) => [
+                styles.signOut,
+                { backgroundColor: palette.coralTint, borderColor: 'transparent' },
+                busy && { opacity: 0.5 },
+                pressed && { opacity: 0.78 },
+              ]}
+            >
+              <Text style={[styles.signOutText, { color: palette.coralStrong }]}>{t('deleteAccount')}</Text>
+            </Pressable>
+          )}
+        </View>
       </Screen>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { borderRadius: 18, padding: 16, gap: 6, alignItems: 'center' },
-  name: { fontSize: 18, fontWeight: '700' },
-  route: { fontSize: 13 },
-  status: { backgroundColor: '#000000', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  statusText: { color: '#fff', fontSize: 12, fontWeight: '700' },
-  cardTitle: { fontSize: 17, fontWeight: '700' },
+  headerCard: { padding: 0, gap: 0, overflow: 'hidden' },
+  bannerStrip: { height: 96, padding: 12, alignItems: 'flex-end', justifyContent: 'flex-start', overflow: 'hidden', position: 'relative' },
+  bannerOrb1: { position: 'absolute', right: -24, bottom: -36, width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.12)' },
+  bannerOrb2: { position: 'absolute', left: -20, top: -28, width: 88, height: 88, borderRadius: 44, backgroundColor: 'rgba(255,255,255,0.08)' },
+  bannerColorBtn: { height: 30, paddingHorizontal: 10, borderRadius: 15, backgroundColor: 'rgba(23, 22, 27, 0.42)', flexDirection: 'row', alignItems: 'center', gap: 6 },
+  bannerDot: { width: 12, height: 12, borderRadius: 4, borderWidth: 1.5, borderColor: '#FFFFFF' },
+  bannerColorBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
+  headerBody: { paddingHorizontal: 16, paddingBottom: 16 },
+  avatarRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: -34 },
+  avatarWrap: { position: 'relative' },
+  avatar: { width: 68, height: 68, borderRadius: 16, borderWidth: 3, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 22, fontWeight: '800', letterSpacing: 0.3 },
+  cameraBadge: { position: 'absolute', right: -4, bottom: -4, width: 24, height: 24, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  headerBadges: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  removePhotoBtn: { height: 28, paddingHorizontal: 10, borderRadius: 8, justifyContent: 'center' },
+  removePhotoText: { fontSize: 12, fontWeight: '600' },
+  name: { fontSize: 19, fontWeight: '700', letterSpacing: -0.2 },
+  routeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+  route: { fontSize: 13, fontWeight: '500' },
+  status: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
+  statusText: { fontSize: 12, fontWeight: '600' },
+  colorBar: { marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, gap: 8 },
+  swatchRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
+  swatch: { width: 32, height: 32, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { fontSize: 17, fontWeight: '700', letterSpacing: -0.2 },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52 },
   rowLabel: { width: 96, fontSize: 13 },
   rowValue: { flex: 1, fontSize: 15, fontWeight: '600' },
   link: { fontSize: 13, fontWeight: '600' },
-  label: { fontSize: 13, fontWeight: '600' },
-  langCard: { flex: 1, height: 54, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  langCode: { fontSize: 12, fontWeight: '800' },
-  langName: { fontSize: 13, fontWeight: '600' },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: 1 },
+  label: { fontSize: 12.5, fontWeight: '600' },
+  prefRow: { flexDirection: 'row', gap: 10, zIndex: 30 },
+  dropdownCol: { flex: 1, position: 'relative', gap: 6 },
+  selectBtn: { height: 42, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  selectText: { flex: 1, fontSize: 13.5, fontWeight: '600' },
+  dropdownMenu: { position: 'absolute', top: 68, left: 0, right: 0, zIndex: 50, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, padding: 4 },
+  dropdownItem: { height: 38, borderRadius: 8, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dropdownCode: { fontSize: 11, fontWeight: '700', width: 22 },
+  dropdownName: { flex: 1, fontSize: 13.5, fontWeight: '500' },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   toggleLabel: { fontSize: 15, fontWeight: '600' },
-  forward: { height: 48, borderWidth: 1, borderStyle: 'dashed', borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 6, gap: 8 },
-  forwardText: { flex: 1, fontSize: 14.5, fontWeight: '600' },
+  forward: { height: 48, borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 6, gap: 8 },
+  forwardText: { flex: 1, fontSize: 14, fontWeight: '600' },
   copyBtn: { height: 36, paddingHorizontal: 12, borderRadius: 9, flexDirection: 'row', alignItems: 'center', gap: 6 },
   copyText: { fontWeight: '700', fontSize: 13 },
   iata: { fontSize: 22, fontWeight: '800' },
-  tripLine: { flex: 1, height: 2 },
+  tripLine: { flex: 1, height: StyleSheet.hairlineWidth },
   siteRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 },
-  tile: { flex: 1, borderWidth: 1, borderRadius: 14, padding: 12, gap: 4 },
-  tileNum: { fontSize: 24, fontWeight: '800' },
-  tileLabel: { fontSize: 13, fontWeight: '600' },
-  signOut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 44 },
+  tile: { flex: 1, borderRadius: 18, padding: 14, gap: 6 },
+  tileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  tileCorner: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  tileNum: { fontSize: 22, fontWeight: '800' },
+  tileLabel: { fontSize: 12.5, fontWeight: '600' },
+  signOut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: 24 },
   signOutText: { fontSize: 14, fontWeight: '600' },
 });

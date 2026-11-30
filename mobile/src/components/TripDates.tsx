@@ -51,12 +51,12 @@ export function TripDates() {
     <View style={{ gap: 8 }}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={toggle} style={styles.row}>
         <Text style={[styles.rowLabel, { color: colors.textMuted }]}>{t('tripDates')}</Text>
-        <Icon name="calendar" size={16} color={palette.tealStrong} strokeWidth={2} />
+        <Icon name="calendar" size={16} color={colors.textMuted} strokeWidth={1.7} />
         <Text style={[styles.rowValue, { color: colors.text }]}>{showDate(trip.start)} – {showDate(trip.end)}</Text>
         <Text style={[styles.link, { color: colors.link }]}>{open ? t('close') : t('change')}</Text>
       </Pressable>
       {open && (
-        <View style={[styles.box, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+        <View style={[styles.box, { borderColor: colors.borderSubtle, backgroundColor: colors.surfaceSubtle }]}>
           <Text style={[styles.hint, { color: colors.textMuted }]}>{first ? t('pickEnd') : t('pickStart')}</Text>
           <View style={styles.head}>
             <Pressable accessibilityRole="button" accessibilityLabel={t('prevMonth')} disabled={!canGoBack} onPress={() => move(-1)} style={[styles.nav, !canGoBack && { opacity: 0.3 }]}>
@@ -83,9 +83,9 @@ export function TripDates() {
                   accessibilityState={{ selected: edge || inside, disabled: past }}
                   disabled={past}
                   onPress={() => choose(day)}
-                  style={[styles.cell, inside && { backgroundColor: palette.tealTint }, edge && { backgroundColor: palette.accentFill, borderRadius: 10 }]}
+                  style={[styles.cell, inside && { backgroundColor: palette.lavender }, edge && { backgroundColor: palette.royalBlue, borderRadius: 10 }]}
                 >
-                  <Text style={[styles.day, { color: colors.text }, past && { color: palette.navMuted }, edge && { color: palette.onAccent, fontWeight: '700' }]}>
+                  <Text style={[styles.day, { color: colors.text }, past && { color: palette.navMuted }, inside && { color: palette.lavenderInk, fontWeight: '600' }, edge && { color: '#FFFFFF', fontWeight: '700' }]}>
                     {i + 1}
                   </Text>
                 </Pressable>
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   rowLabel: { width: 96, fontSize: 13 },
   rowValue: { flex: 1, fontSize: 15, fontWeight: '600' },
   link: { fontSize: 13, fontWeight: '600' },
-  box: { borderWidth: 1, borderRadius: 14, padding: 12, gap: 8 },
+  box: { borderRadius: 16, padding: 12, gap: 8 },
   hint: { fontSize: 13, textAlign: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   nav: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

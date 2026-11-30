@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/AppText';
 import { router } from 'expo-router';
 import { Icon } from '../../components/Icon';
-import { Card, H1, H2, Muted, PrimaryButton, Screen, Segmented } from '../../components/ui';
+import { Card, CountryFlag, H1, H2, Muted, PrimaryButton, Screen, Segmented } from '../../components/ui';
 import { findComparison, type Entry, type Severity } from '../../data/comparisons';
 import { findCountry } from '../../data/countries';
 import { pick, useT } from '../../i18n';
@@ -21,10 +21,11 @@ function ablativeAz(name: string) {
 
 export default function Culture() {
   const { t, lang } = useT();
-  const { colors, palette } = useTheme();
+  const { colors, palette, isDark } = useTheme();
   const home = useAppStore((s) => s.homeIso2);
   const dest = useAppStore((s) => s.destIso2);
   const setPair = useAppStore((s) => s.setCountryPair);
+  const swapCountries = useAppStore((s) => s.swapCountries);
   const [tab, setTab] = useState<'diff' | 'shock' | 'sim' | 'tips'>('diff');
   const homeName = pick(findCountry(home).name, lang);
   const destName = pick(findCountry(dest).name, lang);
@@ -37,9 +38,53 @@ export default function Culture() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Screen>
         <H1>{t('cultureTitle')}</H1>
-        <Card style={{ gap: 4 }}>
-          <Text style={[styles.pair, { color: colors.text }]}>{homeName} → {destName}</Text>
-          <Muted>{lang === 'az' ? `${ablativeAz(homeName)} ${t('preparedFor')}` : `${t('preparedFor')} ${homeName}`}</Muted>
+        <Card style={[styles.bannerCard, { backgroundColor: palette.royalBlue, borderWidth: 0 }]}>
+          <View style={styles.bannerOrb1} pointerEvents="none" />
+          <View style={styles.bannerOrb2} pointerEvents="none" />
+          <View style={styles.bannerMain}>
+            <View style={styles.countrySide}>
+              <Text style={styles.sideLabel} numberOfLines={1}>{t('homeCountry')}</Text>
+              <View style={styles.countryRow}>
+                <CountryFlag code={home} size="lg" />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.countryName} numberOfLines={2}>{homeName}</Text>
+                  <Text style={styles.countryIso}>{home}</Text>
+                </View>
+              </View>
+            </View>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('swap')}
+              onPress={swapCountries}
+              style={({ pressed }) => [
+                styles.swapBadge,
+                { backgroundColor: palette.lime },
+                pressed && { opacity: 0.8 },
+              ]}
+            >
+              <View style={{ transform: [{ rotate: '90deg' }] }}>
+                <Icon name="swap" size={16} color="#17161B" strokeWidth={1.9} />
+              </View>
+            </Pressable>
+
+            <View style={[styles.countrySide, { alignItems: 'flex-end' }]}>
+              <Text style={[styles.sideLabel, { textAlign: 'right' }]} numberOfLines={1}>{t('destination')}</Text>
+              <View style={[styles.countryRow, { justifyContent: 'flex-end' }]}>
+                <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-end' }}>
+                  <Text style={[styles.countryName, { textAlign: 'right' }]} numberOfLines={2}>{destName}</Text>
+                  <Text style={styles.countryIso}>{dest}</Text>
+                </View>
+                <CountryFlag code={dest} size="lg" />
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.bannerFooter, { backgroundColor: palette.lavender }]}>
+            <Text style={[styles.bannerFooterText, { color: palette.lavenderInk }]}>
+              {lang === 'az' ? `${ablativeAz(homeName)} ${t('preparedFor')}` : `${t('preparedFor')} ${homeName}`}
+            </Text>
+          </View>
         </Card>
 
         {!cmp ? (
@@ -84,7 +129,7 @@ export default function Culture() {
                 <Card>
                   <H2>{t('phrases')}</H2>
                   {cmp.tips.phrases.map((f, i) => (
-                    <View key={i} style={[styles.phrase, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 }]}>
+                    <View key={i} style={[styles.phrase, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle, paddingTop: 12 }]}>
                       <Text style={[styles.itemTitle, { color: colors.text }]} selectable>{f.local}</Text>
                       <Text style={[styles.pronunciation, { color: palette.tealStrong }]}>{f.pronunciation}</Text>
                       <Muted>{pick(f.meaning, lang)}</Muted>
@@ -100,10 +145,17 @@ export default function Culture() {
       <Pressable
         accessibilityRole="button"
         onPress={() => router.navigate('/guide')}
-        style={[styles.fab, { backgroundColor: palette.accentFill, shadowColor: palette.oceanTeal }]}
+        style={({ pressed }) => [
+          styles.fab,
+          { backgroundColor: isDark ? '#0D0D12' : '#17161B' },
+          isDark && { borderWidth: 1, borderColor: colors.border },
+          pressed && { opacity: 0.88 },
+        ]}
       >
-        <Icon name="chat" size={18} color={palette.onAccent} strokeWidth={2} />
-        <Text style={[styles.fabText, { color: palette.onAccent }]}>{t('askGuide')}</Text>
+        <View style={[styles.fabBadge, { backgroundColor: palette.lime }]}>
+          <Icon name="chat" size={15} color="#17161B" strokeWidth={1.9} />
+        </View>
+        <Text style={styles.fabText}>{t('askGuide')}</Text>
       </Pressable>
     </View>
   );
@@ -120,7 +172,7 @@ function EntryList({ items }: { items: (Entry & { severity?: Severity })[] }) {
   return (
     <Card style={styles.list}>
       {sorted.map((it, i) => (
-        <View key={i} style={[styles.entry, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}>
+        <View key={i} style={[styles.entry, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle }]}>
           {it.severity === 'high' && <Text style={[styles.important, { color: palette.coralStrong }]}>{t('important')}</Text>}
           <Text style={[styles.entryTitle, { color: colors.text }]}>{pick(it.title, lang)}</Text>
           <Muted style={styles.entryDetail}>{pick(it.detail, lang)}</Muted>
@@ -131,7 +183,18 @@ function EntryList({ items }: { items: (Entry & { severity?: Severity })[] }) {
 }
 
 const styles = StyleSheet.create({
-  pair: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4 },
+  bannerCard: { padding: 0, gap: 0, overflow: 'hidden', position: 'relative' },
+  bannerOrb1: { position: 'absolute', right: -30, top: -30, width: 136, height: 136, borderRadius: 68, backgroundColor: 'rgba(255,255,255,0.12)' },
+  bannerOrb2: { position: 'absolute', left: -24, bottom: 16, width: 88, height: 88, borderRadius: 44, backgroundColor: 'rgba(255,255,255,0.08)' },
+  bannerMain: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 18 },
+  countrySide: { flex: 1, minWidth: 0, gap: 6 },
+  sideLabel: { color: '#DAD9FB', fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
+  countryRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  countryName: { color: '#FFFFFF', fontSize: 16.5, fontWeight: '700', letterSpacing: -0.2 },
+  countryIso: { color: 'rgba(255,255,255,0.72)', fontSize: 11.5, fontWeight: '600', marginTop: 1 },
+  swapBadge: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  bannerFooter: { paddingHorizontal: 18, paddingVertical: 11 },
+  bannerFooterText: { fontSize: 12.5, fontWeight: '600' },
   list: { paddingVertical: 0, gap: 0 },
   entry: { paddingVertical: 14, gap: 4 },
   important: { fontSize: 12, fontWeight: '700' },
@@ -140,6 +203,7 @@ const styles = StyleSheet.create({
   itemTitle: { fontSize: 14, fontWeight: '600' },
   phrase: { gap: 2 },
   pronunciation: { fontSize: 13, fontStyle: 'italic' },
-  fab: { position: 'absolute', right: 20, bottom: 16, height: 48, paddingHorizontal: 18, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 8, shadowOpacity: 0.3, shadowRadius: 10, elevation: 4 },
-  fabText: { fontWeight: '700', fontSize: 15 },
+  fab: { position: 'absolute', right: 20, bottom: 16, height: 48, paddingLeft: 10, paddingRight: 16, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 9, shadowColor: '#17161B', shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  fabBadge: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  fabText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
 });

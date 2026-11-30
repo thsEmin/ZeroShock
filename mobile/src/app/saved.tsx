@@ -3,7 +3,7 @@ import { Text } from '../components/AppText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { Icon } from '../components/Icon';
-import { Badge, Card, H1, Muted, PricePill, RatesCredit, Screen } from '../components/ui';
+import { Card, H1, Muted, PricePill, RatesCredit, Screen } from '../components/ui';
 import { useOpenSite } from '../lib/useOpenSite';
 import { allAttractions, findEvent, findRestaurant } from '../data/cities';
 import { pick, useT, type StringKey } from '../i18n';
@@ -24,8 +24,19 @@ export default function Saved() {
   const ids = saved[kind];
 
   const RemoveBtn = ({ id }: { id: string }) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('remove')} onPress={() => toggleSaved(kind, id)}
-      style={[styles.remove, { backgroundColor: colors.surfaceSubtle }]}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('remove')}
+      onPress={(e) => {
+        e?.stopPropagation?.();
+        toggleSaved(kind, id);
+      }}
+      style={({ pressed }) => [
+        styles.remove,
+        { backgroundColor: colors.surfaceSubtle },
+        pressed && { opacity: 0.72 },
+      ]}
+    >
       <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.4} />
     </Pressable>
   );
@@ -33,20 +44,40 @@ export default function Saved() {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('back')} onPress={() => (router.canGoBack() ? router.back() : router.navigate('/profile'))} style={styles.back}>
-          <Icon name="chevronLeft" size={22} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('back')}
+          onPress={() => (router.canGoBack() ? router.back() : router.navigate('/profile'))}
+          style={({ pressed }) => [styles.back, pressed && { opacity: 0.7 }]}
+        >
+          <Icon name="chevronLeft" size={22} color={colors.text} />
         </Pressable>
         <Muted>{t('savedItems')}</Muted>
       </View>
       <H1>{t(titles[kind])}</H1>
 
       <View style={styles.tabs}>
-        {(Object.keys(titles) as Kind[]).map((k) => (
-          <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: k === kind }} onPress={() => router.setParams({ kind: k })}
-            style={[styles.tab, { borderColor: colors.border, backgroundColor: colors.surface }, k === kind && { backgroundColor: palette.accentFill, borderColor: palette.accentFill }]}>
-            <Text style={[styles.tabText, { color: colors.text }, k === kind && { color: palette.onAccent }]}>{t(titles[k])} · {saved[k].length}</Text>
-          </Pressable>
-        ))}
+        {(Object.keys(titles) as Kind[]).map((k) => {
+          const on = k === kind;
+          return (
+            <Pressable
+              key={k}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              onPress={() => router.setParams({ kind: k })}
+              style={({ pressed }) => [
+                styles.tab,
+                { backgroundColor: colors.surfaceSubtle },
+                on && { backgroundColor: k === 'events' ? palette.lime : palette.royalBlue },
+                pressed && { opacity: 0.8 },
+              ]}
+            >
+              <Text style={[styles.tabText, { color: colors.textMuted }, on && { color: k === 'events' ? '#17161B' : '#FFFFFF', fontWeight: '700' }]}>
+                {t(titles[k])} · {saved[k].length}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
 
       {ids.length === 0 && <Card><Muted>{t('savedEmpty')}</Muted></Card>}
@@ -55,11 +86,17 @@ export default function Saved() {
         const r = findRestaurant(id, lang);
         if (!r) return null;
         return (
-          <Pressable key={id} accessibilityRole="link" accessibilityLabel={r.name} onPress={() => openSite(r.name, r.website)}>
+          <Pressable
+            key={id}
+            accessibilityRole="link"
+            accessibilityLabel={r.name}
+            onPress={() => openSite(r.name, r.website)}
+            style={({ pressed }) => [pressed && { opacity: 0.85 }]}
+          >
             <Card style={styles.row}>
               {r.photo !== undefined
-                ? <Image source={r.photo} placeholder={r.fallbackPhoto} placeholderContentFit="cover" transition={180} style={[styles.thumb, { backgroundColor: palette.tealTint }]} contentFit="cover" accessibilityLabel={r.name} />
-                : <View style={[styles.thumb, { backgroundColor: palette.tealTint }]}><Icon name="food" size={24} color={palette.tealStrong} strokeWidth={1.6} /></View>}
+                ? <Image source={r.photo} placeholder={r.fallbackPhoto} placeholderContentFit="cover" transition={180} style={[styles.thumb, { backgroundColor: colors.surfaceSubtle }]} contentFit="cover" accessibilityLabel={r.name} />
+                : <View style={[styles.thumb, { backgroundColor: colors.surfaceSubtle }]}><Icon name="food" size={24} color={colors.textMuted} strokeWidth={1.6} /></View>}
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={[styles.name, { color: colors.text }]}>{r.name}</Text>
                 <Muted>{pick(r.kind, lang)}{r.rating !== undefined && ` · ★ ${r.rating.toFixed(1).replace('.', ',')}`}</Muted>
@@ -75,11 +112,20 @@ export default function Saved() {
         const e = findEvent(id);
         if (!e) return null;
         return (
-          <Pressable key={id} accessibilityRole="link" accessibilityLabel={pick(e.title, lang)} onPress={() => openSite(pick(e.title, lang), e.website ?? e.ticketUrl)}>
+          <Pressable
+            key={id}
+            accessibilityRole="link"
+            accessibilityLabel={pick(e.title, lang)}
+            onPress={() => openSite(pick(e.title, lang), e.website ?? e.ticketUrl)}
+            style={({ pressed }) => [pressed && { opacity: 0.85 }]}
+          >
             <Card style={styles.row}>
-              {e.photo !== undefined && <Image source={e.photo} placeholder={e.fallbackPhoto} placeholderContentFit="cover" transition={180} style={[styles.thumb, { backgroundColor: palette.tealTint }]} contentFit="cover" accessibilityLabel={pick(e.title, lang)} />}
+              {e.photo !== undefined && <Image source={e.photo} placeholder={e.fallbackPhoto} placeholderContentFit="cover" transition={180} style={[styles.thumb, { backgroundColor: colors.surfaceSubtle }]} contentFit="cover" accessibilityLabel={pick(e.title, lang)} />}
               <View style={{ flex: 1, gap: 6 }}>
-                <Badge label={pick(e.date, lang)} bg={colors.solidDangerBg} fg="#fff" />
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                  <Icon name="calendar" size={13} color={colors.textMuted} strokeWidth={1.65} />
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: colors.textMuted }}>{pick(e.date, lang)}</Text>
+                </View>
                 <Text style={[styles.name, { color: colors.text }]}>{pick(e.title, lang)}</Text>
                 {e.price && <PricePill price={e.price} />}
               </View>
@@ -92,9 +138,14 @@ export default function Saved() {
       {kind === 'routes' && ids.map((id) => {
         const stops = id.split('+').map((sid) => allAttractions.find((a) => a.id === sid)).filter((a): a is NonNullable<typeof a> => !!a);
         return (
-          <Pressable key={id} accessibilityRole="link" onPress={() => router.navigate({ pathname: '/route-result', params: { ids: stops.map((a) => a.id).join(',') } })}>
+          <Pressable
+            key={id}
+            accessibilityRole="link"
+            onPress={() => router.navigate({ pathname: '/route-result', params: { ids: stops.map((a) => a.id).join(',') } })}
+            style={({ pressed }) => [pressed && { opacity: 0.85 }]}
+          >
             <Card style={styles.row}>
-              <View style={[styles.thumb, { backgroundColor: palette.tealTint }]}><Icon name="route" size={24} color={palette.tealStrong} strokeWidth={1.8} /></View>
+              <View style={[styles.thumb, { backgroundColor: colors.surfaceSubtle }]}><Icon name="route" size={24} color={colors.textMuted} strokeWidth={1.7} /></View>
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={[styles.name, { color: colors.text }]}>{t('savedRoute')} · {stops.length}</Text>
                 <Muted>{stops.map((a) => pick(a.short, lang)).join(' · ')}</Muted>
@@ -112,10 +163,10 @@ export default function Saved() {
 const styles = StyleSheet.create({
   back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -10 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tab: { height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1, justifyContent: 'center' },
+  tab: { height: 38, paddingHorizontal: 14, borderRadius: 19, justifyContent: 'center' },
   tabText: { fontSize: 13.5, fontWeight: '600' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   thumb: { width: 56, height: 56, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 15, fontWeight: '700' },
-  remove: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  remove: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
 });

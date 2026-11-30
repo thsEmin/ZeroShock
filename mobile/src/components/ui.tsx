@@ -3,7 +3,7 @@ import { Image, type ImageSource } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle, Linking } from 'react-native';
 import { Text } from './AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { radius, useTheme } from '../theme';
+import { useTheme } from '../theme';
 import { useSecondCurrency } from '../state/useAppStore';
 import { useRates } from '../state/useRates';
 import { useT } from '../i18n';
@@ -27,13 +27,11 @@ export function Screen({ children, scroll = true, padded = true }: { children: R
   );
 }
 
-/** Renders the ZeroShock mark/logo with a subtle light badge in dark mode so dark strokes remain crisp. */
+/** Renders the transparent ZeroShock mark/logo cleanly without a background box. */
 export function BrandLogo({
   source,
   width,
   height,
-  rounded = 14,
-  padding = 4,
 }: {
   source: ImageSource;
   width: number;
@@ -41,30 +39,13 @@ export function BrandLogo({
   rounded?: number;
   padding?: number;
 }) {
-  const { isDark } = useTheme();
-  return (
-    <View
-      style={
-        isDark
-          ? {
-              backgroundColor: '#FFFFFF',
-              borderRadius: rounded,
-              padding,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }
-          : undefined
-      }
-    >
-      <Image source={source} style={{ width, height }} contentFit="contain" accessibilityLabel="ZeroShock" />
-    </View>
-  );
+  return <Image source={source} style={{ width, height }} contentFit="contain" accessibilityLabel="ZeroShock" />;
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  const { colors, shadow } = useTheme();
+  const { colors, shadow, isDark } = useTheme();
   return (
-    <View style={[styles.card, shadow.card, { backgroundColor: colors.surface, borderColor: colors.border }, style]}>
+    <View style={[styles.card, shadow.card, { backgroundColor: colors.surface, borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle }, style]}>
       {children}
     </View>
   );
@@ -121,28 +102,38 @@ export function Badge({ label, bg, fg }: { label: string; bg: string; fg: string
 export function PrimaryButton({ label, onPress, icon, disabled, tone = 'action' }: {
   label: string; onPress: () => void; icon?: IconName; disabled?: boolean; tone?: 'action' | 'brand' | 'dark';
 }) {
-  const { colors, palette } = useTheme();
-  const bg = tone === 'action' ? colors.actionFill : tone === 'brand' ? colors.brandFill : colors.actionFill;
-  const fg = tone === 'brand' ? palette.onAccent : colors.onFill;
+  const { palette, isDark } = useTheme();
+  const darkAction = isDark && tone !== 'brand';
+  const bg = tone === 'brand' ? palette.royalBlue : darkAction ? palette.lime : '#17161B';
+  const fg = darkAction ? '#17161B' : '#FFFFFF';
+  const badgeBg = darkAction ? '#17161B' : palette.lime;
+  const badgeIcon = darkAction ? palette.lime : '#17161B';
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [styles.primary, { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.88 : 1 }]}
+      style={({ pressed }) => [
+        styles.primary,
+        { backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.88 : 1 },
+      ]}
     >
-      {icon && <Icon name={icon} size={20} color={fg} strokeWidth={2.2} />}
-      <Text style={[styles.primaryText, { color: fg }]}>{label}</Text>
+      <Text style={[styles.primaryText, { color: fg }, darkAction && { fontWeight: '700' }]}>{label}</Text>
+      {icon && (
+        <View style={[styles.primaryIconBadge, { backgroundColor: badgeBg }]}>
+          <Icon name={icon} size={16} color={badgeIcon} strokeWidth={2.1} />
+        </View>
+      )}
     </Pressable>
   );
 }
 
-/** Two- or three-way segmented control; the active option is a high-contrast pill. */
+/** Two- or three-way segmented control; the active option is a crisp elevated pill. */
 export function Segmented<T extends string>({ options, value, onChange, tall, compact }: {
   options: { value: T; label: string; sub?: string }[]; value: T; onChange: (v: T) => void; tall?: boolean;
   compact?: boolean; // smaller text, for four options on a phone
 }) {
-  const { colors } = useTheme();
+  const { colors, shadow } = useTheme();
   return (
     <View style={[styles.segment, { backgroundColor: colors.segmentBg }]} accessibilityRole="tablist">
       {options.map((o) => {
@@ -153,9 +144,14 @@ export function Segmented<T extends string>({ options, value, onChange, tall, co
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}
-            style={[styles.segmentItem, (tall || compact) && { height: 52 }, on && { backgroundColor: colors.segmentActive }]}
+            style={({ pressed }) => [
+              styles.segmentItem,
+              (tall || compact) && { height: 50 },
+              on && [{ backgroundColor: colors.segmentActive }, shadow.card],
+              !on && pressed && { opacity: 0.72 },
+            ]}
           >
-            <Text numberOfLines={1} style={[styles.segmentText, { color: colors.text }, compact && { fontSize: 12.5 }, on && { color: colors.segmentActiveText }]}>
+            <Text numberOfLines={1} style={[styles.segmentText, { color: colors.textMuted }, compact && { fontSize: 12.5 }, on && { color: colors.segmentActiveText, fontWeight: '700' }]}>
               {o.label}
             </Text>
             {o.sub ? (
@@ -171,20 +167,22 @@ export function Segmented<T extends string>({ options, value, onChange, tall, co
 }
 
 export function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  const { colors } = useTheme();
+  const { colors, palette, isDark, shadow } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
       onPress={onPress}
-      style={[
+      style={({ pressed }) => [
         styles.chip,
-        { borderColor: colors.border, backgroundColor: colors.surface },
-        on && { backgroundColor: colors.actionFill, borderColor: colors.actionFill },
+        !isDark && !on && shadow.card,
+        { backgroundColor: isDark ? '#0D0D12' : '#FFFFFF', borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
+        on && { backgroundColor: palette.lime, borderWidth: 0 },
+        pressed && { opacity: 0.82 },
       ]}
     >
-      {on && <Icon name="check" size={14} color={colors.onFill} strokeWidth={3} />}
-      <Text style={[styles.chipText, { color: colors.text }, on && { color: colors.onFill, fontWeight: '700' }]}>{label}</Text>
+      {on && <Icon name="check" size={14} color="#17161B" strokeWidth={2.4} />}
+      <Text style={[styles.chipText, { color: colors.textMuted }, on && { color: '#17161B', fontWeight: '700' }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -249,24 +247,25 @@ const styles = StyleSheet.create({
   padded: { paddingHorizontal: 20, paddingTop: 12 },
   scrollContent: { paddingBottom: 32, flexGrow: 1 },
   maxWidth: { width: '100%', maxWidth: 560, alignSelf: 'center', gap: 16 },
-  card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: 16, gap: 12 },
-  h1: { fontSize: 28, fontWeight: '700', letterSpacing: -0.6 },
-  h2: { fontSize: 18, fontWeight: '700', letterSpacing: -0.2 },
-  muted: { fontSize: 13, lineHeight: 18 },
-  pill: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3 },
+  card: { borderRadius: 22, padding: 18, gap: 12 },
+  h1: { fontSize: 27, lineHeight: 33, fontWeight: '600', letterSpacing: -0.6 },
+  h2: { fontSize: 17, lineHeight: 23, fontWeight: '700', letterSpacing: -0.2 },
+  muted: { fontSize: 13.5, lineHeight: 19 },
+  pill: { alignSelf: 'flex-start', borderRadius: 9, paddingHorizontal: 9, paddingVertical: 4 },
   credit: { fontSize: 9 },
   pillLarge: { paddingHorizontal: 12, paddingVertical: 6 },
-  pillText: { fontWeight: '700', fontSize: 12.5 },
-  badge: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3, alignSelf: 'flex-start' },
-  badgeText: { fontSize: 11, fontWeight: '800' },
-  primary: { height: 50, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
-  primaryText: { fontSize: 16, fontWeight: '700' },
-  segment: { flexDirection: 'row', borderRadius: radius.pill, padding: 4, gap: 4 },
-  segmentItem: { flex: 1, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  segmentText: { fontSize: 14, fontWeight: '700' },
-  segmentSub: { fontSize: 11.5, fontWeight: '500' },
-  chip: { height: 38, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  chipText: { fontSize: 13.5, fontWeight: '600' },
+  pillText: { fontWeight: '600', fontSize: 12.5 },
+  badge: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'flex-start' },
+  badgeText: { fontSize: 11, fontWeight: '700' },
+  primary: { height: 54, borderRadius: 27, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 18, position: 'relative' },
+  primaryIconBadge: { position: 'absolute', right: 9, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  primaryText: { fontSize: 15, fontWeight: '600' },
+  segment: { flexDirection: 'row', borderRadius: 16, padding: 4, gap: 4 },
+  segmentItem: { flex: 1, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  segmentText: { fontSize: 13, fontWeight: '600' },
+  segmentSub: { fontSize: 11, fontWeight: '500' },
+  chip: { height: 36, paddingHorizontal: 14, borderRadius: 18, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  chipText: { fontSize: 13, fontWeight: '600' },
   track: { width: 52, height: 32, borderRadius: 16, padding: 3, justifyContent: 'center' },
   knob: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff' },
   codeWrap: { flexDirection: 'row', alignItems: 'center', gap: 6 },

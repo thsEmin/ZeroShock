@@ -5,50 +5,51 @@ export type IconName =
   | 'home' | 'globe' | 'compass' | 'route' | 'chat' | 'user' | 'search' | 'chevronDown' | 'chevronLeft'
   | 'swap' | 'arrowRight' | 'warning' | 'check' | 'bookmark' | 'food' | 'calendar' | 'plane' | 'walk'
   | 'play' | 'phone' | 'eye' | 'eyeOff' | 'copy' | 'sparkle' | 'send' | 'close' | 'external' | 'logout'
-  | 'mail' | 'info' | 'shield' | 'sun' | 'moon' | 'monitor';
+  | 'mail' | 'info' | 'shield' | 'sun' | 'moon' | 'monitor' | 'camera';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number; fill?: string };
 
-export function Icon({ name, size = 22, color, strokeWidth = 1.9, fill = 'none' }: Props) {
+export function Icon({ name, size = 22, color, strokeWidth = 1.65, fill = 'none' }: Props) {
   const { colors } = useTheme();
   const strokeColor = color ?? colors.text;
   const p = { stroke: strokeColor, strokeWidth, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      {name === 'home' && <Path {...p} d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" />}
-      {name === 'globe' && (<><Circle {...p} cx={12} cy={12} r={9} /><Path {...p} d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>)}
-      {name === 'compass' && (<><Circle {...p} cx={12} cy={12} r={9} /><Path {...p} d="M15.5 8.5l-2 5-5 2 2-5z" /></>)}
-      {name === 'route' && (<><Circle {...p} cx={6} cy={18} r={2.5} /><Circle {...p} cx={18} cy={6} r={2.5} /><Path {...p} d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" /></>)}
-      {name === 'chat' && <Path {...p} d="M4 5h16v11H9l-5 4zM9 10h6" />}
-      {name === 'user' && (<><Circle {...p} cx={12} cy={8} r={4} /><Path {...p} d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>)}
-      {name === 'search' && (<><Circle {...p} cx={11} cy={11} r={7} /><Path {...p} d="M20 20l-4-4" /></>)}
-      {name === 'chevronDown' && <Path {...p} d="M6 9l6 6 6-6" />}
-      {name === 'chevronLeft' && <Path {...p} d="M15 5l-7 7 7 7" />}
-      {name === 'swap' && <Path {...p} d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" />}
-      {name === 'arrowRight' && <Path {...p} d="M5 12h14M13 6l6 6-6 6" />}
-      {name === 'warning' && <Path {...p} d="M12 3l10 18H2zM12 10v5M12 18v.5" />}
-      {name === 'check' && <Path {...p} d="M5 12l5 5 9-10" />}
-      {name === 'bookmark' && <Path {...p} d="M6 3h12v18l-6-4-6 4z" />}
-      {name === 'food' && <Path {...p} d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4" />}
-      {name === 'calendar' && (<><Rect {...p} x={3} y={5} width={18} height={16} rx={2} /><Path {...p} d="M3 10h18M8 3v4M16 3v4" /></>)}
-      {name === 'plane' && <Path {...p} d="M2 16l20-8-6 12-3-5zM13 15l-3 5" />}
-      {name === 'walk' && (<><Circle {...p} cx={13} cy={4} r={2} /><Path {...p} d="M9 21l3-7 3 3v4M10 9l3-2 3 4 3 1M7 12l3-3" /></>)}
-      {name === 'play' && <Path stroke="none" fill={strokeColor} d="M7 4l13 8-13 8z" />}
-      {name === 'phone' && <Path {...p} d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />}
-      {name === 'eye' && (<><Path {...p} d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><Circle {...p} cx={12} cy={12} r={3} /></>)}
-      {name === 'eyeOff' && (<><Path {...p} d="M3 3l18 18M10.6 10.6a3 3 0 0 0 4.2 4.2M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 8 10 8a17.5 17.5 0 0 1-3.2 4.3M6.6 6.6C4.1 8.3 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1" /></>)}
-      {name === 'copy' && (<><Rect {...p} x={9} y={9} width={11} height={11} rx={2} /><Path {...p} d="M5 15V5a2 2 0 0 1 2-2h10" /></>)}
-      {name === 'sparkle' && <Path {...p} d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" />}
-      {name === 'send' && <Path {...p} d="M12 19V5M5 12l7-7 7 7" />}
-      {name === 'close' && <Path {...p} d="M6 6l12 12M18 6L6 18" />}
-      {name === 'external' && <Path {...p} d="M7 17L17 7M9 7h8v8" />}
-      {name === 'logout' && <Path {...p} d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />}
-      {name === 'mail' && (<><Rect {...p} x={3} y={5} width={18} height={14} rx={2} /><Path {...p} d="M3 7l9 6 9-6" /></>)}
-      {name === 'info' && (<><Circle {...p} cx={12} cy={12} r={9} /><Path {...p} d="M12 16v-4M12 8h.01" /></>)}
-      {name === 'shield' && <Path {...p} d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z" />}
-      {name === 'sun' && (<><Circle {...p} cx={12} cy={12} r={4} /><Path {...p} d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></>)}
-      {name === 'moon' && <Path {...p} d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />}
-      {name === 'monitor' && (<><Rect {...p} x={3} y={4} width={18} height={12} rx={2} /><Path {...p} d="M8 20h8M12 16v4" /></>)}
+      {name === 'home' && <Path {...p} d="M4.5 10.5L12 4.5l7.5 6V18.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2zM9.5 20.5v-5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v5" />}
+      {name === 'globe' && (<><Circle {...p} cx={12} cy={12} r={8.5} /><Path {...p} d="M3.8 12h16.4M12 3.5c2.6 2.8 2.6 14.2 0 17M12 3.5c-2.6 2.8-2.6 14.2 0 17" /></>)}
+      {name === 'compass' && (<><Circle {...p} cx={12} cy={12} r={8.5} /><Path {...p} d="M15.2 8.8l-1.8 4.6-4.6 1.8 1.8-4.6z" /></>)}
+      {name === 'route' && (<><Circle {...p} cx={6.5} cy={17.5} r={2.3} /><Circle {...p} cx={17.5} cy={6.5} r={2.3} /><Path {...p} d="M8.8 17.5H15a2.8 2.8 0 0 0 0-5.6H9a2.8 2.8 0 0 1 0-5.6h6.2" /></>)}
+      {name === 'chat' && <Path {...p} d="M5.5 5.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H9.5l-4.5 3.5v-3.5a2 2 0 0 1-1.5-1.9V7.5a2 2 0 0 1 2-2zM8.5 11.2h7" />}
+      {name === 'user' && (<><Circle {...p} cx={12} cy={8.5} r={3.5} /><Path {...p} d="M5 19.5c1.6-3.4 4.2-4.8 7-4.8s5.4 1.4 7 4.8" /></>)}
+      {name === 'search' && (<><Circle {...p} cx={11} cy={11} r={6.8} /><Path {...p} d="M19.5 19.5l-3.6-3.6" /></>)}
+      {name === 'chevronDown' && <Path {...p} d="M7 9.5l5 5 5-5" />}
+      {name === 'chevronLeft' && <Path {...p} d="M14.5 6l-5.5 6 5.5 6" />}
+      {name === 'swap' && <Path {...p} d="M7.5 5v14M7.5 19l-2.8-2.8M7.5 19l2.8-2.8M16.5 19V5M16.5 5l-2.8 2.8M16.5 5l2.8 2.8" />}
+      {name === 'arrowRight' && <Path {...p} d="M5.5 12h13M13.5 7l5 5-5 5" />}
+      {name === 'warning' && <Path {...p} d="M10.4 4.8L3.4 17.2a1.8 1.8 0 0 0 1.6 2.7h14a1.8 1.8 0 0 0 1.6-2.7L13.6 4.8a1.8 1.8 0 0 0-3.2 0zM12 10v4M12 17v.4" />}
+      {name === 'check' && <Path {...p} d="M5.5 12.5l4.2 4.2 8.8-9.2" />}
+      {name === 'bookmark' && <Path {...p} d="M7 4.8A1.8 1.8 0 0 1 8.8 3h6.4A1.8 1.8 0 0 1 17 4.8V20l-5-3.4L7 20z" />}
+      {name === 'food' && <Path {...p} d="M4 11.5h16a8 8 0 0 1-16 0zM8.5 7.5c0-1.6 1.5-1.8 1.5-3.3M13.5 7.5c0-1.6 1.5-1.8 1.5-3.3" />}
+      {name === 'calendar' && (<><Rect {...p} x={4} y={5.5} width={16} height={15} rx={3} /><Path {...p} d="M4 10.5h16M8.5 3.5v3.2M15.5 3.5v3.2" /></>)}
+      {name === 'plane' && <Path {...p} d="M3 15.5l18-7.5-5.5 11.5-2.8-4.5zM12.5 14.5l-2.5 4.2" />}
+      {name === 'walk' && (<><Circle {...p} cx={13} cy={4.5} r={1.8} /><Path {...p} d="M9.5 20.5l2.8-6.5 2.8 2.8V20.5M10 9.5l2.8-1.8 2.8 3.6 2.8 1M7.5 12l2.5-2.5" /></>)}
+      {name === 'play' && <Path {...p} fill={strokeColor} d="M8 6.2a1 1 0 0 1 1.5-.86l9.2 5.8a1 1 0 0 1 0 1.72l-9.2 5.8A1 1 0 0 1 8 17.8z" />}
+      {name === 'phone' && <Path {...p} d="M5.5 4.5h3.6l1.8 4.4-2.2 1.4a10.5 10.5 0 0 0 4.9 4.9l1.4-2.2 4.4 1.8v3.6a1.8 1.8 0 0 1-1.8 1.8A15 15 0 0 1 3.7 6.3a1.8 1.8 0 0 1 1.8-1.8z" />}
+      {name === 'eye' && (<><Path {...p} d="M2.8 12s3.3-6.2 9.2-6.2 9.2 6.2 9.2 6.2-3.3 6.2-9.2 6.2S2.8 12 2.8 12z" /><Circle {...p} cx={12} cy={12} r={2.8} /></>)}
+      {name === 'eyeOff' && (<><Path {...p} d="M3.5 3.5l17 17M10.7 10.7a2.8 2.8 0 0 0 3.8 3.8M10 4.8A10 10 0 0 1 12 4.5c5.8 0 9.2 6.2 9.2 6.2a16 16 0 0 1-3 3.9M6.8 6.8C4.4 8.4 2.8 12 2.8 12s3.3 6.2 9.2 6.2a9.2 9.2 0 0 0 4-.9" /></>)}
+      {name === 'copy' && (<><Rect {...p} x={9} y={9} width={10.5} height={10.5} rx={2.5} /><Path {...p} d="M5.5 14.5V6.5a2 2 0 0 1 2-2h8" /></>)}
+      {name === 'sparkle' && <Path {...p} d="M12 3.5l1.6 4.4L18 9.5l-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z" />}
+      {name === 'send' && <Path {...p} d="M12 18.5V5.5M6.5 11L12 5.5 17.5 11" />}
+      {name === 'close' && <Path {...p} d="M6.8 6.8l10.4 10.4M17.2 6.8L6.8 17.2" />}
+      {name === 'external' && <Path {...p} d="M7.5 16.5l9-9M10 7.5h6.5V14" />}
+      {name === 'logout' && <Path {...p} d="M14.5 4.5H17a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-2.5M10.5 8.5L7 12l3.5 3.5M7 12h9" />}
+      {name === 'mail' && (<><Rect {...p} x={3.5} y={5.5} width={17} height={13} rx={2.5} /><Path {...p} d="M4 7l8 5.5L20 7" /></>)}
+      {name === 'info' && (<><Circle {...p} cx={12} cy={12} r={8.5} /><Path {...p} d="M12 15.5v-4M12 8.2h.01" /></>)}
+      {name === 'shield' && <Path {...p} d="M12 3.8l6.5 2.6v5.4c0 4.2-2.7 7.2-6.5 8.4-3.8-1.2-6.5-4.2-6.5-8.4V6.4z" />}
+      {name === 'sun' && (<><Circle {...p} cx={12} cy={12} r={3.8} /><Path {...p} d="M12 2.8v1.8M12 19.4v1.8M5.4 5.4l1.3 1.3M17.3 17.3l1.3 1.3M2.8 12h1.8M19.4 12h1.8M5.4 18.6l1.3-1.3M17.3 6.7l1.3-1.3" /></>)}
+      {name === 'moon' && <Path {...p} d="M20.2 13a8.2 8.2 0 1 1-9.2-9.2 6.5 6.5 0 0 0 9.2 9.2z" />}
+      {name === 'monitor' && (<><Rect {...p} x={3.5} y={4.5} width={17} height={11.5} rx={2.5} /><Path {...p} d="M8.5 19.5h7M12 16v3.5" /></>)}
+      {name === 'camera' && (<><Path {...p} d="M4 8.5a2 2 0 0 1 2-2h2.2l1.3-2h5l1.3 2H18a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><Circle {...p} cx={12} cy={12.5} r={3.2} /></>)}
     </Svg>
   );
 }

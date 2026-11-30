@@ -26,7 +26,7 @@ function GuideAvatar({ size }: { size: number }) {
 
 export default function Guide() {
   const { t, tf, lang } = useT();
-  const { colors, palette } = useTheme();
+  const { colors, palette, isDark } = useTheme();
   const store = useAppStore();
   const city = findCity(store.destIso2);
   const cityName = pick(city.name, lang);
@@ -82,9 +82,13 @@ export default function Guide() {
           <Pressable
             accessibilityRole="button"
             onPress={() => Linking.openURL(`tel:${city.emergency}`)}
-            style={[styles.sos, { backgroundColor: palette.coralTint, borderColor: palette.coralTintBorder }]}
+            style={({ pressed }) => [
+              styles.sos,
+              { backgroundColor: palette.coralTint },
+              pressed && { opacity: 0.8 },
+            ]}
           >
-            <Icon name="phone" size={16} color={palette.coralStrong} strokeWidth={2} />
+            <Icon name="phone" size={16} color={palette.coralStrong} strokeWidth={1.8} />
             <Text style={[styles.sosText, { color: palette.coralStrong }]}>{t('emergency')}</Text>
           </Pressable>
         </View>
@@ -94,7 +98,7 @@ export default function Guide() {
             {messages.length === 0 && (
               <View style={styles.aiRow}>
                 <GuideAvatar size={34} />
-                <View style={[styles.aiBubble, { backgroundColor: colors.surface, borderColor: palette.oceanTeal }]}>
+                <View style={[styles.aiBubble, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
                   <Text style={[styles.body, { color: colors.text }]}>{tf('guideWelcome', { city: cityName })}</Text>
                 </View>
               </View>
@@ -107,7 +111,7 @@ export default function Guide() {
               ) : (
                 <View key={i} style={styles.aiRow}>
                   <GuideAvatar size={34} />
-                  <View style={[styles.aiBubble, { backgroundColor: colors.surface, borderColor: m.error ? palette.coralTintBorder : palette.oceanTeal }]}>
+                  <View style={[styles.aiBubble, { backgroundColor: colors.surface, borderColor: m.error ? palette.coralTintBorder : colors.border }]}>
                     {m.content ? <Text style={[styles.body, { color: colors.text }]}>{m.content}</Text> : (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                         <ActivityIndicator color={palette.tealStrong} />
@@ -138,9 +142,13 @@ export default function Guide() {
                     key={k}
                     accessibilityRole="button"
                     onPress={() => send(t(k))}
-                    style={[styles.quickChip, { borderColor: palette.tealTintBorder, backgroundColor: palette.tealTint }]}
+                    style={({ pressed }) => [
+                      styles.quickChip,
+                      { backgroundColor: colors.surface, borderColor: colors.borderSubtle },
+                      pressed && { opacity: 0.78 },
+                    ]}
                   >
-                    <Text style={[styles.quickText, { color: palette.pricePillText }]}>{t(k)}</Text>
+                    <Text style={[styles.quickText, { color: colors.text }]}>{t(k)}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -148,27 +156,35 @@ export default function Guide() {
           </View>
         </ScrollView>
 
-        <View style={styles.inputRow}>
-          <TextInput
-            value={input}
-            onChangeText={setInput}
-            placeholder={t('askPh')}
-            placeholderTextColor={colors.textMuted}
-            accessibilityLabel={t('askPh')}
-            onSubmitEditing={() => send(input)}
-            returnKeyType="send"
-            maxLength={1000}
-            style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }]}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('send')}
-            onPress={() => send(input)}
-            disabled={busy}
-            style={[styles.send, { backgroundColor: palette.accentFill }, busy && { opacity: 0.5 }]}
-          >
-            <Icon name="send" size={22} color={palette.onAccent} strokeWidth={2.2} />
-          </Pressable>
+        <View style={[styles.composerWrap, { borderTopColor: colors.borderSubtle, backgroundColor: colors.background }]}>
+          <View style={styles.inputRow}>
+            <TextInput
+              value={input}
+              onChangeText={setInput}
+              placeholder={t('askPh')}
+              placeholderTextColor={colors.textMuted}
+              accessibilityLabel={t('askPh')}
+              onSubmitEditing={() => send(input)}
+              returnKeyType="send"
+              maxLength={1000}
+              style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }]}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('send')}
+              onPress={() => send(input)}
+              disabled={busy || !input.trim()}
+              style={({ pressed }) => [
+                styles.send,
+                { backgroundColor: isDark ? '#0D0D12' : '#17161B' },
+                isDark && { borderWidth: 1, borderColor: colors.border },
+                (busy || !input.trim()) && { opacity: 0.38 },
+                pressed && { opacity: 0.82 },
+              ]}
+            >
+              <Icon name="send" size={20} color={palette.lime} strokeWidth={2} />
+            </Pressable>
+          </View>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -180,25 +196,26 @@ const styles = StyleSheet.create({
   avatar: { alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 24, fontWeight: '800', letterSpacing: -0.4 },
   sub: { fontSize: 12.5 },
-  sos: { height: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  sos: { height: 40, paddingHorizontal: 12, borderRadius: 20, flexDirection: 'row', alignItems: 'center', gap: 6 },
   sosText: { fontWeight: '700', fontSize: 13 },
   thread: { padding: 20, paddingTop: 8, flexGrow: 1 },
   inner: { width: '100%', maxWidth: 560, alignSelf: 'center', gap: 14 },
   userBubble: { alignSelf: 'flex-end', maxWidth: '80%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 12 },
   userText: { fontSize: 15, lineHeight: 21 },
   aiRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', maxWidth: '94%' },
-  aiBubble: { flexShrink: 1, borderWidth: 1.5, borderRadius: 18, borderTopLeftRadius: 4, padding: 14, gap: 10 },
+  aiBubble: { flexShrink: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, borderTopLeftRadius: 4, padding: 14, gap: 10 },
   body: { fontSize: 15, lineHeight: 22 },
-  sources: { borderTopWidth: 1, paddingTop: 10, gap: 4 },
+  sources: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10, gap: 4 },
   sourcesTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
   source: { fontSize: 13, fontWeight: '600' },
   demo: { fontSize: 11.5, fontStyle: 'italic' },
-  retry: { alignSelf: 'flex-start', height: 36, paddingHorizontal: 14, borderRadius: 10, justifyContent: 'center' },
+  retry: { alignSelf: 'flex-start', height: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center' },
   retryText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  quickChip: { minHeight: 40, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 20, borderWidth: 1 },
-  quickText: { fontSize: 14, fontWeight: '500' },
+  quickChip: { minHeight: 38, paddingHorizontal: 14, paddingVertical: 8, justifyContent: 'center', borderRadius: 19, borderWidth: StyleSheet.hairlineWidth },
+  quickText: { fontSize: 13.5, fontWeight: '500' },
+  composerWrap: { borderTopWidth: StyleSheet.hairlineWidth },
   inputRow: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, width: '100%', maxWidth: 600, alignSelf: 'center' },
-  input: { flex: 1, height: 52, borderWidth: 1, borderRadius: 26, paddingHorizontal: 18, fontSize: 15 },
-  send: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, height: 48, borderWidth: StyleSheet.hairlineWidth, borderRadius: 24, paddingHorizontal: 18, fontSize: 15 },
+  send: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
 });

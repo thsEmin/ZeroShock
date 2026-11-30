@@ -24,7 +24,7 @@ const dietLabels: { id: Diet; key: StringKey }[] = [
 
 export default function Explore() {
   const { t, tf, lang } = useT();
-  const { colors, palette } = useTheme();
+  const { colors, palette, isDark } = useTheme();
   const openSite = useOpenSite();
   const params = useLocalSearchParams<{ tab?: string }>();
   const [section, setSection] = useState<'food' | 'events'>(params.tab === 'events' ? 'events' : 'food');
@@ -97,13 +97,25 @@ export default function Explore() {
   return (
     <Screen>
       <H1>{t('exploreTitle')}</H1>
-      <View style={[styles.tabs, { borderBottomColor: colors.border }]} accessibilityRole="tablist">
-        {(['food', 'events'] as const).map((s) => (
-          <Pressable key={s} accessibilityRole="tab" accessibilityState={{ selected: section === s }} onPress={() => setSection(s)}
-            style={[styles.tab, section === s && { borderBottomColor: palette.oceanTeal }]}>
-            <Text style={[styles.tabText, { color: colors.textMuted }, section === s && { color: colors.text, fontWeight: '700' }]}>{t(s)}</Text>
-          </Pressable>
-        ))}
+      <View style={[styles.tabs, { backgroundColor: colors.segmentBg }]} accessibilityRole="tablist">
+        {(['food', 'events'] as const).map((s) => {
+          const on = section === s;
+          return (
+            <Pressable
+              key={s}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              onPress={() => setSection(s)}
+              style={({ pressed }) => [
+                styles.tab,
+                on && { backgroundColor: palette.royalBlue },
+                !on && pressed && { opacity: 0.72 },
+              ]}
+            >
+              <Text style={[styles.tabText, { color: colors.textMuted }, on && { color: '#FFFFFF', fontWeight: '700' }]}>{t(s)}</Text>
+            </Pressable>
+          );
+        })}
       </View>
 
       {section === 'food' ? (
@@ -129,14 +141,14 @@ export default function Explore() {
             const isSaved = saved.restaurants.includes(r.id);
             return (
               <Pressable key={r.id} accessibilityRole="link" accessibilityLabel={r.name} onPress={() => openSite(r.name, r.website)}>
-              <Card style={{ flexDirection: 'row', gap: 12, padding: 12 }}>
+              <Card style={{ flexDirection: 'row', gap: 14, padding: 14 }}>
                 {r.photo !== undefined
-                  ? <Image source={r.photo} placeholder={r.fallbackPhoto} placeholderContentFit="cover" transition={180} style={[styles.thumb, { backgroundColor: palette.tealTint }]} contentFit="cover" accessibilityLabel={r.name} />
-                  : <View style={[styles.thumb, { backgroundColor: palette.tealTint }]}><Icon name="food" size={28} color={palette.tealStrong} strokeWidth={1.6} /></View>}
+                  ? <Image source={r.photo} placeholder={r.fallbackPhoto} placeholderContentFit="cover" transition={180} style={[styles.thumb, { backgroundColor: colors.surfaceSubtle }]} contentFit="cover" accessibilityLabel={r.name} />
+                  : <View style={[styles.thumb, { backgroundColor: colors.surfaceSubtle }]}><Icon name="food" size={26} color={colors.textMuted} strokeWidth={1.6} /></View>}
                 <View style={{ flex: 1, gap: 5 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <Text style={[styles.name, { color: colors.text }]}>{r.name}</Text>
-                    {r.top && <Badge label={t('topRated')} bg={palette.warmCoral} fg="#000000" />}
+                    {r.top && <Badge label={t('topRated')} bg={palette.lavender} fg={palette.lavenderInk} />}
                   </View>
                   <Muted>
                     {pick(r.kind, lang)}
@@ -144,17 +156,18 @@ export default function Explore() {
                     {r.distanceM !== undefined && ` · ${fmtDist(r.distanceM)}`}
                     {r.rating !== undefined && <> · <Text style={{ fontWeight: '600', color: colors.text }}>★ {r.rating.toFixed(1).replace('.', ',')}</Text> ({r.reviews})</>}
                   </Muted>
-                  {r.about && <Text style={[styles.about, { color: colors.text }]} numberOfLines={2}>{pick(r.about, lang)}</Text>}
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  {r.about && <Text style={[styles.about, { color: colors.textMuted }]} numberOfLines={2}>{pick(r.about, lang)}</Text>}
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 2 }}>
                     {r.price && <PricePill price={r.price} />}
                     {r.openNow && <Text style={[styles.open, { color: palette.tealStrong }]}>{t('open')}</Text>}
-                    {r.website && <View style={styles.site}><Text style={[styles.open, { color: palette.tealStrong }]}>{t('openSite')}</Text><Icon name="external" size={12} color={palette.tealStrong} /></View>}
+                    {r.website && <View style={styles.site}><Text style={[styles.open, { color: colors.link }]}>{t('openSite')}</Text><Icon name="external" size={12} color={colors.link} /></View>}
                   </View>
                 </View>
                 {/* Google's data may not be kept, so live results cannot be saved. */}
                 {!r.id.startsWith('google:') && <Pressable accessibilityRole="button" accessibilityLabel={isSaved ? t('saved') : t('save')} accessibilityState={{ selected: isSaved }}
-                  onPress={() => toggleSaved('restaurants', r.id)} style={styles.save}>
-                  <Icon name="bookmark" size={20} color={isSaved ? palette.tealStrong : colors.textMuted} fill={isSaved ? palette.pricePillBg : 'none'} />
+                  onPress={(ev) => { ev.stopPropagation?.(); toggleSaved('restaurants', r.id); }}
+                  style={({ pressed }) => [styles.save, pressed && { opacity: 0.7 }]}>
+                  <Icon name="bookmark" size={20} color={isSaved ? palette.royalBlue : colors.textMuted} fill={isSaved ? palette.royalBlue : 'none'} strokeWidth={1.7} />
                 </Pressable>}
               </Card>
               </Pressable>
@@ -171,25 +184,37 @@ export default function Explore() {
           const isSaved = saved.events.includes(e.id);
           return (
             <Pressable key={e.id} accessibilityRole="link" accessibilityLabel={pick(e.title, lang)} onPress={() => openSite(pick(e.title, lang), e.website ?? e.ticketUrl)}>
-            <Card>
-              {e.photo !== undefined && <Image source={e.photo} placeholder={e.fallbackPhoto} placeholderContentFit="cover" transition={180} style={[styles.banner, { backgroundColor: palette.tealTint }]} contentFit="cover" accessibilityLabel={pick(e.title, lang)} />}
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Badge label={pick(e.date, lang)} bg={colors.solidDangerBg} fg="#fff" />
-                {!e.id.startsWith('tm-') && <Pressable accessibilityRole="button" accessibilityLabel={isSaved ? t('saved') : t('save')} onPress={() => toggleSaved('events', e.id)} style={styles.save}>
-                  <Icon name="bookmark" size={20} color={isSaved ? palette.tealStrong : colors.textMuted} fill={isSaved ? palette.pricePillBg : 'none'} />
+            <Card style={{ gap: 10 }}>
+              {e.photo !== undefined && <Image source={e.photo} placeholder={e.fallbackPhoto} placeholderContentFit="cover" transition={180} style={[styles.banner, { backgroundColor: colors.surfaceSubtle }]} contentFit="cover" accessibilityLabel={pick(e.title, lang)} />}
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <View style={styles.dateRow}>
+                  <Icon name="calendar" size={14} color={colors.textMuted} strokeWidth={1.65} />
+                  <Text style={[styles.dateText, { color: colors.textMuted }]}>{pick(e.date, lang)}</Text>
+                </View>
+                {!e.id.startsWith('tm-') && <Pressable accessibilityRole="button" accessibilityLabel={isSaved ? t('saved') : t('save')}
+                  onPress={(ev) => { ev.stopPropagation?.(); toggleSaved('events', e.id); }}
+                  style={({ pressed }) => [styles.save, pressed && { opacity: 0.7 }]}>
+                  <Icon name="bookmark" size={20} color={isSaved ? palette.royalBlue : colors.textMuted} fill={isSaved ? palette.royalBlue : 'none'} strokeWidth={1.7} />
                 </Pressable>}
               </View>
               <Text style={[styles.name, { color: colors.text }]}>{pick(e.title, lang)}</Text>
               <Muted>{pick(e.category, lang)}{e.venue && ` · ${e.venue}`}</Muted>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginTop: 2 }}>
                 {e.price && <PricePill price={e.price} />}
-                {e.website && <View style={styles.site}><Text style={[styles.open, { color: palette.tealStrong }]}>{t('openSite')}</Text><Icon name="external" size={12} color={palette.tealStrong} /></View>}
+                {e.website && <View style={styles.site}><Text style={[styles.open, { color: colors.link }]}>{t('openSite')}</Text><Icon name="external" size={12} color={colors.link} /></View>}
                 {e.ticketUrl && (
                   <Pressable accessibilityRole="link"
                     onPress={() => confirmOpenUrl(e.ticketUrl!, t('leaveTitle'), t('leaveBody'), t('cancel'), t('continueBtn'))}
-                    style={[styles.ticket, { backgroundColor: colors.solidDangerBg }]}>
+                    style={({ pressed }) => [
+                      styles.ticket,
+                      { backgroundColor: isDark ? '#0D0D12' : '#17161B' },
+                      isDark && { borderWidth: 1, borderColor: colors.border },
+                      pressed && { opacity: 0.84 },
+                    ]}>
                     <Text style={styles.ticketText}>{t('buyTicket')}</Text>
-                    <Icon name="external" size={14} color="#fff" strokeWidth={2.4} />
+                    <View style={[styles.ticketIcon, { backgroundColor: palette.lime }]}>
+                      <Icon name="external" size={12} color="#17161B" strokeWidth={2} />
+                    </View>
                   </Pressable>
                 )}
               </View>
@@ -205,17 +230,20 @@ export default function Explore() {
 }
 
 const styles = StyleSheet.create({
-  tabs: { flexDirection: 'row', gap: 24, borderBottomWidth: 1 },
-  tab: { height: 40, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  tabText: { fontSize: 15, fontWeight: '500' },
+  tabs: { flexDirection: 'row', borderRadius: 16, padding: 4, gap: 4 },
+  tab: { flex: 1, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  tabText: { fontSize: 14, fontWeight: '600' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  thumb: { width: 72, height: 72, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  banner: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12 },
-  name: { fontSize: 15, fontWeight: '700' },
+  thumb: { width: 76, height: 76, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  banner: { width: '100%', aspectRatio: 16 / 9, borderRadius: 14 },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dateText: { fontSize: 12.5, fontWeight: '600' },
+  name: { fontSize: 15.5, fontWeight: '700' },
   about: { fontSize: 13, lineHeight: 18 },
   open: { fontSize: 12, fontWeight: '600' },
   site: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  save: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  ticket: { height: 40, paddingHorizontal: 14, borderRadius: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  ticketText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  save: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
+  ticket: { height: 40, paddingLeft: 14, paddingRight: 8, borderRadius: 20, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  ticketIcon: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  ticketText: { color: '#FFFFFF', fontWeight: '600', fontSize: 13.5 },
 });
