@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -9,10 +11,12 @@ import {
   DMSans_700Bold,
   DMSans_800ExtraBold,
 } from '@expo-google-fonts/dm-sans';
-import { colors } from '../theme';
+import { AppDialogHost } from '../components/AppDialog';
+import { useTheme } from '../theme';
 import '../global.css';
 
 export default function RootLayout() {
+  const { colors, isDark } = useTheme();
   const [fontsLoaded, fontError] = useFonts({
     DMSans_400Regular,
     DMSans_500Medium,
@@ -20,12 +24,19 @@ export default function RootLayout() {
     DMSans_700Bold,
     DMSans_800ExtraBold,
   });
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    document.body.style.backgroundColor = colors.background;
+  }, [isDark, colors.background]);
+
   // Wait for the typeface so text doesn't flash in the system font; fall back if loading fails.
   if (!fontsLoaded && !fontError) return null;
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="login" />
@@ -36,7 +47,10 @@ export default function RootLayout() {
         <Stack.Screen name="confirm" />
         <Stack.Screen name="saved" />
         <Stack.Screen name="navigate" />
+        <Stack.Screen name="terms" />
+        <Stack.Screen name="privacy" />
       </Stack>
+      <AppDialogHost />
     </SafeAreaProvider>
   );
 }

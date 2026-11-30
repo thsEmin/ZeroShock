@@ -6,7 +6,7 @@ import { Text } from './AppText';
 import { layoutPins, PIN_HEIGHT, PinBody } from './mapPins';
 import type { Attraction } from '../data/tokyo';
 import { pick, useT } from '../i18n';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 
 export type TripMapProps = {
   places: Attraction[];
@@ -47,6 +47,7 @@ type WheelLike = { deltaY: number; clientX: number; clientY: number; currentTarg
 
 export function TripMap({ places, picked, onToggle, topInset, bottomInset, covered, center, fitPlaces }: TripMapProps) {
   const { t, lang } = useT();
+  const { colors, isDark } = useTheme();
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [moved, setMoved] = useState<Camera | null>(null); // null = still the fitted view
   const start = useRef({ x: 0, y: 0 });
@@ -112,7 +113,7 @@ export function TripMap({ places, picked, onToggle, topInset, bottomInset, cover
   const zoomBy = (dz: number) => update((c) => zoomAt(c, dz, size.w / 2, topInset + (size.h - topInset - covered) / 2));
 
   return (
-    <View style={[StyleSheet.absoluteFill, styles.base, webOnly]} {...({ onWheel } as ViewProps)}
+    <View style={[StyleSheet.absoluteFill, styles.base, { backgroundColor: colors.mapBg }, webOnly]} {...({ onWheel } as ViewProps)}
       onLayout={(e: LayoutChangeEvent) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
       onStartShouldSetResponderCapture={(e) => { start.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY }; return false; }}
       onStartShouldSetResponder={() => true}
@@ -134,10 +135,10 @@ export function TripMap({ places, picked, onToggle, topInset, bottomInset, cover
         </Pressable>
       ))}
       <View style={[styles.zoom, { top: topInset + 8 }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('zoomIn')} onPress={() => zoomBy(1)} style={styles.zoomBtn}><Text style={styles.zoomText}>+</Text></Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('zoomOut')} onPress={() => zoomBy(-1)} style={styles.zoomBtn}><Text style={styles.zoomText}>−</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('zoomIn')} onPress={() => zoomBy(1)} style={[styles.zoomBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}><Text style={[styles.zoomText, { color: colors.text }]}>+</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('zoomOut')} onPress={() => zoomBy(-1)} style={[styles.zoomBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}><Text style={[styles.zoomText, { color: colors.text }]}>−</Text></Pressable>
       </View>
-      <Text style={[styles.attribution, { bottom: covered + 44 }]}>© OpenStreetMap</Text>
+      <Text style={[styles.attribution, { bottom: covered + 44, color: colors.textMuted, backgroundColor: isDark ? 'rgba(20,24,31,0.85)' : 'rgba(255,255,255,0.8)' }]}>© OpenStreetMap</Text>
     </View>
   );
 }
@@ -146,11 +147,11 @@ export function TripMap({ places, picked, onToggle, topInset, bottomInset, cover
 const webOnly = { touchAction: 'none', userSelect: 'none', cursor: 'grab' } as unknown as ViewStyle;
 
 const styles = StyleSheet.create({
-  base: { backgroundColor: '#EEF2F5', overflow: 'hidden' },
+  base: { overflow: 'hidden' },
   tile: { position: 'absolute' },
   pin: { position: 'absolute', shadowColor: '#000000', shadowOpacity: 0.18, shadowRadius: 8, elevation: 3 },
   zoom: { position: 'absolute', right: 12, gap: 8 },
-  zoomBtn: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  zoomText: { fontSize: 20, fontWeight: '700', color: colors.text, lineHeight: 24 },
-  attribution: { position: 'absolute', right: 6,fontSize: 10, color: colors.textMuted, backgroundColor: 'rgba(255,255,255,0.8)', paddingHorizontal: 4, borderRadius: 3 },
+  zoomBtn: { width: 40, height: 40, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  zoomText: { fontSize: 20, fontWeight: '700', lineHeight: 24 },
+  attribution: { position: 'absolute', right: 6, fontSize: 10, paddingHorizontal: 4, borderRadius: 3 },
 });

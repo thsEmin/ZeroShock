@@ -2,7 +2,7 @@
 // drag it up to fill the screen. It rests at one of three heights.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance, type ViewProps, type ViewStyle } from 'react-native';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 
 export type Snap = 'peek' | 'half' | 'full';
 type Heights = Record<Snap, number>;
@@ -92,6 +92,7 @@ function createSheet(start: Snap, startHeights: Heights, onDragging: (on: boolea
 }
 
 export function DraggableSheet({ snap, onSnap, heights, handleLabel, header, onHeaderHeight, children, listKey, footer }: Props) {
+  const { colors } = useTheme();
   const [dragging, setDragging] = useState(false);
   const [resting, setResting] = useState<Snap>(snap); // the height the last animation finished at
   const [sheet] = useState(() => createSheet(snap, heights, setDragging, setResting));
@@ -107,11 +108,11 @@ export function DraggableSheet({ snap, onSnap, heights, handleLabel, header, onH
   const hidden = snap === 'peek' && resting === 'peek' && !dragging;
 
   return (
-    <Animated.View style={[styles.sheet, { height: sheet.height }]}>
+    <Animated.View style={[styles.sheet, { height: sheet.height, backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View {...sheet.headerPan.panHandlers} {...holdMouse} style={webDrag} onLayout={(e) => onHeaderHeight(Math.ceil(e.nativeEvent.layout.height))}>
         <Pressable accessibilityRole="button" accessibilityLabel={handleLabel} accessibilityState={{ expanded: snap !== 'peek' }}
           aria-expanded={snap !== 'peek'} onPress={() => onSnap(NEXT[snap])} style={styles.handleArea}>
-          <View style={styles.handle} />
+          <View style={[styles.handle, { backgroundColor: colors.handle }]} />
         </Pressable>
         <View style={styles.header}>{header}</View>
       </View>
@@ -138,9 +139,9 @@ const holdMouse = (Platform.OS === 'web' ? {
 } : {}) as ViewProps;
 
 const styles = StyleSheet.create({
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden', backgroundColor: '#fff', borderTopLeftRadius: 22, borderTopRightRadius: 22, borderTopWidth: 1, borderColor: colors.border },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden', borderTopLeftRadius: 22, borderTopRightRadius: 22, borderTopWidth: 1 },
   handleArea: { paddingVertical: 12 },
-  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: '#CBD5E1', alignSelf: 'center' },
+  handle: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center' },
   header: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
   body: { flex: 1 },
   list: { paddingHorizontal: 16 },

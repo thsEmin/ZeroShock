@@ -5,7 +5,7 @@ import { Icon } from './Icon';
 import { useT } from '../i18n';
 import { showDate, today } from '../lib/trip';
 import { useAppStore } from '../state/useAppStore';
-import { colors, palette } from '../theme';
+import { useTheme } from '../theme';
 
 const LOCALE = { az: 'az-Latn-AZ', en: 'en-GB', ru: 'ru-RU' } as const;
 const AZ_MONTHS = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'İyun', 'İyul', 'Avqust', 'Sentyabr', 'Oktyabr', 'Noyabr', 'Dekabr'];
@@ -15,6 +15,7 @@ const iso = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d)).toI
 /** Trip dates with a small calendar: tap the first day, then the last. Works the same on the web and on phones. */
 export function TripDates() {
   const { t, lang } = useT();
+  const { colors, palette } = useTheme();
   const trip = useAppStore((s) => s.trip);
   const setTrip = useAppStore((s) => s.setTrip);
   const [open, setOpen] = useState(false);
@@ -49,25 +50,25 @@ export function TripDates() {
   return (
     <View style={{ gap: 8 }}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={toggle} style={styles.row}>
-        <Text style={styles.rowLabel}>{t('tripDates')}</Text>
+        <Text style={[styles.rowLabel, { color: colors.textMuted }]}>{t('tripDates')}</Text>
         <Icon name="calendar" size={16} color={palette.tealStrong} strokeWidth={2} />
-        <Text style={styles.rowValue}>{showDate(trip.start)} – {showDate(trip.end)}</Text>
-        <Text style={styles.link}>{open ? t('close') : t('change')}</Text>
+        <Text style={[styles.rowValue, { color: colors.text }]}>{showDate(trip.start)} – {showDate(trip.end)}</Text>
+        <Text style={[styles.link, { color: colors.link }]}>{open ? t('close') : t('change')}</Text>
       </Pressable>
       {open && (
-        <View style={styles.box}>
-          <Text style={styles.hint}>{first ? t('pickEnd') : t('pickStart')}</Text>
+        <View style={[styles.box, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+          <Text style={[styles.hint, { color: colors.textMuted }]}>{first ? t('pickEnd') : t('pickStart')}</Text>
           <View style={styles.head}>
             <Pressable accessibilityRole="button" accessibilityLabel={t('prevMonth')} disabled={!canGoBack} onPress={() => move(-1)} style={[styles.nav, !canGoBack && { opacity: 0.3 }]}>
               <Icon name="chevronLeft" size={20} />
             </Pressable>
-            <Text style={styles.month}>{monthName} {month.y}</Text>
+            <Text style={[styles.month, { color: colors.text }]}>{monthName} {month.y}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel={t('nextMonth')} onPress={() => move(1)} style={styles.nav}>
               <View style={{ transform: [{ rotate: '180deg' }] }}><Icon name="chevronLeft" size={20} /></View>
             </Pressable>
           </View>
           <View style={styles.grid}>
-            {WEEKDAYS[lang].map((w) => <View key={w} style={styles.cell}><Text style={styles.weekday}>{w}</Text></View>)}
+            {WEEKDAYS[lang].map((w) => <View key={w} style={styles.cell}><Text style={[styles.weekday, { color: colors.textMuted }]}>{w}</Text></View>)}
             {Array.from({ length: blanks }, (_, i) => <View key={`b${i}`} style={styles.cell} />)}
             {Array.from({ length: days }, (_, i) => {
               const day = iso(month.y, month.m, i + 1);
@@ -75,9 +76,18 @@ export function TripDates() {
               const edge = day === start || day === end;
               const inside = day > start && day < end;
               return (
-                <Pressable key={day} accessibilityRole="button" accessibilityLabel={showDate(day)} accessibilityState={{ selected: edge || inside, disabled: past }}
-                  disabled={past} onPress={() => choose(day)} style={[styles.cell, inside && styles.inside, edge && styles.edge]}>
-                  <Text style={[styles.day, past && { color: palette.navMuted }, edge && { color: palette.onAccent, fontWeight: '700' }]}>{i + 1}</Text>
+                <Pressable
+                  key={day}
+                  accessibilityRole="button"
+                  accessibilityLabel={showDate(day)}
+                  accessibilityState={{ selected: edge || inside, disabled: past }}
+                  disabled={past}
+                  onPress={() => choose(day)}
+                  style={[styles.cell, inside && { backgroundColor: palette.tealTint }, edge && { backgroundColor: palette.accentFill, borderRadius: 10 }]}
+                >
+                  <Text style={[styles.day, { color: colors.text }, past && { color: palette.navMuted }, edge && { color: palette.onAccent, fontWeight: '700' }]}>
+                    {i + 1}
+                  </Text>
                 </Pressable>
               );
             })}
@@ -90,18 +100,16 @@ export function TripDates() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52 },
-  rowLabel: { width: 96, fontSize: 13, color: colors.textMuted },
-  rowValue: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
-  link: { fontSize: 13, fontWeight: '600', color: colors.link },
-  box: { borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 12, gap: 8 },
-  hint: { fontSize: 13, color: colors.textMuted, textAlign: 'center' },
+  rowLabel: { width: 96, fontSize: 13 },
+  rowValue: { flex: 1, fontSize: 15, fontWeight: '600' },
+  link: { fontSize: 13, fontWeight: '600' },
+  box: { borderWidth: 1, borderRadius: 14, padding: 12, gap: 8 },
+  hint: { fontSize: 13, textAlign: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   nav: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  month: { fontSize: 15, fontWeight: '700', color: colors.text, textTransform: 'capitalize' },
+  month: { fontSize: 15, fontWeight: '700', textTransform: 'capitalize' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / 7}%`, height: 40, alignItems: 'center', justifyContent: 'center' },
-  weekday: { fontSize: 11.5, fontWeight: '600', color: colors.textMuted },
-  day: { fontSize: 14, color: colors.text },
-  inside: { backgroundColor: palette.tealTint },
-  edge: { backgroundColor: palette.accentFill, borderRadius: 10 },
+  weekday: { fontSize: 11.5, fontWeight: '600' },
+  day: { fontSize: 14 },
 });

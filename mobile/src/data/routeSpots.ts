@@ -473,4 +473,147 @@ export const routeAreas: Record<string, RouteArea[]> = {
       p(3, 'phoenixmosque', 'temple', 30.2456, 120.1685, 25, 0, l('Feniks məscidi', 'Phoenix Mosque', 'Мечеть Феникс'), l('Feniks', 'Phoenix', 'Феникс')),
     ]),
   ],
+  AZ: [
+    area(l('Şəki', 'Sheki', 'Шеки'), 41.1975, 47.1706, 'bus', 0.4, [
+      p(1, 'shekipalace', 'museum', 41.1931, 47.1986, 90, 5, l('Şəki Xan Sarayı', 'Palace of the Sheki Khans', 'Дворец шекинских ханов'), l('Xan Sarayı', 'Khans Palace', 'Ханский дворец')),
+      p(1, 'karvansaray', 'landmark', 41.1919, 47.195, 60, 0, l('Yuxarı Karvansaray', 'Sheki Caravanserai', 'Караван-сарай в Шеки'), l('Karvansaray', 'Caravanserai', 'Караван-сарай')),
+      p(2, 'kishchurch', 'temple', 41.2233, 47.2161, 60, 4, l('Kiş alban məbədi', 'Church of Kish', 'Албанский храм в Кише'), l('Kiş məbədi', 'Church of Kish', 'Храм в Кише')),
+    ]),
+    area(l('Qəbələ', 'Gabala', 'Габала'), 40.9814, 47.8458, 'bus', 0.5, [
+      p(1, 'tufandag', 'park', 40.9258, 47.8133, 150, 12, l('Tufandağ kanat yolu', 'Tufandag Mountain Resort', 'Горный курорт Туфандаг'), l('Tufandağ', 'Tufandag', 'Туфандаг')),
+      p(1, 'nohurlake', 'park', 40.8792, 47.8933, 90, 0, l('Nohur gölü', 'Nohur Lake', 'Озеро Нохур'), l('Nohur gölü', 'Nohur Lake', 'Озеро Нохур')),
+      p(2, 'yeddigezel', 'park', 40.9206, 47.8664, 60, 0, l('Yeddi Gözəl şəlaləsi', 'Seven Beauties Waterfall', 'Водопад Семь красавиц'), l('Yeddi Gözəl', 'Seven Beauties', 'Семь красавиц')),
+    ]),
+  ],
+  JP: [
+    area(l('Kioto', 'Kyoto', 'Киото'), 35.0116, 135.7681, 'bus', 1.6, [
+      p(1, 'fushimiinari', 'temple', 34.9671, 135.7727, 120, 0, l('Fuşimi İnari məbədi', 'Fushimi Inari Taisha', 'Фусими Инари'), l('Fuşimi İnari', 'Fushimi Inari', 'Фусими Инари')),
+      p(1, 'kinkakuji', 'temple', 35.0394, 135.7292, 75, 4, l('Kinkaku-ji (Qızıl Pavilyon)', 'Kinkaku-ji (Golden Pavilion)', 'Кинкаку-дзи (Золотой павильон)'), l('Kinkaku-ji', 'Kinkaku-ji', 'Кинкаку-дзи')),
+      p(1, 'arashiyama', 'park', 35.0169, 135.6715, 120, 0, l('Araşiyama bambuk meşəsi', 'Arashiyama Bamboo Grove', 'Бамбуковая роща Арасияма'), l('Araşiyama', 'Arashiyama', 'Арасияма')),
+      p(2, 'kiyomizu', 'temple', 34.9948, 135.785, 90, 4, l('Kiyomizu-dera məbədi', 'Kiyomizu-dera', 'Киёмидзу-дэра')),
+      p(2, 'gion', 'landmark', 35.0037, 135.7756, 75, 0, l('Gion geyşa məhəlləsi', 'Gion District', 'Квартал Гион'), l('Gion', 'Gion', 'Гион')),
+    ]),
+    area(l('Osaka', 'Osaka', 'Осака'), 34.6937, 135.5023, 'metro', 1.6, [
+      p(1, 'osakacastle', 'landmark', 34.6873, 135.5262, 90, 5, l('Osaka qəsri', 'Osaka Castle', 'Замок Осака')),
+      p(1, 'dotonbori', 'landmark', 34.6688, 135.5013, 90, 0, l('Dotonbori küçəsi', 'Dotonbori', 'Дотонбори')),
+      p(2, 'umedasky', 'landmark', 34.7059, 135.4899, 60, 12, l('Umeda Sky Building', 'Umeda Sky Building', 'Умеда Скай Билдинг'), l('Umeda Sky', 'Umeda Sky', 'Умеда Скай')),
+      p(2, 'kaiyukan', 'museum', 34.6545, 135.429, 150, 18, l('Osaka Akvariumu (Kaiyukan)', 'Osaka Aquarium Kaiyukan', 'Океанариум Кайюкан'), l('Kaiyukan', 'Kaiyukan', 'Кайюкан')),
+    ]),
+  ],
+  AE: [
+    area(l('Əbu-Dabi', 'Abu Dhabi', 'Абу-Даби'), 24.4539, 54.3773, 'bus', 0.8, [
+      p(1, 'sheikhzayed', 'temple', 24.4086, 54.4786, 90, 0, l('Şeyx Zayed Böyük Məscidi', 'Sheikh Zayed Grand Mosque', 'Большая мечеть шейха Зайда'), l('Şeyx Zayed', 'Grand Mosque', 'Мечеть Зайда')),
+      p(1, 'louvreabudhabi', 'museum', 24.5294, 54.3961, 120, 17, l('Luvr Əbu-Dabi', 'Louvre Abu Dhabi', 'Лувр Абу-Даби')),
+      p(2, 'qasralwatan', 'landmark', 24.4639, 54.3136, 90, 18, l('Qəsr əl-Vətən sarayı', 'Qasr Al Watan', 'Дворец Каср Аль-Ватан')),
+      p(3, 'emiratespalace', 'landmark', 24.4681, 54.3189, 45, 0, l('Emirates Palace', 'Emirates Palace', 'Эмирейтс Палас')),
+    ]),
+  ],
+  US: [
+    area(l('Los-Anceles', 'Los Angeles', 'Лос-Анджелес'), 34.0522, -118.2437, 'metro', 1.75, [
+      p(1, 'griffith', 'landmark', 34.1184, -118.3004, 90, 0, l('Griffith Rəsədxanası', 'Griffith Observatory', 'Обсерватория Гриффита'), l('Griffith', 'Griffith', 'Гриффит')),
+      p(1, 'santamonica', 'park', 34.0086, -118.4988, 90, 0, l('Santa Monika estakadası', 'Santa Monica Pier', 'Пирс Санта-Моники'), l('Santa Monika', 'Santa Monica', 'Санта-Моника')),
+      p(1, 'hollywoodsign', 'landmark', 34.1341, -118.3215, 60, 0, l('Hollivud yazısı', 'Hollywood Sign', 'Знак Голливуда')),
+      p(2, 'gettycenter', 'museum', 34.0774, -118.4741, 150, 0, l('Getty Mərkəzi', 'The Getty Center', 'Центр Гетти'), l('Getty', 'Getty', 'Гетти')),
+    ]),
+    area(l('San-Fransisko', 'San Francisco', 'Сан-Франциско'), 37.7749, -122.4194, 'metro', 3, [
+      p(1, 'goldengate', 'landmark', 37.8199, -122.4783, 60, 0, l('Qızıl Qapı körpüsü', 'Golden Gate Bridge', 'Мост Золотые Ворота'), l('Golden Gate', 'Golden Gate', 'Золотые Ворота')),
+      p(1, 'alcatraz', 'museum', 37.8267, -122.423, 180, 45, l('Alkatras adası', 'Alcatraz Island', 'Остров Алькатрас'), l('Alkatras', 'Alcatraz', 'Алькатрас')),
+      p(2, 'pier39', 'landmark', 37.8087, -122.4098, 75, 0, l('Pier 39 və Fisherman’s Wharf', 'PIER 39 / Fisherman’s Wharf', 'Пирс 39 и Рыбацкая пристань'), l('Pier 39', 'PIER 39', 'Пирс 39')),
+      p(2, 'finearts', 'landmark', 37.8029, -122.4484, 45, 0, l('Zərif Sənətlər Sarayı', 'Palace of Fine Arts', 'Дворец изящных искусств')),
+    ]),
+  ],
+  CA: [
+    area(l('Monreal', 'Montreal', 'Монреаль'), 45.5017, -73.5673, 'metro', 2.7, [
+      p(1, 'notredamemtl', 'temple', 45.5045, -73.5561, 60, 12, l('Notr-Dam bazilikası', 'Notre-Dame Basilica', 'Базилика Нотр-Дам'), l('Notr-Dam', 'Notre-Dame', 'Нотр-Дам')),
+      p(1, 'mountroyal', 'park', 45.5051, -73.5876, 90, 0, l('Mont-Royal parkı', 'Mount Royal Park', 'Парк Мон-Руаяль'), l('Mont-Royal', 'Mount Royal', 'Мон-Руаяль')),
+      p(2, 'oldport', 'landmark', 45.5048, -73.5507, 75, 0, l('Köhnə Liman', 'Old Port of Montreal', 'Старый порт Монреаля'), l('Köhnə Liman', 'Old Port', 'Старый порт')),
+      p(2, 'stjoseph', 'temple', 45.4925, -73.6173, 60, 0, l('Müqəddəs İosif Oratoriyası', 'Saint Joseph’s Oratory', 'Оратория Св. Иосифа'), l('Müqəddəs İosif', 'St Joseph’s', 'Св. Иосифа')),
+    ]),
+    area(l('Vankuver', 'Vancouver', 'Ванкувер'), 49.2827, -123.1207, 'metro', 2.4, [
+      p(1, 'stanleypark', 'park', 49.3043, -123.1443, 150, 0, l('Stenli parkı', 'Stanley Park', 'Парк Стэнли')),
+      p(1, 'capilano', 'park', 49.3429, -123.1149, 120, 48, l('Kapilano asma körpüsü', 'Capilano Suspension Bridge', 'Висячий мост Капилано'), l('Kapilano', 'Capilano', 'Капилано')),
+      p(2, 'gastown', 'landmark', 49.2843, -123.1077, 45, 0, l('Gastown buxar saatı', 'Gastown Steam Clock', 'Паровые часы Гастауна'), l('Gastown', 'Gastown', 'Гастаун')),
+      p(2, 'canadaplace', 'landmark', 49.2888, -123.1111, 45, 0, l('Canada Place', 'Canada Place', 'Канада-Плейс')),
+    ]),
+  ],
+  TH: [
+    area(l('Çianq May', 'Chiang Mai', 'Чиангмай'), 18.7883, 98.9853, 'bus', 0.9, [
+      p(1, 'doisuthep', 'temple', 18.805, 98.9269, 120, 2, l('Vat Phra That Doi Suthep məbədi', 'Wat Phra That Doi Suthep', 'Храм Ват Пхра Тхат Дой Сутхеп'), l('Doi Suthep', 'Doi Suthep', 'Дой Сутхеп')),
+      p(1, 'thaphaegate', 'landmark', 18.79, 98.9953, 45, 0, l('Tha Phae qapısı (Köhnə şəhər)', 'Tha Phae Gate', 'Ворота Та Пхае'), l('Tha Phae', 'Tha Phae', 'Та Пхае')),
+      p(2, 'chediluang', 'temple', 18.7881, 98.9872, 60, 1.5, l('Vat Çedi Luanq məbədi', 'Wat Chedi Luang', 'Храм Ват Чеди Луанг'), l('Çedi Luanq', 'Chedi Luang', 'Чеди Луанг')),
+    ]),
+  ],
+  EG: [
+    area(l('Luksor', 'Luxor', 'Луксор'), 25.6872, 32.6396, 'bus', 0.3, [
+      p(1, 'karnak', 'temple', 25.7186, 32.6581, 150, 11, l('Karnak məbəd kompleksi', 'Karnak Temple Complex', 'Карнакский храмовый комплекс'), l('Karnak', 'Karnak', 'Карнак')),
+      p(1, 'valleykings', 'landmark', 25.7408, 32.6019, 180, 15, l('Padşahlar Vadisi', 'Valley of the Kings', 'Долина царей')),
+      p(1, 'luxortemple', 'temple', 25.6986, 32.6439, 90, 9, l('Luksor məbədi', 'Luxor Temple', 'Луксорский храм')),
+      p(2, 'hatshepsut', 'temple', 25.7383, 32.6064, 90, 8, l('Hatşepsut məbədi', 'Temple of Hatshepsut', 'Храм Хатшепсут'), l('Hatşepsut', 'Hatshepsut', 'Хатшепсут')),
+    ]),
+  ],
+  MX: [
+    area(l('Oaxaka', 'Oaxaca', 'Оахака'), 17.0732, -96.7266, 'bus', 0.5, [
+      p(1, 'montealban', 'landmark', 17.045, -96.7678, 150, 5, l('Monte Albán arxeoloji sahəsi', 'Monte Albán', 'Монте-Альбан')),
+      p(1, 'santodomingo', 'temple', 17.0664, -96.7217, 60, 0, l('Santo Domingo de Guzmán kilsəsi', 'Santo Domingo Church', 'Церковь Санто-Доминго'), l('Santo Domingo', 'Santo Domingo', 'Санто-Доминго')),
+      p(2, 'hierveelagua', 'park', 16.8786, -96.2581, 180, 3, l('Hierve el Agua təbii bulaqları', 'Hierve el Agua', 'Иерве-эль-Агуа')),
+    ]),
+    area(l('Kankun', 'Cancún', 'Канкун'), 21.1619, -86.8515, 'bus', 0.7, [
+      p(1, 'delfines', 'park', 21.0744, -86.7811, 120, 0, l('Playa Delfines çimərliyi', 'Playa Delfines', 'Пляж Дельфинес')),
+      p(2, 'elrey', 'landmark', 21.0631, -86.7769, 60, 4, l('El Rey Mayya xarabalıqları', 'El Rey Archaeological Zone', 'Руины Эль-Рей'), l('El Rey', 'El Rey', 'Эль-Рей')),
+    ]),
+  ],
+  MA: [
+    area(l('Fəs', 'Fes', 'Фес'), 34.0181, -5.0078, 'bus', 0.4, [
+      p(1, 'babboujeloud', 'landmark', 34.0625, -4.9792, 45, 0, l('Bab Bu Cəlud (Mavi Qapı)', 'Bab Bou Jeloud (Blue Gate)', 'Ворота Баб Бу-Джелуд'), l('Mavi Qapı', 'Blue Gate', 'Синие ворота')),
+      p(1, 'chouara', 'landmark', 34.0658, -4.9714, 60, 0, l('Şuara dəri emalatxanası', 'Chouara Tannery', 'Красильни Шуара'), l('Şuara', 'Chouara', 'Шуара')),
+      p(2, 'alqarawiyyin', 'temple', 34.0647, -4.9731, 45, 0, l('Əl-Qaraviyyin məscidi', 'Al-Qarawiyyin Mosque', 'Мечеть Аль-Карауин'), l('Əl-Qaraviyyin', 'Al-Qarawiyyin', 'Аль-Карауин')),
+      p(2, 'bouinania', 'temple', 34.0633, -4.9778, 45, 2, l('Bu İnaniya mədrəsəsi', 'Bou Inania Madrasa', 'Медресе Бу-Инания'), l('Bu İnaniya', 'Bou Inania', 'Бу-Инания')),
+    ]),
+  ],
+  BR: [
+    area(l('San-Paulu', 'São Paulo', 'Сан-Паулу'), -23.5505, -46.6333, 'metro', 0.9, [
+      p(1, 'paulista', 'landmark', -23.5617, -46.6559, 90, 0, l('Paulista prospekti', 'Avenida Paulista', 'Проспект Паулиста')),
+      p(1, 'ibirapuera', 'park', -23.5874, -46.6576, 120, 0, l('İbirapuera parkı', 'Ibirapuera Park', 'Парк Ибирапуэра'), l('İbirapuera', 'Ibirapuera', 'Ибирапуэра')),
+      p(1, 'masp', 'museum', -23.5614, -46.6559, 90, 12, l('MASP İncəsənət Muzeyi', 'MASP Art Museum', 'Художественный музей MASP'), l('MASP', 'MASP', 'MASP')),
+      p(2, 'mercadomunicipal', 'landmark', -23.5427, -46.6293, 60, 0, l('Mərkəzi bazar (Mercadão)', 'Mercado Municipal', 'Муниципальный рынок')),
+      p(2, 'becobatman', 'landmark', -23.5555, -46.6881, 45, 0, l('Beco do Batman küçə sənəti', 'Beco do Batman', 'Переулок Бэтмена')),
+    ]),
+  ],
+  AR: [
+    area(l('Mendoza', 'Mendoza', 'Мендоса'), -32.8895, -68.8458, 'bus', 0.5, [
+      p(1, 'sanmartinpark', 'park', -32.8933, -68.8658, 120, 0, l('General San Martín parkı', 'Parque General San Martín', 'Парк Сан-Мартина')),
+      p(2, 'independencia', 'landmark', -32.8922, -68.8464, 30, 0, l('Müstəqillik meydanı', 'Plaza Independencia', 'Площадь Независимости')),
+      p(2, 'cerrogloria', 'landmark', -32.8867, -68.8847, 60, 0, l('Serro de la Qloriya abidəsi', 'Cerro de la Gloria', 'Холм Серро-де-ла-Глория')),
+    ]),
+    area(l('Bariloçe', 'Bariloche', 'Барилоче'), -41.1335, -71.3103, 'bus', 0.7, [
+      p(1, 'civicobrc', 'landmark', -41.14, -71.3039, 45, 0, l('Centro Cívico meydanı', 'Civic Centre', 'Гражданский центр')),
+      p(1, 'cerrocatedral', 'park', -41.1747, -71.4397, 240, 35, l('Cerro Catedral dağ kurortu', 'Cerro Catedral', 'Серро-Катедраль')),
+      p(2, 'mountotto', 'landmark', -41.1253, -71.3653, 90, 20, l('Cerro Otto kanat yolu', 'Mount Otto Cable Car', 'Канатка Серро-Отто'), l('Cerro Otto', 'Mount Otto', 'Серро-Отто')),
+    ]),
+  ],
+  PE: [
+    area(l('Kusko', 'Cusco', 'Куско'), -13.5319, -71.9675, 'bus', 0.4, [
+      p(1, 'machupicchu', 'landmark', -13.1633, -72.5456, 360, 45, l('Maçu-Pikçu', 'Machu Picchu', 'Мачу-Пикчу')),
+      p(1, 'sacsayhuaman', 'landmark', -13.5072, -71.9803, 90, 20, l('Saksayuaman qalası', 'Sacsayhuamán', 'Саксайуаман')),
+      p(1, 'plazaarmascusco', 'landmark', -13.5164, -71.9781, 45, 0, l('Plaza de Armas (Kusko)', 'Plaza de Armas', 'Пласа-де-Армас')),
+      p(2, 'qorikancha', 'temple', -13.5222, -71.9758, 60, 5, l('Qorikança Günəş Məbədi', 'Qorikancha', 'Кориканча')),
+    ]),
+  ],
+  AU: [
+    area(l('Melburn', 'Melbourne', 'Мельбурн'), -37.8136, 144.9631, 'metro', 3.4, [
+      p(1, 'fedsquare', 'landmark', -37.8179, 144.969, 45, 0, l('Federasiya meydanı', 'Federation Square', 'Площадь Федерации')),
+      p(1, 'flinders', 'landmark', -37.8183, 144.9671, 30, 0, l('Flinders Street vağzalı', 'Flinders Street Station', 'Вокзал Флиндерс-стрит')),
+      p(2, 'mcg', 'landmark', -37.8199, 144.9834, 90, 22, l('Melburn Kriket Stadionu (MCG)', 'Melbourne Cricket Ground', 'Крикетный стадион MCG'), l('MCG', 'MCG', 'MCG')),
+      p(2, 'hosierlane', 'landmark', -37.8163, 144.9688, 30, 0, l('Hosier Lane küçə sənəti', 'Hosier Lane', 'Улица стрит-арта Хозиер-Лейн')),
+      p(2, 'royalexhibition', 'museum', -37.8045, 144.9715, 75, 10, l('Kral Sərgi Binası', 'Royal Exhibition Building', 'Королевский выставочный центр')),
+    ]),
+  ],
+  ZA: [
+    area(l('Yohannesburq', 'Johannesburg', 'Йоханнесбург'), -26.2041, 28.0473, 'bus', 1.2, [
+      p(1, 'apartheid', 'museum', -26.2378, 28.0163, 150, 10, l('Apartheid Muzeyi', 'Apartheid Museum', 'Музей апартеида')),
+      p(1, 'mandelahouse', 'museum', -26.2351, 27.9157, 60, 5, l('Mandela Evi (Soueto)', 'Mandela House (Soweto)', 'Дом Манделы (Соуэто)'), l('Mandela Evi', 'Mandela House', 'Дом Манделы')),
+      p(2, 'constitutionhill', 'landmark', -26.1895, 28.044, 90, 6, l('Konstitusiya Təpəsi', 'Constitution Hill', 'Конституционный холм')),
+      p(2, 'goldreefcity', 'park', -26.2372, 28.015, 180, 18, l('Gold Reef City', 'Gold Reef City', 'Голд Риф Сити')),
+    ]),
+  ],
 };

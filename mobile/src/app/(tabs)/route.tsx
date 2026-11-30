@@ -12,7 +12,7 @@ import type { Attraction, Tier } from '../../data/tokyo';
 import { km } from '../../lib/optimizer';
 import { useAppStore } from '../../state/useAppStore';
 import { pick, useT, type StringKey } from '../../i18n';
-import { colors, palette, tierColors } from '../../theme';
+import { useTheme } from '../../theme';
 
 type Filter = 'all' | Attraction['category'];
 const tiers: { id: Tier; label: StringKey }[] = [{ id: 1, label: 'tierMust' }, { id: 2, label: 'tierRec' }, { id: 3, label: 'tierMore' }];
@@ -40,6 +40,7 @@ function CountryRoute({ cities }: { cities: City[] }) {
 
 function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCity: (i: number) => void }) {
   const { t, lang } = useT();
+  const { colors, palette, tierColors } = useTheme();
   const attractions = city.attractions;
   const [picked, setPicked] = useState<string[]>(() => startPicks(city));
   const [filter, setFilter] = useState<Filter>('all');
@@ -74,12 +75,12 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
   ];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#EEF2F5' }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.mapBg }} edges={['top']}>
       <View style={{ flex: 1 }} onLayout={(e) => setAreaH(Math.round(e.nativeEvent.layout.height))}>
         {areaH > 0 && <TripMap places={visible} picked={picked} onToggle={toggle} topInset={topInset} bottomInset={heights.half} covered={covered}
           center={city.center} fitPlaces={core} />}
         <View style={styles.top} pointerEvents="box-none">
-          <View style={styles.search}>
+          <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Icon name="search" size={18} color={colors.textMuted} />
             <TextInput value={query} onChangeText={setQuery} placeholder={t('searchCity')} placeholderTextColor={colors.textMuted}
               accessibilityLabel={t('searchCity')} style={{ flex: 1, fontSize: 15, color: colors.text }} />
@@ -88,8 +89,8 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow} contentContainerStyle={{ gap: 8 }}>
               {cities.map((c, i) => (
                 <Pressable key={c.name.en} accessibilityRole="button" accessibilityState={{ selected: c === city }} onPress={() => onCity(i)}
-                  style={[styles.chip, c === city && { backgroundColor: colors.actionFill, borderColor: colors.actionFill }]}>
-                  <Text style={[styles.chipText, c === city && { color: colors.onFill }]}>{pick(c.name, lang)}</Text>
+                  style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.surface }, c === city && { backgroundColor: colors.actionFill, borderColor: colors.actionFill }]}>
+                  <Text style={[styles.chipText, { color: colors.text }, c === city && { color: colors.onFill }]}>{pick(c.name, lang)}</Text>
                 </Pressable>
               ))}
             </ScrollView>
@@ -97,15 +98,15 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow} contentContainerStyle={{ gap: 8 }}>
             {filters.map((f) => (
               <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: filter === f.id }} onPress={() => setFilter(f.id)}
-                style={[styles.chip, filter === f.id && { backgroundColor: palette.accentFill, borderColor: palette.accentFill }]}>
-                <Text style={[styles.chipText, filter === f.id && { color: palette.onAccent }]}>{f.label}</Text>
+                style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.surface }, filter === f.id && { backgroundColor: palette.accentFill, borderColor: palette.accentFill }]}>
+                <Text style={[styles.chipText, { color: colors.text }, filter === f.id && { color: palette.onAccent }]}>{f.label}</Text>
               </Pressable>
             ))}
           </ScrollView>
         </View>
-        {areaH > 0 && <View style={[styles.legend, { bottom: covered + 8 }]} pointerEvents="none">
+        {areaH > 0 && <View style={[styles.legend, { bottom: covered + 8, backgroundColor: colors.mapOverlay, borderColor: colors.border }]} pointerEvents="none">
           {tiers.map((x) => (
-            <View key={x.id} style={styles.legendItem}><TierDot tier={x.id} /><Text style={styles.legendText}>{t(x.label)}</Text></View>
+            <View key={x.id} style={styles.legendItem}><TierDot tier={x.id} /><Text style={[styles.legendText, { color: colors.text }]}>{t(x.label)}</Text></View>
           ))}
         </View>}
         {areaH > 0 && <DraggableSheet snap={snap} onSnap={setSnap} heights={heights} handleLabel={t('placeList')} onHeaderHeight={setHeaderH} listKey={tab}
@@ -113,13 +114,13 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
             <View style={styles.tabs}>
               {([['chosen', t('chosenTab'), chosen.length], ['all', t('allPlaces'), matching.length]] as const).map(([id, label, n]) => (
                 <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} onPress={() => pickTab(id)}
-                  style={[styles.tab, tab === id && { backgroundColor: palette.accentFill, borderColor: palette.accentFill }]}>
-                  <Text style={[styles.chipText, tab === id && { color: palette.onAccent }]}>{label} · {n}</Text>
+                  style={[styles.tab, { borderColor: colors.border }, tab === id && { backgroundColor: palette.accentFill, borderColor: palette.accentFill }]}>
+                  <Text style={[styles.chipText, { color: colors.text }, tab === id && { color: palette.onAccent }]}>{label} · {n}</Text>
                 </Pressable>
               ))}
-              <Text style={[styles.muted, styles.hours]} numberOfLines={2}>≈{Math.round(mins / 6) / 10} {t('hoursVisit')}</Text>
+              <Text style={[styles.muted, styles.hours, { color: colors.textMuted }]} numberOfLines={2}>≈{Math.round(mins / 6) / 10} {t('hoursVisit')}</Text>
             </View>
-            {mins > LONG_DAY_MINUTES && <Text style={styles.warn}>{t('longDay')}</Text>}
+            {mins > LONG_DAY_MINUTES && <Text style={[styles.warn, { color: palette.coralStrong }]}>{t('longDay')}</Text>}
           </>}
           footer={<>
             <PrimaryButton
@@ -150,21 +151,24 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
 }
 
 function TierDot({ tier }: { tier: Tier }) {
+  const { tierColors } = useTheme();
   return <View style={[styles.tierDot, { backgroundColor: tierColors[tier] }]}>{tier === 1 && <Text style={styles.tierStar}>★</Text>}</View>;
 }
 
 function PlaceRow({ place, on, onPress }: { place: Attraction; on: boolean; onPress: () => void }) {
   const { t, lang } = useT();
+  const { colors, palette } = useTheme();
   return (
-    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={pick(place.name, lang)} onPress={onPress} style={styles.item}>
+    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={pick(place.name, lang)} onPress={onPress}
+      style={[styles.item, { borderBottomColor: colors.border }]}>
       <TierDot tier={tierOfPlace(place)} />
       <View style={{ flex: 1 }}>
-        <Text style={styles.itemName}>{pick(place.name, lang)}</Text>
-        <Text style={styles.muted}>{place.mins} {t('min')}</Text>
+        <Text style={[styles.itemName, { color: colors.text }]}>{pick(place.name, lang)}</Text>
+        <Text style={[styles.muted, { color: colors.textMuted }]}>{place.mins} {t('min')}</Text>
       </View>
       <PricePill price={place.price} />
-      <View style={[styles.check, on && { backgroundColor: palette.accentFill, borderColor: palette.accentFill }]}>
-        {on ? <Icon name="check" size={14} color={palette.onAccent} strokeWidth={3} /> : <Text style={styles.plus}>+</Text>}
+      <View style={[styles.check, { borderColor: colors.border }, on && { backgroundColor: palette.accentFill, borderColor: palette.accentFill }]}>
+        {on ? <Icon name="check" size={14} color={palette.onAccent} strokeWidth={3} /> : <Text style={[styles.plus, { color: colors.text }]}>+</Text>}
       </View>
     </Pressable>
   );
@@ -172,23 +176,23 @@ function PlaceRow({ place, on, onPress }: { place: Attraction; on: boolean; onPr
 
 const styles = StyleSheet.create({
   top: { position: 'absolute', left: 16, right: 16, top: 8, gap: 10 },
-  search: { height: 48, backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 },
-  chip: { height: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff', justifyContent: 'center' },
-  chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
+  search: { height: 48, borderRadius: 14, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 },
+  chip: { height: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, justifyContent: 'center' },
+  chipText: { fontSize: 14, fontWeight: '600' },
   chipRow: { flexGrow: 0 },
-  legend: { position: 'absolute', left: 12,backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 12, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 10, maxWidth: '94%' },
+  legend: { position: 'absolute', left: 12, borderRadius: 12, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 10, maxWidth: '94%' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  legendText: { fontSize: 11.5, fontWeight: '600', color: colors.text },
+  legendText: { fontSize: 11.5, fontWeight: '600' },
   tierDot: { width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   tierStar: { color: '#fff', fontSize: 9, lineHeight: 12 },
   hours: { flex: 1, textAlign: 'right' },
   tabs: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  tab: { height: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
+  tab: { height: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, justifyContent: 'center' },
   groupTitle: { fontSize: 13, fontWeight: '800', paddingTop: 8, paddingBottom: 2 },
-  check: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  plus: { fontSize: 15, lineHeight: 18, fontWeight: '700', color: colors.text },
-  warn: { fontSize: 12.5, fontWeight: '600', color: palette.coralStrong },
-  muted: { fontSize: 13, color: colors.textMuted },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.border },
-  itemName: { fontSize: 14, fontWeight: '600', color: colors.text },
+  check: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  plus: { fontSize: 15, lineHeight: 18, fontWeight: '700' },
+  warn: { fontSize: 12.5, fontWeight: '600' },
+  muted: { fontSize: 13 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderBottomWidth: 1 },
+  itemName: { fontSize: 14, fontWeight: '600' },
 });

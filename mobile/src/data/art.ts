@@ -25,12 +25,12 @@ const food = {
 };
 
 const rules: [RegExp, keyof typeof food][] = [
-  [/tea house|chai|mint tea/i, 'drink'],
-  [/pakhlava|baklava|luqaimat|macaron|churros|gelato|maritozzo|pudding|cheesecake|om ali|mango sticky|tarts|beaver|maple|afternoon tea/i, 'sweet'],
-  [/soup|ramen|soba|hotpot|tom yum|noodle|harira|pozole|gazpacho|dovga|piti|molokhia|curry|cocido/i, 'soup'],
-  [/burger|sandwich/i, 'bread'],
-  [/kebab|grill|steak|köfte|skewer|yakiniku|mechoui|roast|duck|halal cart/i, 'grill'],
-  [/fish|seafood|sushi/i, 'fish'],
+  [/tea house|chai|mint tea|mate|flat white|kava|fika|hibiscus|pisco|mojito/i, 'drink'],
+  [/pakhlava|baklava|luqaimat|macaron|churros|gelato|maritozzo|pudding|cheesecake|om ali|mango sticky|tarts|beaver|maple|afternoon tea|pavlova|lamington|koeksister|alfajor|brigadeiro|tres leches|malva/i, 'sweet'],
+  [/soup|ramen|soba|hotpot|tom yum|noodle|harira|pozole|gazpacho|dovga|piti|molokhia|curry|cocido|sancocho|ajiaco|feijoada|cazuela|lablabi|chorba|tajine|tagine/i, 'soup'],
+  [/burger|sandwich|bunny chow|empanada|meat pie|arepa|brik|chapati|casabe|humita/i, 'bread'],
+  [/kebab|grill|steak|köfte|skewer|yakiniku|mechoui|roast|duck|halal cart|asado|churrasco|nyama choma|bobotie|biltong|hangi|lovo|mumu|ropa vieja|anticucho|lomo saltado|bandeja paisa|mofongo|pastel de choclo/i, 'grill'],
+  [/fish|seafood|sushi|ceviche|kokoda|oka|tiradito|barramundi|prawn/i, 'fish'],
 ];
 
 /** Illustration for a dish or cuisine, chosen from its English name. */

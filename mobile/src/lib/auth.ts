@@ -2,77 +2,178 @@ import { Platform } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { makeRedirectUri } from 'expo-auth-session';
 import { supabase } from './supabase';
+import { normalizeEmail } from './authValidation';
 import { forgetPushToken } from './push';
+import type { StringKey } from '../i18n/strings';
 import { useAppStore } from '../state/useAppStore';
 
 WebBrowser.maybeCompleteAuthSession();
 
-export type AuthResult = { ok: true; needsConfirm?: boolean } | { ok: false; error: string; exists?: true } | { ok: false; demo: true };
+export type AuthErrorCode =
+  | 'invalidCredentials'
+  | 'emailNotConfirmed'
+  | 'rateLimited'
+  | 'weakPassword'
+  | 'samePassword'
+  | 'networkError'
+  | 'oauthCancelled'
+  | 'generic';
+
+export type AuthResult =
+  | { ok: true; needsConfirm?: boolean; redirecting?: boolean }
+  | { ok: false; code: AuthErrorCode; exists?: true }
+  | { ok: false; demo: true };
+
+const ERROR_KEYS: Record<AuthErrorCode, StringKey> = {
+  invalidCredentials: 'authInvalidCreds',
+  emailNotConfirmed: 'authEmailUnconfirmedBody',
+  rateLimited: 'authRateLimited',
+  weakPassword: 'passwordWeak',
+  samePassword: 'authSamePassword',
+  networkError: 'authNetworkError',
+  oauthCancelled: 'authGenericError',
+  generic: 'authGenericError',
+};
+
+export function authErrorMessageKey(code: AuthErrorCode): StringKey {
+  return ERROR_KEYS[code] ?? 'authGenericError';
+}
+
+function mapAuthError(error: { code?: string; message?: string; status?: number } | null | undefined): AuthErrorCode {
+  const code = error?.code ?? '';
+  const msg = error?.message ?? '';
+  if (code === 'invalid_credentials' || /invalid login credentials/i.test(msg)) return 'invalidCredentials';
+  if (code === 'email_not_confirmed' || /email not confirmed/i.test(msg)) return 'emailNotConfirmed';
+  if (
+    error?.status === 429 ||
+    code === 'over_email_send_rate_limit' ||
+    code === 'over_request_rate_limit' ||
+    /rate limit|too many requests|for security purposes/i.test(msg)
+  ) {
+    return 'rateLimited';
+  }
+  if (code === 'weak_password' || /password should be at least|weak password/i.test(msg)) return 'weakPassword';
+  if (code === 'same_password' || /different from the old password/i.test(msg)) return 'samePassword';
+  if (/network|failed to fetch|fetch failed|timeout/i.test(msg)) return 'networkError';
+  return 'generic';
+}
 
 /** Google / Apple sign-in through Supabase OAuth. Works on web (redirect) and native (in-app browser). */
 export async function signInWithProvider(provider: 'google' | 'apple'): Promise<AuthResult> {
   if (!supabase) return { ok: false, demo: true };
-  const redirectTo = makeRedirectUri({ scheme: 'zeroshock', path: 'login' });
+  try {
+    const redirectTo = makeRedirectUri({ scheme: 'zeroshock', path: 'login' });
+    const queryParams = provider === 'google' ? { prompt: 'select_account' } : undefined;
 
-  if (Platform.OS === 'web') {
-    const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo } });
-    return error ? { ok: false, error: error.message } : { ok: true };
+    if (Platform.OS === 'web') {
+      const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo, queryParams } });
+      return error ? { ok: false, code: mapAuthError(error) } : { ok: true, redirecting: true };
+    }
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo, queryParams, skipBrowserRedirect: true },
+    });
+    if (error || !data?.url) return { ok: false, code: mapAuthError(error) };
+
+    const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+    if (result.type !== 'success') return { ok: false, code: 'oauthCancelled' };
+
+    const parsed = new URL(result.url);
+    const oauthErr = parsed.searchParams.get('error_code') || parsed.searchParams.get('error');
+    if (oauthErr) {
+      if (oauthErr === 'access_denied') return { ok: false, code: 'oauthCancelled' };
+      return { ok: false, code: mapAuthError({ code: oauthErr, message: parsed.searchParams.get('error_description') ?? '' }) };
+    }
+    const code = parsed.searchParams.get('code');
+    if (!code) return { ok: false, code: 'generic' };
+    const { error: exErr } = await supabase.auth.exchangeCodeForSession(code);
+    return exErr ? { ok: false, code: mapAuthError(exErr) } : { ok: true };
+  } catch {
+    return { ok: false, code: 'networkError' };
   }
-
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider,
-    options: { redirectTo, skipBrowserRedirect: true },
-  });
-  if (error || !data?.url) return { ok: false, error: error?.message ?? 'No auth URL' };
-
-  const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-  if (result.type !== 'success') return { ok: false, error: result.type };
-
-  const code = new URL(result.url).searchParams.get('code');
-  if (!code) return { ok: false, error: 'Missing auth code' };
-  const { error: exErr } = await supabase.auth.exchangeCodeForSession(code);
-  return exErr ? { ok: false, error: exErr.message } : { ok: true };
 }
 
 export async function signInWithEmail(email: string, password: string): Promise<AuthResult> {
   if (!supabase) return { ok: false, demo: true };
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  return error ? { ok: false, error: error.message } : { ok: true };
+  try {
+    const { error } = await supabase.auth.signInWithPassword({ email: normalizeEmail(email), password });
+    return error ? { ok: false, code: mapAuthError(error) } : { ok: true };
+  } catch {
+    return { ok: false, code: 'networkError' };
+  }
 }
 
 export async function signUpWithEmail(email: string, password: string, fullName: string): Promise<AuthResult> {
   if (!supabase) return { ok: false, demo: true };
-  // Without this the confirmation link opens the project's default Site URL instead of the app.
-  const emailRedirectTo = makeRedirectUri({ scheme: 'zeroshock', path: 'confirm' });
-  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo } });
-  if (error) return { ok: false, error: error.message, ...(error.code === 'user_already_exists' ? { exists: true as const } : {}) };
-  // For an email that already has an account Supabase answers as if it worked, but sends nothing.
-  if (data.user?.identities?.length === 0) return { ok: false, error: 'This email already has an account', exists: true };
-  return { ok: true, needsConfirm: !data.session };
+  try {
+    // Without this the confirmation link opens the project's default Site URL instead of the app.
+    const emailRedirectTo = makeRedirectUri({ scheme: 'zeroshock', path: 'confirm' });
+    const { data, error } = await supabase.auth.signUp({
+      email: normalizeEmail(email),
+      password,
+      options: { data: { full_name: fullName.trim() }, emailRedirectTo },
+    });
+    if (error) {
+      return { ok: false, code: mapAuthError(error), ...(error.code === 'user_already_exists' ? { exists: true as const } : {}) };
+    }
+    // For an email that already has an account Supabase answers as if it worked, but sends nothing.
+    if (data.user?.identities?.length === 0) return { ok: false, code: 'generic', exists: true };
+    return { ok: true, needsConfirm: !data.session };
+  } catch {
+    return { ok: false, code: 'networkError' };
+  }
+}
+
+export async function resendConfirmation(email: string): Promise<AuthResult> {
+  if (!supabase) return { ok: false, demo: true };
+  try {
+    const emailRedirectTo = makeRedirectUri({ scheme: 'zeroshock', path: 'confirm' });
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: normalizeEmail(email),
+      options: { emailRedirectTo },
+    });
+    return error ? { ok: false, code: mapAuthError(error) } : { ok: true };
+  } catch {
+    return { ok: false, code: 'networkError' };
+  }
 }
 
 export async function sendPasswordReset(email: string): Promise<AuthResult> {
   if (!supabase) return { ok: false, demo: true };
-  const redirectTo = makeRedirectUri({ scheme: 'zeroshock', path: 'reset' });
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
-  return error ? { ok: false, error: error.message } : { ok: true };
+  try {
+    const redirectTo = makeRedirectUri({ scheme: 'zeroshock', path: 'reset' });
+    const { error } = await supabase.auth.resetPasswordForEmail(normalizeEmail(email), { redirectTo });
+    return error ? { ok: false, code: mapAuthError(error) } : { ok: true };
+  } catch {
+    return { ok: false, code: 'networkError' };
+  }
 }
 
 /** Opens the session from a confirmation or password-reset link. On the web supabase-js reads the link itself. */
 export async function openEmailLink(code: string | undefined): Promise<boolean> {
   if (!supabase) return false;
-  if (Platform.OS !== 'web' && code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    return !error;
+  try {
+    if (Platform.OS !== 'web' && code) {
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      return !error;
+    }
+    const { data } = await supabase.auth.getSession(); // waits for the link to be processed
+    return !!data.session;
+  } catch {
+    return false;
   }
-  const { data } = await supabase.auth.getSession(); // waits for the link to be processed
-  return !!data.session;
 }
 
 export async function setNewPassword(password: string): Promise<AuthResult> {
   if (!supabase) return { ok: false, demo: true };
-  const { error } = await supabase.auth.updateUser({ password });
-  return error ? { ok: false, error: error.message } : { ok: true };
+  try {
+    const { error } = await supabase.auth.updateUser({ password });
+    return error ? { ok: false, code: mapAuthError(error) } : { ok: true };
+  } catch {
+    return { ok: false, code: 'networkError' };
+  }
 }
 
 export type Providers = { google: boolean; apple: boolean };

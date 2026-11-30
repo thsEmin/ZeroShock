@@ -5,7 +5,7 @@ import type { Attraction, Tier } from '../data/tokyo';
 import { tierOfPlace } from '../data/cities';
 import { pick } from '../i18n';
 import type { Language } from '../i18n/strings';
-import { colors, tierColors } from '../theme';
+import { useTheme } from '../theme';
 
 const DOT: Record<Tier, number> = { 1: 26, 2: 18, 3: 14 };
 const PICKED_DOT = 26;
@@ -44,16 +44,17 @@ export function layoutPins(places: Attraction[], picked: string[], lang: Languag
 
 /** Filled = chosen (with its number); outlined = can be added. The colour shows how recommended the place is. */
 export function PinBody({ pin }: { pin: Pin }) {
+  const { colors, tierColors } = useTheme();
   const color = tierColors[pin.tier];
   const on = pin.order >= 0;
   const dot = (
-    <View style={[styles.dot, { width: pin.dot, height: pin.dot, borderRadius: pin.dot / 2, backgroundColor: on && pin.labelled ? '#fff' : color, borderColor: '#fff', borderWidth: pin.labelled ? 0 : 2 }]}>
+    <View style={[styles.dot, { width: pin.dot, height: pin.dot, borderRadius: pin.dot / 2, backgroundColor: on && pin.labelled ? colors.surface : color, borderColor: colors.surface, borderWidth: pin.labelled ? 0 : 2 }]}>
       {on ? <Text style={[styles.num, { color: pin.labelled ? color : '#fff' }]}>{pin.order + 1}</Text> : pin.tier === 1 ? <Text style={styles.star}>★</Text> : null}
     </View>
   );
   if (!pin.labelled) return dot;
   return (
-    <View style={[styles.pill, { width: pin.width, backgroundColor: on ? color : '#fff', borderColor: color }]}>
+    <View style={[styles.pill, { width: pin.width, backgroundColor: on ? color : colors.surface, borderColor: color }]}>
       {dot}
       <Text style={[styles.label, { color: on ? '#fff' : colors.text }]} numberOfLines={1}>{pin.label}</Text>
     </View>

@@ -1,19 +1,50 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type TextInput as RNTextInput } from 'react-native';
 import { Text, TextInput } from '../components/AppText';
-import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { Icon } from '../components/Icon';
-import { PrimaryButton, Segmented } from '../components/ui';
-import { languages, useT } from '../i18n';
-import { enabledProviders, signInWithEmail, signInWithProvider, signUpWithEmail, type AuthResult, type Providers } from '../lib/auth';
+import { AuthBanner, FieldError, PasswordInput, PasswordRules } from '../components/AuthFields';
+import { Icon, type IconName } from '../components/Icon';
+import { BrandLogo, PrimaryButton, Segmented } from '../components/ui';
+import { languages, useT, type StringKey } from '../i18n';
+import {
+  authErrorMessageKey,
+  enabledProviders,
+  resendConfirmation,
+  signInWithEmail,
+  signInWithProvider,
+  signUpWithEmail,
+  type AuthResult,
+  type Providers,
+} from '../lib/auth';
+import {
+  normalizeEmail,
+  validateConfirmPassword,
+  validateEmail,
+  validateName,
+  validatePasswordLogin,
+  validatePasswordStrong,
+} from '../lib/authValidation';
+import { confirmAction, showDialog } from '../lib/confirm';
 import { useSession } from '../lib/session';
-import { useAppStore } from '../state/useAppStore';
-import { colors, palette } from '../theme';
+import { useAppStore, type ThemeMode } from '../state/useAppStore';
+import { useTheme } from '../theme';
 
 const logo = require('../../assets/zeroshock-logo.png');
+
+type FieldErrors = {
+  name?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+};
+
+const THEME_OPTIONS: { id: ThemeMode; icon: IconName; labelKey: StringKey }[] = [
+  { id: 'system', icon: 'monitor', labelKey: 'themeSystem' },
+  { id: 'light', icon: 'sun', labelKey: 'themeLight' },
+  { id: 'dark', icon: 'moon', labelKey: 'themeDark' },
+];
 
 function GoogleG() {
   return (
@@ -26,179 +57,447 @@ function GoogleG() {
   );
 }
 
-function AppleLogo() {
+function AppleLogo({ color }: { color: string }) {
   return (
     <Svg width={18} height={20} viewBox="0 0 17 20">
-      <Path fill="#fff" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.3c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.8 3.4-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.3zM11.5 2.9c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z" />
+      <Path fill={color} d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.3c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.8 3.4-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.3zM11.5 2.9c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z" />
     </Svg>
   );
 }
 
 export default function Login() {
-  const { t, lang } = useT();
+  const { t, tf, lang } = useT();
+  const { colors, palette, isDark } = useTheme();
   const setLanguage = useAppStore((s) => s.setLanguage);
+  const themeMode = useAppStore((s) => s.themeMode);
+  const setThemeMode = useAppStore((s) => s.setThemeMode);
   const setGuest = useAppStore((s) => s.setGuest);
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [langOpen, setLangOpen] = useState(false);
-  const [showPw, setShowPw] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [bannerError, setBannerError] = useState('');
   const [busy, setBusy] = useState(false);
   const login = mode === 'login';
   const [providers, setProviders] = useState<Providers>({ google: false, apple: false });
-  const { session } = useSession();
+  const { session, loading: sessionLoading } = useSession();
+  const { code: oauthCode, error: oauthError, error_code: oauthErrorCode } = useLocalSearchParams<{
+    code?: string;
+    error?: string;
+    error_code?: string;
+  }>();
+
+  const emailRef = useRef<ComponentRef<typeof RNTextInput>>(null);
+  const passwordRef = useRef<ComponentRef<typeof RNTextInput>>(null);
+  const confirmRef = useRef<ComponentRef<typeof RNTextInput>>(null);
 
   useEffect(() => {
     let cancelled = false;
     enabledProviders().then((p) => { if (!cancelled) setProviders(p); });
     return () => { cancelled = true; };
   }, []);
+  const hasOauthError = Boolean((oauthError || oauthErrorCode) && oauthError !== 'access_denied' && oauthErrorCode !== 'access_denied');
+  const [oauthDismissed, setOauthDismissed] = useState(false);
+
   // After Google sign-in on the web the browser comes back here already signed in.
   useEffect(() => { if (session) router.replace('/'); }, [session]);
 
-  const notify = (msg: string) => (Platform.OS === 'web' ? window.alert(msg) : Alert.alert('ZeroShock', msg));
+  const switchMode = (next: 'login' | 'signup') => {
+    if (next === mode) return;
+    setMode(next);
+    setPassword('');
+    setConfirmPassword('');
+    setErrors({});
+    setBannerError('');
+    setOauthDismissed(true);
+  };
 
-  async function handle(result: Promise<AuthResult>) {
+  const clearField = (field: keyof FieldErrors) => {
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
+    if (bannerError) setBannerError('');
+  };
+
+  const sendConfirmationAgain = async (targetEmail: string) => {
+    const res = await resendConfirmation(targetEmail);
+    if (res.ok) {
+      showDialog({
+        tone: 'success',
+        title: t('checkEmailTitle'),
+        message: t('resendSent'),
+        confirmLabel: t('okBtn'),
+      });
+      return;
+    }
+    if ('code' in res) {
+      showDialog({
+        tone: 'warning',
+        title: t('authError'),
+        message: t(authErrorMessageKey(res.code)),
+        confirmLabel: t('okBtn'),
+      });
+    }
+  };
+
+  function validateForm(): boolean {
+    const next: FieldErrors = {};
+    if (!login) {
+      const nameErr = validateName(name);
+      if (nameErr) next.name = t(nameErr);
+    }
+    const emailErr = validateEmail(email);
+    if (emailErr) next.email = t(emailErr);
+
+    const pwErr = login ? validatePasswordLogin(password) : validatePasswordStrong(password);
+    if (pwErr) next.password = t(pwErr);
+
+    if (!login) {
+      const confirmErr = validateConfirmPassword(password, confirmPassword);
+      if (confirmErr) next.confirmPassword = t(confirmErr);
+    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  }
+
+  async function handle(resultPromise: Promise<AuthResult>, targetEmail?: string) {
+    if (busy) return;
+    setBannerError('');
     setBusy(true);
-    const r = await result;
+    const r = await resultPromise;
     setBusy(false);
+
     if (r.ok) {
-      if (r.needsConfirm) notify(t('checkEmail'));
-      else router.replace('/');
+      setPassword('');
+      setConfirmPassword('');
+      if (r.redirecting) return;
+      if (r.needsConfirm) {
+        const cleanEmail = normalizeEmail(targetEmail ?? email);
+        setMode('login');
+        showDialog({
+          tone: 'mail',
+          title: t('checkEmailTitle'),
+          message: tf('checkEmailDetail', { email: cleanEmail }),
+          confirmLabel: t('okBtn'),
+          secondaryAction: {
+            label: t('resendLink'),
+            onPress: () => sendConfirmationAgain(cleanEmail),
+          },
+        });
+      } else {
+        router.replace('/');
+      }
       return;
     }
     if ('demo' in r) {
-      notify(t('demoAuth'));
-      setGuest(true);
-      router.replace('/');
+      showDialog({
+        tone: 'info',
+        title: t('demoModeTitle'),
+        message: t('demoAuth'),
+        confirmLabel: t('continueBtn'),
+        onConfirm: () => {
+          setGuest(true);
+          router.replace('/');
+        },
+      });
       return;
     }
     if ('exists' in r) {
       setMode('login');
-      notify(t('accountExists'));
+      setPassword('');
+      setConfirmPassword('');
+      setErrors({});
+      showDialog({
+        tone: 'info',
+        title: t('accountExistsTitle'),
+        message: t('accountExists'),
+        confirmLabel: t('okBtn'),
+      });
       return;
     }
-    notify(`${t('authError')}: ${r.error}`);
+    if (r.code === 'oauthCancelled') return;
+    if (r.code === 'emailNotConfirmed') {
+      const cleanEmail = normalizeEmail(targetEmail ?? email);
+      showDialog({
+        tone: 'mail',
+        title: t('authEmailUnconfirmedTitle'),
+        message: tf('authEmailUnconfirmedBody', { email: cleanEmail }),
+        confirmLabel: t('okBtn'),
+        secondaryAction: {
+          label: t('resendLink'),
+          onPress: () => sendConfirmationAgain(cleanEmail),
+        },
+      });
+      return;
+    }
+    setBannerError(t(authErrorMessageKey(r.code)));
   }
 
-  const continueAsGuest = () => { setGuest(true); router.replace('/'); };
+  const submitEmailForm = () => {
+    if (busy || !validateForm()) return;
+    const cleanEmail = normalizeEmail(email);
+    setEmail(cleanEmail);
+    void handle(
+      login ? signInWithEmail(cleanEmail, password) : signUpWithEmail(cleanEmail, password, name),
+      cleanEmail
+    );
+  };
+
+  const continueAsGuest = () => {
+    confirmAction(
+      t('guestTitle'),
+      t('guestBody'),
+      t('cancel'),
+      t('continueBtn'),
+      () => {
+        setGuest(true);
+        router.replace('/');
+      },
+      'info'
+    );
+  };
+
+  const activeThemeOpt = THEME_OPTIONS.find((x) => x.id === themeMode) ?? THEME_OPTIONS[0];
+
+  if (oauthCode && sessionLoading) {
+    return (
+      <SafeAreaView style={[styles.safe, { backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }]}>
+        <ActivityIndicator color={palette.tealStrong} />
+      </SafeAreaView>
+    );
+  }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.inner}>
-            <View style={styles.langWrap}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('langAria')}
-                accessibilityState={{ expanded: langOpen }}
-                onPress={() => setLangOpen(!langOpen)}
-                style={styles.langBtn}
-              >
-                <Icon name="globe" size={16} color={palette.tealStrong} strokeWidth={2} />
-                <Text style={styles.langCode}>{lang.toUpperCase()}</Text>
-                <Icon name="chevronDown" size={14} color={colors.textMuted} strokeWidth={2.2} />
-              </Pressable>
-              {langOpen && (
-                <View style={styles.langMenu}>
-                  {languages.map((l) => (
-                    <Pressable
-                      key={l.id}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: l.id === lang }}
-                      onPress={() => { setLanguage(l.id); setLangOpen(false); }}
-                      style={[styles.langItem, l.id === lang && { backgroundColor: palette.tealTint }]}
-                    >
-                      <Text style={styles.langItemCode}>{l.code}</Text>
-                      <Text style={[styles.langItemName, l.id === lang && { fontWeight: '700' }]}>{l.name}</Text>
-                      {l.id === lang && <Icon name="check" size={16} color={palette.tealStrong} strokeWidth={3} />}
-                    </Pressable>
-                  ))}
-                </View>
-              )}
+            <View style={styles.topControls}>
+              <View style={styles.dropdownWrap}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('themeAria')}
+                  accessibilityState={{ expanded: themeOpen }}
+                  onPress={() => { setThemeOpen(!themeOpen); setLangOpen(false); }}
+                  style={[styles.pillBtn, { borderColor: colors.border, backgroundColor: colors.surface }]}
+                >
+                  <Icon name={activeThemeOpt.icon} size={15} color={palette.tealStrong} strokeWidth={2} />
+                  <Text style={[styles.pillCode, { color: colors.text }]}>{t(activeThemeOpt.labelKey)}</Text>
+                  <Icon name="chevronDown" size={14} color={colors.textMuted} strokeWidth={2.2} />
+                </Pressable>
+                {themeOpen && (
+                  <View style={[styles.dropdownMenu, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                    {THEME_OPTIONS.map((opt) => {
+                      const on = opt.id === themeMode;
+                      return (
+                        <Pressable
+                          key={opt.id}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: on }}
+                          onPress={() => { setThemeMode(opt.id); setThemeOpen(false); }}
+                          style={[styles.dropdownItem, on && { backgroundColor: palette.tealTint }]}
+                        >
+                          <Icon name={opt.icon} size={16} color={on ? palette.tealStrong : colors.textMuted} strokeWidth={2} />
+                          <Text style={[styles.dropdownName, { color: colors.text }, on && { fontWeight: '700' }]}>{t(opt.labelKey)}</Text>
+                          {on && <Icon name="check" size={16} color={palette.tealStrong} strokeWidth={3} />}
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                )}
+              </View>
+
+              <View style={styles.dropdownWrap}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('langAria')}
+                  accessibilityState={{ expanded: langOpen }}
+                  onPress={() => { setLangOpen(!langOpen); setThemeOpen(false); }}
+                  style={[styles.pillBtn, { borderColor: colors.border, backgroundColor: colors.surface }]}
+                >
+                  <Icon name="globe" size={15} color={palette.tealStrong} strokeWidth={2} />
+                  <Text style={[styles.pillCode, { color: colors.text }]}>{lang.toUpperCase()}</Text>
+                  <Icon name="chevronDown" size={14} color={colors.textMuted} strokeWidth={2.2} />
+                </Pressable>
+                {langOpen && (
+                  <View style={[styles.dropdownMenu, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                    {languages.map((l) => (
+                      <Pressable
+                        key={l.id}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: l.id === lang }}
+                        onPress={() => { setLanguage(l.id); setLangOpen(false); }}
+                        style={[styles.dropdownItem, l.id === lang && { backgroundColor: palette.tealTint }]}
+                      >
+                        <Text style={[styles.langItemCode, { color: colors.textMuted }]}>{l.code}</Text>
+                        <Text style={[styles.dropdownName, { color: colors.text }, l.id === lang && { fontWeight: '700' }]}>{l.name}</Text>
+                        {l.id === lang && <Icon name="check" size={16} color={palette.tealStrong} strokeWidth={3} />}
+                      </Pressable>
+                    ))}
+                  </View>
+                )}
+              </View>
             </View>
 
-            <View style={{ alignItems: 'center', gap: 4 }}>
-              <Image source={logo} style={{ width: 96, height: 100 }} contentFit="contain" accessibilityLabel="ZeroShock" />
-              <Text style={styles.heading} accessibilityRole="header">{login ? t('loginHeading') : t('signupHeading')}</Text>
-              <Text style={styles.sub}>{login ? t('loginSub') : t('signupSub')}</Text>
+            <View style={{ alignItems: 'center', gap: 4, marginTop: 28 }}>
+              <BrandLogo source={logo} width={96} height={100} rounded={24} padding={8} />
+              <Text style={[styles.heading, { color: colors.text }]} accessibilityRole="header">{login ? t('loginHeading') : t('signupHeading')}</Text>
+              <Text style={[styles.sub, { color: colors.textMuted }]}>{login ? t('loginSub') : t('signupSub')}</Text>
             </View>
 
             <Segmented
               value={mode}
-              onChange={setMode}
+              onChange={switchMode}
               options={[{ value: 'login', label: t('tabLogin') }, { value: 'signup', label: t('tabSignup') }]}
             />
 
             {providers.google && (
-              <Pressable accessibilityRole="button" onPress={() => handle(signInWithProvider('google'))} style={styles.googleBtn}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={busy}
+                onPress={() => handle(signInWithProvider('google'))}
+                style={[styles.googleBtn, { borderColor: isDark ? colors.border : colors.actionFill, backgroundColor: colors.surface }, busy && { opacity: 0.6 }]}
+              >
                 <GoogleG />
-                <Text style={styles.googleText}>{t('google')}</Text>
+                <Text style={[styles.googleText, { color: colors.text }]}>{t('google')}</Text>
               </Pressable>
             )}
             {providers.apple && (
-              <Pressable accessibilityRole="button" onPress={() => handle(signInWithProvider('apple'))} style={styles.appleBtn}>
-                <AppleLogo />
-                <Text style={styles.appleText}>{t('apple')}</Text>
+              <Pressable
+                accessibilityRole="button"
+                disabled={busy}
+                onPress={() => handle(signInWithProvider('apple'))}
+                style={[styles.appleBtn, { backgroundColor: colors.actionFill }, busy && { opacity: 0.6 }]}
+              >
+                <AppleLogo color={colors.onFill} />
+                <Text style={[styles.appleText, { color: colors.onFill }]}>{t('apple')}</Text>
               </Pressable>
             )}
 
             {(providers.google || providers.apple) && (
               <View style={styles.dividerRow}>
-                <View style={styles.divider} />
-                <Text style={styles.dividerText}>{t('orEmail')}</Text>
-                <View style={styles.divider} />
+                <View style={[styles.divider, { backgroundColor: colors.border }]} />
+                <Text style={[styles.dividerText, { color: colors.textMuted }]}>{t('orEmail')}</Text>
+                <View style={[styles.divider, { backgroundColor: colors.border }]} />
               </View>
             )}
 
             {!login && (
               <View style={styles.field}>
-                <Text style={styles.label}>{t('fullName')}</Text>
-                <TextInput value={name} onChangeText={setName} placeholder={t('fullNamePh')} placeholderTextColor={colors.textMuted}
-                  autoComplete="name" accessibilityLabel={t('fullName')} style={styles.input} />
+                <Text style={[styles.label, { color: colors.text }]}>{t('fullName')}</Text>
+                <TextInput
+                  value={name}
+                  onChangeText={(v) => { setName(v); clearField('name'); }}
+                  placeholder={t('fullNamePh')}
+                  placeholderTextColor={colors.textMuted}
+                  autoComplete="name"
+                  returnKeyType="next"
+                  onSubmitEditing={() => emailRef.current?.focus()}
+                  editable={!busy}
+                  accessibilityLabel={t('fullName')}
+                  style={[
+                    styles.input,
+                    { borderColor: colors.border, color: colors.text, backgroundColor: colors.surface },
+                    !!errors.name && { borderColor: palette.coralStrong, backgroundColor: palette.coralTint },
+                  ]}
+                />
+                <FieldError message={errors.name} />
               </View>
             )}
             <View style={styles.field}>
-              <Text style={styles.label}>{t('email')}</Text>
-              <TextInput value={email} onChangeText={setEmail} placeholder={t('emailPh')} placeholderTextColor={colors.textMuted}
-                keyboardType="email-address" autoCapitalize="none" autoComplete="email" accessibilityLabel={t('email')} style={styles.input} />
+              <Text style={[styles.label, { color: colors.text }]}>{t('email')}</Text>
+              <TextInput
+                ref={emailRef}
+                value={email}
+                onChangeText={(v) => { setEmail(v); clearField('email'); }}
+                placeholder={t('emailPh')}
+                placeholderTextColor={colors.textMuted}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                returnKeyType="next"
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                editable={!busy}
+                accessibilityLabel={t('email')}
+                style={[
+                  styles.input,
+                  { borderColor: colors.border, color: colors.text, backgroundColor: colors.surface },
+                  !!errors.email && { borderColor: palette.coralStrong, backgroundColor: palette.coralTint },
+                ]}
+              />
+              <FieldError message={errors.email} />
             </View>
             <View style={styles.field}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Text style={styles.label}>{t('password')}</Text>
+                <Text style={[styles.label, { color: colors.text }]}>{t('password')}</Text>
                 {login && (
                   <Pressable accessibilityRole="link" onPress={() => router.navigate('/forgot')} hitSlop={8}>
-                    <Text style={styles.link}>{t('forgot')}</Text>
+                    <Text style={[styles.link, { color: colors.link }]}>{t('forgot')}</Text>
                   </Pressable>
                 )}
               </View>
-              <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', paddingRight: 4 }]}>
-                <TextInput value={password} onChangeText={setPassword} secureTextEntry={!showPw}
-                  placeholder={login ? t('pwLogin') : t('pwNew')} placeholderTextColor={colors.textMuted}
-                  autoComplete={login ? 'current-password' : 'new-password'} accessibilityLabel={t('password')}
-                  style={{ flex: 1, fontSize: 15, color: colors.text, height: '100%' }} />
-                <Pressable accessibilityRole="button" accessibilityLabel={showPw ? t('hidePw') : t('showPw')} onPress={() => setShowPw(!showPw)} style={styles.eye}>
-                  <Icon name="eye" size={20} color={colors.textMuted} />
-                </Pressable>
-              </View>
+              <PasswordInput
+                ref={passwordRef}
+                value={password}
+                onChangeText={(v) => { setPassword(v); clearField('password'); }}
+                placeholder={login ? t('pwLogin') : t('pwNew')}
+                autoComplete={login ? 'current-password' : 'new-password'}
+                returnKeyType={login ? 'done' : 'next'}
+                onSubmitEditing={login ? submitEmailForm : () => confirmRef.current?.focus()}
+                editable={!busy}
+                invalid={!!errors.password}
+                accessibilityLabel={t('password')}
+              />
+              {!login && <PasswordRules password={password} />}
+              <FieldError message={errors.password} />
             </View>
 
+            {!login && (
+              <View style={styles.field}>
+                <Text style={[styles.label, { color: colors.text }]}>{t('confirmPassword')}</Text>
+                <PasswordInput
+                  ref={confirmRef}
+                  value={confirmPassword}
+                  onChangeText={(v) => { setConfirmPassword(v); clearField('confirmPassword'); }}
+                  placeholder={t('confirmPasswordPh')}
+                  autoComplete="new-password"
+                  returnKeyType="done"
+                  onSubmitEditing={submitEmailForm}
+                  editable={!busy}
+                  invalid={!!errors.confirmPassword}
+                  accessibilityLabel={t('confirmPassword')}
+                />
+                <FieldError message={errors.confirmPassword} />
+              </View>
+            )}
+
+            <AuthBanner message={bannerError || (hasOauthError && !oauthDismissed ? t('authGenericError') : '')} />
+
             {busy ? (
-              <ActivityIndicator color={palette.coralStrong} style={{ height: 52 }} />
+              <ActivityIndicator color={palette.tealStrong} style={{ height: 50 }} />
             ) : (
               <PrimaryButton
                 label={login ? t('tabLogin') : t('tabSignup')}
-                onPress={() => handle(login ? signInWithEmail(email, password) : signUpWithEmail(email, password, name))}
+                onPress={submitEmailForm}
               />
             )}
 
-            <Pressable accessibilityRole="button" onPress={continueAsGuest} style={{ alignSelf: 'center', padding: 8 }}>
-              <Text style={[styles.link, { fontSize: 14 }]}>{t('guest')}</Text>
+            <Pressable accessibilityRole="button" disabled={busy} onPress={continueAsGuest} style={{ alignSelf: 'center', padding: 8 }}>
+              <Text style={[styles.link, { color: colors.link, fontSize: 14 }]}>{t('guest')}</Text>
             </Pressable>
-            <Text style={styles.terms}>
-              {t('termsA')} <Text style={styles.termsLink}>{t('terms')}</Text> {t('and')} <Text style={styles.termsLink}>{t('privacy')}</Text>{t('termsB')}
+            <Text style={[styles.terms, { color: colors.textMuted }]}>
+              {t('termsA')}{' '}
+              <Text accessibilityRole="link" onPress={() => router.navigate('/terms')} style={[styles.termsLink, { color: colors.link }]}>
+                {t('terms')}
+              </Text>{' '}
+              {t('and')}{' '}
+              <Text accessibilityRole="link" onPress={() => router.navigate('/privacy')} style={[styles.termsLink, { color: colors.link }]}>
+                {t('privacy')}
+              </Text>
+              {t('termsB')}
             </Text>
           </View>
         </ScrollView>
@@ -208,30 +507,30 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
+  safe: { flex: 1 },
   content: { padding: 24, paddingTop: 12, flexGrow: 1 },
   inner: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: 12 },
-  langWrap: { alignSelf: 'flex-end', alignItems: 'flex-end', zIndex: 10, gap: 6, marginBottom: -36 },
-  langBtn: { height: 36, paddingHorizontal: 10, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', gap: 6 },
-  langCode: { fontWeight: '700', fontSize: 13, color: colors.text },
-  langMenu: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 4, minWidth: 180, shadowColor: '#000000', shadowOpacity: 0.14, shadowRadius: 16, elevation: 6 },
-  langItem: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, borderRadius: 8 },
-  langItemCode: { width: 26, fontSize: 11, fontWeight: '700', color: colors.textMuted },
-  langItemName: { flex: 1, fontSize: 14, color: colors.text },
-  heading: { fontSize: 22, fontWeight: '800', color: colors.text, textAlign: 'center', marginTop: 4 },
-  sub: { fontSize: 14, color: colors.textMuted, textAlign: 'center' },
-  googleBtn: { height: 50, borderRadius: 999, borderWidth: 1, borderColor: palette.midnightNavy, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  googleText: { fontSize: 15, fontWeight: '600', color: colors.text },
-  appleBtn: { height: 50, borderRadius: 999, backgroundColor: palette.midnightNavy, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  appleText: { fontSize: 15, fontWeight: '600', color: '#fff' },
+  topControls: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, zIndex: 20, marginBottom: -36 },
+  dropdownWrap: { position: 'relative', alignItems: 'flex-end' },
+  pillBtn: { height: 36, paddingHorizontal: 10, borderRadius: 18, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  pillCode: { fontWeight: '700', fontSize: 12.5 },
+  dropdownMenu: { position: 'absolute', top: 42, right: 0, zIndex: 30, borderWidth: 1, borderRadius: 12, padding: 4, minWidth: 168, shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  dropdownItem: { height: 42, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, borderRadius: 8 },
+  langItemCode: { width: 26, fontSize: 11, fontWeight: '700' },
+  dropdownName: { flex: 1, fontSize: 14 },
+  heading: { fontSize: 22, fontWeight: '800', textAlign: 'center', marginTop: 4 },
+  sub: { fontSize: 14, textAlign: 'center' },
+  googleBtn: { height: 50, borderRadius: 999, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  googleText: { fontSize: 15, fontWeight: '600' },
+  appleBtn: { height: 50, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  appleText: { fontSize: 15, fontWeight: '600' },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  divider: { flex: 1, height: 1, backgroundColor: colors.border },
-  dividerText: { fontSize: 12.5, color: colors.textMuted },
+  divider: { flex: 1, height: 1 },
+  dividerText: { fontSize: 12.5 },
   field: { gap: 4 },
-  label: { fontSize: 12.5, fontWeight: '600', color: colors.text },
-  input: { height: 46, borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 14, fontSize: 15, color: colors.text, backgroundColor: '#fff' },
-  eye: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  link: { fontSize: 12.5, fontWeight: '600', color: colors.link },
-  terms: { fontSize: 11.5, lineHeight: 17, color: colors.textMuted, textAlign: 'center' },
-  termsLink: { fontWeight: '600', color: colors.link, textDecorationLine: 'underline' },
+  label: { fontSize: 12.5, fontWeight: '600' },
+  input: { height: 46, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, fontSize: 15 },
+  link: { fontSize: 12.5, fontWeight: '600' },
+  terms: { fontSize: 11.5, lineHeight: 17, textAlign: 'center' },
+  termsLink: { fontWeight: '600', textDecorationLine: 'underline' },
 });

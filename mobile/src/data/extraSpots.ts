@@ -1,4 +1,4 @@
-// Extra Route sights for the 15 main destinations, added to each city's base list in ./cities.
+// Extra Route sights across all 30 destinations, added to each city's base list in ./cities.
 // Coordinates are real (rounded); visit times and ticket prices (USD) are SAMPLE values.
 import type { Language } from '../i18n/strings';
 import type { Attraction } from './tokyo';
@@ -163,5 +163,93 @@ export const extraSpots: Record<string, Spot[]> = {
     s('cityhall', 'landmark', 43.6525, -79.3839, 20, 0, l('Nathan Phillips meydanı', 'Nathan Phillips Square', 'Площадь Натана Филлипса'), l('Nathan Phillips', 'Nathan Phillips', 'Натан Филлипс')),
     s('bata', 'museum', 43.6673, -79.4003, 60, 10, l('Bata ayaqqabı muzeyi', 'Bata Shoe Museum', 'Музей обуви Bata')),
     s('stjames', 'temple', 43.6505, -79.3729, 20, 0, l('Müqəddəs Ceyms kilsəsi', 'St. James Cathedral', 'Собор Святого Иакова'), l('Müqəddəs Ceyms', 'St. James', 'Св. Иакова')),
+  ],
+  ZA: [
+    s('robbenisland', 'museum', -33.8076, 18.3712, 210, 32, l('Robben adası', 'Robben Island', 'Остров Роббен')),
+    s('campsbay', 'park', -33.9508, 18.3777, 90, 0, l('Camps Bay çimərliyi', 'Camps Bay Beach', 'Пляж Кэмпс-Бей'), l('Camps Bay', 'Camps Bay', 'Кэмпс-Бей')),
+    s('capepoint', 'park', -34.3568, 18.496, 180, 22, l('Ümid burnu', 'Cape Point', 'Мыс Доброй Надежды')),
+    s('boulders', 'park', -34.1972, 18.4512, 75, 11, l('Boulders pinqvin çimərliyi', 'Boulders Penguin Beach', 'Пляж Болдерс с пингвинами'), l('Boulders', 'Boulders', 'Болдерс')),
+    s('signalhill', 'landmark', -33.9175, 18.3996, 45, 0, l('Siqnal təpəsi', 'Signal Hill', 'Сигнальный холм')),
+  ],
+  TN: [
+    s('eljem', 'landmark', 35.2964, 10.7069, 90, 5, l('Əl-Cəm Roma amfiteatrı', 'Amphitheatre of El Jem', 'Амфитеатр Эль-Джема'), l('Əl-Cəm', 'El Jem', 'Эль-Джем')),
+    s('habibbourguiba', 'landmark', 36.8002, 10.1846, 45, 0, l('Həbib Burgiba prospekti', 'Avenue Habib Bourguiba', 'Авеню Хабиба Бургибы'), l('Burgiba pr.', 'Bourguiba Ave', 'Пр. Бургибы')),
+    s('antoninebaths', 'landmark', 36.8542, 10.3358, 60, 4, l('Antonin hamamları (Karfagen)', 'Baths of Antoninus (Carthage)', 'Термы Антонина (Карфаген)'), l('Antonin hamamları', 'Antonine Baths', 'Термы Антонина')),
+    s('lamarsa', 'park', 36.8782, 10.3247, 75, 0, l('La Marsa sahili', 'La Marsa Beach', 'Пляж Ла-Марса'), l('La Marsa', 'La Marsa', 'Ла-Марса')),
+  ],
+  KE: [
+    s('karura', 'park', -1.2414, 36.8295, 90, 5, l('Karura meşəsi', 'Karura Forest', 'Лес Карура')),
+    s('maasaimarket', 'landmark', -1.2841, 36.8172, 60, 0, l('Maasai əl işləri bazarı', 'Maasai Market', 'Рынок Масаи')),
+    s('bomas', 'museum', -1.3359, 36.7689, 120, 12, l('Bomas of Kenya mədəniyyət kəndi', 'Bomas of Kenya', 'Культурный центр Bomas of Kenya'), l('Bomas', 'Bomas', 'Бомас')),
+    s('uhuru', 'park', -1.2903, 36.8169, 45, 0, l('Uhuru parkı', 'Uhuru Park', 'Парк Ухуру')),
+  ],
+  CU: [
+    s('castillomorro', 'landmark', 23.1505, -82.3567, 75, 8, l('El Morro qalası', 'Castillo del Morro', 'Крепость Эль-Морро'), l('El Morro', 'El Morro', 'Эль-Морро')),
+    s('plazavieja', 'landmark', 23.1361, -82.3501, 45, 0, l('Plaza Vieja meydanı', 'Plaza Vieja', 'Площадь Пласа-Вьеха')),
+    s('fusterlandia', 'landmark', 23.0919, -82.4875, 60, 0, l('Fusterlandia mozaika məhəlləsi', 'Fusterlandia', 'Фустерландия')),
+    s('granteatro', 'landmark', 23.137, -82.3596, 45, 5, l('Böyük Havana Teatrı', 'Gran Teatro de La Habana', 'Большой театр Гаваны'), l('Gran Teatro', 'Gran Teatro', 'Большой театр')),
+  ],
+  DO: [
+    s('fortalezaozama', 'landmark', 18.473, -69.8819, 60, 2, l('Ozama qalası (1502)', 'Fortaleza Ozama', 'Крепость Осама')),
+    s('jardinbotanico', 'park', 18.4939, -69.9553, 90, 3, l('Milli Botanika Bağı', 'National Botanical Garden', 'Национальный ботанический сад'), l('Botanika bağı', 'Botanical Garden', 'Ботсад')),
+    s('malecon', 'landmark', 18.4567, -69.9144, 60, 0, l('Malekon sahil bulvarı', 'Malecón Promenade', 'Набережная Малекон'), l('Malekon', 'Malecón', 'Малекон')),
+    s('elconde', 'landmark', 18.4728, -69.8855, 45, 0, l('Calle El Conde piyada küçəsi', 'Calle El Conde', 'Улица Эль-Конде')),
+  ],
+  BR: [
+    s('maracana', 'landmark', -22.9122, -43.2302, 90, 18, l('Marakana stadionu', 'Maracanã Stadium', 'Стадион Маракана'), l('Marakana', 'Maracanã', 'Маракана')),
+    s('ipanema', 'park', -22.9868, -43.2044, 120, 0, l('İpanema çimərliyi', 'Ipanema Beach', 'Пляж Ипанема'), l('İpanema', 'Ipanema', 'Ипанема')),
+    s('botanico', 'park', -22.9673, -43.2248, 90, 14, l('Rio Botanika Bağı', 'Jardim Botânico', 'Ботанический сад Рио'), l('Botanika bağı', 'Botanic Garden', 'Ботсад')),
+    s('santateresa', 'landmark', -22.9219, -43.1869, 90, 0, l('Santa-Teresa tramvay məhəlləsi', 'Santa Teresa', 'Санта-Тереза')),
+  ],
+  AR: [
+    s('puentemujer', 'landmark', -34.6079, -58.3652, 45, 0, l('Puerto Madero və Qadın körpüsü', 'Puerto Madero & Puente de la Mujer', 'Пуэрто-Мадеро и Мост Женщины'), l('Puerto Madero', 'Puerto Madero', 'Пуэрто-Мадеро')),
+    s('teatrocolon', 'landmark', -34.6011, -58.3831, 60, 22, l('Teatro Colón', 'Teatro Colón', 'Театр Колон')),
+    s('ateneo', 'landmark', -34.596, -58.3942, 45, 0, l('El Ateneo Grand Splendid', 'El Ateneo Grand Splendid', 'Книжный театр El Ateneo')),
+    s('santelmo', 'landmark', -34.6215, -58.3712, 90, 0, l('San-Telmo bazarı', 'San Telmo Market', 'Рынок Сан-Тельмо')),
+  ],
+  PE: [
+    s('circuitoagua', 'park', -12.0706, -77.0338, 90, 2, l('Sehrli Su Fəvvarələri Parkı', 'Magic Water Circuit', 'Парк фонтанов')),
+    s('miraflorescliff', 'park', -12.126, -77.0345, 60, 0, l('Miraflores okean sahili (Malecón)', 'Malecón de Miraflores', 'Набережная Мирафлорес'), l('Miraflores', 'Miraflores', 'Мирафлорес')),
+    s('sanmartinsquare', 'landmark', -12.0516, -77.0347, 30, 0, l('San-Martin meydanı', 'Plaza San Martín', 'Площадь Сан-Мартин')),
+    s('huacahuallamarca', 'landmark', -12.0972, -77.0405, 45, 4, l('Huaca Huallamarca piramidası', 'Huaca Huallamarca', 'Уака Уальямарка')),
+  ],
+  CO: [
+    s('jardinbotanicobog', 'park', 4.6683, -74.1001, 90, 2, l('Boqota Botanika Bağı', 'Bogotá Botanical Garden', 'Ботанический сад Боготы'), l('Botanika bağı', 'Botanical Garden', 'Ботсад')),
+    s('candelaria', 'landmark', 4.5964, -74.0725, 90, 0, l('La Candelaria tarixi məhəlləsi', 'La Candelaria Old Town', 'Старый квартал Ла-Канделария'), l('La Candelaria', 'La Candelaria', 'Ла-Канделария')),
+    s('usquen', 'landmark', 4.6948, -74.031, 75, 0, l('Usaquén həftəsonu bazarı', 'Usaquén Sunday Market', 'Воскресный рынок Усакен'), l('Usaquén', 'Usaquén', 'Усакен')),
+    s('zipaquira', 'temple', 5.0191, -74.0099, 180, 25, l('Zipaquira Duz Kafedralı', 'Salt Cathedral of Zipaquirá', 'Соляной собор Сипакиры'), l('Duz Kafedralı', 'Salt Cathedral', 'Соляной собор')),
+  ],
+  CL: [
+    s('skycostanera', 'landmark', -33.4169, -70.6067, 60, 18, l('Sky Costanera müşahidə meydançası', 'Sky Costanera Observatory', 'Смотровая Sky Costanera'), l('Sky Costanera', 'Sky Costanera', 'Sky Costanera')),
+    s('bellavista', 'landmark', -33.433, -70.635, 75, 0, l('Bellavista küçə sənəti məhəlləsi', 'Barrio Bellavista', 'Квартал Бельявиста'), l('Bellavista', 'Bellavista', 'Бельявиста')),
+    s('chascona', 'museum', -33.4313, -70.6345, 60, 10, l('Pablo Nerudanın La Çaskona evi', 'La Chascona (Neruda House)', 'Дом Пабло Неруды Ла-Часкона'), l('La Chascona', 'La Chascona', 'Ла-Часкона')),
+    s('mercadosantiago', 'landmark', -33.4334, -70.6512, 60, 0, l('Mərkəzi dəniz məhsulları bazarı', 'Mercado Central', 'Центральный рынок')),
+  ],
+  AU: [
+    s('therocks', 'landmark', -33.8599, 151.209, 90, 0, l('The Rocks tarixi məhəlləsi', 'The Rocks historic quarter', 'Исторический квартал Зе-Рокс'), l('The Rocks', 'The Rocks', 'Зе-Рокс')),
+    s('darlingharbour', 'landmark', -33.8737, 151.1989, 75, 0, l('Darling Harbour', 'Darling Harbour', 'Дарлинг-Харбор')),
+    s('tarongazoo', 'park', -33.8435, 151.2413, 180, 32, l('Taronga zooparkı', 'Taronga Zoo', 'Зоопарк Таронга')),
+    s('manlybeach', 'park', -33.7971, 151.2881, 150, 7, l('Manly bərəsi və çimərliyi', 'Manly Ferry & Beach', 'Паром и пляж Мэнли'), l('Manly', 'Manly', 'Мэнли')),
+  ],
+  NZ: [
+    s('devonport', 'landmark', -36.8305, 174.796, 120, 10, l('Devonport və Şimal burnu', 'Devonport & North Head', 'Девонпорт и Норт-Хед'), l('Devonport', 'Devonport', 'Девонпорт')),
+    s('waiheke', 'park', -36.798, 175.025, 240, 30, l('Waiheke adası', 'Waiheke Island', 'Остров Уаихеке')),
+    s('missionbay', 'park', -36.8492, 174.8313, 75, 0, l('Mission Bay çimərliyi', 'Mission Bay Promenade', 'Пляж Мишен-Бей'), l('Mission Bay', 'Mission Bay', 'Мишен-Бей')),
+    s('aucklandart', 'museum', -36.8511, 174.7664, 75, 13, l('Oklend İncəsənət Qalereyası', 'Auckland Art Gallery', 'Художественная галерея Окленда'), l('İncəsənət qalereyası', 'Art Gallery', 'Худ. галерея')),
+  ],
+  FJ: [
+    s('portdenarau', 'landmark', -17.7727, 177.3815, 75, 0, l('Port Denarau marinaları (Nadi)', 'Port Denarau Marina', 'Марина Порт-Денарау'), l('Port Denarau', 'Port Denarau', 'Порт-Денарау')),
+    s('sleepinggiant', 'park', -17.7116, 177.4685, 75, 12, l('Yatan Nəhəng orxideya bağı', 'Garden of the Sleeping Giant', 'Сад Спящего Великана'), l('Orxideya bağı', 'Sleeping Giant', 'Сад Великана')),
+    s('sbeto', 'park', -17.716, 177.495, 60, 15, l('Sabeto palçıq bulaqları', 'Sabeto Hot Springs', 'Термальные источники Сабето')),
+  ],
+  PG: [
+    s('parliamenthaus', 'landmark', -9.4281, 147.1917, 45, 0, l('Milli Parlament Binası (Haus Tambaran)', 'National Parliament Haus Tambaran', 'Здание Национального парламента'), l('Parlament', 'Parliament Haus', 'Парламент')),
+    s('varirata', 'park', -9.4422, 147.3728, 180, 10, l('Varirata Milli Parkı', 'Varirata National Park', 'Национальный парк Варирата'), l('Varirata', 'Varirata', 'Варирата')),
+    s('elasbeach', 'park', -9.4836, 147.1518, 60, 0, l('Ela çimərliyi sahili', 'Ela Beach Promenade', 'Набережная Эла-Бич'), l('Ela Beach', 'Ela Beach', 'Эла-Бич')),
+  ],
+  WS: [
+    s('stevensonmuseum', 'museum', -13.8665, -171.7656, 75, 10, l('Robert Stivenson Muzeyi', 'Robert Louis Stevenson Museum', 'Музей Р. Л. Стивенсона'), l('Stivenson Muzeyi', 'Stevenson Museum', 'Музей Стивенсона')),
+    s('tosua', 'park', -14.0439, -171.5623, 120, 8, l('To Sua Okean Çuxuru', 'To Sua Ocean Trench', 'Океанский провал То-Суа'), l('To Sua', 'To Sua Trench', 'То-Суа')),
+    s('papaseea', 'park', -13.8732, -171.7905, 60, 3, l('Papaseea qaya sürüşkəni şəlaləsi', 'Papaseea Sliding Rocks', 'Водопад Папасея'), l('Papaseea', 'Papaseea', 'Папасея')),
   ],
 };

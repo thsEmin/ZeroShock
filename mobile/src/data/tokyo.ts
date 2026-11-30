@@ -1,6 +1,7 @@
 // Sample demo data for the Azerbaijan → Japan (Tokyo) journey.
 // Names, ratings and prices are SAMPLE values; the real app replaces them with
 // Google Places/Routes and events APIs. Cultural comparisons live in ./comparisons.
+import type { ImageSource } from 'expo-image';
 import type { Language } from '../i18n/strings';
 import type { Price } from './money';
 
@@ -8,9 +9,10 @@ type L = Record<Language, string>;
 const l = (az: string, en: string, ru: string): L => ({ az, en, ru });
 
 export type Diet = 'halal' | 'vegetarian' | 'vegan' | 'gluten_free';
+export type PhotoSource = ImageSource | number;
 export type Restaurant = {
   id: string; mode: 'familiar' | 'local'; name: string; kind: L; area?: string; website?: string; about?: L; distanceM?: number;
-  rating?: number; reviews?: number; price?: Price; diets: Diet[]; openNow?: boolean; top?: boolean; photo?: number;
+  rating?: number; reviews?: number; price?: Price; diets: Diet[]; openNow?: boolean; top?: boolean; photo?: PhotoSource; fallbackPhoto?: number;
 };
 
 export const restaurants: Restaurant[] = [
@@ -24,7 +26,7 @@ export const restaurants: Restaurant[] = [
   { id: 'r8', mode: 'local', name: '[Restoran 8]', kind: l('Şojin ryori (vegan)', 'Shojin ryori (vegan)', 'Сёдзин рёри (веган)'), distanceM: 1300, rating: 4.4, reviews: 354, price: { amount: 2000, max: 3000, currency: 'JPY', approx: true }, diets: ['vegetarian', 'vegan'], openNow: true },
 ];
 
-export type EventItem = { id: string; venue?: string; start: string; end: string; date: L; title: L; category: L; price?: Price; ticketUrl?: string; website?: string; photo?: number };
+export type EventItem = { id: string; venue?: string; start: string; end: string; date: L; title: L; category: L; price?: Price; ticketUrl?: string; website?: string; photo?: PhotoSource; fallbackPhoto?: number };
 export const events: EventItem[] = [
   { id: 'e1', start: '2026-12-17', end: '2026-12-19', date: l('17–19 DEK', '17–19 DEC', '17–19 ДЕК'), title: l('Hagoita-ichi yarmarkası, Sensō-ji', 'Hagoita-ichi fair, Sensō-ji', 'Ярмарка Хагоита-ити, Сэнсо-дзи'), category: l('Festival', 'Festival', 'Фестиваль'), price: { amount: 0, currency: 'JPY' } },
   { id: 'e2', start: '2026-12-16', end: '2026-12-16', date: l('16 DEK', '16 DEC', '16 ДЕК'), title: l('[Tədbir adı] · konsert', '[Event name] · concert', '[Название] · концерт'), category: l('Konsert', 'Concert', 'Концерт'), price: { amount: 6500, currency: 'JPY', approx: true }, ticketUrl: 'https://t.pia.jp/' },

@@ -8,11 +8,12 @@ import { useLocalSearchParams } from 'expo-router';
 import { Icon } from '../../components/Icon';
 import { Badge, Card, Chip, H1, Muted, PricePill, RatesCredit, Screen, Segmented } from '../../components/ui';
 import { eventsFor, findCity, restaurantsFor } from '../../data/cities';
+import { useRemoteCatalog } from '../../lib/catalog';
 import { liveFeatures, searchPlaces, useLiveEvents } from '../../lib/live';
 import { overlapsTrip, type Diet, type Restaurant } from '../../data/tokyo';
 import { pick, useT, type StringKey } from '../../i18n';
 import { useAppStore } from '../../state/useAppStore';
-import { colors, palette } from '../../theme';
+import { useTheme } from '../../theme';
 
 const dietLabels: { id: Diet; key: StringKey }[] = [
   { id: 'halal', key: 'halal' },
@@ -23,6 +24,7 @@ const dietLabels: { id: Diet; key: StringKey }[] = [
 
 export default function Explore() {
   const { t, tf, lang } = useT();
+  const { colors, palette } = useTheme();
   const openSite = useOpenSite();
   const params = useLocalSearchParams<{ tab?: string }>();
   const [section, setSection] = useState<'food' | 'events'>(params.tab === 'events' ? 'events' : 'food');
@@ -31,7 +33,13 @@ export default function Explore() {
   const [near, setNear] = useState(false);
   const home = useAppStore((s) => s.homeIso2);
   const dest = useAppStore((s) => s.destIso2);
-  const restaurants = useMemo(() => restaurantsFor(home, dest, lang), [home, dest, lang]);
+  const { dbPlaces, dbEvents } = useRemoteCatalog(dest, home);
+  const restaurants = useMemo(() => {
+    const base = restaurantsFor(home, dest, lang);
+    const seen = new Set(base.map((r) => `${r.mode}:${r.name.toLowerCase()}`));
+    const extra = dbPlaces.filter((r) => !seen.has(`${r.mode}:${r.name.toLowerCase()}`));
+    return [...base, ...extra];
+  }, [home, dest, lang, dbPlaces]);
   const cityName = pick(findCity(dest).name, lang);
   const diets = useAppStore((s) => s.diets);
   const toggleDiet = useAppStore((s) => s.toggleDiet);
@@ -40,7 +48,12 @@ export default function Explore() {
   const trip = useAppStore((s) => s.trip);
   const [tripOnly, setTripOnly] = useState(true);
   const liveEvents = useLiveEvents(dest);
-  const shownEvents = [...liveEvents, ...eventsFor(dest)].filter((e) => !tripOnly || overlapsTrip(e, trip)).sort((a, b) => a.start.localeCompare(b.start));
+  const baseEvents = useMemo(() => {
+    const local = eventsFor(dest);
+    const seen = new Set(local.map((e) => e.id));
+    return [...local, ...dbEvents.filter((e) => !seen.has(e.id))];
+  }, [dest, dbEvents]);
+  const shownEvents = [...liveEvents, ...baseEvents].filter((e) => !tripOnly || overlapsTrip(e, trip)).sort((a, b) => a.start.localeCompare(b.start));
   // Live Google results are asked for on tap only: every search counts against a small daily allowance.
   const [live, setLive] = useState(false);
   const [found, setFound] = useState<{ key: string; list: Restaurant[] | null }>({ key: '', list: null });
@@ -84,11 +97,11 @@ export default function Explore() {
   return (
     <Screen>
       <H1>{t('exploreTitle')}</H1>
-      <View style={styles.tabs} accessibilityRole="tablist">
+      <View style={[styles.tabs, { borderBottomColor: colors.border }]} accessibilityRole="tablist">
         {(['food', 'events'] as const).map((s) => (
           <Pressable key={s} accessibilityRole="tab" accessibilityState={{ selected: section === s }} onPress={() => setSection(s)}
             style={[styles.tab, section === s && { borderBottomColor: palette.oceanTeal }]}>
-            <Text style={[styles.tabText, section === s && { color: colors.text, fontWeight: '700' }]}>{t(s)}</Text>
+            <Text style={[styles.tabText, { color: colors.textMuted }, section === s && { color: colors.text, fontWeight: '700' }]}>{t(s)}</Text>
           </Pressable>
         ))}
       </View>
@@ -118,12 +131,12 @@ export default function Explore() {
               <Pressable key={r.id} accessibilityRole="link" accessibilityLabel={r.name} onPress={() => openSite(r.name, r.website)}>
               <Card style={{ flexDirection: 'row', gap: 12, padding: 12 }}>
                 {r.photo !== undefined
-                  ? <Image source={r.photo} style={styles.thumb} contentFit="cover" accessibilityLabel={r.name} />
-                  : <View style={styles.thumb}><Icon name="food" size={28} color={palette.tealStrong} strokeWidth={1.6} /></View>}
+                  ? <Image source={r.photo} placeholder={r.fallbackPhoto} placeholderContentFit="cover" transition={180} style={[styles.thumb, { backgroundColor: palette.tealTint }]} contentFit="cover" accessibilityLabel={r.name} />
+                  : <View style={[styles.thumb, { backgroundColor: palette.tealTint }]}><Icon name="food" size={28} color={palette.tealStrong} strokeWidth={1.6} /></View>}
                 <View style={{ flex: 1, gap: 5 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <Text style={styles.name}>{r.name}</Text>
-                    {r.top && <Badge label={t('topRated')} bg={palette.warmCoral} fg={palette.midnightNavy} />}
+                    <Text style={[styles.name, { color: colors.text }]}>{r.name}</Text>
+                    {r.top && <Badge label={t('topRated')} bg={palette.warmCoral} fg="#000000" />}
                   </View>
                   <Muted>
                     {pick(r.kind, lang)}
@@ -131,11 +144,11 @@ export default function Explore() {
                     {r.distanceM !== undefined && ` · ${fmtDist(r.distanceM)}`}
                     {r.rating !== undefined && <> · <Text style={{ fontWeight: '600', color: colors.text }}>★ {r.rating.toFixed(1).replace('.', ',')}</Text> ({r.reviews})</>}
                   </Muted>
-                  {r.about && <Text style={styles.about} numberOfLines={2}>{pick(r.about, lang)}</Text>}
+                  {r.about && <Text style={[styles.about, { color: colors.text }]} numberOfLines={2}>{pick(r.about, lang)}</Text>}
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     {r.price && <PricePill price={r.price} />}
-                    {r.openNow && <Text style={styles.open}>{t('open')}</Text>}
-                    {r.website && <View style={styles.site}><Text style={styles.open}>{t('openSite')}</Text><Icon name="external" size={12} color={palette.tealStrong} /></View>}
+                    {r.openNow && <Text style={[styles.open, { color: palette.tealStrong }]}>{t('open')}</Text>}
+                    {r.website && <View style={styles.site}><Text style={[styles.open, { color: palette.tealStrong }]}>{t('openSite')}</Text><Icon name="external" size={12} color={palette.tealStrong} /></View>}
                   </View>
                 </View>
                 {/* Google's data may not be kept, so live results cannot be saved. */}
@@ -159,22 +172,22 @@ export default function Explore() {
           return (
             <Pressable key={e.id} accessibilityRole="link" accessibilityLabel={pick(e.title, lang)} onPress={() => openSite(pick(e.title, lang), e.website ?? e.ticketUrl)}>
             <Card>
-              {e.photo !== undefined && <Image source={e.photo} style={styles.banner} contentFit="cover" accessibilityLabel={pick(e.title, lang)} />}
+              {e.photo !== undefined && <Image source={e.photo} placeholder={e.fallbackPhoto} placeholderContentFit="cover" transition={180} style={[styles.banner, { backgroundColor: palette.tealTint }]} contentFit="cover" accessibilityLabel={pick(e.title, lang)} />}
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Badge label={pick(e.date, lang)} bg={palette.coralStrong} fg="#fff" />
+                <Badge label={pick(e.date, lang)} bg={colors.solidDangerBg} fg="#fff" />
                 {!e.id.startsWith('tm-') && <Pressable accessibilityRole="button" accessibilityLabel={isSaved ? t('saved') : t('save')} onPress={() => toggleSaved('events', e.id)} style={styles.save}>
                   <Icon name="bookmark" size={20} color={isSaved ? palette.tealStrong : colors.textMuted} fill={isSaved ? palette.pricePillBg : 'none'} />
                 </Pressable>}
               </View>
-              <Text style={styles.name}>{pick(e.title, lang)}</Text>
+              <Text style={[styles.name, { color: colors.text }]}>{pick(e.title, lang)}</Text>
               <Muted>{pick(e.category, lang)}{e.venue && ` · ${e.venue}`}</Muted>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 {e.price && <PricePill price={e.price} />}
-                {e.website && <View style={styles.site}><Text style={styles.open}>{t('openSite')}</Text><Icon name="external" size={12} color={palette.tealStrong} /></View>}
+                {e.website && <View style={styles.site}><Text style={[styles.open, { color: palette.tealStrong }]}>{t('openSite')}</Text><Icon name="external" size={12} color={palette.tealStrong} /></View>}
                 {e.ticketUrl && (
                   <Pressable accessibilityRole="link"
                     onPress={() => confirmOpenUrl(e.ticketUrl!, t('leaveTitle'), t('leaveBody'), t('cancel'), t('continueBtn'))}
-                    style={styles.ticket}>
+                    style={[styles.ticket, { backgroundColor: colors.solidDangerBg }]}>
                     <Text style={styles.ticketText}>{t('buyTicket')}</Text>
                     <Icon name="external" size={14} color="#fff" strokeWidth={2.4} />
                   </Pressable>
@@ -192,17 +205,17 @@ export default function Explore() {
 }
 
 const styles = StyleSheet.create({
-  tabs: { flexDirection: 'row', gap: 24, borderBottomWidth: 1, borderBottomColor: colors.border },
+  tabs: { flexDirection: 'row', gap: 24, borderBottomWidth: 1 },
   tab: { height: 40, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  tabText: { fontSize: 15, fontWeight: '500', color: colors.textMuted },
+  tabText: { fontSize: 15, fontWeight: '500' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  thumb: { width: 72, height: 72, borderRadius: 12, backgroundColor: palette.tealTint, alignItems: 'center', justifyContent: 'center' },
-  banner: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, backgroundColor: palette.tealTint },
-  name: { fontSize: 15, fontWeight: '700', color: colors.text },
-  about: { fontSize: 13, lineHeight: 18, color: colors.text },
-  open: { fontSize: 12, fontWeight: '600', color: palette.tealStrong },
+  thumb: { width: 72, height: 72, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  banner: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12 },
+  name: { fontSize: 15, fontWeight: '700' },
+  about: { fontSize: 13, lineHeight: 18 },
+  open: { fontSize: 12, fontWeight: '600' },
   site: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   save: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  ticket: { height: 40, paddingHorizontal: 14, borderRadius: 10, backgroundColor: palette.coralStrong, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  ticket: { height: 40, paddingHorizontal: 14, borderRadius: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
   ticketText: { color: '#fff', fontWeight: '700', fontSize: 14 },
 });

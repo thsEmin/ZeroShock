@@ -46,3 +46,11 @@ export const countries: Country[] = [
 ];
 
 export const findCountry = (code: string) => countries.find((x) => x.code === code) ?? countries[5];
+
+/** Unicode regional-indicator flag emoji (works offline on iOS/Android/macOS). */
+export const countryFlag = (code: string) =>
+  code.toUpperCase().replace(/[A-Z]/g, (ch) => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+
+/** Crisp rectangular PNG flag for all web & mobile screens. */
+export const countryFlagUrl = (code: string) =>
+  `https://flagcdn.com/w80/${code.toLowerCase()}.png`;

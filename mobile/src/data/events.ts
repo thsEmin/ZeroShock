@@ -1,4 +1,4 @@
-// Real annual events for the 15 main destinations (Explore → Events), Dec 2026 – Nov 2027.
+// Real annual events across all 30 destinations (Explore → Events), Dec 2026 – Nov 2027.
 // Dates marked `approx` move every year (lunar calendar, organiser schedules) and are
 // estimates: check them before release. Prices are SAMPLE values in USD, converted in ./cities.
 import type { Language } from '../i18n/strings';
@@ -277,5 +277,95 @@ export const realEvents: Record<string, RealEvent[]> = {
     e('CA-x8', '2027-08-20', '2027-09-06', 'Canadian National Exhibition (CNE)', 'Canadian National Exhibition (CNE)', 'Канадская национальная выставка (CNE)', 'festival', 25, true),
     e('CA-x9', '2027-09-09', '2027-09-19', 'Toronto Beynəlxalq Kino Festivalı (TIFF)', 'Toronto International Film Festival (TIFF)', 'Международный кинофестиваль в Торонто (TIFF)', 'film', 30, true),
     e('CA-p1', '2027-10-02', '2027-10-02', 'Nuit Blanche: gecə boyu incəsənət', 'Nuit Blanche Toronto: all-night art', 'Нюи Бланш в Торонто: ночь искусства', 'festival', NO_PRICE, true),
+  ],
+  ZA: [
+    e('ZA-x1', '2027-01-02', '2027-01-02', 'Keyptaun Menestrel Karnavalı (Kaapse Klopse)', 'Cape Town Minstrel Carnival (Kaapse Klopse)', 'Кейптаунский карнавал Каапсе Клопсе', 'festival'),
+    e('ZA-x2', '2026-11-22', '2027-04-11', 'Kirstenboş yay günbatımı konsertləri', 'Kirstenbosch Summer Sunset Concerts', 'Летние концерты в саду Кирстенбош', 'concert', 18, true),
+    e('ZA-x3', '2027-01-23', '2027-01-23', 'The Cape Town Met at yarışları və moda günü', 'The Cape Town Met race & fashion day', 'Скачки и день моды The Cape Town Met', 'sport', 20, true),
+    e('ZA-x4', '2027-03-26', '2027-03-27', 'Keyptaun Beynəlxalq Caz Festivalı', 'Cape Town International Jazz Festival', 'Международный джазовый фестиваль Кейптауна', 'concert', 55, true),
+    e('ZA-x5', '2027-04-26', '2027-05-02', 'AfrikaBurn (Tankwa Karoo)', 'AfrikaBurn (Tankwa Karoo)', 'Фестиваль AfrikaBurn (Танква-Кару)', 'festival', 90, true),
+  ],
+  TN: [
+    e('TN-x1', '2027-07-10', '2027-08-20', 'Karfagen Beynəlxalq Festivalı (Roma amfiteatrı)', 'International Festival of Carthage', 'Международный фестиваль в Карфагене', 'festival', 15, true),
+    e('TN-x2', '2027-03-10', '2027-03-11', 'Ramazan bayramı (Aid el-Fitr)', 'Eid al-Fitr across Medina', 'Ураза-байрам в Медине', 'religious', 0, true),
+    e('TN-x3', '2027-10-30', '2027-11-06', 'Karfagen Film Günləri (JCC)', 'Carthage Film Festival (JCC)', 'Карфагенский кинофестиваль (JCC)', 'film', 5, true),
+    e('TN-x4', '2027-12-01', '2027-12-04', 'Duz və Səhra Festivalı (Duz şəhəri)', 'International Sahara Festival (Douz)', 'Международный фестиваль Сахары (Дуз)', 'festival', 0, true),
+  ],
+  KE: [
+    e('KE-x1', '2027-08-18', '2027-08-21', 'Lamu Məvlud və Mədəniyyət Festivalı', 'Lamu Maulidi Cultural Festival', 'Культурный фестиваль Маулиди в Ламу', 'religious', 0, true),
+    e('KE-x2', '2027-03-18', '2027-03-21', 'WRC Safari Rally Keniya (Nayvaşa / Nayrobi)', 'WRC Safari Rally Kenya', 'Ралли «Сафари» (WRC Кения)', 'sport', 25, true),
+    e('KE-x3', '2027-05-28', '2027-05-30', 'Turkana gölü Mədəniyyət Festivalı (Loiyanqalani)', 'Lake Turkana Cultural Festival', 'Культурный фестиваль озера Туркана', 'festival', 10, true),
+    e('KE-x4', '2027-10-31', '2027-10-31', 'Nayrobi Marafonu', 'Standard Chartered Nairobi Marathon', 'Найробийский марафон', 'sport', 20, true),
+    e('KE-x5', '2027-11-24', '2027-11-28', 'Lamu Mədəniyyət Festivalı (Dhow qayıq yarışları)', 'Lamu Cultural Festival (dhow races)', 'Фестиваль культуры Ламу (гонки доу)', 'festival', 0, true),
+  ],
+  CU: [
+    e('CU-x1', '2027-01-24', '2027-01-31', 'Havana Caz Festivalı (Jazz Plaza)', 'Havana Jazz Festival (Jazz Plaza)', 'Гаванский джазовый фестиваль (Jazz Plaza)', 'concert', 25, true),
+    e('CU-x2', '2026-12-03', '2026-12-13', 'Havana Beynəlxalq Kino Festivalı', 'Havana International Film Festival', 'Гаванский международный кинофестиваль', 'film', 5, true),
+    e('CU-x3', '2027-02-22', '2027-02-27', 'Habano Siqar və Qastronomiya Festivalı', 'Festival del Habano', 'Фестиваль сигар Хабано', 'festival', 50, true),
+    e('CU-x4', '2027-05-01', '2027-05-01', 'İnqilab meydanında 1 May bayramı', 'May Day parade at Plaza de la Revolución', 'Первомайский парад на Площади Революции', 'holiday'),
+  ],
+  DO: [
+    e('DO-x1', '2027-02-07', '2027-02-28', 'Dominikan Karnavalı (Malekon və La Vega)', 'Dominican Carnival (Malecón & La Vega)', 'Доминиканский карнавал (Малекон и Ла-Вега)', 'festival', 0, true),
+    e('DO-x2', '2027-02-27', '2027-02-27', 'Müstəqillik Günü və böyük parad', 'Dominican Independence Day Parade', 'День независимости Доминиканы', 'holiday'),
+    e('DO-x3', '2027-07-24', '2027-07-26', 'Merenge və Baçata Festivalı (Santo-Dominqo)', 'Merengue Festival on the Malecón', 'Фестиваль меренге на набережной Малекон', 'concert', 0, true),
+    e('DO-x4', '2027-01-21', '2027-01-21', 'Altagracia Günü (milli bayram)', 'Nuestra Señora de la Altagracia Day', 'День Богоматери Альтаграсии', 'religious'),
+  ],
+  BR: [
+    e('BR-x1', '2027-02-05', '2027-02-10', 'Rio Karnavalı və Sambadrom paradları', 'Rio Carnival & Sambadrome parades', 'Карнавал в Рио-де-Жанейро', 'festival', 45, true),
+    e('BR-x2', '2026-12-31', '2027-01-01', 'Kopokabanada Réveillon Yeni il atəşfəşanlığı', 'Réveillon New Year on Copacabana Beach', 'Новый год Ревейон на пляже Копакабана', 'holiday'),
+    e('BR-x3', '2027-06-25', '2027-06-27', 'Parintins Folklor Festivalı (Amazonas)', 'Parintins Folklore Festival (Amazonas)', 'Фольклорный фестиваль в Паринтинсе', 'festival', 30, true),
+    e('BR-x4', '2027-09-12', '2027-09-21', 'Rock in Rio musiqi festivalı', 'Rock in Rio music festival', 'Музыкальный фестиваль Rock in Rio', 'concert', 120, true),
+  ],
+  AR: [
+    e('AR-x1', '2027-08-18', '2027-08-31', 'Tango BA Festivalı və Dünya Çempionatı', 'Tango BA Festival y Mundial', 'Фестиваль и чемпионат мира по танго (Tango BA)', 'festival', 0, true),
+    e('AR-x2', '2027-01-23', '2027-01-31', 'Koskin Milli Folklor Festivalı (Kordoba)', 'Cosquín National Folklore Festival', 'Национальный фольклорный фестиваль в Коскине', 'concert', 20, true),
+    e('AR-x3', '2027-03-06', '2027-03-08', 'Mendoza Vendimia Şərab Məhsulu Festivalı', 'Fiesta Nacional de la Vendimia (Mendoza)', 'Праздник урожая Вендимия (Мендоса)', 'festival', 25, true),
+    e('AR-x4', '2027-05-25', '2027-05-25', 'May İnqilabı Günü (Plasa de Mayo)', 'May Revolution Day (Plaza de Mayo)', 'День Майской революции (Пласа-де-Майо)', 'holiday'),
+  ],
+  PE: [
+    e('PE-x1', '2027-06-24', '2027-06-24', 'İnti Raymi: İnk Günəş Festivalı (Kusko)', 'Inti Raymi: Inca Festival of the Sun (Cusco)', 'Инти Райми: Праздник Солнца инков (Куско)', 'festival', 80),
+    e('PE-x2', '2027-02-02', '2027-02-12', 'Virgen de la Candelaria rəqs bayramı (Puno)', 'Fiesta de la Candelaria (Puno)', 'Праздник Канделария (Пуно)', 'festival', 0, true),
+    e('PE-x3', '2027-07-28', '2027-07-29', 'Fiestas Patrias: Peru Müstəqillik Günləri', 'Fiestas Patrias: Peruvian Independence Days', 'Фьестас Патриас: День независимости Перу', 'holiday'),
+    e('PE-x4', '2027-10-18', '2027-10-28', 'Señor de los Milagros yürüşü (Lima)', 'Lord of Miracles procession (Lima)', 'Шествие Сеньор-де-лос-Милагрос (Лима)', 'religious'),
+  ],
+  CO: [
+    e('CO-x1', '2027-02-06', '2027-02-09', 'Barrankilya Karnavalı (UNESCO)', 'Carnaval de Barranquilla (UNESCO)', 'Карнавал в Барранкилье (ЮНЕСКО)', 'festival', 15, true),
+    e('CO-x2', '2027-08-01', '2027-08-10', 'Feria de las Flores: Gül Festivalı (Medellin)', 'Feria de las Flores: Flower Festival (Medellín)', 'Фестиваль цветов Feria de las Flores (Медельин)', 'festival', 0, true),
+    e('CO-x3', '2027-01-25', '2027-01-31', 'Hay Festival Cartagena (Ədəbiyyat və incəsənət)', 'Hay Festival Cartagena', 'Литературный фестиваль Hay в Картахене', 'exhibition', 20, true),
+    e('CO-x4', '2027-07-20', '2027-07-20', 'Kolumbiya Müstəqillik Günü', 'Colombian Independence Day', 'День независимости Колумбии', 'holiday'),
+  ],
+  CL: [
+    e('CL-x1', '2027-02-21', '2027-02-26', 'Viña del Mar Beynəlxalq Mahnı Festivalı', 'Viña del Mar International Song Festival', 'Международный фестиваль песни в Винья-дель-Мар', 'concert', 35, true),
+    e('CL-x2', '2027-09-18', '2027-09-19', 'Fiestas Patrias: Müstəqillik bayramı və Fondalar', 'Fiestas Patrias & Fondas celebrations', 'Фьестас Патриас: День независимости Чили', 'holiday'),
+    e('CL-x3', '2026-12-31', '2027-01-01', 'Valparaiso körfəzi Yeni il atəşfəşanlığı', 'Valparaíso coastal New Year fireworks', 'Новогодний салют над заливом Вальпараисо', 'holiday'),
+    e('CL-x4', '2027-03-19', '2027-03-21', 'Lollapalooza Çili (Santyago)', 'Lollapalooza Chile (Santiago)', 'Фестиваль Lollapalooza Чили (Сантьяго)', 'concert', 110, true),
+  ],
+  AU: [
+    e('AU-x1', '2027-05-21', '2027-06-12', 'Vivid Sydney: İşıq və musiqi festivalı', 'Vivid Sydney: Festival of Light & Music', 'Vivid Sydney: фестиваль света и музыки', 'festival', 0, true),
+    e('AU-x2', '2026-12-31', '2027-01-01', 'Sidney Liman Körpüsü Yeni il atəşfəşanlığı', 'Sydney Harbour Bridge New Year’s Eve fireworks', 'Новогодний салют у Харбор-Бридж в Сиднее', 'holiday'),
+    e('AU-x3', '2027-01-08', '2027-01-26', 'Sidney Festivalı və Avstraliya Günü', 'Sydney Festival & Australia Day', 'Сиднейский фестиваль и День Австралии', 'festival', 0, true),
+    e('AU-x4', '2027-03-24', '2027-04-18', 'Melburn Beynəlxalq Komediya Festivalı', 'Melbourne International Comedy Festival', 'Мельбурнский международный фестиваль комедии', 'concert', 28, true),
+  ],
+  NZ: [
+    e('NZ-x1', '2027-07-02', '2027-07-18', 'Matariki: Maori Yeni ili və ulduz gecələri', 'Matariki Festival (Māori New Year)', 'Матарики: Новый год маори', 'festival', 0, true),
+    e('NZ-x2', '2027-03-13', '2027-03-14', 'Pasifika Festivalı (Western Springs, Oklend)', 'Pasifika Festival (Auckland)', 'Фестиваль Пасифика (Окленд)', 'festival', 0, true),
+    e('NZ-x3', '2027-02-06', '2027-02-06', 'Vaytangi Günü (Milli Gün)', 'Waitangi Day', 'День Вайтанги', 'holiday'),
+    e('NZ-x4', '2027-06-25', '2027-07-04', 'Queenstown Qış Festivalı', 'Queenstown Winter Celebrations', 'Зимний праздник в Квинстауне', 'city', 0, true),
+  ],
+  FJ: [
+    e('FJ-x1', '2027-08-14', '2027-08-21', 'Hibiskus Festivalı (Suva)', 'Fiji Hibiscus Festival (Suva)', 'Фестиваль гибискуса (Сува)', 'festival', 0, true),
+    e('FJ-x2', '2027-07-17', '2027-07-24', 'Bula Festivalı (Nadi)', 'Bula Festival (Nadi)', 'Фестиваль Була (Нади)', 'festival', 0, true),
+    e('FJ-x3', '2027-10-10', '2027-10-10', 'Fici Günü (Müstəqillik Günü)', 'Fiji Day celebrations', 'День Фиджи', 'holiday'),
+    e('FJ-x4', '2027-10-29', '2027-10-29', 'Ficidə Divali işıq bayramı', 'Diwali Festival of Lights in Fiji', 'Праздник огней Дивали на Фиджи', 'festival', 0, true),
+  ],
+  PG: [
+    e('PG-x1', '2027-09-17', '2027-09-19', 'Goroka Şousu: 100+ qəbilənin sing-sing festivalı', 'Goroka Show: 100+ tribes sing-sing gathering', 'Шоу в Гороке: сбор более 100 племён', 'festival', 60, true),
+    e('PG-x2', '2027-08-14', '2027-08-15', 'Mount Hagen Mədəniyyət Şousu', 'Mount Hagen Cultural Show', 'Культурное шоу в Маунт-Хагене', 'festival', 60, true),
+    e('PG-x3', '2027-09-16', '2027-09-16', 'Papua Yeni Qvineya Müstəqillik Günü', 'PNG Independence Day (Port Moresby)', 'День независимости Папуа — Новой Гвинеи', 'holiday'),
+  ],
+  WS: [
+    e('WS-x1', '2027-09-05', '2027-09-11', 'Teuila Festivalı: rəqs, fautasi qayıq yarışları (Apia)', 'Teuila Festival: Siva dance & fautasi races (Apia)', 'Фестиваль Теуила: танцы сива и гонки каноэ (Апиа)', 'festival', 0, true),
+    e('WS-x2', '2027-06-01', '2027-06-03', 'Samoa Müstəqillik Günü bayramları', 'Samoa Independence Day celebrations', 'День независимости Самоа', 'holiday'),
+    e('WS-x3', '2027-10-10', '2027-10-10', 'Lotu a Tamaiti (Ağ Bazar: Uşaqlar Günü)', 'White Sunday (Lotu a Tamaiti)', 'Белое воскресенье (День детей)', 'religious'),
   ],
 };

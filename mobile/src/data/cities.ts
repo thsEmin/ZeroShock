@@ -371,53 +371,69 @@ const localShape: typeof familiarShape = [
   { diets: ['vegetarian', 'vegan'], usd: [13, 20], m: 1300, rating: 4.4, reviews: 354, open: true },
 ];
 
-// Sample listing details for dish-based lists, cycled by position (distance, rating, opening).
-const listing = (i: number) => ({
-  distanceM: [200, 350, 500, 650, 800, 950, 1100, 1300, 1500, 1800][i % 10],
-  rating: [4.7, 4.6, 4.5, 4.6, 4.4, 4.5, 4.3, 4.4, 4.2, 4.5][i % 10],
-  reviews: [2030, 1240, 870, 1115, 410, 692, 286, 354, 198, 520][i % 10],
-  openNow: i % 4 !== 3,
-  top: i === 0 || undefined,
-});
-
 export function restaurantsFor(home: string, dest: string, lang: Language): Restaurant[] {
   const destCity = findCity(dest);
   const currency = findCountry(dest).currency;
   const idFor = (mode: Restaurant['mode'], i: number) => `${dest}:${mode === 'familiar' ? home : dest}:${mode}${i}`;
-  const make = (mode: Restaurant['mode'], kinds: L[], shape: typeof familiarShape, offset: number): Restaurant[] =>
+  const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "'").trim();
+  const folderPhotoByName = new Map(
+    (placePhotos[dest] ?? [])
+      .filter((p): p is { name: string; photo: NonNullable<Restaurant['photo']> } => Boolean(p.name))
+      .map((p) => [norm(p.name), p.photo]),
+  );
+  const make = (mode: Restaurant['mode'], kinds: L[], shape: typeof familiarShape): Restaurant[] =>
     kinds.slice(0, shape.length).map((kind, i) => {
       const s = shape[i];
+      const fallback = foodArt(kind.en);
       return {
-        id: idFor(mode, i), mode, name: `[Restoran ${offset + i + 1}]`, kind, distanceM: s.m,
-        rating: s.rating, reviews: s.reviews, diets: s.diets, openNow: s.open, top: s.top,
-        price: { ...local(s.usd[0], currency), max: local(s.usd[1], currency).amount }, photo: foodArt(kind.en),
+        id: idFor(mode, i), mode, name: kind[lang],
+        kind: mode === 'familiar' ? l('Tanış dadlar', 'Familiar tastes', 'Знакомый вкус') : l('Yerli seçim', 'Local spot', 'Местный выбор'),
+        distanceM: s.m, rating: s.rating, reviews: s.reviews, diets: s.diets, openNow: s.open, top: s.top,
+        price: { ...local(s.usd[0], currency), max: local(s.usd[1], currency).amount }, photo: fallback, fallbackPhoto: fallback,
       };
     });
-  const fromDishes = (mode: Restaurant['mode'], country: string, count: number, offset: number): Restaurant[] =>
+  const fromDishes = (mode: Restaurant['mode'], country: string, count: number): Restaurant[] =>
     dishes[country].slice(0, count).map((dish, i) => {
+      const fallback = foodArt(dish.name.en);
       const base = {
         id: idFor(mode, i), mode, kind: dish.name, about: dish.about, diets: dish.diets,
         price: { ...local(dish.usd[0], currency), max: local(dish.usd[1], currency).amount },
-        photo: dishPhotos[`${country}-${i}`] ?? foodArt(dish.name.en),
+        photo: mode === 'local' ? (dishPhotos[`${country}-${i}`] ?? fallback) : fallback,
+        fallbackPhoto: fallback,
       };
       // Real places: no sample ratings or distances. The price is the usual one for the dish.
       const places = mode === 'local' ? localPlaces[country] : undefined;
-      if (places) return places[i] ? { ...base, ...places[i], photo: restaurantPhotos[`${country}:${places[i].name}`] ?? base.photo } :{ ...base, name: dish.name[lang], kind: l('Yerli yemək', 'Local dish', 'Местное блюдо') };
-      return { ...base, name: `[Restoran ${offset + i + 1}]`, ...listing(i) };
+      if (places) {
+        const match = places[i];
+        if (match) {
+          const bundled = restaurantPhotos[`${country}:${match.name}`] ?? folderPhotoByName.get(norm(match.name));
+          return { ...base, ...match, photo: bundled ?? base.photo };
+        }
+        return { ...base, name: dish.name[lang], kind: l('Yerli yemək', 'Local dish', 'Местное блюдо') };
+      }
+      return {
+        ...base,
+        name: dish.name[lang],
+        kind: mode === 'familiar' ? l('Ev mətbəxi üslubu', 'Home-style favourite', 'Домашний вкус') : l('Yerli yemək', 'Local dish', 'Местное блюдо'),
+      };
     });
-  // Places from the photo folder: only the name and photo are known, so nothing else is shown.
+  const localNames = new Set((localPlaces[dest] ?? []).filter(Boolean).map((p) => norm(p!.name)));
+  // Places from the photo folder that are not already matched into localPlaces.
   const places: Restaurant[] = (placePhotos[dest] ?? []).map((p, i): Restaurant => ({
-    id: `${dest}:${dest}:place${i}`, mode: 'local', name: p.name ?? '[Restoran]', kind: l('Restoran', 'Restaurant', 'Ресторан'), diets: [], photo: p.photo,
+    id: `${dest}:${dest}:place${i}`, mode: 'local', name: p.name ?? '', kind: l('Restoran', 'Restaurant', 'Ресторан'), diets: [], photo: p.photo, fallbackPhoto: foodArt('Restaurant'),
     website: p.name ? photoPlaceSites[`${dest}:${p.name}`] : undefined,
-  })).filter((r) => !(localPlaces[dest] && r.name === '[Restoran]')); // photos of unidentified places are skipped next to real ones
+  })).filter((r) => Boolean(r.name) && !localNames.has(norm(r.name)));
   // Real restaurants with the traveller's home cuisine, where they are known.
-  const real: Restaurant[] = familiarFor(home, dest).map((r, i) => ({
-    id: `${dest}:${home}:familiarReal${i}`, mode: 'familiar', name: r.name, area: r.area, kind: r.kind, diets: r.diets, website: r.website,
-    photo: r.photo ?? foodArt(r.kind.en),
-  }));
+  const real: Restaurant[] = familiarFor(home, dest).map((r, i) => {
+    const fallback = foodArt(r.kind.en);
+    return {
+      id: `${dest}:${home}:familiarReal${i}`, mode: 'familiar', name: r.name, area: r.area, kind: r.kind, diets: r.diets, website: r.website,
+      photo: r.photo ?? fallback, fallbackPhoto: fallback,
+    };
+  });
   const familiar = real.length ? real
-    : dishes[home] ? fromDishes('familiar', home, 5, 0) : make('familiar', findCity(home).cuisines, familiarShape, 0);
-  const localList = dishes[dest] ? fromDishes('local', dest, dishes[dest].length, familiar.length) : make('local', destCity.cuisines, localShape, familiar.length);
+    : dishes[home] ? fromDishes('familiar', home, 5) : make('familiar', findCity(home).cuisines, familiarShape);
+  const localList = dishes[dest] ? fromDishes('local', dest, dishes[dest].length) : make('local', destCity.cuisines, localShape);
   return [...familiar, ...places, ...localList];
 }
 
@@ -442,17 +458,15 @@ export function eventsFor(dest: string): EventItem[] {
       id: ev.id, start: ev.start, end: ev.end, date: dateLabel(ev), title: ev.title, category: categoryLabels[ev.category], website: eventSites[ev.id],
       price: ev.usd < 0 ? undefined : ev.usd > 0 ? local(ev.usd, currency) : { amount: 0, currency },
       photo: eventPhotos[ev.id] ?? eventArt[ev.category],
+      fallbackPhoto: eventArt[ev.category],
     }));
     // Tokyo's hand-written real events (the placeholders among them are dropped).
-    const extra = dest === 'JP' ? tokyo.events.filter((ev) => !ev.title.en.startsWith('[')).map((ev) => ({ ...ev, website: eventSites[ev.id], photo: eventArt[ev.id === 'e3' ? 'city' : 'festival'] })) : [];
+    const extra = dest === 'JP' ? tokyo.events.filter((ev) => !ev.title.en.startsWith('[')).map((ev) => ({
+      ...ev, website: eventSites[ev.id], photo: eventArt[ev.id === 'e3' ? 'city' : 'festival'], fallbackPhoto: eventArt[ev.id === 'e3' ? 'city' : 'festival'],
+    })) : [];
     return [...extra, ...items].sort((x, y) => x.start.localeCompare(y.start));
   }
-  return [
-    { id: `${dest}-e1`, photo: eventArt.concert, start: '2026-12-16', end: '2026-12-16', date: l('16 DEK', '16 DEC', '16 ДЕК'), title: l('[Tədbir adı] · konsert', '[Event name] · concert', '[Название] · концерт'), category: l('Konsert', 'Concert', 'Концерт'), price: local(45, currency) },
-    { id: `${dest}-e2`, photo: eventArt.festival, start: '2026-12-17', end: '2026-12-19', date: l('17–19 DEK', '17–19 DEC', '17–19 ДЕК'), title: l('[Tədbir adı] · festival', '[Event name] · festival', '[Название] · фестиваль'), category: l('Festival', 'Festival', 'Фестиваль'), price: { amount: 0, currency } },
-    { id: `${dest}-e3`, photo: eventArt.exhibition, start: '2026-12-18', end: '2027-01-10', date: l('DEK – YAN', 'DEC – JAN', 'ДЕК – ЯНВ'), title: l('[Tədbir adı] · sərgi', '[Event name] · exhibition', '[Название] · выставка'), category: l('Sərgi', 'Exhibition', 'Выставка'), price: local(12, currency) },
-    { id: `${dest}-e4`, photo: eventArt.holiday, start: '2026-12-31', end: '2027-01-01', date: l('31 DEK', '31 DEC', '31 ДЕК'), title: l('[Tədbir adı] · Yeni il axşamı', '[Event name] · New Year’s Eve', '[Название] · Новогодняя ночь'), category: l('Bayram', 'Holiday', 'Праздник'), price: local(30, currency) },
-  ];
+  return [];
 }
 
 export function findEvent(id: string): EventItem | undefined {

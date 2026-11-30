@@ -7,7 +7,7 @@ import { Card, Muted, PricePill, RatesCredit, PrimaryButton, Screen } from '../c
 import { allAttractions, cityForAttraction } from '../data/cities';
 import { usePlan } from '../lib/live';
 import { pick, useT } from '../i18n';
-import { colors, palette } from '../theme';
+import { useTheme } from '../theme';
 
 type Step =
   | { kind: 'leg'; index: number }
@@ -16,6 +16,7 @@ type Step =
 /** Step-by-step guidance through the optimised route: travel leg → visit → next leg … */
 export default function Navigate() {
   const { t, tf, lang } = useT();
+  const { colors, palette } = useTheme();
   const { ids } = useLocalSearchParams<{ ids?: string }>();
   const selected = useMemo(
     () => (ids ?? '').split(',').map((id) => allAttractions.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => !!a),
@@ -45,17 +46,17 @@ export default function Navigate() {
         <Pressable accessibilityRole="button" accessibilityLabel={t('back')} onPress={() => (router.canGoBack() ? router.back() : router.navigate('/route'))} style={styles.iconBtn}>
           <Icon name="chevronLeft" size={22} />
         </Pressable>
-        <Text style={styles.title}>{t('navTitle')}</Text>
-        <Text style={styles.counter}>{tf('stepOf', { a: Math.min(cur + 1, steps.length), b: steps.length })}</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{t('navTitle')}</Text>
+        <Text style={[styles.counter, { color: colors.textMuted }]}>{tf('stepOf', { a: Math.min(cur + 1, steps.length), b: steps.length })}</Text>
       </View>
-      <View style={styles.progress} accessibilityLabel={tf('stepOf', { a: Math.min(cur + 1, steps.length), b: steps.length })}>
-        <View style={[styles.progressFill, { width: `${(Math.min(cur, steps.length) / steps.length) * 100}%` }]} />
+      <View style={[styles.progress, { backgroundColor: colors.border }]} accessibilityLabel={tf('stepOf', { a: Math.min(cur + 1, steps.length), b: steps.length })}>
+        <View style={[styles.progressFill, { width: `${(Math.min(cur, steps.length) / steps.length) * 100}%`, backgroundColor: palette.oceanTeal }]} />
       </View>
 
       {done ? (
         <Card style={{ alignItems: 'center', paddingVertical: 32 }}>
           <View style={[styles.bigIcon, { backgroundColor: palette.accentFill }]}><Icon name="check" size={32} color={palette.onAccent} strokeWidth={3} /></View>
-          <Text style={styles.headline}>{t('routeDone')}</Text>
+          <Text style={[styles.headline, { color: colors.text }]}>{t('routeDone')}</Text>
         </Card>
       ) : step.kind === 'leg' ? (
         (() => {
@@ -63,20 +64,21 @@ export default function Navigate() {
           const place = pick(s.attraction.name, lang);
           return (
             <Card style={{ gap: 14 }}>
-              <View style={[styles.bigIcon, { backgroundColor: s.leg.mode === 'walk' ? palette.tealTint : (s.leg.lineColor ?? palette.border) }]}>
-                <Icon name={s.leg.mode === 'walk' ? 'walk' : 'route'} size={30} color={palette.midnightNavy} strokeWidth={2} />
+              <View style={[styles.bigIcon, { backgroundColor: s.leg.mode === 'walk' ? palette.tealTint : (s.leg.lineColor ?? '#CBD5E1') }]}>
+                <Icon name={s.leg.mode === 'walk' ? 'walk' : 'route'} size={30} color={s.leg.mode === 'walk' ? palette.tealStrong : '#000000'} strokeWidth={2} />
               </View>
-              <Text style={styles.headline} accessibilityRole="header">
+              <Text style={[styles.headline, { color: colors.text }]} accessibilityRole="header">
                 {s.leg.mode === 'walk' ? tf('walkTo', { place }) : tf('rideTo', { line: s.leg.line === 'Bus' ? t('bus') : (s.leg.line ?? 'Metro'), place })}
               </Text>
               {s.leg.detail && <Muted style={{ fontSize: 15 }}>{pick(s.leg.detail, lang)}</Muted>}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <Text style={styles.meta}>{s.leg.minutes} {t('min')}</Text>
+                <Text style={[styles.meta, { color: colors.text }]}>{s.leg.minutes} {t('min')}</Text>
                 {s.leg.fare && <PricePill price={s.leg.fare} large />}
               </View>
-              <Pressable accessibilityRole="link" onPress={() => openInMaps(step.index)} style={styles.mapsBtn}>
+              <Pressable accessibilityRole="link" onPress={() => openInMaps(step.index)}
+                style={[styles.mapsBtn, { borderColor: palette.tealTintBorder, backgroundColor: palette.tealTint }]}>
                 <Icon name="external" size={16} color={palette.tealStrong} strokeWidth={2.2} />
-                <Text style={styles.mapsText}>{t('openInMaps')}</Text>
+                <Text style={[styles.mapsText, { color: palette.tealStrong }]}>{t('openInMaps')}</Text>
               </Pressable>
             </Card>
           );
@@ -89,7 +91,7 @@ export default function Navigate() {
               <View style={[styles.bigIcon, { backgroundColor: palette.warmCoral }]}>
                 <Text style={styles.bigNum}>{step.index + 1}</Text>
               </View>
-              <Text style={styles.headline} accessibilityRole="header">{tf('arriveAt', { place: pick(s.attraction.name, lang) })}</Text>
+              <Text style={[styles.headline, { color: colors.text }]} accessibilityRole="header">{tf('arriveAt', { place: pick(s.attraction.name, lang) })}</Text>
               <Muted style={{ fontSize: 15 }}>{tf('stayFor', { m: s.attraction.mins })} · {s.arrive}–{s.leave}</Muted>
               <PricePill price={s.attraction.price} large />
             </Card>
@@ -99,7 +101,7 @@ export default function Navigate() {
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('prevStep')} disabled={cur === 0} onPress={() => setCur(cur - 1)}
-          style={[styles.prev, cur === 0 && { opacity: 0.4 }]}>
+          style={[styles.prev, { borderColor: colors.border, backgroundColor: colors.surface }, cur === 0 && { opacity: 0.4 }]}>
           <Icon name="chevronLeft" size={22} />
         </Pressable>
         <View style={{ flex: 1 }}>
@@ -111,16 +113,16 @@ export default function Navigate() {
         </View>
       </View>
 
-      <Text style={styles.upcomingTitle}>{t('optimalOrder')}</Text>
+      <Text style={[styles.upcomingTitle, { color: colors.text }]}>{t('optimalOrder')}</Text>
       {plan.stops.map((s, i) => {
         const passed = cur > i * 2 + 1;
         const active = Math.floor(cur / 2) === i && !done;
         return (
           <View key={s.attraction.id} style={styles.upRow}>
             <View style={[styles.upDot, { backgroundColor: passed ? palette.accentFill : active ? palette.warmCoral : palette.border }]}>
-              {passed ? <Icon name="check" size={12} color={palette.onAccent} strokeWidth={3} /> : <Text style={styles.upNum}>{i + 1}</Text>}
+              {passed ? <Icon name="check" size={12} color={palette.onAccent} strokeWidth={3} /> : <Text style={[styles.upNum, { color: active ? '#000000' : colors.text }]}>{i + 1}</Text>}
             </View>
-            <Text style={[styles.upName, passed && { color: colors.textMuted, textDecorationLine: 'line-through' }]}>{pick(s.attraction.name, lang)}</Text>
+            <Text style={[styles.upName, { color: colors.text }, passed && { color: colors.textMuted, textDecorationLine: 'line-through' }]}>{pick(s.attraction.name, lang)}</Text>
             <Muted>{s.arrive}</Muted>
           </View>
         );
@@ -132,20 +134,20 @@ export default function Navigate() {
 
 const styles = StyleSheet.create({
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 16, fontWeight: '700', color: colors.text },
-  counter: { fontSize: 13, fontWeight: '600', color: colors.textMuted, minWidth: 44, textAlign: 'right' },
-  progress: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
-  progressFill: { height: 6, backgroundColor: palette.oceanTeal },
+  title: { fontSize: 16, fontWeight: '700' },
+  counter: { fontSize: 13, fontWeight: '600', minWidth: 44, textAlign: 'right' },
+  progress: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  progressFill: { height: 6 },
   bigIcon: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  bigNum: { fontSize: 26, fontWeight: '800', color: palette.midnightNavy },
-  headline: { fontSize: 22, fontWeight: '800', color: colors.text, letterSpacing: -0.3, textAlign: 'left' },
-  meta: { fontSize: 15, fontWeight: '700', color: colors.text },
-  mapsBtn: { height: 44, borderRadius: 12, borderWidth: 1, borderColor: palette.tealTintBorder, backgroundColor: palette.tealTint, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  mapsText: { fontSize: 14, fontWeight: '700', color: palette.tealStrong },
-  prev: { width: 52, height: 52, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  upcomingTitle: { fontSize: 15, fontWeight: '700', color: colors.text, marginTop: 4 },
+  bigNum: { fontSize: 26, fontWeight: '800', color: '#000000' },
+  headline: { fontSize: 22, fontWeight: '800', letterSpacing: -0.3, textAlign: 'left' },
+  meta: { fontSize: 15, fontWeight: '700' },
+  mapsBtn: { height: 44, borderRadius: 12, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  mapsText: { fontSize: 14, fontWeight: '700' },
+  prev: { width: 52, height: 52, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  upcomingTitle: { fontSize: 15, fontWeight: '700', marginTop: 4 },
   upRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   upDot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  upNum: { fontSize: 11, fontWeight: '800', color: palette.midnightNavy },
-  upName: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.text },
+  upNum: { fontSize: 11, fontWeight: '800' },
+  upName: { flex: 1, fontSize: 14, fontWeight: '600' },
 });

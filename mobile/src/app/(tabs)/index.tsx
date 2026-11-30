@@ -1,13 +1,12 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/AppText';
-import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { CountryPicker } from '../../components/CountryPicker';
 import { Icon, type IconName } from '../../components/Icon';
-import { Card, H2, Muted, PrimaryButton, Screen } from '../../components/ui';
+import { BrandLogo, Card, H2, Muted, PrimaryButton, Screen } from '../../components/ui';
 import { useT, type StringKey } from '../../i18n';
 import { useAppStore } from '../../state/useAppStore';
-import { colors, palette, shadow } from '../../theme';
+import { useTheme } from '../../theme';
 
 const mark = require('../../../assets/zeroshock-mark.png');
 
@@ -22,6 +21,7 @@ const features: { icon: IconName; title: StringKey; desc: StringKey; href: Href 
 
 export default function Home() {
   const { t } = useT();
+  const { colors, palette, shadow } = useTheme();
   const home = useAppStore((s) => s.homeIso2);
   const dest = useAppStore((s) => s.destIso2);
   const setPair = useAppStore((s) => s.setCountryPair);
@@ -31,15 +31,15 @@ export default function Home() {
     <Screen>
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Image source={mark} style={{ width: 40, height: 42 }} contentFit="contain" accessibilityLabel="ZeroShock" />
+          <BrandLogo source={mark} width={40} height={42} rounded={12} padding={4} />
           <View>
-            <Text style={styles.brand}>ZeroShock</Text>
-            <Text style={styles.tagline}>{t('tagline')}</Text>
+            <Text style={[styles.brand, { color: colors.text }]}>ZeroShock</Text>
+            <Text style={[styles.tagline, { color: palette.tealStrong }]}>{t('tagline')}</Text>
           </View>
         </View>
       </View>
 
-      <Text style={styles.intro}>
+      <Text style={[styles.intro, { color: colors.text }]}>
         {t('homeIntroA')}<Text style={{ fontWeight: '700' }}>{t('homeIntroB')}</Text>{t('homeIntroC')}
       </Text>
 
@@ -47,24 +47,36 @@ export default function Home() {
         <H2>{t('planTrip')}</H2>
         <CountryPicker label={t('fromQ')} value={home} exclude={dest} onChange={(c) => setPair(c, dest)} dark />
         <View style={styles.swapRow}>
-          <View style={styles.line} />
-          <Pressable accessibilityRole="button" accessibilityLabel={t('swap')} onPress={swap} style={styles.swapBtn}>
+          <View style={[styles.line, { backgroundColor: colors.border }]} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('swap')}
+            onPress={swap}
+            style={[styles.swapBtn, { borderColor: palette.tealTintBorder, backgroundColor: palette.tealTint }]}
+          >
             <Icon name="swap" size={18} color={palette.tealStrong} strokeWidth={2.2} />
           </Pressable>
-          <View style={styles.line} />
+          <View style={[styles.line, { backgroundColor: colors.border }]} />
         </View>
         <CountryPicker label={t('toQ')} value={dest} exclude={home} onChange={(c) => setPair(home, c)} />
         <PrimaryButton label={t('compareStart')} icon="arrowRight" onPress={() => router.navigate('/culture')} />
         <Muted style={{ textAlign: 'center' }}>{t('savedEverywhere')}</Muted>
       </Card>
 
-      <Text style={styles.sectionTitle}>{t('whatWeDo')}</Text>
+      <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('whatWeDo')}</Text>
       <View style={styles.grid}>
         {features.map((f) => (
-          <Pressable key={f.title} accessibilityRole="link" onPress={() => router.navigate(f.href)} style={styles.feature}>
-            <View style={styles.featureIcon}><Icon name={f.icon} size={20} color={palette.tealStrong} strokeWidth={2} /></View>
-            <Text style={styles.featureTitle}>{t(f.title)}</Text>
-            <Text style={styles.featureDesc}>{t(f.desc)}</Text>
+          <Pressable
+            key={f.title}
+            accessibilityRole="link"
+            onPress={() => router.navigate(f.href)}
+            style={[styles.feature, shadow.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          >
+            <View style={[styles.featureIcon, { backgroundColor: palette.tealTint }]}>
+              <Icon name={f.icon} size={20} color={palette.tealStrong} strokeWidth={2} />
+            </View>
+            <Text style={[styles.featureTitle, { color: colors.text }]}>{t(f.title)}</Text>
+            <Text style={[styles.featureDesc, { color: colors.textMuted }]}>{t(f.desc)}</Text>
           </Pressable>
         ))}
       </View>
@@ -74,16 +86,16 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  brand: { fontSize: 26, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
-  tagline: { fontSize: 13, fontWeight: '600', color: palette.tealStrong },
-  intro: { fontSize: 14.5, lineHeight: 22, color: colors.text },
+  brand: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
+  tagline: { fontSize: 13, fontWeight: '600' },
+  intro: { fontSize: 14.5, lineHeight: 22 },
   swapRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  line: { flex: 1, height: 1, backgroundColor: colors.border },
-  swapBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: palette.tealTintBorder, backgroundColor: palette.tealTint, alignItems: 'center', justifyContent: 'center' },
-  sectionTitle: { fontSize: 19, fontWeight: '800', color: colors.text, marginTop: 4 },
+  line: { flex: 1, height: 1 },
+  swapBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  sectionTitle: { fontSize: 19, fontWeight: '800', marginTop: 4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  feature: { flexBasis: '47%', flexGrow: 1, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 12, gap: 8, ...shadow.card },
-  featureIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: palette.tealTint, alignItems: 'center', justifyContent: 'center' },
-  featureTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
-  featureDesc: { fontSize: 12.5, lineHeight: 17, color: colors.textMuted },
+  feature: { flexBasis: '47%', flexGrow: 1, borderWidth: 1, borderRadius: 14, padding: 12, gap: 8 },
+  featureIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  featureTitle: { fontSize: 14, fontWeight: '700' },
+  featureDesc: { fontSize: 12.5, lineHeight: 17 },
 });

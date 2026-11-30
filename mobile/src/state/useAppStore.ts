@@ -10,6 +10,7 @@ import { findCountry } from '../data/countries';
 
 export type TravelerType = 'tourist' | 'student' | 'expat';
 export type CurrencyMode = 'local_usd' | 'local_home';
+export type ThemeMode = 'system' | 'light' | 'dark';
 
 type Saved = { restaurants: string[]; events: string[]; routes: string[] };
 
@@ -19,6 +20,7 @@ interface AppState {
   onboarded: boolean;
   trip: { start: string; end: string }; // ISO dates of the active trip
   language: Language;
+  themeMode: ThemeMode;
   homeIso2: string;
   destIso2: string;
   travelerType: TravelerType;
@@ -35,6 +37,7 @@ interface AppState {
   setOnboarded: (v: boolean) => void;
   applyRemote: (p: Partial<Pick<AppState, 'language' | 'homeIso2' | 'destIso2' | 'travelerType' | 'diets' | 'saved' | 'trip' | 'sync' | 'alerts'>>) => void;
   setLanguage: (l: Language) => void;
+  setThemeMode: (m: ThemeMode) => void;
   setCountryPair: (home: string, dest: string) => void;
   swapCountries: () => void;
   setTravelerType: (t: TravelerType) => void;
@@ -62,6 +65,7 @@ export const useAppStore = create<AppState>()(
     (set, get) => ({
       hydrated: false,
       language: 'az',
+      themeMode: 'system',
       ...defaults,
 
       resetUser: () => set({ ...defaults, onboarded: get().onboarded }),
@@ -70,6 +74,7 @@ export const useAppStore = create<AppState>()(
       setOnboarded: (onboarded) => set({ onboarded }),
       applyRemote: (p) => set(p),
       setLanguage: (language) => set({ language }),
+      setThemeMode: (themeMode) => set({ themeMode }),
       setCountryPair: (homeIso2, destIso2) => set({ homeIso2, destIso2 }),
       swapCountries: () => set({ homeIso2: get().destIso2, destIso2: get().homeIso2 }),
       setTravelerType: (travelerType) => set({ travelerType }),

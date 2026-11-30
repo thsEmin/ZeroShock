@@ -6,6 +6,7 @@ import { useAppStore } from '../state/useAppStore';
 
 type Store = ReturnType<typeof useAppStore.getState>;
 type Row = {
+  full_name?: string | null;
   language: Store['language'];
   home_iso2: string;
   dest_iso2: string;
@@ -16,6 +17,14 @@ type Row = {
   trip_end: string | null;
   sync: Store['sync'];
   alerts: Store['alerts'];
+};
+
+const sessionFullName = (session: Session | null): string | null => {
+  const raw =
+    (session?.user.user_metadata?.full_name as string | undefined) ||
+    (session?.user.user_metadata?.name as string | undefined);
+  const trimmed = raw?.trim();
+  return trimmed ? trimmed : null;
 };
 
 const toRow = (s: Store): Row => ({
@@ -39,6 +48,7 @@ const apply = (r: Row) => useAppStore.getState().applyRemote({
  */
 export function useProfileSync(session: Session | null) {
   const userId = session?.user.id;
+  const fullName = sessionFullName(session);
 
   useEffect(() => {
     if (!supabase || !userId) return;
@@ -59,8 +69,16 @@ export function useProfileSync(session: Session | null) {
         applying = true;
         apply(data);
         applying = false;
+        if (!data.full_name && fullName) {
+          void db.from('profiles').update({ full_name: fullName }).eq('id', userId);
+        }
       } else if (!error) {
-        const { error: insertError } = await db.from('profiles').insert({ id: userId, ...toRow(useAppStore.getState()) });
+        const { error: insertError } = await db
+          .from('profiles')
+          .upsert(
+            { id: userId, ...(fullName ? { full_name: fullName } : {}), ...toRow(useAppStore.getState()) },
+            { onConflict: 'id', ignoreDuplicates: true },
+          );
         if (cancelled) return;
         failed = !!insertError;
       }
@@ -100,5 +118,5 @@ export function useProfileSync(session: Session | null) {
     });
 
     return () => { cancelled = true; clearTimeout(timer); clearTimeout(retry); unsub(); focus.remove(); };
-  }, [userId]);
+  }, [userId, fullName]);
 }

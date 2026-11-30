@@ -8,7 +8,7 @@ import { askGuide, GuideBusyError, type ChatTurn } from '../../lib/guide';
 import { findCity } from '../../data/cities';
 import { pick, useT, type StringKey } from '../../i18n';
 import { useAppStore } from '../../state/useAppStore';
-import { colors, palette } from '../../theme';
+import { useTheme } from '../../theme';
 
 type Msg = ChatTurn & { sources?: string[]; demo?: boolean; error?: boolean };
 const quick: StringKey[] = ['q1', 'q2', 'q3', 'q4'];
@@ -16,8 +16,9 @@ const face = require('../../../assets/guide-avatar.png');
 
 /** The guide's face on a baby blue circle. */
 function GuideAvatar({ size }: { size: number }) {
+  const { palette } = useTheme();
   return (
-    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}>
+    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: palette.oceanTeal }]}>
       <Image source={face} style={{ width: size * 0.84, height: size * 0.84 }} contentFit="contain" accessible={false} />
     </View>
   );
@@ -25,6 +26,7 @@ function GuideAvatar({ size }: { size: number }) {
 
 export default function Guide() {
   const { t, tf, lang } = useT();
+  const { colors, palette } = useTheme();
   const store = useAppStore();
   const city = findCity(store.destIso2);
   const cityName = pick(city.name, lang);
@@ -73,13 +75,17 @@ export default function Guide() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
             <GuideAvatar size={48} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.title} accessibilityRole="header">{t('guideTitle')}</Text>
-              <Text style={styles.sub}>{tf('guideSub', { city: cityName })}</Text>
+              <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">{t('guideTitle')}</Text>
+              <Text style={[styles.sub, { color: colors.textMuted }]}>{tf('guideSub', { city: cityName })}</Text>
             </View>
           </View>
-          <Pressable accessibilityRole="button" onPress={() => Linking.openURL(`tel:${city.emergency}`)} style={styles.sos}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => Linking.openURL(`tel:${city.emergency}`)}
+            style={[styles.sos, { backgroundColor: palette.coralTint, borderColor: palette.coralTintBorder }]}
+          >
             <Icon name="phone" size={16} color={palette.coralStrong} strokeWidth={2} />
-            <Text style={styles.sosText}>{t('emergency')}</Text>
+            <Text style={[styles.sosText, { color: palette.coralStrong }]}>{t('emergency')}</Text>
           </Pressable>
         </View>
 
@@ -88,44 +94,53 @@ export default function Guide() {
             {messages.length === 0 && (
               <View style={styles.aiRow}>
                 <GuideAvatar size={34} />
-                <View style={styles.aiBubble}><Text style={styles.body}>{tf('guideWelcome', { city: cityName })}</Text></View>
+                <View style={[styles.aiBubble, { backgroundColor: colors.surface, borderColor: palette.oceanTeal }]}>
+                  <Text style={[styles.body, { color: colors.text }]}>{tf('guideWelcome', { city: cityName })}</Text>
+                </View>
               </View>
             )}
             {messages.map((m, i) =>
               m.role === 'user' ? (
-                <View key={i} style={styles.userBubble}><Text style={styles.userText}>{m.content}</Text></View>
+                <View key={i} style={[styles.userBubble, { backgroundColor: colors.userBubbleBg }]}>
+                  <Text style={[styles.userText, { color: colors.userBubbleText }]}>{m.content}</Text>
+                </View>
               ) : (
                 <View key={i} style={styles.aiRow}>
                   <GuideAvatar size={34} />
-                  <View style={[styles.aiBubble, m.error && { borderColor: palette.coralTintBorder }]}>
-                    {m.content ? <Text style={styles.body}>{m.content}</Text> : (
+                  <View style={[styles.aiBubble, { backgroundColor: colors.surface, borderColor: m.error ? palette.coralTintBorder : palette.oceanTeal }]}>
+                    {m.content ? <Text style={[styles.body, { color: colors.text }]}>{m.content}</Text> : (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                         <ActivityIndicator color={palette.tealStrong} />
-                        <Text style={styles.sub}>{t('thinking')}</Text>
+                        <Text style={[styles.sub, { color: colors.textMuted }]}>{t('thinking')}</Text>
                       </View>
                     )}
                     {m.error && (
-                      <Pressable accessibilityRole="button" onPress={retry} style={styles.retry}>
+                      <Pressable accessibilityRole="button" onPress={retry} style={[styles.retry, { backgroundColor: colors.solidDangerBg }]}>
                         <Text style={styles.retryText}>{t('retry')}</Text>
                       </Pressable>
                     )}
                     {!!m.sources?.length && (
-                      <View style={styles.sources}>
-                        <Text style={styles.sourcesTitle}>{t('sources')}</Text>
-                        {m.sources.map((s, k) => <Text key={k} style={styles.source}>{k + 1} · {s}</Text>)}
+                      <View style={[styles.sources, { borderTopColor: colors.border }]}>
+                        <Text style={[styles.sourcesTitle, { color: colors.textMuted }]}>{t('sources')}</Text>
+                        {m.sources.map((s, k) => <Text key={k} style={[styles.source, { color: palette.tealStrong }]}>{k + 1} · {s}</Text>)}
                       </View>
                     )}
-                    {m.demo && <Text style={styles.demo}>{t('demoAnswerNote')}</Text>}
+                    {m.demo && <Text style={[styles.demo, { color: colors.textMuted }]}>{t('demoAnswerNote')}</Text>}
                   </View>
                 </View>
               )
             )}
             <View style={{ gap: 8 }}>
-              <Text style={[styles.sub, { fontWeight: '600' }]}>{t('faq')}</Text>
+              <Text style={[styles.sub, { fontWeight: '600', color: colors.textMuted }]}>{t('faq')}</Text>
               <View style={styles.quick}>
                 {quick.map((k) => (
-                  <Pressable key={k} accessibilityRole="button" onPress={() => send(t(k))} style={styles.quickChip}>
-                    <Text style={styles.quickText}>{t(k)}</Text>
+                  <Pressable
+                    key={k}
+                    accessibilityRole="button"
+                    onPress={() => send(t(k))}
+                    style={[styles.quickChip, { borderColor: palette.tealTintBorder, backgroundColor: palette.tealTint }]}
+                  >
+                    <Text style={[styles.quickText, { color: palette.pricePillText }]}>{t(k)}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -143,9 +158,15 @@ export default function Guide() {
             onSubmitEditing={() => send(input)}
             returnKeyType="send"
             maxLength={1000}
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }]}
           />
-          <Pressable accessibilityRole="button" accessibilityLabel={t('send')} onPress={() => send(input)} disabled={busy} style={[styles.send, busy && { opacity: 0.5 }]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('send')}
+            onPress={() => send(input)}
+            disabled={busy}
+            style={[styles.send, { backgroundColor: palette.accentFill }, busy && { opacity: 0.5 }]}
+          >
             <Icon name="send" size={22} color={palette.onAccent} strokeWidth={2.2} />
           </Pressable>
         </View>
@@ -156,28 +177,28 @@ export default function Guide() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8, width: '100%', maxWidth: 600, alignSelf: 'center' },
-  avatar: { backgroundColor: palette.oceanTeal, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 24, fontWeight: '800', color: colors.text, letterSpacing: -0.4 },
-  sub: { fontSize: 12.5, color: colors.textMuted },
-  sos: { height: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: palette.coralTint, borderWidth: 1, borderColor: palette.coralTintBorder, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  sosText: { color: palette.coralStrong, fontWeight: '700', fontSize: 13 },
+  avatar: { alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 24, fontWeight: '800', letterSpacing: -0.4 },
+  sub: { fontSize: 12.5 },
+  sos: { height: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  sosText: { fontWeight: '700', fontSize: 13 },
   thread: { padding: 20, paddingTop: 8, flexGrow: 1 },
   inner: { width: '100%', maxWidth: 560, alignSelf: 'center', gap: 14 },
-  userBubble: { alignSelf: 'flex-end', maxWidth: '80%', backgroundColor: palette.midnightNavy, borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 12 },
-  userText: { color: '#fff', fontSize: 15, lineHeight: 21 },
+  userBubble: { alignSelf: 'flex-end', maxWidth: '80%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 12 },
+  userText: { fontSize: 15, lineHeight: 21 },
   aiRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', maxWidth: '94%' },
-  aiBubble: { flexShrink: 1, backgroundColor: '#fff', borderWidth: 1.5, borderColor: palette.oceanTeal, borderRadius: 18, borderTopLeftRadius: 4, padding: 14, gap: 10 },
-  body: { fontSize: 15, lineHeight: 22, color: colors.text },
-  sources: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10, gap: 4 },
-  sourcesTitle: { fontSize: 12, fontWeight: '700', color: colors.textMuted, letterSpacing: 0.5 },
-  source: { fontSize: 13, fontWeight: '600', color: palette.tealStrong },
-  demo: { fontSize: 11.5, color: colors.textMuted, fontStyle: 'italic' },
-  retry: { alignSelf: 'flex-start', height: 36, paddingHorizontal: 14, borderRadius: 10, backgroundColor: palette.coralStrong, justifyContent: 'center' },
+  aiBubble: { flexShrink: 1, borderWidth: 1.5, borderRadius: 18, borderTopLeftRadius: 4, padding: 14, gap: 10 },
+  body: { fontSize: 15, lineHeight: 22 },
+  sources: { borderTopWidth: 1, paddingTop: 10, gap: 4 },
+  sourcesTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
+  source: { fontSize: 13, fontWeight: '600' },
+  demo: { fontSize: 11.5, fontStyle: 'italic' },
+  retry: { alignSelf: 'flex-start', height: 36, paddingHorizontal: 14, borderRadius: 10, justifyContent: 'center' },
   retryText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  quickChip: { minHeight: 40, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 20, borderWidth: 1, borderColor: palette.tealTintBorder, backgroundColor: palette.tealTint },
-  quickText: { fontSize: 14, color: palette.pricePillText, fontWeight: '500' },
+  quickChip: { minHeight: 40, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 20, borderWidth: 1 },
+  quickText: { fontSize: 14, fontWeight: '500' },
   inputRow: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, width: '100%', maxWidth: 600, alignSelf: 'center' },
-  input: { flex: 1, height: 52, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, borderRadius: 26, paddingHorizontal: 18, fontSize: 15, color: colors.text },
-  send: { width: 52, height: 52, borderRadius: 26, backgroundColor: palette.accentFill, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, height: 52, borderWidth: 1, borderRadius: 26, paddingHorizontal: 18, fontSize: 15 },
+  send: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
 });
