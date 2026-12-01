@@ -7,7 +7,6 @@ permissions:
   contents: read
 jobs:
   sync-catalog:
-    if: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -20,7 +19,13 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
-      - run: node scripts/etl-catalog.mjs --push --refresh
+      - name: Sync catalog to Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not configured; skipping live sync."
+            exit 0
+          fi
+          node scripts/etl-catalog.mjs --push --refresh

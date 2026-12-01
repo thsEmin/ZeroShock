@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './AppText';
 import { Icon } from './Icon';
 import { useT } from '../i18n';
@@ -18,17 +18,18 @@ export function HeroIntro({ onStart }: Props) {
   const [floatAnim] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
+    const native = Platform.OS !== 'web';
     Animated.timing(introAnim, {
       toValue: 1,
       duration: 620,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
+      useNativeDriver: native,
     }).start();
 
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(floatAnim, { toValue: 1, duration: 2400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(floatAnim, { toValue: 0, duration: 2400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(floatAnim, { toValue: 1, duration: 2400, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
+        Animated.timing(floatAnim, { toValue: 0, duration: 2400, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
       ])
     );
     loop.start();
