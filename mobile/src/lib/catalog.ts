@@ -11,6 +11,15 @@ import { eventArt, foodArt } from '../data/art';
 import { allAttractions, citiesFor, cityForAttraction, eventsFor, findCity, findEvent, findRestaurant, restaurantsFor, type City } from '../data/cities';
 import { countries as fallbackCountries, findCountry as fallbackFindCountry, type Country } from '../data/countries';
 import { categoryLabels, dateLabel, type EventCategory } from '../data/events';
+import {
+  discoverForCountry,
+  findLocalGuide,
+  guidesForCountry,
+  type ClothingCategory,
+  type DiscoverKind,
+  type GuideSpecialty,
+  type MusicCategory,
+} from '../data/discoverExtra';
 import { SAMPLE_RATES_PER_USD, type Price } from '../data/money';
 import type { Attraction, Diet, EventItem, Restaurant, Tier } from '../data/tokyo';
 import type { Language } from '../i18n/strings';
@@ -20,6 +29,49 @@ type L = Record<Language, string>;
 export type CatalogCity = City & { slug: string; isMain?: boolean };
 export type CatalogPlace = Restaurant & { citySlug?: string; cityName?: L };
 export type CatalogEvent = EventItem & { citySlug?: string };
+export type CatalogDiscoverItem = {
+  id: string;
+  countryIso2: string;
+  citySlug?: string;
+  cityName: L;
+  kind: DiscoverKind;
+  category: ClothingCategory | MusicCategory;
+  title: L;
+  subtitle: L;
+  about: L;
+  area?: string;
+  venue?: string;
+  price?: Price;
+  website?: string;
+  photo?: Restaurant['photo'];
+  fallbackPhoto?: number;
+  lat?: number;
+  lng?: number;
+  rating?: number;
+  reviews?: number;
+  openNow?: boolean;
+};
+export type CatalogLocalGuide = {
+  id: string;
+  countryIso2: string;
+  citySlug: string;
+  cityName: L;
+  name: string;
+  role: L;
+  bio: L;
+  highlights: { az: string[]; en: string[]; ru: string[] };
+  languages: string[];
+  specialties: GuideSpecialty[];
+  experienceYears: number;
+  rating: number;
+  reviewsCount: number;
+  hourlyUsd: number;
+  price: Price;
+  responseTime: L;
+  verified: boolean;
+  online: boolean;
+  avatarUrl?: string;
+};
 
 type DbCountryRow = {
   code: string;
@@ -34,6 +86,7 @@ type DbCountryRow = {
   fare_usd: number;
   emergency: string;
   flag_url: string;
+  photo_url?: string | null;
 };
 
 type DbCityRow = {
@@ -124,6 +177,50 @@ type DbAttractionRow = {
   website: string | null;
 };
 
+type DbDiscoverRow = {
+  id: string;
+  country_iso2: string;
+  city_slug: string | null;
+  city_name: L;
+  kind: DiscoverKind;
+  category: ClothingCategory | MusicCategory;
+  title: L;
+  subtitle: L;
+  about: L;
+  area: string | null;
+  venue: string | null;
+  usd_min: number;
+  usd_max: number | null;
+  website: string | null;
+  photo_url: string | null;
+  lat: number | null;
+  lng: number | null;
+  rating: number | null;
+  reviews_count: number | null;
+  open_now: boolean | null;
+};
+
+type DbLocalGuideRow = {
+  id: string;
+  country_iso2: string;
+  city_slug: string;
+  city_name: L;
+  name: string;
+  role: L;
+  bio: L;
+  highlights: { az: string[]; en: string[]; ru: string[] };
+  languages: string[];
+  specialties: GuideSpecialty[];
+  experience_years: number;
+  rating: number;
+  reviews_count: number;
+  hourly_usd: number;
+  response_time: L;
+  verified: boolean;
+  online: boolean;
+  avatar_url: string | null;
+};
+
 export type CountrySnapshot = {
   syncedAt: number;
   cities: DbCityRow[];
@@ -131,6 +228,8 @@ export type CountrySnapshot = {
   places: DbPlaceRow[];
   events: DbEventRow[];
   attractions: DbAttractionRow[];
+  discover: DbDiscoverRow[];
+  guides: DbLocalGuideRow[];
 };
 
 const COUNTRY_TTL_MS = 10 * 60 * 1000;
@@ -164,7 +263,7 @@ export const useCatalogStore = create<CatalogState>()(
         })),
     }),
     {
-      name: 'zeroshock-catalog-v2',
+      name: 'zeroshock-catalog-v3',
       storage: createJSONStorage(() =>
         Platform.OS === 'web' && typeof window === 'undefined'
           ? { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} }
@@ -213,12 +312,14 @@ export function ensureCountryCatalog(rawCode: string): Promise<void> {
   useCatalogStore.getState().setLoading(code, true);
   const p = (async () => {
     try {
-      const [citiesRes, dishesRes, placesRes, eventsRes, attrRes] = await Promise.all([
+      const [citiesRes, dishesRes, placesRes, eventsRes, attrRes, discRes, guidesRes] = await Promise.all([
         db.from('cities').select('*').eq('country_iso2', code).order('sort_order', { ascending: true }),
         db.from('dishes').select('*').eq('country_iso2', code).order('sort_order', { ascending: true }),
         db.from('places').select('*').eq('country_iso2', code),
         db.from('events').select('*').eq('country_iso2', code).order('start_date', { ascending: true }),
         db.from('attractions').select('*').eq('country_iso2', code).order('tier', { ascending: true }),
+        db.from('discover_items').select('*').eq('country_iso2', code),
+        db.from('local_guides').select('*').eq('country_iso2', code),
       ]);
       if (citiesRes.error || dishesRes.error || placesRes.error || eventsRes.error || attrRes.error) return;
       useCatalogStore.getState().setCountryData(code, {
@@ -228,6 +329,8 @@ export function ensureCountryCatalog(rawCode: string): Promise<void> {
         places: (placesRes.data as DbPlaceRow[] | null) ?? [],
         events: (eventsRes.data as DbEventRow[] | null) ?? [],
         attractions: (attrRes.data as DbAttractionRow[] | null) ?? [],
+        discover: !discRes.error ? ((discRes.data as DbDiscoverRow[] | null) ?? []) : [],
+        guides: !guidesRes.error ? ((guidesRes.data as DbLocalGuideRow[] | null) ?? []) : [],
       });
     } catch {
       // offline/timeout: keep cached data
@@ -455,8 +558,135 @@ export function useCountryCatalog(dest: string, home: string, lang: Language) {
         ? destSnap.attractions.map((a) => mapAttraction(a, currency))
         : cities.flatMap((c) => c.attractions);
 
-    return { loading, hasDb: Boolean(destSnap), cities, mainCity, places, events, attractions };
+    const discover: CatalogDiscoverItem[] =
+      destSnap && Array.isArray(destSnap.discover) && destSnap.discover.length > 0
+        ? destSnap.discover.map((d): CatalogDiscoverItem => {
+            const fallback = eventArt[d.kind === 'music' ? 'concert' : 'city'];
+            const price: Price = {
+              ...nicePrice(d.usd_min, currency),
+              ...(d.usd_max != null ? { max: nicePrice(d.usd_max, currency).amount } : {}),
+            };
+            return {
+              id: d.id,
+              countryIso2: d.country_iso2,
+              citySlug: d.city_slug ?? undefined,
+              cityName: d.city_name,
+              kind: d.kind,
+              category: d.category,
+              title: d.title,
+              subtitle: d.subtitle,
+              about: d.about,
+              area: d.area ?? undefined,
+              venue: d.venue ?? undefined,
+              price,
+              website: d.website ?? undefined,
+              photo: remotePhoto(d.photo_url) ?? fallback,
+              fallbackPhoto: fallback,
+              lat: d.lat ?? undefined,
+              lng: d.lng ?? undefined,
+              rating: d.rating ?? undefined,
+              reviews: d.reviews_count ?? undefined,
+              openNow: d.open_now ?? undefined,
+            };
+          })
+        : discoverForCountry(dest).map((d): CatalogDiscoverItem => {
+            const fallback = eventArt[d.kind === 'music' ? 'concert' : 'city'];
+            return {
+              id: d.id,
+              countryIso2: d.countryIso2,
+              citySlug: d.citySlug,
+              cityName: d.cityName,
+              kind: d.kind,
+              category: d.category,
+              title: d.title,
+              subtitle: d.subtitle,
+              about: d.about,
+              area: d.area,
+              venue: d.venue,
+              price: { ...nicePrice(d.usdMin, currency), ...(d.usdMax != null ? { max: nicePrice(d.usdMax, currency).amount } : {}) },
+              website: d.website,
+              photo: fallback,
+              fallbackPhoto: fallback,
+              rating: d.rating,
+              reviews: d.reviewsCount,
+              openNow: d.openNow,
+            };
+          });
+
+    const guides: CatalogLocalGuide[] =
+      destSnap && Array.isArray(destSnap.guides) && destSnap.guides.length > 0
+        ? destSnap.guides.map((g): CatalogLocalGuide => ({
+            id: g.id,
+            countryIso2: g.country_iso2,
+            citySlug: g.city_slug,
+            cityName: g.city_name,
+            name: g.name,
+            role: g.role,
+            bio: g.bio,
+            highlights: g.highlights,
+            languages: g.languages ?? [],
+            specialties: g.specialties ?? [],
+            experienceYears: g.experience_years,
+            rating: Number(g.rating),
+            reviewsCount: g.reviews_count,
+            hourlyUsd: Number(g.hourly_usd),
+            price: nicePrice(Number(g.hourly_usd), currency),
+            responseTime: g.response_time,
+            verified: g.verified,
+            online: g.online,
+            avatarUrl: g.avatar_url ?? undefined,
+          }))
+        : guidesForCountry(dest).map((g): CatalogLocalGuide => ({
+            ...g,
+            price: nicePrice(g.hourlyUsd, currency),
+          }));
+
+    return { loading, hasDb: Boolean(destSnap), cities, mainCity, places, events, attractions, discover, guides };
   }, [loading, countriesList, destSnap, homeSnap, dest, home, lang]);
+}
+
+/** Resolves any LocalGuide by id from DB cache or bundled fallback, and loads its country catalog. */
+export function useLocalGuide(guideId: string | undefined) {
+  const byCountry = useCatalogStore((s) => s.byCountry);
+  const countriesList = useCatalogStore((s) => s.countriesList);
+  const countryCode = /^([A-Z]{2})-/.exec(guideId ?? '')?.[1] ?? '';
+
+  useEffect(() => {
+    void ensureCountries();
+    if (countryCode) void ensureCountryCatalog(countryCode);
+  }, [countryCode]);
+
+  return useMemo(() => {
+    if (!guideId) return undefined;
+    const snap = countryCode ? byCountry[countryCode] : undefined;
+    const currency = countriesList.find((x) => x.code === countryCode)?.currency ?? countryCurrency(countryCode || 'JP');
+    const row = snap?.guides?.find((g) => g.id === guideId);
+    if (row) {
+      return {
+        id: row.id,
+        countryIso2: row.country_iso2,
+        citySlug: row.city_slug,
+        cityName: row.city_name,
+        name: row.name,
+        role: row.role,
+        bio: row.bio,
+        highlights: row.highlights,
+        languages: row.languages ?? [],
+        specialties: row.specialties ?? [],
+        experienceYears: row.experience_years,
+        rating: Number(row.rating),
+        reviewsCount: row.reviews_count,
+        hourlyUsd: Number(row.hourly_usd),
+        price: nicePrice(Number(row.hourly_usd), currency),
+        responseTime: row.response_time,
+        verified: row.verified,
+        online: row.online,
+        avatarUrl: row.avatar_url ?? undefined,
+      } satisfies CatalogLocalGuide;
+    }
+    const seed = findLocalGuide(guideId);
+    return seed ? { ...seed, price: nicePrice(seed.hourlyUsd, currency) } : undefined;
+  }, [guideId, countryCode, byCountry, countriesList]);
 }
 
 /** Resolves route stop IDs & owning city from DB cache (plus offline fallback). */

@@ -5,7 +5,7 @@ export type IconName =
   | 'home' | 'globe' | 'compass' | 'route' | 'chat' | 'user' | 'search' | 'chevronDown' | 'chevronLeft'
   | 'swap' | 'arrowRight' | 'warning' | 'check' | 'bookmark' | 'food' | 'calendar' | 'plane' | 'walk'
   | 'play' | 'phone' | 'eye' | 'eyeOff' | 'copy' | 'sparkle' | 'send' | 'close' | 'external' | 'logout'
-  | 'mail' | 'info' | 'shield' | 'sun' | 'moon' | 'monitor' | 'camera' | 'mapPin' | 'sliders' | 'bell';
+  | 'mail' | 'info' | 'shield' | 'sun' | 'moon' | 'monitor' | 'camera' | 'mapPin' | 'sliders' | 'bell' | 'music' | 'shirt';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number; fill?: string };
 
@@ -53,6 +53,8 @@ export function Icon({ name, size = 22, color, strokeWidth = 1.65, fill = 'none'
       {name === 'mapPin' && (<><Path {...p} d="M12 20.5s6-5.2 6-10.2a6 6 0 1 0-12 0c0 5 6 10.2 6 10.2z" /><Circle {...p} cx={12} cy={10.3} r={2.2} /></>)}
       {name === 'sliders' && <Path {...p} d="M4.5 7h15M7.5 12h9M10 17h4" />}
       {name === 'bell' && (<><Path {...p} d="M6.2 15.8h11.6c-.8-.9-1.3-2.1-1.3-3.5V9.8a4.5 4.5 0 0 0-9 0v2.5c0 1.4-.5 2.6-1.3 3.5z" /><Path {...p} d="M9.8 18.5a2.4 2.4 0 0 0 4.4 0" /></>)}
+      {name === 'music' && (<><Circle {...p} cx={7.5} cy={17.5} r={2.5} /><Circle {...p} cx={16.5} cy={15.5} r={2.5} /><Path {...p} d="M10 17.5V6.5l9-2v11M10 9.5l9-2" /></>)}
+      {name === 'shirt' && <Path {...p} d="M8.5 4.5a3.5 3.5 0 0 0 7 0l3.5 2 1.5 4-3 1.2V19.5a1.5 1.5 0 0 1-1.5 1.5H8a1.5 1.5 0 0 1-1.5-1.5v-7.8L3.5 10.5l1.5-4z" />}
     </Svg>
   );
 }

@@ -14,6 +14,7 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 export type BannerColor = 'ocean' | 'slate' | 'sage' | 'indigo' | 'terracotta' | 'charcoal';
 
 type Saved = { restaurants: string[]; events: string[]; routes: string[] };
+export type StoredGuideMsg = { id: string; sender: 'user' | 'guide'; body: string; createdAt: string };
 
 interface AppState {
   hydrated: boolean;
@@ -33,6 +34,7 @@ interface AppState {
   alerts: { onBooking: boolean; fiveDaysBefore: boolean; onLanding: boolean };
   saved: Saved;
   readNotifs: string[];
+  guideChats: Record<string, StoredGuideMsg[]>;
 
   /** Forgets this person's choices. The app language stays, and the introduction is not shown again. */
   resetUser: () => void;
@@ -53,6 +55,8 @@ interface AppState {
   setSync: (key: keyof AppState['sync'], on: boolean) => void;
   toggleSaved: (kind: keyof Saved, id: string) => void;
   markNotifsRead: (ids: string[]) => void;
+  appendGuideMsg: (guideId: string, msg: StoredGuideMsg) => void;
+  setGuideThread: (guideId: string, msgs: StoredGuideMsg[]) => void;
 }
 
 const defaults = {
@@ -70,6 +74,7 @@ const defaults = {
   alerts: { onBooking: true, fiveDaysBefore: true, onLanding: true },
   saved: { restaurants: ['JP:AZ:familiarReal0', 'JP:JP:local0'], events: ['e1'], routes: [] } as Saved,
   readNotifs: [] as string[],
+  guideChats: {} as Record<string, StoredGuideMsg[]>,
 };
 
 export const useAppStore = create<AppState>()(
@@ -106,6 +111,14 @@ export const useAppStore = create<AppState>()(
       markNotifsRead: (ids) => {
         const next = [...new Set([...get().readNotifs, ...ids])];
         set({ readNotifs: next });
+      },
+      appendGuideMsg: (guideId, msg) => {
+        const prev = get().guideChats[guideId] ?? [];
+        if (prev.some((m) => m.id === msg.id)) return;
+        set({ guideChats: { ...get().guideChats, [guideId]: [...prev, msg] } });
+      },
+      setGuideThread: (guideId, msgs) => {
+        set({ guideChats: { ...get().guideChats, [guideId]: msgs } });
       },
     }),
     {

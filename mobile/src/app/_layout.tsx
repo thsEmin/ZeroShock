@@ -12,6 +12,7 @@ import {
   Montserrat_800ExtraBold,
 } from '@expo-google-fonts/montserrat';
 import { AppDialogHost } from '../components/AppDialog';
+import { FloatingGuide } from '../components/FloatingGuide';
 import { useTheme } from '../theme';
 import '../global.css';
 
@@ -50,7 +51,10 @@ export default function RootLayout() {
         <Stack.Screen name="terms" />
         <Stack.Screen name="privacy" />
         <Stack.Screen name="danger-zone" />
+        <Stack.Screen name="guide-profile" />
+        <Stack.Screen name="guide-chat" />
       </Stack>
+      <FloatingGuide />
       <AppDialogHost />
     </SafeAreaProvider>
   );

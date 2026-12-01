@@ -12,11 +12,25 @@ import { useCountryCatalog } from '../../lib/catalog';
 import { liveFeatures, searchPlaces, useLiveEvents } from '../../lib/live';
 import { km } from '../../lib/optimizer';
 import { overlapsTrip, type Diet, type Restaurant } from '../../data/tokyo';
+import type { ClothingCategory, MusicCategory } from '../../data/discoverExtra';
 import { pick, useT, type StringKey } from '../../i18n';
 import { useAppStore } from '../../state/useAppStore';
 import { useTheme } from '../../theme';
 
 type SortMode = 'recommended' | 'nearest' | 'popular' | 'affordable' | 'topRated';
+type ExploreSection = 'food' | 'events' | 'clothing' | 'music';
+
+const CLOTHING_FILTERS: { id: ClothingCategory; key: StringKey }[] = [
+  { id: 'traditional', key: 'clothingTraditional' },
+  { id: 'modern', key: 'clothingModern' },
+  { id: 'market', key: 'clothingMarket' },
+];
+
+const MUSIC_FILTERS: { id: MusicCategory; key: StringKey }[] = [
+  { id: 'traditional', key: 'musicTraditional' },
+  { id: 'live', key: 'musicLive' },
+  { id: 'venue', key: 'musicVenue' },
+];
 
 const dietLabels: { id: Diet; key: StringKey }[] = [
   { id: 'halal', key: 'halal' },
@@ -30,18 +44,22 @@ export default function Explore() {
   const { colors, palette, isDark } = useTheme();
   const openSite = useOpenSite();
   const params = useLocalSearchParams<{ tab?: string }>();
-  const [section, setSection] = useState<'food' | 'events'>(params.tab === 'events' ? 'events' : 'food');
+  const initialSection: ExploreSection =
+    params.tab === 'events' || params.tab === 'clothing' || params.tab === 'music' ? params.tab : 'food';
+  const [section, setSection] = useState<ExploreSection>(initialSection);
   const [mode, setMode] = useState<'familiar' | 'local'>('familiar');
   const [openOnly, setOpenOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortMode>('recommended');
+  const [discoverCat, setDiscoverCat] = useState<string>('all');
   const home = useAppStore((s) => s.homeIso2);
   const dest = useAppStore((s) => s.destIso2);
-  const { loading: catalogLoading, cities, mainCity, places: restaurants, events: baseEvents } = useCountryCatalog(dest, home, lang);
+  const { loading: catalogLoading, cities, mainCity, places: restaurants, events: baseEvents, discover } = useCountryCatalog(dest, home, lang);
   const [cityFilter, setCityFilter] = useState<string>('all');
   const [lastDest, setLastDest] = useState(dest);
   if (dest !== lastDest) {
     setLastDest(dest);
     setCityFilter('all');
+    setDiscoverCat('all');
   }
   const activeCity = cities.find((c) => c.slug === cityFilter) ?? mainCity;
   const cityName = cityFilter === 'all' && cities.length > 1 ? pick(cities[0].name, lang) : pick(activeCity.name, lang);
@@ -89,7 +107,10 @@ export default function Explore() {
   const [lastTabParam, setLastTabParam] = useState(params.tab);
   if (params.tab !== lastTabParam) {
     setLastTabParam(params.tab);
-    setSection(params.tab === 'events' ? 'events' : 'food');
+    setSection(
+      params.tab === 'events' || params.tab === 'clothing' || params.tab === 'music' ? params.tab : 'food'
+    );
+    setDiscoverCat('all');
   }
 
   const query = (mode === 'familiar' ? restaurants.find((r) => r.mode === 'familiar')?.kind.en : undefined) ?? mainCity.cuisines[0].en;
@@ -135,27 +156,58 @@ export default function Explore() {
     return copy;
   }, [inMode, openOnly, diets, sortBy]);
 
+  const shownDiscover = useMemo(() => {
+    if (section !== 'clothing' && section !== 'music') return [];
+    const cityCenters = new Map(cities.map((c) => [c.slug, c.center]));
+    const rows = discover
+      .filter((d) => d.kind === section)
+      .filter((d) => cityFilter === 'all' || !d.citySlug || d.citySlug === cityFilter)
+      .filter((d) => discoverCat === 'all' || d.category === discoverCat)
+      .filter((d) => !openOnly || d.openNow === true)
+      .map((d) => {
+        if (d.lat == null || d.lng == null) return { ...d, distanceM: undefined as number | undefined };
+        const ref = (d.citySlug ? cityCenters.get(d.citySlug) : undefined) ?? activeCity.center;
+        return { ...d, distanceM: Math.round(km(ref, { lat: d.lat, lng: d.lng }) * 1000) };
+      });
+    const copy = [...rows];
+    if (sortBy === 'nearest') {
+      copy.sort((a, b) => (a.distanceM ?? 999999) - (b.distanceM ?? 999999));
+    } else if (sortBy === 'popular') {
+      copy.sort((a, b) => ((b.reviews ?? 0) - (a.reviews ?? 0)) || ((b.rating ?? 0) - (a.rating ?? 0)));
+    } else if (sortBy === 'affordable') {
+      copy.sort((a, b) => (a.price?.amount ?? 999999) - (b.price?.amount ?? 999999));
+    } else if (sortBy === 'topRated') {
+      copy.sort((a, b) => ((b.rating ?? 0) - (a.rating ?? 0)) || ((b.reviews ?? 0) - (a.reviews ?? 0)));
+    }
+    return copy;
+  }, [section, discover, cities, activeCity.center, cityFilter, discoverCat, openOnly, sortBy]);
+
   const fmtDist = (m: number) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 
   return (
     <Screen>
       <H1>{t('exploreTitle')}</H1>
       <View style={[styles.tabs, { backgroundColor: colors.segmentBg }]} accessibilityRole="tablist">
-        {(['food', 'events'] as const).map((s) => {
+        {(['food', 'events', 'clothing', 'music'] as const).map((s) => {
           const on = section === s;
           return (
             <Pressable
               key={s}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              onPress={() => setSection(s)}
+              onPress={() => {
+                setSection(s);
+                setDiscoverCat('all');
+              }}
               style={({ pressed }) => [
                 styles.tab,
                 on && { backgroundColor: palette.royalBlue },
                 !on && pressed && { opacity: 0.72 },
               ]}
             >
-              <Text style={[styles.tabText, { color: colors.textMuted }, on && { color: '#FFFFFF', fontWeight: '700' }]}>{t(s)}</Text>
+              <Text numberOfLines={1} style={[styles.tabText, { color: colors.textMuted, fontSize: 12.5 }, on && { color: '#FFFFFF', fontWeight: '700' }]}>
+                {t(s)}
+              </Text>
             </Pressable>
           );
         })}
@@ -271,7 +323,7 @@ export default function Explore() {
             );
           })}
         </>
-      ) : (
+      ) : section === 'events' ? (
         <>
         <View style={styles.toolbar}>
           <DropdownSelect
@@ -339,6 +391,137 @@ export default function Explore() {
             </Pressable>
           );
         })}
+        </>
+      ) : (
+        <>
+          <View style={styles.toolbar}>
+            <DropdownSelect
+              value={cityFilter}
+              options={cityOptions}
+              onChange={setCityFilter}
+              icon="mapPin"
+              title={t('allCities')}
+              searchable
+              searchPlaceholder={t('searchCityPh')}
+              triggerStyle={{ flex: 1, minWidth: 100 }}
+            />
+            <DropdownSelect
+              value={sortBy}
+              options={sortOptions}
+              onChange={setSortBy}
+              icon="sliders"
+              title={t('sortLabel')}
+              triggerStyle={{ flex: 1, minWidth: 100 }}
+            />
+            <Pressable
+              accessibilityRole="switch"
+              accessibilityState={{ checked: openOnly }}
+              accessibilityLabel={t('openNow')}
+              onPress={() => setOpenOnly((v) => !v)}
+              style={[
+                styles.switchWrap,
+                {
+                  backgroundColor: isDark ? '#0D0D12' : colors.surface,
+                  borderColor: openOnly ? (isDark ? palette.lime : palette.royalBlue) : colors.borderSubtle,
+                },
+              ]}
+            >
+              <Text style={[styles.switchLabel, { color: colors.text }]} numberOfLines={1}>{t('openNow')}</Text>
+              <Switch
+                value={openOnly}
+                onValueChange={setOpenOnly}
+                trackColor={{ false: colors.segmentBg, true: isDark ? palette.lime : palette.royalBlue }}
+                thumbColor={openOnly && isDark ? '#17161B' : '#FFFFFF'}
+                style={styles.switchControl}
+              />
+            </Pressable>
+          </View>
+
+          <View style={styles.filters}>
+            {(section === 'clothing' ? CLOTHING_FILTERS : MUSIC_FILTERS).map((cat) => (
+              <Chip
+                key={cat.id}
+                label={t(cat.key)}
+                on={discoverCat === cat.id}
+                onPress={() => setDiscoverCat((prev) => (prev === cat.id ? 'all' : cat.id))}
+              />
+            ))}
+          </View>
+
+          {catalogLoading && <ActivityIndicator color={palette.royalBlue} />}
+
+          {shownDiscover.length === 0 && (
+            <EmptyState
+              icon={section === 'clothing' ? 'shirt' : 'music'}
+              message={t('noResults')}
+              actionLabel={t('resetFilters')}
+              onAction={() => {
+                setCityFilter('all');
+                setSortBy('recommended');
+                setOpenOnly(false);
+                setDiscoverCat('all');
+              }}
+            />
+          )}
+
+          {shownDiscover.map((item) => {
+            const title = pick(item.title, lang);
+            return (
+              <Pressable key={item.id} accessibilityRole="link" accessibilityLabel={title} onPress={() => openSite(title, item.website)}>
+                <Card style={{ flexDirection: 'row', gap: 14, padding: 14 }}>
+                  {item.photo !== undefined ? (
+                    <Image
+                      source={item.photo}
+                      placeholder={item.fallbackPhoto}
+                      placeholderContentFit="cover"
+                      transition={180}
+                      style={[styles.thumb, { backgroundColor: colors.surfaceSubtle }]}
+                      contentFit="cover"
+                      accessibilityLabel={title}
+                    />
+                  ) : (
+                    <View style={[styles.thumb, { backgroundColor: colors.surfaceSubtle }]}>
+                      <Icon name={section === 'clothing' ? 'shirt' : 'music'} size={26} color={colors.textMuted} strokeWidth={1.6} />
+                    </View>
+                  )}
+                  <View style={{ flex: 1, gap: 5 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <Text style={[styles.name, { color: colors.text }]}>{title}</Text>
+                      {item.rating !== undefined && item.rating >= 4.7 && (
+                        <Badge label={t('topRated')} bg={palette.lavender} fg={palette.lavenderInk} />
+                      )}
+                    </View>
+                    <Muted>
+                      {pick(item.subtitle, lang)}
+                      {item.venue ? ` · ${item.venue}` : ''}
+                      {item.area ? ` · ${item.area}` : ` · ${pick(item.cityName, lang)}`}
+                      {item.distanceM !== undefined && item.distanceM > 0 ? ` · ${fmtDist(item.distanceM)}` : ''}
+                      {item.rating !== undefined && (
+                        <>
+                          {' · '}
+                          <Text style={{ fontWeight: '600', color: colors.text }}>★ {item.rating.toFixed(1).replace('.', ',')}</Text>
+                          {item.reviews ? ` (${item.reviews})` : ''}
+                        </>
+                      )}
+                    </Muted>
+                    <Text style={[styles.about, { color: colors.textMuted }]} numberOfLines={2}>
+                      {pick(item.about, lang)}
+                    </Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 2 }}>
+                      {item.price && <PricePill price={item.price} />}
+                      {item.openNow && <Text style={[styles.open, { color: palette.tealStrong }]}>{t('open')}</Text>}
+                      {item.website && (
+                        <View style={styles.site}>
+                          <Text style={[styles.open, { color: colors.link }]}>{t('openSite')}</Text>
+                          <Icon name="external" size={12} color={colors.link} />
+                        </View>
+                      )}
+                    </View>
+                  </View>
+                </Card>
+              </Pressable>
+            );
+          })}
         </>
       )}
       <RatesCredit />

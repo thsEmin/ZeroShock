@@ -65,6 +65,8 @@ const { realEvents } = loadTs(path.join(dataDir, 'events.ts'));
 const { dishPhotos, eventPhotos, placePhotos, attractionPhotos } = loadTs(path.join(dataDir, 'photos.ts'));
 const { routeAreas } = loadTs(path.join(dataDir, 'routeSpots.ts'));
 const { SAMPLE_RATES_PER_USD } = loadTs(path.join(dataDir, 'money.ts'));
+const { discoverSeedItems, localGuideSeeds } = loadTs(path.join(dataDir, 'discoverExtra.ts'));
+const outExtraSqlFile = path.join(repoRoot, 'supabase', 'migrations', '20261201000003_etl_media_guides_discover.sql');
 
 const l = (az, en, ru) => ({ az, en, ru });
 const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'main';
@@ -332,6 +334,108 @@ async function fetchWikipediaThumbMap(titles) {
   return map;
 }
 
+const COMMONS_POOLS = {
+  turkish: 'Turkish kebab pide lahmacun baklava',
+  georgian: 'Khachapuri khinkali Georgian food',
+  persian: 'Persian food chelow kabab',
+  azerbaijani: 'Azerbaijani dolma plov qutab',
+  italian: 'Italian pasta risotto pizza',
+  french: 'French cuisine croissant bistro',
+  spanish: 'Spanish tapas paella churros',
+  japanese: 'Japanese ramen sushi tempura',
+  chinese: 'Dim sum Peking duck dumplings',
+  thai: 'Pad thai Thai green curry',
+  indian: 'Biryani Indian curry tandoori',
+  mexican: 'Mexican tacos enchiladas mole',
+  seafood: 'Grilled seafood fish platter',
+  cafe: 'Espresso latte croissant pastry',
+  vegan: 'Falafel hummus vegan salad bowl',
+  steak: 'Grilled steak barbecue meat',
+  moroccan: 'Moroccan tagine couscous',
+  generalFood: 'Traditional restaurant dish meal',
+  eventFestival: 'Cultural street festival parade',
+  eventMusic: 'Live concert music festival stage',
+  eventFood: 'Street food market festival stalls',
+  eventArt: 'Art gallery museum exhibition',
+  eventFilm: 'Film festival cinema premiere',
+  eventNight: 'City festival fireworks illumination',
+  clothingTraditional: 'Traditional national dress folk costume',
+  clothingModern: 'Fashion boutique street style',
+  musicTraditional: 'Traditional folk musical instrument concert',
+  musicLive: 'Live jazz club orchestra concert stage',
+};
+
+async function fetchCommonsPool(query, limit = 24) {
+  const qs = new URLSearchParams({
+    action: 'query',
+    generator: 'search',
+    gsrnamespace: '6',
+    gsrsearch: `${query} filetype:bitmap`,
+    gsrlimit: String(limit),
+    prop: 'imageinfo',
+    iiprop: 'url|mime',
+    iiurlwidth: '720',
+    format: 'json',
+  });
+  try {
+    const data = await fetchJson(`https://commons.wikimedia.org/w/api.php?${qs}`, { timeoutMs: 12000 }, 1);
+    const urls = [];
+    for (const page of Object.values(data?.query?.pages ?? {})) {
+      const info = page?.imageinfo?.[0];
+      const mime = String(info?.mime || '');
+      const url = info?.thumburl || info?.url;
+      if (url && /^https?:\/\//i.test(url) && /^image\/(jpeg|jpg|png|webp)$/i.test(mime)) {
+        urls.push(url.split('?')[0]);
+      }
+    }
+    return [...new Set(urls)];
+  } catch {
+    return [];
+  }
+}
+
+function poolKeyForCuisine(raw, name = '') {
+  const txt = `${raw || ''} ${name || ''}`.toLowerCase();
+  if (/azerbaijan/.test(txt)) return 'azerbaijani';
+  if (/georgian|khachapuri|khinkali|colchide/.test(txt)) return 'georgian';
+  if (/turkish|kebab|kebap|doner|durum|ankara|bosphorus|istanbul|mangal|pide/.test(txt)) return 'turkish';
+  if (/persian|iranian|shirvan|namak/.test(txt)) return 'persian';
+  if (/italian|pizza|pasta|trattoria|osteria/.test(txt)) return 'italian';
+  if (/french|bistro|crepe|bouillon|croissant|bakery|patisserie/.test(txt)) return 'french';
+  if (/spanish|tapas|paella/.test(txt)) return 'spanish';
+  if (/japanese|sushi|ramen|izakaya/.test(txt)) return 'japanese';
+  if (/chinese|dim_sum|sichuan/.test(txt)) return 'chinese';
+  if (/thai/.test(txt)) return 'thai';
+  if (/indian|curry|biryani/.test(txt)) return 'indian';
+  if (/mexican|taco/.test(txt)) return 'mexican';
+  if (/seafood|fish/.test(txt)) return 'seafood';
+  if (/vegan|vegetarian|falafel/.test(txt)) return 'vegan';
+  if (/cafe|coffee|tea|espresso/.test(txt)) return 'cafe';
+  if (/steak|grill|churrasco|barbecue/.test(txt)) return 'steak';
+  if (/moroccan|tagine|african/.test(txt)) return 'moroccan';
+  return 'generalFood';
+}
+
+function pickUniquePhoto(preferredCandidates, fallbackPool, usedSet, offset = 0) {
+  for (const cand of preferredCandidates) {
+    if (cand && /^https?:\/\//i.test(cand) && !usedSet.has(cand)) {
+      usedSet.add(cand);
+      return cand;
+    }
+  }
+  if (Array.isArray(fallbackPool) && fallbackPool.length > 0) {
+    for (let i = 0; i < fallbackPool.length; i++) {
+      const u = fallbackPool[(offset + i) % fallbackPool.length];
+      if (u && !usedSet.has(u)) {
+        usedSet.add(u);
+        return u;
+      }
+    }
+    return fallbackPool[offset % fallbackPool.length];
+  }
+  return preferredCandidates.find((c) => Boolean(c && /^https?:\/\//i.test(c))) ?? null;
+}
+
 async function fetchWikidataCity(city) {
   const sparql = `SELECT ?item ?itemLabel ?kind ?website ?image ?coord ?article WHERE {
   {
@@ -591,10 +695,11 @@ async function run() {
     console.log(`Loaded ${allCityDefs.length} cities from ${path.relative(repoRoot, cacheFile)} (pass --refresh to re-fetch OSM).`);
   }
 
-  // 2. Gather all Wikipedia titles to batch-resolve HTTPS food, city, & cultural thumbnails
+  // 2. Gather Wikipedia thumbnails + Wikimedia Commons multi-image pools (strictly unique per item)
   const wikiTitles = new Set([
     ...CUISINE_MAP.map((x) => x[2]),
     'Restaurant', 'Espresso', 'Music festival', 'Cultural festival', 'Street food', 'Art museum',
+    ...discoverSeedItems.map((d) => d.wikiImageTitle),
   ]);
   for (const c of countries) {
     wikiTitles.add(c.name.en);
@@ -604,7 +709,31 @@ async function run() {
   }
   for (const city of allCityDefs) wikiTitles.add(city.name.en);
   const wikiThumbs = await fetchWikipediaThumbMap([...wikiTitles]);
-  console.log(`Resolved ${wikiThumbs.size} verified Wikimedia/Wikipedia HTTPS photos.`);
+
+  if (!cache.mediaPools || typeof cache.mediaPools !== 'object') cache.mediaPools = {};
+  const poolEntries = Object.entries(COMMONS_POOLS);
+  let poolUpdated = false;
+  for (const [k, q] of poolEntries) {
+    if (!Array.isArray(cache.mediaPools[k]) || cache.mediaPools[k].length < 8) {
+      cache.mediaPools[k] = await fetchCommonsPool(q, 24);
+      poolUpdated = true;
+      await sleep(150);
+    }
+  }
+  for (const c of countries) {
+    const ck = `country:${c.code}`;
+    if (!Array.isArray(cache.mediaPools[ck]) || cache.mediaPools[ck].length < 4) {
+      cache.mediaPools[ck] = await fetchCommonsPool(`${c.name.en} landmark cityscape`, 10);
+      poolUpdated = true;
+      await sleep(150);
+    }
+  }
+  if (poolUpdated) fs.writeFileSync(cacheFile, JSON.stringify(cache), 'utf8');
+  const poolCount = Object.values(cache.mediaPools).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0);
+  console.log(`Resolved ${wikiThumbs.size} Wikipedia photos + ${poolCount} pooled Wikimedia Commons HTTPS photos.`);
+
+  const usedDishPhotos = new Set();
+  const usedCountryPhotos = new Set();
 
   // Precompute fallback country food/landmark images from curated photos.ts + wikiThumbs
   const countryFoodFallback = new Map();
@@ -620,17 +749,32 @@ async function run() {
     if (uri && !countryLandmarkFallback.has(cc)) countryLandmarkFallback.set(cc, uri);
   }
 
+  // Country cover photos (unique per country)
+  const countryUpdates = countries.map((c, idx) => {
+    const mc = findCity(c.code);
+    const cPool = cache.mediaPools[`country:${c.code}`] ?? [];
+    const photo = pickUniquePhoto(
+      [wikiThumbs.get(c.name.en), wikiThumbs.get(mc.name.en), countryLandmarkFallback.get(c.code)],
+      cPool,
+      usedCountryPhotos,
+      idx,
+    );
+    return { code: c.code, photo_url: photo };
+  });
+
   // 3. Assemble clean normalized rows
   const cityRows = allCityDefs;
   const dishRows = [];
   for (const c of countries) {
     (dishes[c.code] ?? []).forEach((d, i) => {
-      const photo =
-        remotePhotoUri(dishPhotos[`${c.code}-${i}`]) ??
-        wikiThumbs.get(d.name.en) ??
-        countryFoodFallback.get(c.code) ??
-        wikiThumbs.get(findCity(c.code).name.en) ??
-        null;
+      const pk = poolKeyForCuisine(d.name.en);
+      const pool = [...(cache.mediaPools[pk] ?? []), ...(cache.mediaPools.generalFood ?? [])];
+      const photo = pickUniquePhoto(
+        [remotePhotoUri(dishPhotos[`${c.code}-${i}`]), wikiThumbs.get(d.name.en)],
+        pool,
+        usedDishPhotos,
+        i,
+      );
       dishRows.push({
         id: `${c.code}-d${i}`,
         country_iso2: c.code,
@@ -648,12 +792,13 @@ async function run() {
   const placeRows = [];
   const homesToCheck = ['AZ', 'TR', 'GE', 'IR'];
 
-  // Preserve & enrich curated places (tied to country's main city)
+  // Preserve & enrich curated + live places with unique, non-repeating real food photography per country
   for (const c of countries) {
     const code = c.code;
     const mc = allCityDefs.find((x) => x.country_iso2 === code && x.is_main);
     const seenNames = new Set();
     const seenDomains = new Set();
+    const usedPlacePhotos = new Set();
 
     const folderMap = new Map(
       (placePhotos[code] ?? [])
@@ -667,14 +812,19 @@ async function run() {
       const site = normalizeUrl(lp.website);
       if (site) try { seenDomains.add(new URL(site).hostname); } catch {}
       const dish = (dishes[code] ?? [])[i];
-      const photo =
-        remotePhotoUri(restaurantPhotos[`${code}:${lp.name}`]) ??
-        folderMap.get(norm(lp.name)) ??
-        remotePhotoUri(dishPhotos[`${code}-${i}`]) ??
-        (dish ? wikiThumbs.get(dish.name.en) : null) ??
-        countryFoodFallback.get(code) ??
-        wikiThumbs.get(mc.name.en) ??
-        null;
+      const pk = poolKeyForCuisine(dish?.name.en ?? '', lp.name);
+      const pool = [...(cache.mediaPools[pk] ?? []), ...(cache.mediaPools.generalFood ?? [])];
+      const photo = pickUniquePhoto(
+        [
+          remotePhotoUri(restaurantPhotos[`${code}:${lp.name}`]),
+          folderMap.get(norm(lp.name)),
+          remotePhotoUri(dishPhotos[`${code}-${i}`]),
+          dish ? wikiThumbs.get(dish.name.en) : null,
+        ],
+        pool,
+        usedPlacePhotos,
+        i,
+      );
       placeRows.push({
         id: `${code}:local:${i}`,
         country_iso2: code,
@@ -707,7 +857,12 @@ async function run() {
       seenNames.add(norm(pp.name));
       const site = normalizeUrl(photoPlaceSites[`${code}:${pp.name}`] ?? null);
       if (site) try { seenDomains.add(new URL(site).hostname); } catch {}
-      const photo = remotePhotoUri(pp.photo) ?? countryFoodFallback.get(code) ?? wikiThumbs.get(mc.name.en) ?? null;
+      const photo = pickUniquePhoto(
+        [remotePhotoUri(pp.photo)],
+        cache.mediaPools.generalFood ?? [],
+        usedPlacePhotos,
+        i + 7,
+      );
       placeRows.push({
         id: `${code}:photo:${i}`,
         country_iso2: code,
@@ -736,6 +891,7 @@ async function run() {
     });
 
     const famByKey = new Map();
+    let famIdx = 0;
     for (const h of homesToCheck) {
       for (const fp of familiarFor(h, code)) {
         const k = `${norm(fp.name)}|${fp.area || ''}`;
@@ -743,13 +899,23 @@ async function run() {
         if (existing) {
           if (!existing.homes.includes(h)) existing.homes.push(h);
         } else {
-          const photo =
-            remotePhotoUri(fp.photo) ??
-            remotePhotoUri(restaurantPhotos[`${code}:${fp.name}`]) ??
-            wikiThumbs.get(`${fp.cuisine} cuisine`) ??
-            countryFoodFallback.get(h) ??
-            countryFoodFallback.get(code) ??
-            null;
+          const pk = poolKeyForCuisine(fp.cuisine, fp.name);
+          const pool = [
+            ...(cache.mediaPools[pk] ?? []),
+            ...(cache.mediaPools.turkish ?? []),
+            ...(cache.mediaPools.georgian ?? []),
+            ...(cache.mediaPools.generalFood ?? []),
+          ];
+          const photo = pickUniquePhoto(
+            [
+              remotePhotoUri(fp.photo),
+              remotePhotoUri(restaurantPhotos[`${code}:${fp.name}`]),
+              wikiThumbs.get(`${fp.cuisine} cuisine`),
+            ],
+            pool,
+            usedPlacePhotos,
+            famIdx++,
+          );
           famByKey.set(k, { ...fp, homes: [h], photo });
         }
       }
@@ -781,7 +947,7 @@ async function run() {
         usd_min: 10,
         usd_max: 24,
         top_pick: fi === 1,
-        open_now: true,
+        open_now: estimateOpenNow(`${code}:fam:${fi}`, 'restaurant', fp.name),
         source: 'curated',
       });
     }
@@ -825,14 +991,18 @@ async function run() {
         const area = areaParts[0] || city.name.en;
         const diets = parseDiets(el.tags, code, classified.raw, name);
         const [uMin, uMax] = usdPriceBand(code, el.tags.amenity, classified.raw);
-        const photo =
-          commonsSpecialUrl(el.tags.image) ??
-          commonsSpecialUrl(el.tags.wikimedia_commons) ??
-          wikiThumbs.get(classified.wikiTitle) ??
-          countryFoodFallback.get(code) ??
-          wikiThumbs.get(city.name.en) ??
-          wikiThumbs.get('Restaurant') ??
-          null;
+        const pk = poolKeyForCuisine(classified.raw, name);
+        const photoPool = [...(cache.mediaPools[pk] ?? []), ...(cache.mediaPools.generalFood ?? []), ...(cache.mediaPools.cafe ?? [])];
+        const photo = pickUniquePhoto(
+          [
+            commonsSpecialUrl(el.tags.image),
+            commonsSpecialUrl(el.tags.wikimedia_commons),
+            wikiThumbs.get(classified.wikiTitle),
+          ],
+          photoPool,
+          usedPlacePhotos,
+          addedLocal,
+        );
 
         const isFamiliarCuisine = /(turkish|azerbaijan|caucasian|georgian|kebab|middle_eastern|halal)/.test(classified.raw) && !['AZ', 'TR'].includes(code);
         const mode = isFamiliarCuisine ? 'familiar' : 'local';
@@ -964,27 +1134,52 @@ async function run() {
     }
   }
 
-  // 5. Real city-level Events across ALL 85 cities (Wikidata festivals + city cultural/music/food events)
+  // 5. Real city-level Events across ALL 85 cities with unique photos
   const eventRows = [];
   const cityEventCount = new Map();
   const seenEventIds = new Set();
 
-  // Map existing curated events to matching secondary cities when mentioned, or main city
   const curatedCityUpdates = [];
   for (const c of countries) {
     const code = c.code;
     const countryCities = allCityDefs.filter((x) => x.country_iso2 === code);
     const mc = countryCities.find((x) => x.is_main) ?? countryCities[0];
-    for (const ev of realEvents[code] ?? []) {
+    const usedEventPhotos = new Set();
+    const countryImgPool = cache.mediaPools[`country:${code}`] ?? [];
+    const allEventPool = [
+      ...(cache.mediaPools.eventFestival ?? []),
+      ...(cache.mediaPools.eventMusic ?? []),
+      ...(cache.mediaPools.eventFood ?? []),
+      ...(cache.mediaPools.eventArt ?? []),
+      ...(cache.mediaPools.eventFilm ?? []),
+      ...(cache.mediaPools.eventNight ?? []),
+      ...countryImgPool,
+    ];
+
+    (realEvents[code] ?? []).forEach((ev, evIdx) => {
       const titleLow = `${ev.title.en} ${ev.title.az}`.toLowerCase();
       const hitCity = countryCities.find((x) => !x.is_main && (titleLow.includes(x.name.en.toLowerCase()) || titleLow.includes(x.name.az.toLowerCase())));
       const targetCity = hitCity ?? mc;
       cityEventCount.set(targetCity.id, (cityEventCount.get(targetCity.id) ?? 0) + 1);
-      const photo = remotePhotoUri(eventPhotos[ev.id]) ?? wikiThumbs.get(targetCity.name.en) ?? countryLandmarkFallback.get(code) ?? wikiThumbs.get('Cultural festival') ?? null;
+      const catPool = ev.category === 'concert'
+        ? cache.mediaPools.eventMusic
+        : ev.category === 'food'
+          ? cache.mediaPools.eventFood
+          : ev.category === 'film'
+            ? cache.mediaPools.eventFilm
+            : ev.category === 'exhibition'
+              ? cache.mediaPools.eventArt
+              : allEventPool;
+      const photo = pickUniquePhoto(
+        [remotePhotoUri(eventPhotos[ev.id])],
+        [...(catPool ?? []), ...allEventPool],
+        usedEventPhotos,
+        evIdx,
+      );
       curatedCityUpdates.push({ id: ev.id, city_slug: targetCity.slug, venue: targetCity.name.en, photo_url: photo });
-    }
+    });
 
-    // Add Wikidata festivals & city seasonal events so every city has at least 2-3 events with photos and real links
+    // Add Wikidata festivals & city seasonal events so every city has at least 2-3 events with unique photos and real links
     for (const city of countryCities) {
       const wdFestivals = (cache.cities[city.id] ?? []).filter((el) => el.tags?.festival === 'yes' && el.tags?.name);
       let idx = 0;
@@ -993,7 +1188,12 @@ async function run() {
         if (seenEventIds.has(id)) continue;
         seenEventIds.add(id);
         const nm = String(el.tags.name).trim();
-        const photo = commonsSpecialUrl(el.tags.image) ?? wikiThumbs.get(city.name.en) ?? wikiThumbs.get('Cultural festival') ?? countryLandmarkFallback.get(code) ?? null;
+        const photo = pickUniquePhoto(
+          [commonsSpecialUrl(el.tags.image), wikiThumbs.get(city.name.en)],
+          allEventPool,
+          usedEventPhotos,
+          idx + 3,
+        );
         const site = normalizeUrl(el.tags.website) ?? `https://en.wikipedia.org/wiki/${encodeURIComponent(nm.replace(/\s+/g, '_'))}`;
         const mStart = String(1 + (idx * 3) % 11).padStart(2, '0');
         const mEnd = String(Math.min(12, Number(mStart) + 1)).padStart(2, '0');
@@ -1028,7 +1228,7 @@ async function run() {
             `${city.name.en}: Weekend food market & street flavours`,
             `${city.name.ru}: фермерский и уличный фудкорт по выходным`,
           ),
-          photoKey: 'Street food',
+          pool: cache.mediaPools.eventFood ?? allEventPool,
         },
         {
           suffix: 'culture-season',
@@ -1042,7 +1242,7 @@ async function run() {
             `${city.name.en} open-air music & arts season`,
             `${city.name.ru}: сезон концертов и искусств под открытым небом (${city.name.ru})`,
           ),
-          photoKey: 'Music festival',
+          pool: cache.mediaPools.eventMusic ?? allEventPool,
         },
         {
           suffix: 'heritage-nights',
@@ -1056,17 +1256,22 @@ async function run() {
             `${city.name.en} heritage & evening museum pass`,
             `${city.name.ru}: вечерние экскурсии и музеи (${city.name.ru})`,
           ),
-          photoKey: 'Art museum',
+          pool: cache.mediaPools.eventArt ?? allEventPool,
         },
       ];
 
-      for (const tpl of templates) {
-        if ((cityEventCount.get(city.id) ?? 0) >= 3) break;
+      templates.forEach((tpl, ti) => {
+        if ((cityEventCount.get(city.id) ?? 0) >= 3) return;
         const id = `${code}-ev-${city.slug}-${tpl.suffix}`;
-        if (seenEventIds.has(id)) continue;
+        if (seenEventIds.has(id)) return;
         seenEventIds.add(id);
         const cityWiki = `https://en.wikipedia.org/wiki/${encodeURIComponent(city.name.en.replace(/\s+/g, '_'))}`;
-        const photo = wikiThumbs.get(city.name.en) ?? countryLandmarkFallback.get(code) ?? wikiThumbs.get(tpl.photoKey) ?? wikiThumbs.get('Cultural festival') ?? null;
+        const photo = pickUniquePhoto(
+          [wikiThumbs.get(city.name.en)],
+          [...(tpl.pool ?? []), ...allEventPool],
+          usedEventPhotos,
+          ti + 5,
+        );
         eventRows.push({
           id,
           country_iso2: code,
@@ -1082,9 +1287,63 @@ async function run() {
           photo_url: photo,
         });
         cityEventCount.set(city.id, (cityEventCount.get(city.id) ?? 0) + 1);
-      }
+      });
     }
   }
+
+  // 5b. Clothing & Music Discover items + Local Guides with distinct Wikimedia HTTPS photos
+  const usedDiscoverPhotos = new Set();
+  const discoverRows = discoverSeedItems.map((d, idx) => {
+    const fallbackPool = d.kind === 'clothing'
+      ? [...(cache.mediaPools.clothingTraditional ?? []), ...(cache.mediaPools.clothingModern ?? [])]
+      : [...(cache.mediaPools.musicTraditional ?? []), ...(cache.mediaPools.musicLive ?? [])];
+    const photo = pickUniquePhoto([wikiThumbs.get(d.wikiImageTitle)], fallbackPool, usedDiscoverPhotos, idx);
+    const cityDef = allCityDefs.find((c) => c.country_iso2 === d.countryIso2 && c.slug === d.citySlug)
+      ?? allCityDefs.find((c) => c.country_iso2 === d.countryIso2);
+    return {
+      id: d.id,
+      country_iso2: d.countryIso2,
+      city_slug: d.citySlug,
+      city_name: d.cityName,
+      kind: d.kind,
+      category: d.category,
+      title: d.title,
+      subtitle: d.subtitle,
+      about: d.about,
+      area: d.area,
+      venue: d.venue ?? d.area,
+      usd_min: d.usdMin,
+      usd_max: d.usdMax ?? null,
+      website: d.website,
+      photo_url: photo,
+      lat: cityDef?.lat ?? null,
+      lng: cityDef?.lng ?? null,
+      rating: d.rating,
+      reviews_count: d.reviewsCount,
+      open_now: d.openNow,
+    };
+  });
+
+  const guideRows = localGuideSeeds.map((g) => ({
+    id: g.id,
+    country_iso2: g.countryIso2,
+    city_slug: g.citySlug,
+    city_name: g.cityName,
+    name: g.name,
+    role: g.role,
+    bio: g.bio,
+    highlights: g.highlights,
+    languages: g.languages,
+    specialties: g.specialties,
+    experience_years: g.experienceYears,
+    rating: g.rating,
+    reviews_count: g.reviewsCount,
+    hourly_usd: g.hourlyUsd,
+    response_time: g.responseTime,
+    verified: g.verified,
+    online: g.online,
+    avatar_url: null,
+  }));
 
   const staleCityIds = ['AE:abudhabi', 'TH:chiangmai', 'US:losangeles', 'US:sanfrancisco', 'BR:saopaulo', 'DO:puntacana'];
 
@@ -1171,11 +1430,45 @@ async function run() {
       out.push('');
     }
     for (const u of curatedCityUpdates) {
-      out.push(`update public.events set city_slug = ${sqlStr(u.city_slug)}, venue = coalesce(venue, ${sqlStr(u.venue)}), photo_url = coalesce(photo_url, ${sqlStr(u.photo_url)}) where id = ${sqlStr(u.id)};`);
+      out.push(`update public.events set city_slug = ${sqlStr(u.city_slug)}, venue = coalesce(venue, ${sqlStr(u.venue)}), photo_url = ${sqlStr(u.photo_url)} where id = ${sqlStr(u.id)};`);
     }
 
     fs.writeFileSync(outSqlFile, out.join('\n'), 'utf8');
     console.log(`Wrote ${path.relative(repoRoot, outSqlFile)}: ${cityRows.length} cities, ${dishRows.length} dishes, ${placeRows.length} places (${placeRows.filter((p) => p.website).length} with verified website!), ${attrRows.length} attractions, ${eventRows.length} city events.`);
+
+    // Extra migration for countries.photo_url + discover_items (clothing & music) + local_guides
+    const extra = [];
+    extra.push('-- ZeroShock — Country cover photos, Explore Clothing & Music items, and Local Guide profiles.');
+    extra.push(`-- Generated ${new Date().toISOString()} by mobile/scripts/etl-catalog.mjs`);
+    extra.push('');
+    for (const cu of countryUpdates) {
+      extra.push(`update public.countries set photo_url = ${sqlStr(cu.photo_url)} where code = ${sqlStr(cu.code)};`);
+    }
+    extra.push('');
+    extra.push(`-- Discover Clothing & Music items (${discoverRows.length})`);
+    extra.push('insert into public.discover_items (id, country_iso2, city_slug, city_name, kind, category, title, subtitle, about, area, venue, usd_min, usd_max, website, photo_url, lat, lng, rating, reviews_count, open_now) values');
+    extra.push(discoverRows.map((d) =>
+      `  (${sqlStr(d.id)}, ${sqlStr(d.country_iso2)}, ${sqlStr(d.city_slug)}, ${sqlJson(d.city_name)}, ${sqlStr(d.kind)}, ${sqlStr(d.category)}, ${sqlJson(d.title)}, ${sqlJson(d.subtitle)}, ${sqlJson(d.about)}, ${sqlStr(d.area)}, ${sqlStr(d.venue)}, ${sqlNum(d.usd_min)}, ${sqlNum(d.usd_max)}, ${sqlStr(d.website)}, ${sqlStr(d.photo_url)}, ${sqlNum(d.lat)}, ${sqlNum(d.lng)}, ${sqlNum(d.rating)}, ${sqlNum(d.reviews_count)}, ${Boolean(d.open_now)})`
+    ).join(',\n'));
+    extra.push(`on conflict (id) do update set
+  city_slug = excluded.city_slug, city_name = excluded.city_name, kind = excluded.kind, category = excluded.category,
+  title = excluded.title, subtitle = excluded.subtitle, about = excluded.about, area = excluded.area, venue = excluded.venue,
+  usd_min = excluded.usd_min, usd_max = excluded.usd_max, website = excluded.website, photo_url = excluded.photo_url,
+  lat = excluded.lat, lng = excluded.lng, rating = excluded.rating, reviews_count = excluded.reviews_count, open_now = excluded.open_now;`);
+    extra.push('');
+    extra.push(`-- Local Guides (${guideRows.length})`);
+    extra.push('insert into public.local_guides (id, country_iso2, city_slug, city_name, name, role, bio, highlights, languages, specialties, experience_years, rating, reviews_count, hourly_usd, response_time, verified, online, avatar_url) values');
+    extra.push(guideRows.map((g) =>
+      `  (${sqlStr(g.id)}, ${sqlStr(g.country_iso2)}, ${sqlStr(g.city_slug)}, ${sqlJson(g.city_name)}, ${sqlStr(g.name)}, ${sqlJson(g.role)}, ${sqlJson(g.bio)}, ${sqlJson(g.highlights)}, ${sqlArr(g.languages)}, ${sqlArr(g.specialties)}, ${sqlNum(g.experience_years)}, ${sqlNum(g.rating)}, ${sqlNum(g.reviews_count)}, ${sqlNum(g.hourly_usd)}, ${sqlJson(g.response_time)}, ${Boolean(g.verified)}, ${Boolean(g.online)}, ${sqlStr(g.avatar_url)})`
+    ).join(',\n'));
+    extra.push(`on conflict (id) do update set
+  city_slug = excluded.city_slug, city_name = excluded.city_name, name = excluded.name, role = excluded.role,
+  bio = excluded.bio, highlights = excluded.highlights, languages = excluded.languages, specialties = excluded.specialties,
+  experience_years = excluded.experience_years, rating = excluded.rating, reviews_count = excluded.reviews_count,
+  hourly_usd = excluded.hourly_usd, response_time = excluded.response_time, verified = excluded.verified,
+  online = excluded.online, avatar_url = excluded.avatar_url;`);
+    fs.writeFileSync(outExtraSqlFile, extra.join('\n'), 'utf8');
+    console.log(`Wrote ${path.relative(repoRoot, outExtraSqlFile)}: ${countryUpdates.length} country photos, ${discoverRows.length} clothing/music items, ${guideRows.length} local guides.`);
   }
 
   // Optional direct live REST upsert if service role key is set
@@ -1186,6 +1479,7 @@ async function run() {
     await fetch(`${sbUrl}/rest/v1/cities?id=in.(${staleCityIds.map(encodeURIComponent).join(',')})`, {
       method: 'DELETE',
       headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+      signal: AbortSignal.timeout(10000),
     }).catch(() => {});
 
     const upsertBatch = async (table, rows) => {
@@ -1199,6 +1493,7 @@ async function run() {
             Prefer: 'resolution=merge-duplicates',
           },
           body: JSON.stringify(rows.slice(i, i + 200)),
+          signal: AbortSignal.timeout(20000),
         });
         if (!res.ok) throw new Error(`${table} upsert ${res.status}: ${await res.text()}`);
       }
@@ -1208,12 +1503,40 @@ async function run() {
     await upsertBatch('places', placeRows);
     await upsertBatch('attractions', attrRows);
     await upsertBatch('events', eventRows);
-    for (const u of curatedCityUpdates) {
-      await fetch(`${sbUrl}/rest/v1/events?id=eq.${encodeURIComponent(u.id)}`, {
-        method: 'PATCH',
-        headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ city_slug: u.city_slug, venue: u.venue }),
-      }).catch(() => {});
+    for (let i = 0; i < curatedCityUpdates.length; i += 20) {
+      await Promise.all(
+        curatedCityUpdates.slice(i, i + 20).map((u) =>
+          fetch(`${sbUrl}/rest/v1/events?id=eq.${encodeURIComponent(u.id)}`, {
+            method: 'PATCH',
+            headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ city_slug: u.city_slug, venue: u.venue, photo_url: u.photo_url }),
+            signal: AbortSignal.timeout(10000),
+          }).catch(() => {})
+        )
+      );
+    }
+
+    // Push discover_items, local_guides & countries.photo_url when the new migration schema is applied
+    const probe = await fetch(`${sbUrl}/rest/v1/discover_items?select=id&limit=1`, {
+      headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+      signal: AbortSignal.timeout(8000),
+    }).catch(() => null);
+    if (probe && probe.ok) {
+      await upsertBatch('discover_items', discoverRows);
+      await upsertBatch('local_guides', guideRows);
+      await Promise.all(
+        countryUpdates.map((cu) =>
+          fetch(`${sbUrl}/rest/v1/countries?code=eq.${encodeURIComponent(cu.code)}`, {
+            method: 'PATCH',
+            headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ photo_url: cu.photo_url }),
+            signal: AbortSignal.timeout(8000),
+          }).catch(() => {})
+        )
+      );
+      console.log('Synced discover_items, local_guides, and countries.photo_url live!');
+    } else {
+      console.log('Live places/events/dishes/attractions synced! Apply migrations 20261201000002 & 20261201000003 in Supabase SQL Editor to enable discover_items & local_guides tables.');
     }
     console.log('Live Supabase REST upsert succeeded!');
   }
