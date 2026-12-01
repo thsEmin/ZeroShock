@@ -73,10 +73,7 @@ export function FloatingGuide() {
           />
           <View style={[styles.liveDot, { backgroundColor: palette.lime, borderColor: bg }]} />
         </View>
-        <View style={styles.textWrap}>
-          <Text style={styles.label}>{t('guideTitle')}</Text>
-          <Text style={styles.subLabel}>AI · Live</Text>
-        </View>
+        <Text style={styles.label}>{t('guideTitle')}</Text>
       </Pressable>
     </View>
   );
@@ -120,19 +117,10 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 2,
   },
-  textWrap: {
-    gap: 1,
-  },
   label: {
     color: '#FFFFFF',
     fontSize: 13.5,
     fontWeight: '700',
     letterSpacing: -0.1,
-  },
-  subLabel: {
-    color: '#D2FC59',
-    fontSize: 10.5,
-    fontWeight: '700',
-    letterSpacing: 0.2,
   },
 });
