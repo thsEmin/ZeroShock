@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Text } from '../../components/AppText';
 import { confirmOpenUrl } from '../../lib/confirm';
 import { useOpenSite } from '../../lib/useOpenSite';
@@ -7,7 +7,7 @@ import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { DropdownSelect, type DropdownOption } from '../../components/DropdownSelect';
 import { Icon } from '../../components/Icon';
-import { Card, Chip, EmptyState, H1, Muted, PricePill, RatesCredit, Screen, Segmented, TopRatedIcon } from '../../components/ui';
+import { Card, Chip, EmptyState, H1, LoadingBlock, Muted, PricePill, RatesCredit, Screen, Segmented, TopRatedIcon } from '../../components/ui';
 import { useCountryCatalog } from '../../lib/catalog';
 import { liveFeatures, searchPlaces, useLiveEvents } from '../../lib/live';
 import { km } from '../../lib/optimizer';
@@ -267,8 +267,7 @@ export default function Explore() {
               <Chip key={d.id} label={t(d.key)} on={diets.includes(d.id)} onPress={() => toggleDiet(d.id)} />
             ))}
           </View>
-          {catalogLoading && <ActivityIndicator color={palette.royalBlue} />}
-          {live && !liveReady && <ActivityIndicator color={palette.tealStrong} />}
+          {(catalogLoading || (live && !liveReady)) && <LoadingBlock />}
           {liveReady && !showLive && <Muted>{t('liveUnavailable')}</Muted>}
           {showLive && <Muted>Google Maps</Muted>}
           <Muted>{tf(mode === 'familiar' ? 'familiarCaption' : 'localCaption', { city: cityName })}</Muted>
@@ -448,7 +447,7 @@ export default function Explore() {
             ))}
           </View>
 
-          {catalogLoading && <ActivityIndicator color={palette.royalBlue} />}
+          {catalogLoading && <LoadingBlock />}
 
           {shownDiscover.length === 0 && (
             <EmptyState

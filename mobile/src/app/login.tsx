@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { AuthBanner, FieldError, PasswordInput, PasswordRules } from '../components/AuthFields';
 import { Icon, type IconName } from '../components/Icon';
-import { BrandLogo, PrimaryButton, Segmented } from '../components/ui';
+import { BrandLogo, LoadingScreen, PrimaryButton, Segmented } from '../components/ui';
 import { languages, useT, type StringKey } from '../i18n';
 import {
   authErrorMessageKey,
@@ -262,11 +262,7 @@ export default function Login() {
   const activeThemeOpt = THEME_OPTIONS.find((x) => x.id === themeMode) ?? THEME_OPTIONS[0];
 
   if (oauthCode && sessionLoading) {
-    return (
-      <SafeAreaView style={[styles.safe, { backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }]}>
-        <ActivityIndicator color={palette.tealStrong} />
-      </SafeAreaView>
-    );
+    return <LoadingScreen />;
   }
 
   return (

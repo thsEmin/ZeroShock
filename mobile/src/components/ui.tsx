@@ -1,6 +1,6 @@
 import { useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Image, type ImageSource } from 'expo-image';
-import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle, Linking } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle, Linking } from 'react-native';
 import { Text } from './AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
@@ -50,6 +50,33 @@ export function BrandLogo({
   padding?: number;
 }) {
   return <Image source={source} style={{ width, height }} contentFit="contain" accessibilityLabel="ZeroShock" />;
+}
+
+/** Full-screen centered spinner for initial boot, auth/session, and route transitions. */
+export function LoadingScreen() {
+  const { colors, palette } = useTheme();
+  return (
+    <View
+      accessibilityRole="progressbar"
+      style={[
+        styles.loadingScreen,
+        { backgroundColor: colors.background },
+        Platform.OS === 'web' && ({ minHeight: '100vh' } as unknown as ViewStyle),
+      ]}
+    >
+      <ActivityIndicator size="large" color={palette.tealStrong} />
+    </View>
+  );
+}
+
+/** Centered in-page loading spinner for sections that fetch catalog or live results. */
+export function LoadingBlock() {
+  const { palette } = useTheme();
+  return (
+    <View accessibilityRole="progressbar" style={styles.loadingBlock}>
+      <ActivityIndicator size="large" color={palette.tealStrong} />
+    </View>
+  );
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -322,6 +349,8 @@ export function CountryCode({ code, dark }: { code: string; dark?: boolean }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  loadingScreen: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' },
+  loadingBlock: { width: '100%', paddingVertical: 56, alignItems: 'center', justifyContent: 'center' },
   padded: { paddingHorizontal: 20, paddingTop: 12 },
   scrollContent: { paddingBottom: 32, flexGrow: 1 },
   maxWidth: { width: '100%', maxWidth: 560, alignSelf: 'center', gap: 16 },

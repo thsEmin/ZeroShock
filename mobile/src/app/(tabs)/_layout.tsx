@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, View, type ColorValue } from 'react-native';
+import { StyleSheet, View, type ColorValue } from 'react-native';
 import { Redirect, Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../../components/Icon';
 import { OfflineBanner } from '../../components/OfflineBanner';
+import { LoadingScreen } from '../../components/ui';
 import { useProfileSync } from '../../lib/profileSync';
 import { registerForPush, usePushTaps } from '../../lib/push';
 import { useT } from '../../i18n';
@@ -26,7 +27,7 @@ const tab = (icon: IconName) => {
 
 export default function TabsLayout() {
   const { t } = useT();
-  const { colors, palette } = useTheme();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { session, loading } = useSession();
   const hydrated = useAppStore((s) => s.hydrated);
@@ -40,11 +41,7 @@ export default function TabsLayout() {
   usePushTaps();
 
   if (loading || !hydrated) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
-        <ActivityIndicator color={palette.tealStrong} />
-      </View>
-    );
+    return <LoadingScreen />;
   }
   if (!session && !guest) return <Redirect href="/login" />;
   if (!onboarded) return <Redirect href="/onboarding" />;

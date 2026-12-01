@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../components/Icon';
-import { Card, H1, Muted, PrimaryButton, Screen } from '../components/ui';
+import { Card, H1, LoadingScreen, Muted, PrimaryButton, Screen } from '../components/ui';
 import { useT } from '../i18n';
 import { openEmailLink } from '../lib/auth';
 import { useTheme } from '../theme';
@@ -26,20 +26,18 @@ export default function Confirm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  if (!failed) return <LoadingScreen />;
+
   return (
     <Screen>
       <H1>{t('confirmTitle')}</H1>
-      {failed ? (
-        <Card style={{ gap: 14 }}>
-          <View style={[styles.warnBadge, { backgroundColor: palette.coralTint, borderColor: palette.coralTintBorder }]}>
-            <Icon name="warning" size={20} color={palette.coralStrong} strokeWidth={2.2} />
-          </View>
-          <Muted style={{ fontSize: 15, lineHeight: 22 }}>{t('confirmFailed')}</Muted>
-          <PrimaryButton label={t('tabLogin')} onPress={() => router.replace('/login')} />
-        </Card>
-      ) : (
-        <ActivityIndicator color={palette.tealStrong} style={{ marginTop: 24 }} />
-      )}
+      <Card style={{ gap: 14 }}>
+        <View style={[styles.warnBadge, { backgroundColor: palette.coralTint, borderColor: palette.coralTintBorder }]}>
+          <Icon name="warning" size={20} color={palette.coralStrong} strokeWidth={2.2} />
+        </View>
+        <Muted style={{ fontSize: 15, lineHeight: 22 }}>{t('confirmFailed')}</Muted>
+        <PrimaryButton label={t('tabLogin')} onPress={() => router.replace('/login')} />
+      </Card>
     </Screen>
   );
 }

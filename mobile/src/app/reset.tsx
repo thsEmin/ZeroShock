@@ -4,7 +4,7 @@ import { Text } from '../components/AppText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AuthBanner, FieldError, PasswordInput, PasswordRules } from '../components/AuthFields';
 import { Icon } from '../components/Icon';
-import { Card, Muted, PrimaryButton, Screen } from '../components/ui';
+import { Card, LoadingScreen, Muted, PrimaryButton, Screen } from '../components/ui';
 import { useT } from '../i18n';
 import { authErrorMessageKey, openEmailLink, setNewPassword } from '../lib/auth';
 import { validateConfirmPassword, validatePasswordStrong } from '../lib/authValidation';
@@ -62,10 +62,11 @@ export default function Reset() {
     setBannerError('code' in r ? t(authErrorMessageKey(r.code)) : t('authGenericError'));
   }
 
+  if (state === 'checking') return <LoadingScreen />;
+
   return (
     <Screen>
       <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">{t('resetTitle')}</Text>
-      {state === 'checking' && <ActivityIndicator color={palette.tealStrong} />}
       {state === 'invalid' && (
         <Card style={{ gap: 14 }}>
           <View style={[styles.warnBadge, { backgroundColor: palette.coralTint, borderColor: palette.coralTintBorder }]}>

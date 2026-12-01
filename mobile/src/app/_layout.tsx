@@ -13,6 +13,7 @@ import {
 } from '@expo-google-fonts/montserrat';
 import { AppDialogHost } from '../components/AppDialog';
 import { FloatingGuide } from '../components/FloatingGuide';
+import { LoadingScreen } from '../components/ui';
 import { useTheme } from '../theme';
 import '../global.css';
 
@@ -33,7 +34,7 @@ export default function RootLayout() {
   }, [isDark, colors.background]);
 
   // Wait for the typeface so text doesn't flash in the system font; fall back if loading fails.
-  if (!fontsLoaded && !fontError) return null;
+  if (!fontsLoaded && !fontError) return <LoadingScreen />;
 
   return (
     <SafeAreaProvider>
