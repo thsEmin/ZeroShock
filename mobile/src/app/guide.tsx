@@ -1,21 +1,21 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Text, TextInput } from '../../components/AppText';
+import { Text, TextInput } from '../components/AppText';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Icon } from '../../components/Icon';
-import { Badge, Card, EmptyState, PricePill, Segmented } from '../../components/ui';
-import { askGuide, GuideBusyError, type ChatTurn } from '../../lib/guide';
-import { useCountryCatalog, type CatalogLocalGuide } from '../../lib/catalog';
-import { matchLocalGuideForQuestion } from '../../lib/guideChat';
-import { pick, useT, type StringKey } from '../../i18n';
-import { useAppStore } from '../../state/useAppStore';
-import { useTheme } from '../../theme';
+import { Icon } from '../components/Icon';
+import { Badge, Card, EmptyState, PricePill, Segmented } from '../components/ui';
+import { askGuide, GuideBusyError, type ChatTurn } from '../lib/guide';
+import { useCountryCatalog, type CatalogLocalGuide } from '../lib/catalog';
+import { matchLocalGuideForQuestion } from '../lib/guideChat';
+import { pick, useT, type StringKey } from '../i18n';
+import { useAppStore } from '../state/useAppStore';
+import { useTheme } from '../theme';
 
 type Msg = ChatTurn & { sources?: string[]; demo?: boolean; error?: boolean; streaming?: boolean };
 const quick: StringKey[] = ['q1', 'q2', 'q3', 'q4'];
-const face = require('../../../assets/guide-avatar.png');
+const face = require('../../assets/guide-avatar.png');
 
 /** The guide's face on a baby blue circle. */
 function GuideAvatar({ size }: { size: number }) {

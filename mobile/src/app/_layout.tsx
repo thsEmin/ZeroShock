@@ -51,6 +51,7 @@ export default function RootLayout() {
         <Stack.Screen name="terms" />
         <Stack.Screen name="privacy" />
         <Stack.Screen name="danger-zone" />
+        <Stack.Screen name="guide" />
         <Stack.Screen name="guide-profile" />
         <Stack.Screen name="guide-chat" />
       </Stack>
