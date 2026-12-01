@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/AppText';
 import { Icon } from '../components/Icon';
-import { Badge, Card, EmptyState, H2, Muted, PricePill, RatesCredit, Screen } from '../components/ui';
+import { Badge, Card, EmptyState, H2, Muted, PricePill, RatesCredit, Screen, VerifiedIcon } from '../components/ui';
 import { pick, useT } from '../i18n';
 import { useLocalGuide } from '../lib/catalog';
 import { useTheme } from '../theme';
@@ -71,21 +71,17 @@ export default function GuideProfileScreen() {
             contentFit="cover"
           />
           <View style={{ flex: 1, gap: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
+              <Text style={[styles.name, { color: colors.text }]}>{guide.name}</Text>
+              {guide.verified && <VerifiedIcon label={t('verifiedGuide')} />}
+            </View>
             <View style={styles.badgeRow}>
-              {guide.verified && (
-                <Badge
-                  label={t('verifiedGuide')}
-                  bg={isDark ? palette.tealTint : '#E9FCEB'}
-                  fg={isDark ? palette.lime : '#15803D'}
-                />
-              )}
               <Badge
                 label={tf('experienceYears', { n: guide.experienceYears })}
                 bg={colors.surfaceSubtle}
                 fg={colors.text}
               />
             </View>
-            <Text style={[styles.name, { color: colors.text }]}>{guide.name}</Text>
             <Text style={[styles.role, { color: colors.textMuted }]}>{pick(guide.role, lang)}</Text>
             <View style={styles.metaRow}>
               <Text style={[styles.rating, { color: colors.text }]}>★ {guide.rating.toFixed(1)}</Text>

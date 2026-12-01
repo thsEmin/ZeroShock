@@ -7,7 +7,7 @@ import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { DropdownSelect, type DropdownOption } from '../../components/DropdownSelect';
 import { Icon } from '../../components/Icon';
-import { Badge, Card, Chip, EmptyState, H1, Muted, PricePill, RatesCredit, Screen, Segmented } from '../../components/ui';
+import { Card, Chip, EmptyState, H1, Muted, PricePill, RatesCredit, Screen, Segmented, TopRatedIcon } from '../../components/ui';
 import { useCountryCatalog } from '../../lib/catalog';
 import { liveFeatures, searchPlaces, useLiveEvents } from '../../lib/live';
 import { km } from '../../lib/optimizer';
@@ -297,7 +297,7 @@ export default function Explore() {
                 <View style={{ flex: 1, gap: 5 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <Text style={[styles.name, { color: colors.text }]}>{r.name}</Text>
-                    {r.top && <Badge label={t('topRated')} bg={palette.lavender} fg={palette.lavenderInk} />}
+                    {r.top && <TopRatedIcon label={t('topRated')} />}
                   </View>
                   <Muted>
                     {pick(r.kind, lang)}
@@ -487,9 +487,7 @@ export default function Explore() {
                   <View style={{ flex: 1, gap: 5 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <Text style={[styles.name, { color: colors.text }]}>{title}</Text>
-                      {item.rating !== undefined && item.rating >= 4.7 && (
-                        <Badge label={t('topRated')} bg={palette.lavender} fg={palette.lavenderInk} />
-                      )}
+                      {item.rating !== undefined && item.rating >= 4.7 && <TopRatedIcon label={t('topRated')} />}
                     </View>
                     <Muted>
                       {pick(item.subtitle, lang)}

@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../components/Icon';
-import { Badge, Card, EmptyState, PricePill, Segmented } from '../components/ui';
+import { Card, EmptyState, PricePill, Segmented, VerifiedIcon } from '../components/ui';
 import { askGuide, GuideBusyError, type ChatTurn } from '../lib/guide';
 import { useCountryCatalog, type CatalogLocalGuide } from '../lib/catalog';
 import { matchLocalGuideForQuestion } from '../lib/guideChat';
@@ -62,13 +62,7 @@ function LocalGuideCard({
         <View style={{ flex: 1, gap: 3 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
             <Text style={[styles.guideName, { color: colors.text }]}>{guide.name}</Text>
-            {guide.verified && (
-              <Badge
-                label={t('verifiedGuide')}
-                bg={isDark ? palette.tealTint : '#E9FCEB'}
-                fg={isDark ? palette.lime : '#15803D'}
-              />
-            )}
+            {guide.verified && <VerifiedIcon label={t('verifiedGuide')} />}
           </View>
           <Text style={[styles.guideMeta, { color: colors.textMuted }]}>
             {pick(guide.role, lang)} · {pick(guide.cityName, lang)}

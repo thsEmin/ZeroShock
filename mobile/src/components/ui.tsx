@@ -146,6 +146,37 @@ export function Badge({ label, bg, fg }: { label: string; bg: string; fg: string
   );
 }
 
+/** Compact royal-blue checkmark icon for verified guides (no text clutter). */
+export function VerifiedIcon({ label }: { label: string }) {
+  const { palette } = useTheme();
+  return (
+    <View
+      accessible
+      accessibilityLabel={label}
+      style={{
+        width: 18,
+        height: 18,
+        borderRadius: 9,
+        backgroundColor: palette.royalBlue,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Icon name="check" size={11} color="#FFFFFF" strokeWidth={2.8} />
+    </View>
+  );
+}
+
+/** Compact royal-blue award icon for top-rated items (no text clutter). */
+export function TopRatedIcon({ label }: { label: string }) {
+  const { palette } = useTheme();
+  return (
+    <View accessible accessibilityLabel={label} style={{ alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name="award" size={17} color={palette.royalBlue} strokeWidth={2.1} />
+    </View>
+  );
+}
+
 export function PrimaryButton({ label, onPress, icon, disabled, tone = 'action' }: {
   label: string; onPress: () => void; icon?: IconName; disabled?: boolean; tone?: 'action' | 'brand' | 'dark';
 }) {
