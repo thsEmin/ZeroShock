@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../components/AppText';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
@@ -188,18 +188,6 @@ export default function Guide() {
               <Text style={[styles.sub, { color: colors.textMuted }]} numberOfLines={1}>{tf('guideSub', { city: cityName })}</Text>
             </View>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => Linking.openURL(`tel:${city.emergency}`)}
-            style={({ pressed }) => [
-              styles.sos,
-              { backgroundColor: palette.coralTint },
-              pressed && { opacity: 0.8 },
-            ]}
-          >
-            <Icon name="phone" size={16} color={palette.coralStrong} strokeWidth={1.8} />
-            <Text style={[styles.sosText, { color: palette.coralStrong }]}>{t('emergency')}</Text>
-          </Pressable>
         </View>
 
         <View style={styles.segWrap}>
@@ -346,8 +334,6 @@ const styles = StyleSheet.create({
   avatar: { alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 21, fontWeight: '800', letterSpacing: -0.3 },
   sub: { fontSize: 12.5 },
-  sos: { height: 38, paddingHorizontal: 12, borderRadius: 19, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  sosText: { fontWeight: '700', fontSize: 13 },
   thread: { padding: 20, paddingTop: 8, flexGrow: 1 },
   inner: { width: '100%', maxWidth: 560, alignSelf: 'center', gap: 14 },
   userBubble: { alignSelf: 'flex-end', maxWidth: '80%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 12 },
