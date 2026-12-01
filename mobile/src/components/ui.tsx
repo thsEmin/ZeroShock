@@ -61,7 +61,7 @@ export function LoadingScreen() {
       style={[
         styles.loadingScreen,
         { backgroundColor: colors.background },
-        Platform.OS === 'web' && ({ minHeight: '100vh' } as unknown as ViewStyle),
+        Platform.OS === 'web' && ({ minHeight: '100vh', backgroundColor: `var(--zs-bg, ${colors.background})` } as unknown as ViewStyle),
       ]}
     >
       <ActivityIndicator size="large" color={palette.tealStrong} />

@@ -30,6 +30,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    document.documentElement.style.setProperty('--zs-bg', colors.background);
     document.documentElement.style.backgroundColor = colors.background;
     document.body.style.backgroundColor = colors.background;
     const root = document.getElementById('root');
