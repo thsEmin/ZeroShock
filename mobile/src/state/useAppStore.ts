@@ -77,12 +77,27 @@ const defaults = {
   guideChats: {} as Record<string, StoredGuideMsg[]>,
 };
 
+function readInitialThemeMode(): ThemeMode {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    try {
+      const raw = window.localStorage.getItem('zeroshock-app-state');
+      if (raw) {
+        const savedMode = JSON.parse(raw)?.state?.themeMode;
+        if (savedMode === 'light' || savedMode === 'dark' || savedMode === 'system') return savedMode;
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+  return 'system';
+}
+
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       hydrated: false,
       language: 'az',
-      themeMode: 'system',
+      themeMode: readInitialThemeMode(),
       ...defaults,
 
       resetUser: () => set({ ...defaults, onboarded: get().onboarded }),

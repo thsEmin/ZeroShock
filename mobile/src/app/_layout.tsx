@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -30,34 +30,52 @@ export default function RootLayout() {
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    document.documentElement.style.backgroundColor = colors.background;
     document.body.style.backgroundColor = colors.background;
+    const root = document.getElementById('root');
+    if (root) root.style.backgroundColor = colors.background;
   }, [isDark, colors.background]);
 
   // Wait for the typeface so text doesn't flash in the system font; fall back if loading fails.
-  if (!fontsLoaded && !fontError) return <LoadingScreen />;
+  if (!fontsLoaded && !fontError) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <LoadingScreen />
+      </View>
+    );
+  }
 
   return (
-    <SafeAreaProvider>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="login" />
-        <Stack.Screen name="route-result" />
-        <Stack.Screen name="onboarding" />
-        <Stack.Screen name="forgot" />
-        <Stack.Screen name="reset" />
-        <Stack.Screen name="confirm" />
-        <Stack.Screen name="saved" />
-        <Stack.Screen name="navigate" />
-        <Stack.Screen name="terms" />
-        <Stack.Screen name="privacy" />
-        <Stack.Screen name="danger-zone" />
-        <Stack.Screen name="guide" />
-        <Stack.Screen name="guide-profile" />
-        <Stack.Screen name="guide-chat" />
-      </Stack>
-      <FloatingGuide />
-      <AppDialogHost />
-    </SafeAreaProvider>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <SafeAreaProvider style={{ flex: 1, backgroundColor: colors.background }}>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+            animation: 'fade',
+          }}
+        >
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="login" />
+          <Stack.Screen name="route-result" />
+          <Stack.Screen name="onboarding" />
+          <Stack.Screen name="forgot" />
+          <Stack.Screen name="reset" />
+          <Stack.Screen name="confirm" />
+          <Stack.Screen name="saved" />
+          <Stack.Screen name="navigate" />
+          <Stack.Screen name="terms" />
+          <Stack.Screen name="privacy" />
+          <Stack.Screen name="danger-zone" />
+          <Stack.Screen name="guide" />
+          <Stack.Screen name="guide-profile" />
+          <Stack.Screen name="guide-chat" />
+        </Stack>
+        <FloatingGuide />
+        <AppDialogHost />
+      </SafeAreaProvider>
+    </View>
   );
 }

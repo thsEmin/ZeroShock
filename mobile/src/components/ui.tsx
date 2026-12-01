@@ -52,7 +52,7 @@ export function BrandLogo({
   return <Image source={source} style={{ width, height }} contentFit="contain" accessibilityLabel="ZeroShock" />;
 }
 
-/** Full-screen centered spinner for initial boot, auth/session, and route transitions. */
+/** Full-screen centered spinner matched to current Light/Dark appearance mode. */
 export function LoadingScreen() {
   const { colors, palette } = useTheme();
   return (

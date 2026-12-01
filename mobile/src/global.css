@@ -1,6 +1,13 @@
-/* Web only (native ignores global CSS): one hover style for everything clickable.
-   Uses `filter` so it never overrides a component's own opacity or colours.
-   brightness() shades white buttons, opacity() lifts black ones. */
+/* Web only (native ignores global CSS): theme-matched root canvas and hover style. */
+html, body, #root {
+  background-color: #F6F7FC;
+}
+@media (prefers-color-scheme: dark) {
+  html, body, #root {
+    background-color: #000000;
+  }
+}
+
 @media (hover: hover) {
   :is(button, a[href], [role='button'], [role='link'], [role='tab'], [role='radio'], [role='checkbox'], [role='switch']) {
     transition: filter 120ms ease;

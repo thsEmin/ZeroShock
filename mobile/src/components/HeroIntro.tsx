@@ -265,13 +265,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingLeft: 14,
-    paddingRight: 6,
-    gap: 6,
+    paddingRight: 7,
+    gap: 8,
   },
   ctaText: {
-    fontSize: 12.5,
+    fontSize: 13.5,
     fontWeight: '700',
-    flex: 1,
+    flexShrink: 1,
   },
   ctaCircle: {
     width: 30,
