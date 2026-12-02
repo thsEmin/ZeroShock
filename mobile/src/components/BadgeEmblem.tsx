@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import Svg, { Circle, ClipPath, Defs, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { type BadgeDifficulty, type BadgeId } from '../data/badges';
 import { useTheme } from '../theme';
 
@@ -115,6 +115,8 @@ export function BadgeEmblem({ id, unlocked, size = 72 }: Props) {
   const { isDark } = useTheme();
   const c = unlocked ? COIN_PALETTES[id] : (isDark ? LOCKED_DARK : LOCKED_LIGHT);
   const clipId = `coin_${id}_${unlocked ? 'on' : 'off'}`;
+  const rimGradId = `rim_${id}_${unlocked ? 'on' : 'off'}`;
+  const discGradId = `disc_${id}_${unlocked ? 'on' : 'off'}`;
 
   const renderIllustration = () => {
     switch (id) {
@@ -231,23 +233,52 @@ export function BadgeEmblem({ id, unlocked, size = 72 }: Props) {
       <Svg width={size} height={size} viewBox="0 0 64 64">
         <Defs>
           <ClipPath id={clipId}>
-            <Circle cx={32} cy={31.5} r={22.5} />
+            <Circle cx={32} cy={30.5} r={22} />
           </ClipPath>
+          <LinearGradient id={rimGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+            <Stop offset="0%" stopColor={c.fillB} stopOpacity={unlocked ? 0.55 : 0.3} />
+            <Stop offset="35%" stopColor={c.rim} />
+            <Stop offset="100%" stopColor={c.lip} />
+          </LinearGradient>
+          <LinearGradient id={discGradId} x1="15%" y1="0%" x2="85%" y2="100%">
+            <Stop offset="0%" stopColor={c.fillB} stopOpacity={unlocked ? 0.38 : 0.15} />
+            <Stop offset="45%" stopColor={c.disc} />
+            <Stop offset="100%" stopColor={c.rim} />
+          </LinearGradient>
         </Defs>
-        {/* Subtle 3D bottom lip */}
-        <Circle cx={32} cy={33.5} r={28.5} fill={c.lip} />
-        {/* Outer bezel rim */}
-        <Circle cx={32} cy={31.5} r={28.5} fill={c.rim} />
-        {/* Inner coin face */}
-        <Circle cx={32} cy={31.5} r={22.5} fill={c.disc} />
-        {/* Diagonal coin sheen */}
+        {/* 3D extruded metallic bottom coin wall */}
+        <Circle cx={32} cy={35} r={27.5} fill={c.lip} />
+        <Circle cx={32} cy={33.2} r={27.5} fill={c.rim} />
+        {/* Beveled outer rim face */}
+        <Circle cx={32} cy={30.5} r={27.5} fill={c.rim} />
+        <Circle cx={32} cy={30.5} r={27.5} fill={`url(#${rimGradId})`} />
+        {/* Top specular highlight arc */}
         <Path
-          d="M8 22 L28 6 L40 6 L12 36 Z M20 56 L50 16 L58 24 L32 58 Z"
+          d="M11 22 A24 24 0 0 1 53 22"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth={1.6}
+          strokeLinecap="round"
+          opacity={unlocked ? 0.48 : 0.22}
+        />
+        {/* Recessed inner disc rim shadow */}
+        <Circle cx={32} cy={30.5} r={22.2} fill={c.lip} opacity={0.55} />
+        {/* Inner coin face */}
+        <Circle cx={32} cy={31.2} r={21.6} fill={`url(#${discGradId})`} />
+        {/* Diagonal glass/metallic shine */}
+        <Path
+          d="M8 22 L28 5 L40 5 L12 36 Z M20 56 L50 15 L58 23 L32 58 Z"
           fill="#FFFFFF"
-          opacity={unlocked ? 0.14 : 0.06}
+          opacity={unlocked ? 0.16 : 0.06}
           clipPath={`url(#${clipId})`}
         />
-        {renderIllustration()}
+        {/* 3D embossed drop shadow under glyph */}
+        <G transform="translate(0, 1.8)" opacity={0.26}>
+          {renderIllustration()}
+        </G>
+        <G transform="translate(0, -0.5)">
+          {renderIllustration()}
+        </G>
       </Svg>
     </View>
   );

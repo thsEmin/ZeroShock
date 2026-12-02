@@ -7,6 +7,7 @@ import { router, type Href } from 'expo-router';
 import { BadgesGrid } from '../../components/BadgesGrid';
 import { CountryPicker } from '../../components/CountryPicker';
 import { Icon, type IconName } from '../../components/Icon';
+import { ProfileShareModal } from '../../components/ProfileShareModal';
 import { Card, Chip, CountryFlag, H1, Muted, Screen, Segmented, Toggle } from '../../components/ui';
 import { TRAVELER_INTERESTS, type PublicTravelerProfile } from '../../data/badges';
 import { findCountry } from '../../data/countries';
@@ -95,6 +96,7 @@ export default function Profile() {
   const [themeOpen, setThemeOpen] = useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [draftFullName, setDraftFullName] = useState('');
   const [draftUsername, setDraftUsername] = useState('');
   const [draftBio, setDraftBio] = useState('');
@@ -209,16 +211,27 @@ export default function Profile() {
           <View style={[styles.bannerStrip, { backgroundColor: bannerHex }]}>
             <View style={styles.bannerOrb1} pointerEvents="none" />
             <View style={styles.bannerOrb2} pointerEvents="none" />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('bannerColor')}
-              onPress={() => setColorPickerOpen((v) => !v)}
-              style={({ pressed }) => [styles.bannerColorBtn, pressed && { opacity: 0.82 }]}
-            >
-              <View style={[styles.bannerDot, { backgroundColor: bannerHex }]} />
-              <Text style={styles.bannerColorBtnText}>{t('bannerColor')}</Text>
-              <Icon name="chevronDown" size={13} color="#FFFFFF" strokeWidth={2.4} />
-            </Pressable>
+            <View style={styles.bannerTopActions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('shareProfile')}
+                onPress={() => setShareOpen(true)}
+                style={({ pressed }) => [styles.bannerColorBtn, pressed && { opacity: 0.82 }]}
+              >
+                <Icon name="share" size={14} color="#FFFFFF" strokeWidth={2.1} />
+                <Text style={styles.bannerColorBtnText}>{t('shareProfile')}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('bannerColor')}
+                onPress={() => setColorPickerOpen((v) => !v)}
+                style={({ pressed }) => [styles.bannerColorBtn, pressed && { opacity: 0.82 }]}
+              >
+                <View style={[styles.bannerDot, { backgroundColor: bannerHex }]} />
+                <Text style={styles.bannerColorBtnText}>{t('bannerColor')}</Text>
+                <Icon name="chevronDown" size={13} color="#FFFFFF" strokeWidth={2.4} />
+              </Pressable>
+            </View>
           </View>
 
           <View style={styles.headerBody}>
@@ -796,6 +809,13 @@ export default function Profile() {
         </View>
       </Screen>
 
+      <ProfileShareModal
+        visible={shareOpen}
+        username={ownerProfile.username}
+        fullName={fullName}
+        onClose={() => setShareOpen(false)}
+      />
+
       <Modal visible={editOpen} transparent animationType="fade" onRequestClose={() => { if (!savingPublic) setEditOpen(false); }}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalBackdrop}>
           <ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled">
@@ -921,6 +941,7 @@ export default function Profile() {
 const styles = StyleSheet.create({
   headerCard: { padding: 0, gap: 0, overflow: 'hidden' },
   bannerStrip: { height: 96, padding: 12, alignItems: 'flex-end', justifyContent: 'flex-start', overflow: 'hidden', position: 'relative' },
+  bannerTopActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   bannerOrb1: { position: 'absolute', right: -24, bottom: -36, width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.12)' },
   bannerOrb2: { position: 'absolute', left: -20, top: -28, width: 88, height: 88, borderRadius: 44, backgroundColor: 'rgba(255,255,255,0.08)' },
   bannerColorBtn: { height: 30, paddingHorizontal: 10, borderRadius: 15, backgroundColor: 'rgba(23, 22, 27, 0.42)', flexDirection: 'row', alignItems: 'center', gap: 6 },

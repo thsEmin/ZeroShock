@@ -1,0 +1,207 @@
+import { useMemo, useState } from 'react';
+import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import Svg, { Path } from 'react-native-svg';
+import { Text } from './AppText';
+import { Icon } from './Icon';
+import { useT } from '../i18n';
+import { generateQrMatrix } from '../lib/qr';
+import { useTheme } from '../theme';
+
+type Props = {
+  visible: boolean;
+  username: string;
+  fullName: string;
+  onClose: () => void;
+};
+
+/** Modal presenting a scannable SVG QR code and one-tap copyable public profile link. */
+export function ProfileShareModal({ visible, username, fullName, onClose }: Props) {
+  const { t } = useT();
+  const { colors, palette } = useTheme();
+  const [copied, setCopied] = useState(false);
+
+  const profileUrl = useMemo(() => {
+    const clean = encodeURIComponent(username);
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location?.origin) {
+      return `${window.location.origin}/u?username=${clean}`;
+    }
+    return `https://zeroshock.app/u?username=${clean}`;
+  }, [username]);
+
+  const qrPathData = useMemo(() => {
+    const matrix = generateQrMatrix(profileUrl);
+    const n = matrix.length;
+    const margin = 2;
+    const cell = 180 / (n + margin * 2);
+    const parts: string[] = [];
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (!matrix[r][c]) continue;
+        const x = ((c + margin) * cell).toFixed(2);
+        const y = ((r + margin) * cell).toFixed(2);
+        const w = (cell + 0.08).toFixed(2);
+        parts.push(`M${x},${y}h${w}v${w}h-${w}z`);
+      }
+    }
+    return parts.join('');
+  }, [profileUrl]);
+
+  const handleCopy = async () => {
+    await Clipboard.setStringAsync(profileUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleClose = () => {
+    setCopied(false);
+    onClose();
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
+      <View style={styles.backdrop}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={handleClose}
+          accessibilityRole="button"
+          accessibilityLabel={t('close')}
+        />
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('close')}
+            onPress={handleClose}
+            style={({ pressed }) => [
+              styles.closeBtn,
+              { backgroundColor: colors.surfaceSubtle },
+              pressed && { opacity: 0.75 },
+            ]}
+          >
+            <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.2} />
+          </Pressable>
+
+          <Text style={[styles.title, { color: colors.text }]}>{t('shareProfile')}</Text>
+          <Text style={[styles.sub, { color: colors.textMuted }]}>{t('shareProfileSub')}</Text>
+
+          <View style={styles.qrBox}>
+            <Svg width={196} height={196} viewBox="0 0 180 180">
+              <Path d={qrPathData} fill="#17161B" />
+            </Svg>
+          </View>
+
+          <View style={styles.identity}>
+            <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{fullName}</Text>
+            <Text style={[styles.handle, { color: palette.royalBlue }]}>@{username}</Text>
+          </View>
+
+          <View style={[styles.urlBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle }]}>
+            <Text style={[styles.urlText, { color: colors.textMuted }]} numberOfLines={1} selectable>
+              {profileUrl}
+            </Text>
+          </View>
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void handleCopy()}
+            style={({ pressed }) => [
+              styles.copyBtn,
+              { backgroundColor: copied ? '#16A34A' : palette.royalBlue },
+              pressed && { opacity: 0.88 },
+            ]}
+          >
+            <Icon name={copied ? 'check' : 'copy'} size={16} color="#FFFFFF" strokeWidth={2.2} />
+            <Text style={styles.copyBtnText}>{copied ? t('copied') : t('copyLink')}</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(10, 12, 20, 0.64)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 22,
+  },
+  card: {
+    width: '100%',
+    maxWidth: 360,
+    borderRadius: 26,
+    padding: 22,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    gap: 12,
+  },
+  closeBtn: {
+    position: 'absolute',
+    top: 14,
+    right: 14,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 4,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+    marginTop: 2,
+  },
+  sub: {
+    fontSize: 13,
+    textAlign: 'center',
+    lineHeight: 18,
+    paddingHorizontal: 8,
+  },
+  qrBox: {
+    backgroundColor: '#FFFFFF',
+    padding: 12,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#E5E7F4',
+    marginTop: 4,
+  },
+  identity: {
+    alignItems: 'center',
+    gap: 2,
+  },
+  name: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  handle: {
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
+  urlBox: {
+    width: '100%',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  urlText: {
+    fontSize: 12,
+    textAlign: 'center',
+  },
+  copyBtn: {
+    width: '100%',
+    height: 46,
+    borderRadius: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  copyBtnText: {
+    color: '#FFFFFF',
+    fontSize: 14.5,
+    fontWeight: '700',
+  },
+});

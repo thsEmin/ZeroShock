@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/AppText';
 import { BadgesGrid, type BadgeItem } from '../components/BadgesGrid';
 import { Icon } from '../components/Icon';
+import { ProfileShareModal } from '../components/ProfileShareModal';
 import { Card, CountryFlag, EmptyState, H2, LoadingScreen, Muted, RatesCredit, Screen } from '../components/ui';
 import { BADGE_DEFS, TRAVELER_INTERESTS, type PublicTravelerProfile } from '../data/badges';
 import { findCountry } from '../data/countries';
@@ -39,6 +40,7 @@ export default function PublicProfileScreen() {
 
   const targetUsername = (rawParam ?? ownerProfile.username).trim().replace(/^@+/, '').toLowerCase();
   const [loaded, setLoaded] = useState<{ key: string; profile: PublicTravelerProfile | null } | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const isOwner = targetUsername === ownerProfile.username;
 
   useEffect(() => {
@@ -135,8 +137,17 @@ export default function PublicProfileScreen() {
 
       <Card style={styles.heroCard}>
         <View style={[styles.banner, { backgroundColor: bannerHex }]}>
-          <View style={styles.orb1} />
-          <View style={styles.orb2} />
+          <View style={styles.orb1} pointerEvents="none" />
+          <View style={styles.orb2} pointerEvents="none" />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('shareProfile')}
+            onPress={() => setShareOpen(true)}
+            style={({ pressed }) => [styles.bannerShareBtn, pressed && { opacity: 0.82 }]}
+          >
+            <Icon name="share" size={14} color="#FFFFFF" strokeWidth={2.1} />
+            <Text style={styles.bannerShareText}>{t('shareProfile')}</Text>
+          </Pressable>
         </View>
 
         <View style={styles.heroBody}>
@@ -148,7 +159,13 @@ export default function PublicProfileScreen() {
                 <Text style={[styles.avatarText, { color: colors.text }]}>{initials}</Text>
               )}
             </View>
+          </View>
 
+          <View style={styles.nameRow}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[styles.name, { color: colors.text }]}>{profile.fullName}</Text>
+              <Text style={[styles.handle, { color: palette.tealStrong }]}>@{profile.username}</Text>
+            </View>
             {!profile.isOwner ? (
               <Pressable
                 accessibilityRole="button"
@@ -186,11 +203,6 @@ export default function PublicProfileScreen() {
                 <Text style={[styles.editChipText, { color: colors.link }]}>{t('editPublicProfile')}</Text>
               </Pressable>
             )}
-          </View>
-
-          <View style={{ gap: 4, marginTop: 10 }}>
-            <Text style={[styles.name, { color: colors.text }]}>{profile.fullName}</Text>
-            <Text style={[styles.handle, { color: palette.tealStrong }]}>@{profile.username}</Text>
           </View>
 
           {!!profile.bio && (
@@ -269,6 +281,12 @@ export default function PublicProfileScreen() {
       </Card>
 
       <RatesCredit />
+      <ProfileShareModal
+        visible={shareOpen}
+        username={profile.username}
+        fullName={profile.fullName}
+        onClose={() => setShareOpen(false)}
+      />
     </Screen>
   );
 }
@@ -277,11 +295,14 @@ const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   backBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   heroCard: { padding: 0, overflow: 'hidden', gap: 0 },
-  banner: { height: 76, position: 'relative', overflow: 'hidden' },
+  banner: { height: 82, padding: 12, alignItems: 'flex-end', justifyContent: 'flex-start', position: 'relative', overflow: 'hidden' },
+  bannerShareBtn: { height: 30, paddingHorizontal: 11, borderRadius: 15, backgroundColor: 'rgba(23, 22, 27, 0.42)', flexDirection: 'row', alignItems: 'center', gap: 6 },
+  bannerShareText: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
   orb1: { position: 'absolute', right: -20, top: -30, width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(255,255,255,0.12)' },
   orb2: { position: 'absolute', left: 30, bottom: -40, width: 85, height: 85, borderRadius: 43, backgroundColor: 'rgba(210,252,89,0.18)' },
   heroBody: { paddingHorizontal: 18, paddingBottom: 18, marginTop: -30, gap: 10 },
-  avatarRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 },
+  avatarRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'flex-start' },
+  nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 4 },
   avatar: { width: 68, height: 68, borderRadius: 34, borderWidth: 3, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   avatarText: { fontSize: 22, fontWeight: '800' },
   followBtn: { height: 38, paddingHorizontal: 16, borderRadius: 19, flexDirection: 'row', alignItems: 'center', gap: 7 },

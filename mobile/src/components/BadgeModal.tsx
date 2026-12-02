@@ -14,36 +14,49 @@ type Props = {
 };
 
 /**
- * Animated modal that zooms in a custom SVG badge emblem when tapped
- * and explains how to unlock it underneath.
+ * 3D animated badge detail modal: spins and pops the coin in 3D perspective
+ * and renders tier, status, and unlock instructions cleanly without tinted pill boxes.
  */
 export function BadgeModal({ badge, progress, onClose }: Props) {
   const { t, lang } = useT();
   const { colors, palette, isDark } = useTheme();
   const [anim] = useState(() => new Animated.Value(0));
+  const [spin] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (!badge) return;
     anim.setValue(0);
-    Animated.spring(anim, {
-      toValue: 1,
-      friction: 6,
-      tension: 82,
-      useNativeDriver: Platform.OS !== 'web',
-    }).start();
-  }, [badge, anim]);
+    spin.setValue(0);
+    const native = Platform.OS !== 'web';
+    Animated.parallel([
+      Animated.spring(anim, {
+        toValue: 1,
+        friction: 6,
+        tension: 78,
+        useNativeDriver: native,
+      }),
+      Animated.timing(spin, {
+        toValue: 1,
+        duration: 620,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: native,
+      }),
+    ]).start();
+  }, [badge, anim, spin]);
 
   if (!badge || !progress) return null;
 
   const tier = TIER_STYLE[badge.difficulty];
   const pct = progress.target > 0 ? Math.min(100, Math.round((progress.current / progress.target) * 100)) : 0;
 
-  const scale = anim.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] });
+  const cardScale = anim.interpolate({ inputRange: [0, 1], outputRange: [0.68, 1] });
   const emblemScale = anim.interpolate({
     inputRange: [0, 0.7, 1],
-    outputRange: [0.35, 1.12, 1],
+    outputRange: [0.35, 1.14, 1],
     easing: Easing.out(Easing.cubic),
   });
+  const rotateY = spin.interpolate({ inputRange: [0, 1], outputRange: ['-180deg', '0deg'] });
+  const rotateX = spin.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['20deg', '-8deg', '0deg'] });
   const opacity = anim.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
 
   return (
@@ -55,13 +68,13 @@ export function BadgeModal({ badge, progress, onClose }: Props) {
           accessibilityRole="button"
           accessibilityLabel={t('close')}
         />
-        <Animated.View style={[styles.cardWrap, { opacity, transform: [{ scale }] }]}>
+        <Animated.View style={[styles.cardWrap, { opacity, transform: [{ scale: cardScale }] }]}>
           <View
             style={[
               styles.card,
               {
                 backgroundColor: colors.surface,
-                borderColor: progress.unlocked ? tier.ring : colors.borderSubtle,
+                borderColor: colors.borderSubtle,
               },
             ]}
           >
@@ -82,46 +95,37 @@ export function BadgeModal({ badge, progress, onClose }: Props) {
               style={[
                 styles.halo,
                 {
-                  backgroundColor: 'transparent',
-                  borderColor: 'transparent',
-                  transform: [{ scale: emblemScale }],
+                  transform: [
+                    { perspective: 900 },
+                    { rotateY },
+                    { rotateX },
+                    { scale: emblemScale },
+                  ],
                 },
               ]}
             >
-              <BadgeEmblem id={badge.id} difficulty={badge.difficulty} unlocked={progress.unlocked} size={126} />
+              <BadgeEmblem id={badge.id} difficulty={badge.difficulty} unlocked={progress.unlocked} size={132} />
             </Animated.View>
 
-            <View style={styles.pillRow}>
-              <View style={[styles.tierPill, { backgroundColor: isDark ? tier.darkBgTint : tier.bgTint }]}>
-                <Text style={[styles.tierText, { color: progress.unlocked ? tier.primary : colors.textMuted }]}>
-                  {pick(tier.label, lang)}
-                </Text>
-              </View>
-              <View
+            <View style={styles.metaLine}>
+              <Text style={[styles.tierText, { color: progress.unlocked ? tier.primary : colors.textMuted }]}>
+                {pick(tier.label, lang)}
+              </Text>
+              <Text style={[styles.metaDot, { color: colors.textMuted }]}>·</Text>
+              <Text
                 style={[
-                  styles.statusPill,
-                  {
-                    backgroundColor: progress.unlocked
-                      ? (isDark ? '#14291A' : '#E7F9EC')
-                      : colors.surfaceSubtle,
-                  },
+                  styles.statusText,
+                  { color: progress.unlocked ? (isDark ? palette.lime : '#15803D') : colors.textMuted },
                 ]}
               >
-                <Text
-                  style={[
-                    styles.statusText,
-                    { color: progress.unlocked ? (isDark ? palette.lime : '#15803D') : colors.textMuted },
-                  ]}
-                >
-                  {progress.unlocked ? t('badgeUnlocked') : t('badgeLocked')}
-                </Text>
-              </View>
+                {progress.unlocked ? t('badgeUnlocked') : t('badgeLocked')}
+              </Text>
             </View>
 
             <Text style={[styles.title, { color: colors.text }]}>{pick(badge.title, lang)}</Text>
             <Text style={[styles.tagline, { color: colors.textMuted }]}>{pick(badge.tagline, lang)}</Text>
 
-            <View style={[styles.guideBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle }]}>
+            <View style={[styles.guideBox, { borderTopColor: colors.borderSubtle }]}>
               <Text style={[styles.guideHeading, { color: colors.text }]}>{t('howToEarn')}</Text>
               <Text style={[styles.guideBody, { color: colors.textMuted }]}>{pick(badge.howToEarn, lang)}</Text>
               <View style={styles.progressMeta}>
@@ -130,7 +134,7 @@ export function BadgeModal({ badge, progress, onClose }: Props) {
                   {progress.current} / {progress.target}
                 </Text>
               </View>
-              <View style={[styles.track, { backgroundColor: colors.border }]}>
+              <View style={[styles.track, { backgroundColor: colors.borderSubtle }]}>
                 <View
                   style={[
                     styles.fill,
@@ -164,9 +168,9 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 26,
     padding: 22,
-    borderWidth: 1.5,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
   },
   closeBtn: {
     position: 'absolute',
@@ -180,36 +184,28 @@ const styles = StyleSheet.create({
     zIndex: 4,
   },
   halo: {
-    width: 146,
-    height: 146,
-    borderRadius: 73,
-    borderWidth: 2,
+    width: 144,
+    height: 144,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 6,
+    marginTop: 4,
   },
-  pillRow: {
+  metaLine: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
+    alignItems: 'center',
+    gap: 7,
     justifyContent: 'center',
   },
-  tierPill: {
-    paddingHorizontal: 11,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
   tierText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
   },
-  statusPill: {
-    paddingHorizontal: 11,
-    paddingVertical: 4,
-    borderRadius: 999,
+  metaDot: {
+    fontSize: 14,
+    fontWeight: '700',
   },
   statusText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
   },
   title: {
@@ -226,19 +222,18 @@ const styles = StyleSheet.create({
   },
   guideBox: {
     width: '100%',
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingTop: 14,
     gap: 8,
-    marginTop: 4,
+    marginTop: 6,
   },
   guideHeading: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '700',
   },
   guideBody: {
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 13.5,
+    lineHeight: 20,
   },
   progressMeta: {
     flexDirection: 'row',
