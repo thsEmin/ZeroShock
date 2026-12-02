@@ -3,16 +3,16 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './AppText';
 import { BadgeEmblem } from './BadgeEmblem';
 import { BadgeModal } from './BadgeModal';
-import { TIER_STYLE, type BadgeDef, type BadgeProgress } from '../data/badges';
+import { type BadgeDef, type BadgeProgress } from '../data/badges';
 import { pick, useT } from '../i18n';
 import { useTheme } from '../theme';
 
 export type BadgeItem = { badge: BadgeDef; progress: BadgeProgress };
 
-/** Shared interactive badge grid for both private and public profiles; tapping zooms a badge with instructions. */
+/** Compact, card-free side-by-side badge grid; tapping any badge opens the animated zoom modal. */
 export function BadgesGrid({ items }: { items: BadgeItem[] }) {
   const { lang } = useT();
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const [selected, setSelected] = useState<BadgeItem | null>(null);
 
   return (
@@ -20,7 +20,6 @@ export function BadgesGrid({ items }: { items: BadgeItem[] }) {
       <View style={styles.grid}>
         {items.map((item) => {
           const { badge, progress } = item;
-          const tier = TIER_STYLE[badge.difficulty];
           return (
             <Pressable
               key={badge.id}
@@ -28,31 +27,20 @@ export function BadgesGrid({ items }: { items: BadgeItem[] }) {
               accessibilityLabel={pick(badge.title, lang)}
               onPress={() => setSelected(item)}
               style={({ pressed }) => [
-                styles.tile,
-                {
-                  backgroundColor: progress.unlocked
-                    ? (isDark ? tier.darkBgTint : tier.bgTint)
-                    : colors.surfaceSubtle,
-                  borderColor: progress.unlocked ? tier.ring : colors.borderSubtle,
-                },
-                pressed && { opacity: 0.84, transform: [{ scale: 0.97 }] },
+                styles.item,
+                pressed && { opacity: 0.78, transform: [{ scale: 0.95 }] },
               ]}
             >
-              <BadgeEmblem id={badge.id} difficulty={badge.difficulty} unlocked={progress.unlocked} size={52} />
-              <Text style={[styles.name, { color: colors.text }]} numberOfLines={2}>
+              <BadgeEmblem id={badge.id} difficulty={badge.difficulty} unlocked={progress.unlocked} size={50} />
+              <Text
+                style={[
+                  styles.name,
+                  { color: progress.unlocked ? colors.text : colors.textMuted },
+                ]}
+                numberOfLines={2}
+              >
                 {pick(badge.title, lang)}
               </Text>
-              <View style={[styles.tierTag, { backgroundColor: colors.surface }]}>
-                <Text
-                  style={[
-                    styles.tierTagText,
-                    { color: progress.unlocked ? tier.primary : colors.textMuted },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {pick(tier.label, lang)}
-                </Text>
-              </View>
             </Pressable>
           );
         })}
@@ -72,30 +60,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
+    justifyContent: 'flex-start',
   },
-  tile: {
-    width: '48%',
-    flexGrow: 1,
-    minWidth: 136,
-    borderRadius: 18,
-    borderWidth: 1,
-    padding: 12,
+  item: {
+    width: '22.5%',
+    minWidth: 72,
+    flexGrow: 0,
     alignItems: 'center',
-    gap: 8,
+    paddingVertical: 4,
+    paddingHorizontal: 2,
+    gap: 6,
   },
   name: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 11,
+    fontWeight: '600',
     textAlign: 'center',
-    lineHeight: 17,
-  },
-  tierTag: {
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  tierTagText: {
-    fontSize: 10.5,
-    fontWeight: '700',
+    lineHeight: 14,
   },
 });
