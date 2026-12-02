@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/AppText';
 import { router } from 'expo-router';
@@ -26,6 +26,10 @@ export default function Culture() {
   const dest = useAppStore((s) => s.destIso2);
   const setPair = useAppStore((s) => s.setCountryPair);
   const swapCountries = useAppStore((s) => s.swapCountries);
+  const markActivity = useAppStore((s) => s.markActivity);
+  useEffect(() => {
+    markActivity('exploredCulture');
+  }, [markActivity]);
   const [tab, setTab] = useState<'diff' | 'shock' | 'sim' | 'tips'>('diff');
   const homeCountry = useCountry(home);
   const destCountry = useCountry(dest);

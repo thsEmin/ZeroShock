@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import type { Language } from '../i18n/strings';
 import type { Diet } from '../data/tokyo';
+import type { TravelStamp } from '../data/badges';
 import { findCountry } from '../data/countries';
 
 export type TravelerType = 'tourist' | 'student' | 'expat';
@@ -35,6 +36,14 @@ interface AppState {
   saved: Saved;
   readNotifs: string[];
   guideChats: Record<string, StoredGuideMsg[]>;
+  username: string;
+  fullName: string;
+  bio: string;
+  interests: string[];
+  showTravelHistory: boolean;
+  travelHistory: TravelStamp[];
+  followingUsernames: string[];
+  activityFlags: { exploredCulture: boolean; exploredDiscoverExtra: boolean };
 
   /** Forgets this person's choices. The app language stays, and the introduction is not shown again. */
   resetUser: () => void;
@@ -57,6 +66,11 @@ interface AppState {
   markNotifsRead: (ids: string[]) => void;
   appendGuideMsg: (guideId: string, msg: StoredGuideMsg) => void;
   setGuideThread: (guideId: string, msgs: StoredGuideMsg[]) => void;
+  setPublicIdentity: (p: Partial<Pick<AppState, 'username' | 'fullName' | 'bio' | 'interests' | 'showTravelHistory' | 'travelHistory'>>) => void;
+  addTravelStamp: (iso2: string, year?: string) => void;
+  removeTravelStamp: (iso2: string) => void;
+  toggleFollowUsername: (username: string) => void;
+  markActivity: (flag: 'exploredCulture' | 'exploredDiscoverExtra') => void;
 }
 
 const defaults = {
@@ -75,6 +89,14 @@ const defaults = {
   saved: { restaurants: ['JP:AZ:familiarReal0', 'JP:JP:local0'], events: ['e1'], routes: [] } as Saved,
   readNotifs: [] as string[],
   guideChats: {} as Record<string, StoredGuideMsg[]>,
+  username: 'zeroshock_traveler',
+  fullName: '',
+  bio: '',
+  interests: ['culture', 'cuisine'] as string[],
+  showTravelHistory: true,
+  travelHistory: [{ iso2: 'JP', year: '2026' }] as TravelStamp[],
+  followingUsernames: ['aysel.travels', 'leyla.kyoto'] as string[],
+  activityFlags: { exploredCulture: true, exploredDiscoverExtra: false },
 };
 
 function readInitialThemeMode(): ThemeMode {
@@ -134,6 +156,31 @@ export const useAppStore = create<AppState>()(
       },
       setGuideThread: (guideId, msgs) => {
         set({ guideChats: { ...get().guideChats, [guideId]: msgs } });
+      },
+      setPublicIdentity: (p) => set(p),
+      addTravelStamp: (rawIso2, year) => {
+        const iso2 = rawIso2.toUpperCase();
+        const y = year || String(new Date().getFullYear());
+        const prev = get().travelHistory;
+        if (prev.some((t) => t.iso2 === iso2)) return;
+        set({ travelHistory: [{ iso2, year: y }, ...prev] });
+      },
+      removeTravelStamp: (rawIso2) => {
+        const iso2 = rawIso2.toUpperCase();
+        set({ travelHistory: get().travelHistory.filter((t) => t.iso2 !== iso2) });
+      },
+      toggleFollowUsername: (rawUsername) => {
+        const clean = rawUsername.trim().toLowerCase();
+        if (!clean || clean === get().username.toLowerCase()) return;
+        const prev = get().followingUsernames;
+        set({
+          followingUsernames: prev.includes(clean) ? prev.filter((u) => u !== clean) : [...prev, clean],
+        });
+      },
+      markActivity: (flag) => {
+        const prev = get().activityFlags;
+        if (prev[flag]) return;
+        set({ activityFlags: { ...prev, [flag]: true } });
       },
     }),
     {

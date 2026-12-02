@@ -1,11 +1,15 @@
-import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
-import { Text } from '../../components/AppText';
+import { Text, TextInput } from '../../components/AppText';
 import * as Clipboard from 'expo-clipboard';
 import { router, type Href } from 'expo-router';
+import { BadgesGrid } from '../../components/BadgesGrid';
+import { CountryPicker } from '../../components/CountryPicker';
 import { Icon, type IconName } from '../../components/Icon';
 import { Card, Chip, CountryFlag, H1, Muted, Screen, Segmented, Toggle } from '../../components/ui';
+import { TRAVELER_INTERESTS, type PublicTravelerProfile } from '../../data/badges';
+import { findCountry } from '../../data/countries';
 import { useCountry, useCountryCatalog } from '../../lib/catalog';
 import { ticketSites, type TicketSearch } from '../../data/ticketSites';
 import type { Diet } from '../../data/tokyo';
@@ -13,6 +17,14 @@ import { languages, pick, useT, type StringKey } from '../../i18n';
 import { TripDates } from '../../components/TripDates';
 import { signOut } from '../../lib/auth';
 import { confirmAction, showMessage } from '../../lib/confirm';
+import {
+  saveOwnerPublicProfile,
+  searchCommunityTravelers,
+  syncOwnerPublicExtras,
+  toggleFollowTraveler,
+  useOwnerBadges,
+  useOwnerPublicProfile,
+} from '../../lib/publicProfileSync';
 import { useSession } from '../../lib/session';
 import { today, useForwardAddress } from '../../lib/trip';
 import { useOpenSite } from '../../lib/useOpenSite';
@@ -71,25 +83,86 @@ function pickWebAvatar(onSelect: (dataUrl: string) => void) {
 }
 
 export default function Profile() {
-  const { t, lang } = useT();
+  const { t, tf, lang } = useT();
   const { colors, palette, shadow, isDark } = useTheme();
   const s = useAppStore();
   const { session } = useSession();
+  const ownerProfile = useOwnerPublicProfile(session);
+  const ownerBadges = useOwnerBadges();
   const [copied, setCopied] = useState(false);
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
 
-  const fullName: string = (
-    (session?.user.user_metadata?.full_name as string | undefined) ||
-    (session?.user.user_metadata?.name as string | undefined)
-  )?.trim() || 'User';
+  const [editOpen, setEditOpen] = useState(false);
+  const [draftFullName, setDraftFullName] = useState('');
+  const [draftUsername, setDraftUsername] = useState('');
+  const [draftBio, setDraftBio] = useState('');
+  const [draftInterests, setDraftInterests] = useState<string[]>([]);
+  const [editError, setEditError] = useState('');
+  const [savingPublic, setSavingPublic] = useState(false);
+  const [addCountryOpen, setAddCountryOpen] = useState(false);
+  const [travelerQuery, setTravelerQuery] = useState('');
+  const [travelers, setTravelers] = useState<PublicTravelerProfile[]>([]);
+
+  const fullName: string = ownerProfile.fullName;
   const initials = fullName
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('') || 'U';
+  const earnedBadges = ownerBadges.filter((b) => b.progress.unlocked);
+
+  useEffect(() => {
+    let cancelled = false;
+    searchCommunityTravelers(travelerQuery, ownerProfile.username).then((list) => {
+      if (!cancelled) setTravelers(list);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [travelerQuery, ownerProfile.username]);
+
+  const openEditModal = () => {
+    setDraftFullName(ownerProfile.fullName);
+    setDraftUsername(ownerProfile.username);
+    setDraftBio(s.bio);
+    setDraftInterests(s.interests);
+    setEditError('');
+    setEditOpen(true);
+  };
+
+  const toggleDraftInterest = (id: string) => {
+    setDraftInterests((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const handleSavePublicProfile = async () => {
+    setSavingPublic(true);
+    setEditError('');
+    try {
+      const res = await saveOwnerPublicProfile(
+        {
+          username: draftUsername,
+          fullName: draftFullName,
+          bio: draftBio,
+          interests: draftInterests,
+          showTravelHistory: s.showTravelHistory,
+        },
+        session,
+        earnedBadges.map((b) => b.badge.id)
+      );
+      if (!res.ok) {
+        if (res.reason === 'invalid_username') setEditError(t('usernameInvalid'));
+        else if (res.reason === 'username_taken') setEditError(t('usernameTaken'));
+        else setEditError(t('authGenericError'));
+        return;
+      }
+      setEditOpen(false);
+    } finally {
+      setSavingPublic(false);
+    }
+  };
   const home = useCountry(s.homeIso2);
   const dest = useCountry(s.destIso2);
   const { mainCity: homeCity } = useCountryCatalog(s.homeIso2, s.homeIso2, lang);
@@ -190,7 +263,13 @@ export default function Profile() {
             </View>
 
             <View style={{ gap: 4, marginTop: 10 }}>
-              <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{fullName}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{fullName}</Text>
+                <Text style={[styles.usernameHandle, { color: palette.tealStrong }]}>@{ownerProfile.username}</Text>
+              </View>
+              {!!s.bio.trim() && (
+                <Text style={[styles.bioPreview, { color: colors.textMuted }]}>{s.bio.trim()}</Text>
+              )}
               <View style={styles.routeRow}>
                 <CountryFlag code={home.code} size="sm" />
                 <Text style={[styles.route, { color: colors.textMuted }]}>{pick(home.name, lang)}</Text>
@@ -198,6 +277,44 @@ export default function Profile() {
                 <CountryFlag code={dest.code} size="sm" />
                 <Text style={[styles.route, { color: colors.textMuted }]}>{pick(dest.name, lang)}</Text>
               </View>
+            </View>
+
+            <View style={[styles.socialBar, { borderTopColor: colors.borderSubtle }]}>
+              <Text style={[styles.socialStat, { color: colors.text }]}>
+                {ownerProfile.followersCount} <Muted>{t('followersLabel')}</Muted>
+              </Text>
+              <Text style={[styles.socialStat, { color: colors.text }]}>
+                {s.followingUsernames.length} <Muted>{t('followingLabel')}</Muted>
+              </Text>
+              <Text style={[styles.socialStat, { color: palette.royalBlue }]}>
+                {earnedBadges.length}/{ownerBadges.length} <Muted>{t('badgesTitle').split(' ')[0]}</Muted>
+              </Text>
+            </View>
+
+            <View style={styles.profileCtaRow}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push(`/u?username=${encodeURIComponent(ownerProfile.username)}`)}
+                style={({ pressed }) => [
+                  styles.profileActionPrimary,
+                  { backgroundColor: palette.royalBlue },
+                  pressed && { opacity: 0.86 },
+                ]}
+              >
+                <Icon name="globe" size={15} color="#FFFFFF" strokeWidth={2} />
+                <Text style={styles.profileActionPrimaryText}>{t('viewPublicProfile')}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={openEditModal}
+                style={({ pressed }) => [
+                  styles.profileActionSecondary,
+                  { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                  pressed && { opacity: 0.8 },
+                ]}
+              >
+                <Text style={[styles.profileActionSecondaryText, { color: colors.text }]}>{t('editPublicProfile')}</Text>
+              </Pressable>
             </View>
 
             {colorPickerOpen && (
@@ -228,6 +345,154 @@ export default function Profile() {
               </View>
             )}
           </View>
+        </Card>
+
+        <Card style={{ gap: 12 }}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>{t('badgesTitle')}</Text>
+            <Muted>{tf('badgesEarnedCount', { n: earnedBadges.length, total: ownerBadges.length })}</Muted>
+          </View>
+          <BadgesGrid items={ownerBadges} />
+        </Card>
+
+        <Card style={{ gap: 12 }}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>{t('travelHistoryTitle')}</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setAddCountryOpen((v) => !v)}
+              style={({ pressed }) => [styles.smallPillBtn, { backgroundColor: colors.surfaceSubtle }, pressed && { opacity: 0.78 }]}
+            >
+              <Text style={[styles.link, { color: colors.link }]}>+ {t('addCountryStamp')}</Text>
+            </Pressable>
+          </View>
+          <View style={[styles.toggleRow, { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSubtle, paddingTop: 2 }]}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[styles.toggleLabel, { color: colors.text }]}>{t('showTravelHistoryLabel')}</Text>
+              <Muted>{t('showTravelHistoryHint')}</Muted>
+            </View>
+            <Toggle
+              value={s.showTravelHistory}
+              label={t('showTravelHistoryLabel')}
+              onChange={(v) => {
+                s.setPublicIdentity({ showTravelHistory: v });
+                void syncOwnerPublicExtras(session, earnedBadges.map((b) => b.badge.id));
+              }}
+            />
+          </View>
+          {addCountryOpen && (
+            <CountryPicker
+              label={t('addCountryStamp')}
+              value={dest.code}
+              exclude=""
+              onChange={(code) => {
+                s.addTravelStamp(code);
+                setAddCountryOpen(false);
+                void syncOwnerPublicExtras(session, earnedBadges.map((b) => b.badge.id));
+              }}
+            />
+          )}
+          {s.travelHistory.length === 0 ? (
+            <Muted>{t('travelHistoryEmpty')}</Muted>
+          ) : (
+            <View style={styles.stampsRow}>
+              {s.travelHistory.map((stamp) => {
+                const c = findCountry(stamp.iso2);
+                return (
+                  <View key={stamp.iso2} style={[styles.stampChip, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle }]}>
+                    <CountryFlag code={c.code} size="sm" />
+                    <Text style={[styles.stampLabel, { color: colors.text }]}>{pick(c.name, lang)}</Text>
+                    <Text style={[styles.stampYear, { color: colors.textMuted }]}>{stamp.year}</Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={t('remove')}
+                      onPress={() => {
+                        s.removeTravelStamp(stamp.iso2);
+                        void syncOwnerPublicExtras(session, earnedBadges.map((b) => b.badge.id));
+                      }}
+                      hitSlop={6}
+                    >
+                      <Icon name="close" size={13} color={colors.textMuted} strokeWidth={2.2} />
+                    </Pressable>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+        </Card>
+
+        <Card style={{ gap: 12 }}>
+          <Text style={[styles.cardTitle, { color: colors.text }]}>{t('communityTitle')}</Text>
+          <View style={[styles.searchBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle }]}>
+            <Icon name="search" size={16} color={colors.textMuted} />
+            <TextInput
+              value={travelerQuery}
+              onChangeText={setTravelerQuery}
+              placeholder={t('searchTravelersPh')}
+              placeholderTextColor={colors.textMuted}
+              style={[styles.searchInput, { color: colors.text }]}
+              autoCapitalize="none"
+            />
+            {!!travelerQuery && (
+              <Pressable onPress={() => setTravelerQuery('')} hitSlop={6}>
+                <Icon name="close" size={14} color={colors.textMuted} />
+              </Pressable>
+            )}
+          </View>
+          {travelers.length === 0 ? (
+            <Muted>{t('noTravelersFound')}</Muted>
+          ) : (
+            <View style={{ gap: 10 }}>
+              {travelers.slice(0, 6).map((tr) => {
+                const isFollowing = s.followingUsernames.includes(tr.username);
+                const trInitials = tr.fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('') || 'U';
+                return (
+                  <View
+                    key={tr.username}
+                    style={[
+                      styles.travelerRow,
+                      { borderTopColor: colors.borderSubtle },
+                    ]}
+                  >
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => router.push(`/u?username=${encodeURIComponent(tr.username)}`)}
+                      style={({ pressed }) => [
+                        styles.travelerMain,
+                        pressed && { opacity: 0.78 },
+                      ]}
+                    >
+                      <View style={[styles.travelerAvatar, { backgroundColor: colors.surfaceSubtle }]}>
+                        <Text style={[styles.travelerInitials, { color: colors.text }]}>{trInitials}</Text>
+                      </View>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={[styles.travelerName, { color: colors.text }]} numberOfLines={1}>{tr.fullName}</Text>
+                        <Text style={[styles.travelerHandle, { color: palette.tealStrong }]} numberOfLines={1}>@{tr.username}</Text>
+                        {!!tr.bio && <Text style={{ fontSize: 12, color: colors.textMuted }} numberOfLines={1}>{tr.bio}</Text>}
+                      </View>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => void toggleFollowTraveler(tr, session)}
+                      style={({ pressed }) => [
+                        styles.followMiniBtn,
+                        {
+                          backgroundColor: isFollowing ? colors.surfaceSubtle : palette.royalBlue,
+                          borderWidth: isFollowing ? 1 : 0,
+                          borderColor: colors.border,
+                        },
+                        pressed && { opacity: 0.82 },
+                      ]}
+                    >
+                      <Text style={[styles.followMiniText, { color: isFollowing ? colors.text : '#FFFFFF' }]}>
+                        {isFollowing ? t('followingBtn') : t('followBtn')}
+                      </Text>
+                    </Pressable>
+                  </View>
+                );
+              })}
+            </View>
+          )}
         </Card>
 
         <Card style={(langOpen || themeOpen) ? { zIndex: 40 } : undefined}>
@@ -530,6 +795,125 @@ export default function Profile() {
           </Pressable>
         </View>
       </Screen>
+
+      <Modal visible={editOpen} transparent animationType="fade" onRequestClose={() => { if (!savingPublic) setEditOpen(false); }}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalBackdrop}>
+          <ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled">
+            <View style={[styles.modalCard, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
+              <View style={styles.sectionHeaderRow}>
+                <Text style={[styles.cardTitle, { color: colors.text }]}>{t('editPublicProfile')}</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('close')}
+                  onPress={() => !savingPublic && setEditOpen(false)}
+                  style={[styles.closeCircle, { backgroundColor: colors.surfaceSubtle }]}
+                >
+                  <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.2} />
+                </Pressable>
+              </View>
+
+              <View style={{ gap: 6 }}>
+                <Text style={[styles.label, { color: colors.textMuted }]}>{t('fullNameLabel')}</Text>
+                <TextInput
+                  value={draftFullName}
+                  onChangeText={setDraftFullName}
+                  placeholder={t('fullNamePh')}
+                  placeholderTextColor={colors.textMuted}
+                  maxLength={60}
+                  style={[styles.modalInput, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border, color: colors.text }]}
+                />
+              </View>
+
+              <View style={{ gap: 6 }}>
+                <Text style={[styles.label, { color: colors.textMuted }]}>{t('usernameLabel')}</Text>
+                <TextInput
+                  value={draftUsername}
+                  onChangeText={(txt) => {
+                    setDraftUsername(txt.toLowerCase());
+                    if (editError) setEditError('');
+                  }}
+                  placeholder="username"
+                  placeholderTextColor={colors.textMuted}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  maxLength={24}
+                  style={[styles.modalInput, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border, color: colors.text }]}
+                />
+                <Muted style={{ fontSize: 11.5 }}>{t('usernameHint')}</Muted>
+              </View>
+
+              <View style={{ gap: 6 }}>
+                <View style={styles.sectionHeaderRow}>
+                  <Text style={[styles.label, { color: colors.textMuted }]}>{t('bioLabel')}</Text>
+                  <Muted style={{ fontSize: 11 }}>{draftBio.length}/220</Muted>
+                </View>
+                <TextInput
+                  value={draftBio}
+                  onChangeText={setDraftBio}
+                  placeholder={t('bioPh')}
+                  placeholderTextColor={colors.textMuted}
+                  multiline
+                  maxLength={220}
+                  style={[styles.modalTextarea, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border, color: colors.text }]}
+                />
+              </View>
+
+              <View style={{ gap: 8 }}>
+                <Text style={[styles.label, { color: colors.textMuted }]}>{t('interestsLabel')}</Text>
+                <View style={styles.chipsWrap}>
+                  {TRAVELER_INTERESTS.map((item) => (
+                    <Chip
+                      key={item.id}
+                      label={pick(item.label, lang)}
+                      on={draftInterests.includes(item.id)}
+                      onPress={() => toggleDraftInterest(item.id)}
+                    />
+                  ))}
+                </View>
+              </View>
+
+              <View style={[styles.privacyBanner, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle }]}>
+                <Icon name="shield" size={16} color={colors.textMuted} strokeWidth={1.8} />
+                <Text style={[styles.privacyNoteText, { color: colors.textMuted }]}>{t('publicPrivacyNote')}</Text>
+              </View>
+
+              {!!editError && (
+                <Text style={[styles.errorText, { color: palette.coralStrong }]}>{editError}</Text>
+              )}
+
+              <View style={styles.modalActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={savingPublic}
+                  onPress={() => setEditOpen(false)}
+                  style={({ pressed }) => [
+                    styles.modalCancelBtn,
+                    { backgroundColor: colors.surfaceSubtle },
+                    pressed && { opacity: 0.78 },
+                  ]}
+                >
+                  <Text style={[styles.modalCancelText, { color: colors.text }]}>{t('cancel')}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={savingPublic}
+                  onPress={() => void handleSavePublicProfile()}
+                  style={({ pressed }) => [
+                    styles.modalSaveBtn,
+                    { backgroundColor: palette.royalBlue, opacity: savingPublic ? 0.6 : pressed ? 0.86 : 1 },
+                  ]}
+                >
+                  {savingPublic ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.modalSaveText}>{t('savePublicProfile')}</Text>
+                  )}
+                </Pressable>
+              </View>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </Modal>
     </View>
   );
 }
@@ -590,4 +974,44 @@ const styles = StyleSheet.create({
   dangerCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
   signOut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: 12 },
   signOutText: { fontSize: 14, fontWeight: '600' },
+  usernameHandle: { fontSize: 13.5, fontWeight: '700' },
+  bioPreview: { fontSize: 13.5, lineHeight: 19 },
+  socialBar: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingTop: 10, marginTop: 10, borderTopWidth: StyleSheet.hairlineWidth, flexWrap: 'wrap' },
+  socialStat: { fontSize: 13.5, fontWeight: '700' },
+  profileCtaRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  profileActionPrimary: { flex: 1, height: 40, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 12 },
+  profileActionPrimaryText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  profileActionSecondary: { height: 40, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
+  profileActionSecondaryText: { fontSize: 13, fontWeight: '600' },
+  sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  smallPillBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  stampsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  stampChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth },
+  stampLabel: { fontSize: 12.5, fontWeight: '600' },
+  stampYear: { fontSize: 11, fontWeight: '600' },
+  searchBox: { height: 42, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  searchInput: { flex: 1, fontSize: 14, height: '100%' },
+  travelerRow: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  travelerMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  travelerAvatar: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  travelerInitials: { fontSize: 14, fontWeight: '800' },
+  travelerName: { fontSize: 14, fontWeight: '700' },
+  travelerHandle: { fontSize: 12, fontWeight: '700' },
+  followMiniBtn: { height: 34, paddingHorizontal: 12, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  followMiniText: { fontSize: 12, fontWeight: '700' },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(10, 12, 20, 0.58)' },
+  modalScroll: { flexGrow: 1, justifyContent: 'center', padding: 20 },
+  modalCard: { borderRadius: 24, padding: 20, borderWidth: StyleSheet.hairlineWidth, gap: 14, width: '100%', maxWidth: 440, alignSelf: 'center' },
+  closeCircle: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  modalInput: { height: 46, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 14, fontSize: 14.5 },
+  modalTextarea: { minHeight: 84, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, padding: 12, fontSize: 14, textAlignVertical: 'top' },
+  chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  privacyBanner: { flexDirection: 'row', alignItems: 'center', gap: 9, padding: 11, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth },
+  privacyNoteText: { flex: 1, fontSize: 12, lineHeight: 17 },
+  errorText: { fontSize: 13, fontWeight: '600' },
+  modalActions: { flexDirection: 'row', gap: 10, marginTop: 4 },
+  modalCancelBtn: { flex: 1, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  modalCancelText: { fontSize: 14, fontWeight: '600' },
+  modalSaveBtn: { flex: 1, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  modalSaveText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
 });

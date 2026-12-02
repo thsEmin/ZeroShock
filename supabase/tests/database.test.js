@@ -124,9 +124,29 @@ test('the unused comparisons table is gone', async () => {
   assert.equal((await rows(`select to_regclass('public.comparisons') as t`))[0].t, null);
 });
 
+test('public profiles, unique usernames, and follows enforce RLS and constraints', async () => {
+  await db.exec(`
+    insert into public.public_profiles (id, username, full_name)
+    values ('${A}', 'alice_travel', 'Alice Example'), ('${B}', 'bob_nomad', 'Bob')
+    on conflict (id) do update set username = excluded.username, full_name = excluded.full_name;
+  `);
+  // Everyone can read public profiles
+  assert.equal((await as('anon', null, 'select username from public_profiles')).length >= 2, true);
+  // Duplicate username rejected
+  await assert.rejects(as('authenticated', B, `update public_profiles set username = 'alice_travel' where id = '${B}'`));
+  // Invalid username rejected
+  await assert.rejects(as('authenticated', B, `update public_profiles set username = 'AB' where id = '${B}'`));
+  // Cannot mutate another user's public profile
+  assert.equal((await as('authenticated', A, `update public_profiles set bio = 'hack' where id = '${B}' returning id`)).length, 0);
+  // Follows: can follow another user, cannot follow self, cannot spoof follower_id
+  assert.equal((await as('authenticated', A, `insert into user_follows (follower_id, following_id) values ('${A}', '${B}') returning follower_id`)).length, 1);
+  await assert.rejects(as('authenticated', A, `insert into user_follows (follower_id, following_id) values ('${A}', '${A}')`));
+  await assert.rejects(as('authenticated', A, `insert into user_follows (follower_id, following_id) values ('${B}', '${A}')`));
+});
+
 test('deleting an account removes everything stored for it', async () => {
   await rows('delete from auth.users where id = $1', [A]);
-  for (const t of ['profiles where id', 'flights where user_id', 'push_tokens where user_id', 'inbound_addresses where user_id']) {
+  for (const t of ['profiles where id', 'public_profiles where id', 'user_follows where follower_id', 'flights where user_id', 'push_tokens where user_id', 'inbound_addresses where user_id']) {
     assert.equal((await rows(`select 1 from ${t} = $1`, [A])).length, 0, t);
   }
   assert.equal((await rows('select 1 from profiles where id = $1', [B])).length, 1);

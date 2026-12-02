@@ -68,6 +68,7 @@ export default function Explore() {
   const clearDiets = useAppStore((s) => s.clearDiets);
   const saved = useAppStore((s) => s.saved);
   const toggleSaved = useAppStore((s) => s.toggleSaved);
+  const markActivity = useAppStore((s) => s.markActivity);
   const trip = useAppStore((s) => s.trip);
   const [tripOnly, setTripOnly] = useState(true);
   const liveEvents = useLiveEvents(dest);
@@ -198,6 +199,7 @@ export default function Explore() {
               onPress={() => {
                 setSection(s);
                 setDiscoverCat('all');
+                if (s === 'clothing' || s === 'music') markActivity('exploredDiscoverExtra');
               }}
               style={({ pressed }) => [
                 styles.tab,
