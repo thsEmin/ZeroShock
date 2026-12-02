@@ -82,13 +82,13 @@ export function BadgeModal({ badge, progress, onClose }: Props) {
               style={[
                 styles.halo,
                 {
-                  backgroundColor: isDark ? tier.darkBgTint : tier.bgTint,
-                  borderColor: progress.unlocked ? tier.ring : colors.border,
+                  backgroundColor: 'transparent',
+                  borderColor: 'transparent',
                   transform: [{ scale: emblemScale }],
                 },
               ]}
             >
-              <BadgeEmblem id={badge.id} difficulty={badge.difficulty} unlocked={progress.unlocked} size={114} />
+              <BadgeEmblem id={badge.id} difficulty={badge.difficulty} unlocked={progress.unlocked} size={126} />
             </Animated.View>
 
             <View style={styles.pillRow}>

@@ -9,7 +9,7 @@ import { useTheme } from '../theme';
 
 export type BadgeItem = { badge: BadgeDef; progress: BadgeProgress };
 
-/** Compact, card-free side-by-side badge grid; tapping any badge opens the animated zoom modal. */
+/** Clean 3-column coin badge grid; tapping any coin opens the animated zoom modal with instructions. */
 export function BadgesGrid({ items }: { items: BadgeItem[] }) {
   const { lang } = useT();
   const { colors } = useTheme();
@@ -28,10 +28,10 @@ export function BadgesGrid({ items }: { items: BadgeItem[] }) {
               onPress={() => setSelected(item)}
               style={({ pressed }) => [
                 styles.item,
-                pressed && { opacity: 0.78, transform: [{ scale: 0.95 }] },
+                pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] },
               ]}
             >
-              <BadgeEmblem id={badge.id} difficulty={badge.difficulty} unlocked={progress.unlocked} size={50} />
+              <BadgeEmblem id={badge.id} difficulty={badge.difficulty} unlocked={progress.unlocked} size={72} />
               <Text
                 style={[
                   styles.name,
@@ -59,22 +59,20 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    rowGap: 18,
+    columnGap: 10,
     justifyContent: 'flex-start',
   },
   item: {
-    width: '22.5%',
-    minWidth: 72,
-    flexGrow: 0,
+    width: '31%',
+    minWidth: 88,
     alignItems: 'center',
-    paddingVertical: 4,
-    paddingHorizontal: 2,
-    gap: 6,
+    gap: 8,
   },
   name: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 12.5,
+    fontWeight: '700',
     textAlign: 'center',
-    lineHeight: 14,
+    lineHeight: 16,
   },
 });

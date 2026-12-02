@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import Svg, { Circle, Path, Polygon, Rect } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, Path, Rect } from 'react-native-svg';
 import { type BadgeDifficulty, type BadgeId } from '../data/badges';
 import { useTheme } from '../theme';
 
@@ -10,193 +10,244 @@ type Props = {
   size?: number;
 };
 
-const SOFT_TIERS: Record<
-  BadgeDifficulty,
-  { bg: string; darkBg: string; stroke: string; accent: string; ring: string }
-> = {
-  easy: {
-    bg: '#FBF1E8',
-    darkBg: '#231A13',
-    stroke: '#C07A4B',
-    accent: '#E2A679',
-    ring: 'rgba(192, 122, 75, 0.25)',
+type CoinPalette = {
+  rim: string;
+  lip: string;
+  disc: string;
+  fillA: string;
+  fillB: string;
+};
+
+const COIN_PALETTES: Record<BadgeId, CoinPalette> = {
+  first_footprint: {
+    rim: '#1289C8',
+    lip: '#0E6B9E',
+    disc: '#1CA6EC',
+    fillA: '#8FE0FF',
+    fillB: '#53C7FB',
   },
-  medium: {
-    bg: '#EEF2FF',
-    darkBg: '#161C33',
-    stroke: '#5B7CFA',
-    accent: '#9CB2FF',
-    ring: 'rgba(91, 124, 250, 0.26)',
+  culture_curious: {
+    rim: '#0E7B78',
+    lip: '#095A58',
+    disc: '#139995',
+    fillA: '#7EE8E4',
+    fillB: '#3CC9C4',
   },
-  hard: {
-    bg: '#FEF6E4',
-    darkBg: '#241D0E',
-    stroke: '#D4942A',
-    accent: '#F1C66E',
-    ring: 'rgba(212, 148, 42, 0.28)',
+  identity_builder: {
+    rim: '#6B34C9',
+    lip: '#4F2299',
+    disc: '#844BE8',
+    fillA: '#D5BDFF',
+    fillB: '#AD88F7',
   },
-  legendary: {
-    bg: '#EAF9FC',
-    darkBg: '#10242B',
-    stroke: '#2FA4C7',
-    accent: '#82D9EE',
-    ring: 'rgba(47, 164, 199, 0.30)',
+  gastro_nomad: {
+    rim: '#229B52',
+    lip: '#18753C',
+    disc: '#2EC069',
+    fillA: '#A5F4C2',
+    fillB: '#65DF96',
+  },
+  route_architect: {
+    rim: '#2A4DD6',
+    lip: '#1E38A3',
+    disc: '#3D65FB',
+    fillA: '#B3C7FF',
+    fillB: '#7D9EFF',
+  },
+  social_spark: {
+    rim: '#598D24',
+    lip: '#406818',
+    disc: '#71AC32',
+    fillA: '#C7EE94',
+    fillB: '#9AD459',
+  },
+  festival_chaser: {
+    rim: '#BE6B10',
+    lip: '#8F4D07',
+    disc: '#E0841C',
+    fillA: '#FFD599',
+    fillB: '#F7B05B',
+  },
+  borderless_traveler: {
+    rim: '#C84B3C',
+    lip: '#973226',
+    disc: '#E86151',
+    fillA: '#FFC2B9',
+    fillB: '#F89386',
+  },
+  community_connector: {
+    rim: '#8F32B8',
+    lip: '#69218A',
+    disc: '#AD48D8',
+    fillA: '#E9BEFF',
+    fillB: '#CD89F0',
+  },
+  zeroshock_master: {
+    rim: '#0F9BB5',
+    lip: '#0B7488',
+    disc: '#1AB8D4',
+    fillA: '#A8F5FF',
+    fillB: '#5EDEF2',
   },
 };
 
+const LOCKED_LIGHT: CoinPalette = {
+  rim: '#B8BDC9',
+  lip: '#9EA4B3',
+  disc: '#CFD4DE',
+  fillA: '#9DA3B2',
+  fillB: '#AEB4C2',
+};
+
+const LOCKED_DARK: CoinPalette = {
+  rim: '#4E5259',
+  lip: '#36393E',
+  disc: '#60656D',
+  fillA: '#3D4148',
+  fillB: '#494E56',
+};
+
 /**
- * Minimal, soft-toned custom SVG badge emblem; clicking zooms it in via BadgeModal.
+ * Circular coin-style badge with thick outer rim, subtle 3D bottom lip,
+ * soft diagonal gloss stripe, and filled pastel vector illustration.
  */
-export function BadgeEmblem({ id, difficulty, unlocked, size = 50 }: Props) {
+export function BadgeEmblem({ id, unlocked, size = 72 }: Props) {
   const { isDark } = useTheme();
-  const t = SOFT_TIERS[difficulty];
+  const c = unlocked ? COIN_PALETTES[id] : (isDark ? LOCKED_DARK : LOCKED_LIGHT);
+  const clipId = `coin_${id}_${unlocked ? 'on' : 'off'}`;
 
-  const bg = unlocked ? (isDark ? t.darkBg : t.bg) : (isDark ? '#14151D' : '#EEF0F6');
-  const ring = unlocked ? t.ring : (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(23,22,27,0.08)');
-  const stroke = unlocked ? t.stroke : (isDark ? '#686D82' : '#9AA0B4');
-  const accent = unlocked ? t.accent : (isDark ? '#4E5366' : '#B8BDCD');
-
-  const p = {
-    stroke,
-    strokeWidth: 2,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    fill: 'none',
-  };
-
-  const renderFrame = () => {
-    if (difficulty === 'legendary') {
-      return (
-        <>
-          <Polygon
-            points="32,4 52,12 60,32 52,52 32,60 12,52 4,32 12,12"
-            fill={bg}
-            stroke={ring}
-            strokeWidth={1.8}
-          />
-          {unlocked && (
-            <Polygon
-              points="32,9 48,16 55,32 48,48 32,55 16,48 9,32 16,16"
-              fill="none"
-              stroke={accent}
-              strokeWidth={1}
-              strokeOpacity={0.45}
-            />
-          )}
-        </>
-      );
-    }
-    if (difficulty === 'hard') {
-      return (
-        <>
-          <Circle cx={32} cy={32} r={27} fill={bg} stroke={ring} strokeWidth={1.8} />
-          <Circle
-            cx={32}
-            cy={32}
-            r={22.5}
-            fill="none"
-            stroke={accent}
-            strokeWidth={1.1}
-            strokeOpacity={unlocked ? 0.5 : 0.25}
-          />
-        </>
-      );
-    }
-    if (difficulty === 'medium') {
-      return (
-        <Rect x={6} y={6} width={52} height={52} rx={18} fill={bg} stroke={ring} strokeWidth={1.8} />
-      );
-    }
-    return <Circle cx={32} cy={32} r={26} fill={bg} stroke={ring} strokeWidth={1.8} />;
-  };
-
-  const renderGlyph = () => {
+  const renderIllustration = () => {
     switch (id) {
       case 'first_footprint':
+        // Tilted soft flag (like January badge)
         return (
           <>
-            <Path {...p} d="M32 43s8-7 8-13.5a8 8 0 1 0-16 0C24 36 32 43 32 43z" />
-            <Circle cx={32} cy={29} r={2.6} fill={stroke} />
+            <Path d="M22 21 L42 15 L47 30 L27 36 Z" fill={c.fillB} />
+            <Path d="M22 21 L42 15 L44.5 22.5 L24.5 28.5 Z" fill={c.fillA} />
+            <Rect x={40.5} y={13} width={4.8} height={33} rx={2.4} transform="rotate(-17 42.9 29.5)" fill={c.fillA} />
           </>
         );
       case 'culture_curious':
+        // Classical temple dome / globe lantern
         return (
           <>
-            <Circle {...p} cx={32} cy={32} r={10.5} />
-            <Path {...p} d="M22 32h20M32 21.5c3.2 3.3 3.2 17.7 0 21M32 21.5c-3.2 3.3-3.2 17.7 0 21" />
+            <Circle cx={32} cy={32} r={14} fill={c.fillB} />
+            <Path d="M18.2 30.5 C21 21 43 21 45.8 30.5 Z" fill={c.fillA} />
+            <Path d="M25 20 C27.5 27 27.5 37 25 44 L39 44 C36.5 37 36.5 27 39 20 Z" fill={c.fillA} opacity={0.45} />
+            <Rect x={20} y={30} width={24} height={4} rx={2} fill={c.fillA} />
           </>
         );
       case 'identity_builder':
+        // Cute rounded explorer badge / passport card
         return (
           <>
-            <Rect {...p} x={21} y={23} width={22} height={18} rx={4} />
-            <Circle {...p} cx={28} cy={30.5} r={2.3} />
-            <Path {...p} d="M24.2 37c.9-2 2.3-2.6 3.8-2.6s2.9.6 3.8 2.6M35 29h5M35 33.5h5" />
+            <Rect x={17} y={20} width={30} height={24} rx={6} fill={c.fillB} />
+            <Rect x={17} y={20} width={30} height={9} rx={4} fill={c.fillA} />
+            <Circle cx={25.5} cy={34.5} r={3.6} fill={c.fillA} />
+            <Rect x={32} y={32} width={10} height={2.8} rx={1.4} fill={c.fillA} />
+            <Rect x={32} y={36.8} width={7} height={2.8} rx={1.4} fill={c.fillA} />
           </>
         );
       case 'gastro_nomad':
+        // Soft filled pastry / ramen bowl (like June cupcake)
         return (
           <>
-            <Path {...p} d="M22 33h20a10 10 0 0 1-20 0z" />
-            <Path {...p} d="M28 27.5c0-2 1.8-2.3 1.8-4.2M34.5 27.5c0-2 1.8-2.3 1.8-4.2" />
+            <Path d="M19 32 L45 32 L42 45 C41.6 46.5 40 47.5 38.5 47.5 L25.5 47.5 C24 47.5 22.4 46.5 22 45 Z" fill={c.fillB} />
+            <Path d="M17 31 C17 22 24 17.5 32 17.5 C40 17.5 47 22 47 31 C47 33.5 45 35 42.5 35 L21.5 35 C19 35 17 33.5 17 31 Z" fill={c.fillA} />
+            <Circle cx={32} cy={17} r={3.2} fill={c.fillB} />
           </>
         );
       case 'route_architect':
+        // Soft curved road & destination pins
         return (
           <>
-            <Circle {...p} cx={24} cy={39.5} r={2.8} />
-            <Circle {...p} cx={40} cy={24.5} r={2.8} />
-            <Path {...p} d="M26.8 39.5h8.8a3.6 3.6 0 0 0 0-7.2h-7.2a3.6 3.6 0 0 1 0-7.2h8.8" />
+            <Path
+              d="M21 43 H37 C41.5 43 41.5 32 37 32 H27 C22.5 32 22.5 21 27 21 H43"
+              stroke={c.fillB}
+              strokeWidth={6}
+              strokeLinecap="round"
+              fill="none"
+            />
+            <Circle cx={21} cy={43} r={5.2} fill={c.fillA} />
+            <Circle cx={43} cy={21} r={5.2} fill={c.fillA} />
           </>
         );
       case 'social_spark':
+        // Cozy duo of rounded travelers
         return (
           <>
-            <Circle {...p} cx={27.5} cy={28.5} r={3.3} />
-            <Circle {...p} cx={37.5} cy={30} r={2.6} />
-            <Path {...p} d="M21.5 40c1.3-3.5 3.4-4.9 6-4.9s4.7 1.4 6 4.9M35 35.6c2.2.4 3.8 1.6 5 4.3" />
+            <Circle cx={39} cy={26} r={5} fill={c.fillB} />
+            <Path d="M31 43 C31 36.5 47 36.5 47 43 Z" fill={c.fillB} />
+            <Circle cx={25.5} cy={25} r={6} fill={c.fillA} />
+            <Path d="M16 44 C16 35.5 35 35.5 35 44 Z" fill={c.fillA} />
           </>
         );
       case 'festival_chaser':
+        // Bold music notes with soft spark (like March badge)
         return (
           <>
-            <Circle {...p} cx={26} cy={39} r={3} />
-            <Circle {...p} cx={38} cy={36.2} r={3} />
-            <Path {...p} d="M29 39V25l12-2.8v14M29 29l12-2.8" />
+            <Path d="M26 39 V21 L44 17 V35" stroke={c.fillB} strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <Path d="M26 25 L44 21" stroke={c.fillA} strokeWidth={5} strokeLinecap="round" />
+            <Circle cx={23.5} cy={40} r={5.5} fill={c.fillA} />
+            <Circle cx={41.5} cy={36} r={5.5} fill={c.fillA} />
           </>
         );
       case 'borderless_traveler':
+        // Crisp mountain peaks & soaring plane (like September mountain)
         return (
           <>
-            <Path {...p} d="M21 35.5l22-9.2-6.8 14.2-3.8-5.4-5.4 2.8z" />
-            <Path {...p} d="M22 42.5c6-2 14-2 20 0" />
+            <Path d="M15 44 L29 21 L41 44 Z" fill={c.fillB} />
+            <Path d="M29 44 L39.5 26.5 L49 44 Z" fill={c.fillA} />
+            <Path d="M29 21 L24.5 28.5 L28 30.5 L31.5 27.5 L34.5 29.8 Z" fill="#FFFFFF" opacity={unlocked ? 0.65 : 0.25} />
           </>
         );
       case 'community_connector':
+        // Playful chess pawn / beacon piece (like November pawn)
         return (
           <>
-            <Circle cx={32} cy={22.5} r={2.8} fill={stroke} />
-            <Circle cx={23.5} cy={38.5} r={2.8} fill={stroke} />
-            <Circle cx={40.5} cy={38.5} r={2.8} fill={stroke} />
-            <Path {...p} d="M30.2 25l-5.2 11M33.8 25l5.2 11M26.5 38.5h11" />
+            <Circle cx={32} cy={20.5} r={5.5} fill={c.fillA} />
+            <Rect x={24.5} y={26.2} width={15} height={3.5} rx={1.75} fill={c.fillB} />
+            <Path d="M27.5 29.5 L36.5 29.5 L39.5 41.5 L24.5 41.5 Z" fill={c.fillA} />
+            <Rect x={22} y={41} width={20} height={5} rx={2.5} fill={c.fillB} />
           </>
         );
       case 'zeroshock_master':
+        // Radiant layered crown medallion
         return (
           <>
-            <Path {...p} d="M22 37.5l2.2-10 7.8 5.5 7.8-5.5 2.2 10z" />
-            <Path {...p} d="M22 41h20" />
-            <Circle cx={32} cy={23} r={2.1} fill={stroke} />
+            <Path d="M17 40 L20.5 23 L32 32 L43.5 23 L47 40 Z" fill={c.fillB} />
+            <Path d="M19 40 L25 25 L32 34 L39 25 L45 40 Z" fill={c.fillA} />
+            <Circle cx={20.5} cy={21.5} r={3.2} fill={c.fillA} />
+            <Circle cx={32} cy={18.5} r={3.6} fill={c.fillA} />
+            <Circle cx={43.5} cy={21.5} r={3.2} fill={c.fillA} />
+            <Rect x={18} y={41.5} width={28} height={4.5} rx={2.25} fill={c.fillA} />
           </>
         );
     }
   };
 
   return (
-    <View style={{ width: size, height: size, opacity: unlocked ? 1 : 0.72 }}>
+    <View style={{ width: size, height: size }}>
       <Svg width={size} height={size} viewBox="0 0 64 64">
-        {renderFrame()}
-        {renderGlyph()}
+        <Defs>
+          <ClipPath id={clipId}>
+            <Circle cx={32} cy={31.5} r={22.5} />
+          </ClipPath>
+        </Defs>
+        {/* Subtle 3D bottom lip */}
+        <Circle cx={32} cy={33.5} r={28.5} fill={c.lip} />
+        {/* Outer bezel rim */}
+        <Circle cx={32} cy={31.5} r={28.5} fill={c.rim} />
+        {/* Inner coin face */}
+        <Circle cx={32} cy={31.5} r={22.5} fill={c.disc} />
+        {/* Diagonal coin sheen */}
+        <Path
+          d="M8 22 L28 6 L40 6 L12 36 Z M20 56 L50 16 L58 24 L32 58 Z"
+          fill="#FFFFFF"
+          opacity={unlocked ? 0.14 : 0.06}
+          clipPath={`url(#${clipId})`}
+        />
+        {renderIllustration()}
       </Svg>
     </View>
   );
