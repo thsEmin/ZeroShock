@@ -2,7 +2,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useTheme } from '../theme';
 
 export type IconName =
-  | 'home' | 'globe' | 'compass' | 'route' | 'chat' | 'user' | 'search' | 'chevronDown' | 'chevronLeft'
+  | 'home' | 'globe' | 'compass' | 'route' | 'chat' | 'user' | 'userPlus' | 'search' | 'chevronDown' | 'chevronLeft'
   | 'swap' | 'arrowRight' | 'warning' | 'check' | 'bookmark' | 'food' | 'calendar' | 'plane' | 'walk'
   | 'play' | 'phone' | 'eye' | 'eyeOff' | 'copy' | 'sparkle' | 'send' | 'close' | 'external' | 'logout'
   | 'mail' | 'info' | 'shield' | 'sun' | 'moon' | 'monitor' | 'camera' | 'mapPin' | 'sliders' | 'bell' | 'music' | 'shirt' | 'award' | 'share' | 'edit' | 'palette' | 'lock';
@@ -21,6 +21,7 @@ export function Icon({ name, size = 22, color, strokeWidth = 1.65, fill = 'none'
       {name === 'route' && (<><Circle {...p} cx={6.5} cy={17.5} r={2.3} /><Circle {...p} cx={17.5} cy={6.5} r={2.3} /><Path {...p} d="M8.8 17.5H15a2.8 2.8 0 0 0 0-5.6H9a2.8 2.8 0 0 1 0-5.6h6.2" /></>)}
       {name === 'chat' && <Path {...p} d="M5.5 5.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H9.5l-4.5 3.5v-3.5a2 2 0 0 1-1.5-1.9V7.5a2 2 0 0 1 2-2zM8.5 11.2h7" />}
       {name === 'user' && (<><Circle {...p} cx={12} cy={8.5} r={3.5} /><Path {...p} d="M5 19.5c1.6-3.4 4.2-4.8 7-4.8s5.4 1.4 7 4.8" /></>)}
+      {name === 'userPlus' && (<><Circle {...p} cx={9.5} cy={8.5} r={3.5} /><Path {...p} d="M3.5 19.5c1.3-3.1 3.6-4.5 6-4.5s4.7 1.4 6 4.5M19 8.2v5M16.5 10.7h5" /></>)}
       {name === 'search' && (<><Circle {...p} cx={11} cy={11} r={6.8} /><Path {...p} d="M19.5 19.5l-3.6-3.6" /></>)}
       {name === 'chevronDown' && <Path {...p} d="M7 9.5l5 5 5-5" />}
       {name === 'chevronLeft' && <Path {...p} d="M14.5 6l-5.5 6 5.5 6" />}

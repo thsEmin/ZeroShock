@@ -106,6 +106,7 @@ export default function Profile() {
   const [editError, setEditError] = useState('');
   const [savingPublic, setSavingPublic] = useState(false);
   const [addCountryOpen, setAddCountryOpen] = useState(false);
+  const [communityOpen, setCommunityOpen] = useState(false);
   const [travelerQuery, setTravelerQuery] = useState('');
   const [travelers, setTravelers] = useState<PublicTravelerProfile[]>([]);
   const [travelersLimit, setTravelersLimit] = useState(8);
@@ -120,6 +121,7 @@ export default function Profile() {
   const earnedBadges = ownerBadges.filter((b) => b.progress.unlocked);
 
   useEffect(() => {
+    if (!communityOpen) return;
     let cancelled = false;
     searchCommunityTravelers(travelerQuery, ownerProfile.username).then((list) => {
       if (!cancelled) setTravelers(list);
@@ -127,7 +129,7 @@ export default function Profile() {
     return () => {
       cancelled = true;
     };
-  }, [travelerQuery, ownerProfile.username]);
+  }, [communityOpen, travelerQuery, ownerProfile.username]);
 
   const openEditModal = () => {
     setDraftFullName(ownerProfile.fullName);
@@ -208,7 +210,24 @@ export default function Profile() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Screen>
-        <H1>{t('profileTitle')}</H1>
+        <View style={styles.pageHeaderRow}>
+          <H1>{t('profileTitle')}</H1>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('communityTitle')}
+            onPress={() => {
+              setTravelersLimit(12);
+              setCommunityOpen(true);
+            }}
+            style={({ pressed }) => [
+              styles.headerIconBtn,
+              { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle },
+              pressed && { opacity: 0.78 },
+            ]}
+          >
+            <Icon name="userPlus" size={20} color={colors.text} strokeWidth={1.8} />
+          </Pressable>
+        </View>
 
         <Card style={styles.headerCard}>
           <View style={[styles.bannerStrip, { backgroundColor: bannerHex }]}>
@@ -450,103 +469,6 @@ export default function Profile() {
                   </View>
                 );
               })}
-            </View>
-          )}
-        </Card>
-
-        <Card style={{ gap: 12 }}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={[styles.cardTitle, { color: colors.text }]}>{t('communityTitle')}</Text>
-            <View style={[styles.smallPillBtn, { backgroundColor: colors.surfaceSubtle }]}>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textMuted }}>{travelers.length}</Text>
-            </View>
-          </View>
-          <View style={[styles.searchBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle }]}>
-            <Icon name="search" size={16} color={colors.textMuted} />
-            <TextInput
-              value={travelerQuery}
-              onChangeText={(val) => {
-                setTravelerQuery(val);
-                setTravelersLimit(8);
-              }}
-              placeholder={t('searchTravelersPh')}
-              placeholderTextColor={colors.textMuted}
-              style={[styles.searchInput, { color: colors.text }]}
-              autoCapitalize="none"
-            />
-            {!!travelerQuery && (
-              <Pressable onPress={() => { setTravelerQuery(''); setTravelersLimit(8); }} hitSlop={6}>
-                <Icon name="close" size={14} color={colors.textMuted} />
-              </Pressable>
-            )}
-          </View>
-          {travelers.length === 0 ? (
-            <Muted>{t('noTravelersFound')}</Muted>
-          ) : (
-            <View style={{ gap: 10 }}>
-              {travelers.slice(0, travelersLimit).map((tr) => {
-                const isFollowing = s.followingUsernames.includes(tr.username);
-                const trInitials = tr.fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('') || 'U';
-                return (
-                  <View
-                    key={tr.username}
-                    style={[
-                      styles.travelerRow,
-                      { borderTopColor: colors.borderSubtle },
-                    ]}
-                  >
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => router.push(`/u?username=${encodeURIComponent(tr.username)}`)}
-                      style={({ pressed }) => [
-                        styles.travelerMain,
-                        pressed && { opacity: 0.78 },
-                      ]}
-                    >
-                      <View style={[styles.travelerAvatar, { backgroundColor: colors.surfaceSubtle }]}>
-                        <Text style={[styles.travelerInitials, { color: colors.text }]}>{trInitials}</Text>
-                      </View>
-                      <View style={{ flex: 1, gap: 2 }}>
-                        <Text style={[styles.travelerName, { color: colors.text }]} numberOfLines={1}>{tr.fullName}</Text>
-                        <Text style={[styles.travelerHandle, { color: palette.tealStrong }]} numberOfLines={1}>@{tr.username}</Text>
-                        {!!tr.bio && <Text style={{ fontSize: 12, color: colors.textMuted }} numberOfLines={1}>{tr.bio}</Text>}
-                      </View>
-                    </Pressable>
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => void toggleFollowTraveler(tr, session)}
-                      style={({ pressed }) => [
-                        styles.followMiniBtn,
-                        {
-                          backgroundColor: isFollowing ? colors.surfaceSubtle : palette.royalBlue,
-                          borderWidth: isFollowing ? 1 : 0,
-                          borderColor: colors.border,
-                        },
-                        pressed && { opacity: 0.82 },
-                      ]}
-                    >
-                      <Text style={[styles.followMiniText, { color: isFollowing ? colors.text : '#FFFFFF' }]}>
-                        {isFollowing ? t('followingBtn') : t('followBtn')}
-                      </Text>
-                    </Pressable>
-                  </View>
-                );
-              })}
-              {travelers.length > travelersLimit && (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setTravelersLimit((n) => n + 20)}
-                  style={({ pressed }) => [
-                    styles.moreTravelersBtn,
-                    { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle },
-                    pressed && { opacity: 0.8 },
-                  ]}
-                >
-                  <Text style={[styles.moreTravelersText, { color: colors.text }]}>
-                    {t('viewMoreBadges')} ({travelers.length - travelersLimit})
-                  </Text>
-                </Pressable>
-              )}
             </View>
           )}
         </Card>
@@ -984,11 +906,144 @@ export default function Profile() {
           </ScrollView>
         </KeyboardAvoidingView>
       </Modal>
+
+      <Modal visible={communityOpen} transparent animationType="fade" onRequestClose={() => setCommunityOpen(false)}>
+        <View style={styles.communityBackdrop}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setCommunityOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel={t('close')}
+          />
+          <View style={[styles.communityModalCard, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
+            <View style={styles.sectionHeaderRow}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text style={[styles.cardTitle, { color: colors.text }]}>{t('communityTitle')}</Text>
+                <View style={[styles.smallPillBtn, { backgroundColor: colors.surfaceSubtle }]}>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textMuted }}>{travelers.length}</Text>
+                </View>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('close')}
+                onPress={() => setCommunityOpen(false)}
+                style={({ pressed }) => [styles.closeCircle, { backgroundColor: colors.surfaceSubtle }, pressed && { opacity: 0.75 }]}
+              >
+                <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.2} />
+              </Pressable>
+            </View>
+
+            <View style={[styles.searchBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle }]}>
+              <Icon name="search" size={16} color={colors.textMuted} />
+              <TextInput
+                value={travelerQuery}
+                onChangeText={(val) => {
+                  setTravelerQuery(val);
+                  setTravelersLimit(12);
+                }}
+                placeholder={t('searchTravelersPh')}
+                placeholderTextColor={colors.textMuted}
+                style={[styles.searchInput, { color: colors.text }]}
+                autoCapitalize="none"
+              />
+              {!!travelerQuery && (
+                <Pressable onPress={() => { setTravelerQuery(''); setTravelersLimit(12); }} hitSlop={6}>
+                  <Icon name="close" size={14} color={colors.textMuted} />
+                </Pressable>
+              )}
+            </View>
+
+            {travelers.length === 0 ? (
+              <View style={{ paddingVertical: 28, alignItems: 'center' }}>
+                <Muted>{t('noTravelersFound')}</Muted>
+              </View>
+            ) : (
+              <ScrollView
+                style={styles.communityScroll}
+                contentContainerStyle={{ gap: 10, paddingBottom: 4 }}
+                keyboardShouldPersistTaps="handled"
+              >
+                {travelers.slice(0, travelersLimit).map((tr) => {
+                  const isFollowing = s.followingUsernames.includes(tr.username);
+                  const trInitials = tr.fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('') || 'U';
+                  return (
+                    <View
+                      key={tr.username}
+                      style={[
+                        styles.travelerRow,
+                        { borderTopColor: colors.borderSubtle },
+                      ]}
+                    >
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => {
+                          setCommunityOpen(false);
+                          router.push(`/u?username=${encodeURIComponent(tr.username)}`);
+                        }}
+                        style={({ pressed }) => [
+                          styles.travelerMain,
+                          pressed && { opacity: 0.78 },
+                        ]}
+                      >
+                        <View style={[styles.travelerAvatar, { backgroundColor: colors.surfaceSubtle }]}>
+                          <Text style={[styles.travelerInitials, { color: colors.text }]}>{trInitials}</Text>
+                        </View>
+                        <View style={{ flex: 1, gap: 2 }}>
+                          <Text style={[styles.travelerName, { color: colors.text }]} numberOfLines={1}>{tr.fullName}</Text>
+                          <Text style={[styles.travelerHandle, { color: palette.tealStrong }]} numberOfLines={1}>@{tr.username}</Text>
+                          {!!tr.bio && <Text style={{ fontSize: 12, color: colors.textMuted }} numberOfLines={1}>{tr.bio}</Text>}
+                        </View>
+                      </Pressable>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => void toggleFollowTraveler(tr, session)}
+                        style={({ pressed }) => [
+                          styles.followMiniBtn,
+                          {
+                            backgroundColor: isFollowing ? colors.surfaceSubtle : palette.royalBlue,
+                            borderWidth: isFollowing ? 1 : 0,
+                            borderColor: colors.border,
+                          },
+                          pressed && { opacity: 0.82 },
+                        ]}
+                      >
+                        <Text style={[styles.followMiniText, { color: isFollowing ? colors.text : '#FFFFFF' }]}>
+                          {isFollowing ? t('followingBtn') : t('followBtn')}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  );
+                })}
+                {travelers.length > travelersLimit && (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setTravelersLimit((n) => n + 20)}
+                    style={({ pressed }) => [
+                      styles.moreTravelersBtn,
+                      { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle },
+                      pressed && { opacity: 0.8 },
+                    ]}
+                  >
+                    <Text style={[styles.moreTravelersText, { color: colors.text }]}>
+                      {t('viewMoreBadges')} ({travelers.length - travelersLimit})
+                    </Text>
+                  </Pressable>
+                )}
+              </ScrollView>
+            )}
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  pageHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  headerIconBtn: { width: 40, height: 40, borderRadius: 13, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  communityBackdrop: { flex: 1, backgroundColor: 'rgba(10, 12, 20, 0.58)', justifyContent: 'center', padding: 20 },
+  communityModalCard: { borderRadius: 24, padding: 18, borderWidth: StyleSheet.hairlineWidth, gap: 12, width: '100%', maxWidth: 440, maxHeight: '82%', alignSelf: 'center' },
+  communityScroll: { maxHeight: 460 },
   headerCard: { padding: 0, gap: 0, overflow: 'hidden' },
   bannerStrip: { height: 96, padding: 12, alignItems: 'flex-end', justifyContent: 'flex-start', overflow: 'hidden', position: 'relative' },
   bannerTopActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
