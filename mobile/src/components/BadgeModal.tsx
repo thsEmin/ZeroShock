@@ -14,8 +14,8 @@ type Props = {
 };
 
 /**
- * 3D animated badge detail modal: spins and pops the coin in 3D perspective
- * and renders tier, status, and unlock instructions cleanly without tinted pill boxes.
+ * 3D animated badge detail modal: spins and pops the circular coin in 3D perspective.
+ * Displays check icon next to unlocked badge titles or lock icon next to locked titles.
  */
 export function BadgeModal({ badge, progress, onClose }: Props) {
   const { t, lang } = useT();
@@ -107,22 +107,21 @@ export function BadgeModal({ badge, progress, onClose }: Props) {
               <BadgeEmblem id={badge.id} difficulty={badge.difficulty} unlocked={progress.unlocked} size={132} />
             </Animated.View>
 
-            <View style={styles.metaLine}>
-              <Text style={[styles.tierText, { color: progress.unlocked ? tier.primary : colors.textMuted }]}>
-                {pick(tier.label, lang)}
-              </Text>
-              <Text style={[styles.metaDot, { color: colors.textMuted }]}>·</Text>
-              <Text
-                style={[
-                  styles.statusText,
-                  { color: progress.unlocked ? (isDark ? palette.lime : '#15803D') : colors.textMuted },
-                ]}
-              >
-                {progress.unlocked ? t('badgeUnlocked') : t('badgeLocked')}
-              </Text>
+            <Text style={[styles.tierText, { color: progress.unlocked ? tier.primary : colors.textMuted }]}>
+              {pick(tier.label, lang)}
+            </Text>
+
+            <View style={styles.titleRow}>
+              <Text style={[styles.title, { color: colors.text }]}>{pick(badge.title, lang)}</Text>
+              {progress.unlocked ? (
+                <View style={[styles.doneCircle, { backgroundColor: isDark ? palette.lime : '#16A34A' }]}>
+                  <Icon name="check" size={12} color={isDark ? '#17161B' : '#FFFFFF'} strokeWidth={2.8} />
+                </View>
+              ) : (
+                <Icon name="lock" size={17} color={colors.textMuted} strokeWidth={2} />
+              )}
             </View>
 
-            <Text style={[styles.title, { color: colors.text }]}>{pick(badge.title, lang)}</Text>
             <Text style={[styles.tagline, { color: colors.textMuted }]}>{pick(badge.tagline, lang)}</Text>
 
             <View style={[styles.guideBox, { borderTopColor: colors.borderSubtle }]}>
@@ -190,23 +189,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 4,
   },
-  metaLine: {
+  tierText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
     justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
   },
-  tierText: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  metaDot: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  statusText: {
-    fontSize: 13,
-    fontWeight: '700',
+  doneCircle: {
+    width: 21,
+    height: 21,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     fontSize: 20,

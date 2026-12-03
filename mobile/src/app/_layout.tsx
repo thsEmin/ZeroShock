@@ -74,6 +74,7 @@ export default function RootLayout() {
           <Stack.Screen name="guide-profile" />
           <Stack.Screen name="guide-chat" />
           <Stack.Screen name="u" />
+          <Stack.Screen name="badges" />
         </Stack>
         <FloatingGuide />
         <AppDialogHost />

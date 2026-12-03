@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './AppText';
 import { BadgeEmblem } from './BadgeEmblem';
@@ -9,16 +9,22 @@ import { useTheme } from '../theme';
 
 export type BadgeItem = { badge: BadgeDef; progress: BadgeProgress };
 
-/** Clean 3-column coin badge grid; tapping any coin opens the animated zoom modal with instructions. */
-export function BadgesGrid({ items }: { items: BadgeItem[] }) {
+/** Clean 3-column circular coin badge grid; supports optional preview limit (prioritizing unlocked coins). */
+export function BadgesGrid({ items, limit }: { items: BadgeItem[]; limit?: number }) {
   const { lang } = useT();
   const { colors } = useTheme();
   const [selected, setSelected] = useState<BadgeItem | null>(null);
 
+  const visibleItems = useMemo(() => {
+    if (!limit || items.length <= limit) return items;
+    const sorted = [...items].sort((a, b) => Number(b.progress.unlocked) - Number(a.progress.unlocked));
+    return sorted.slice(0, limit);
+  }, [items, limit]);
+
   return (
     <>
       <View style={styles.grid}>
-        {items.map((item) => {
+        {visibleItems.map((item) => {
           const { badge, progress } = item;
           return (
             <Pressable
@@ -31,7 +37,7 @@ export function BadgesGrid({ items }: { items: BadgeItem[] }) {
                 pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] },
               ]}
             >
-              <BadgeEmblem id={badge.id} difficulty={badge.difficulty} unlocked={progress.unlocked} size={72} />
+              <BadgeEmblem id={badge.id} difficulty={badge.difficulty} unlocked={progress.unlocked} size={70} />
               <Text
                 style={[
                   styles.name,

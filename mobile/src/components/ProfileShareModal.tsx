@@ -15,7 +15,7 @@ type Props = {
   onClose: () => void;
 };
 
-/** Modal presenting a scannable SVG QR code and one-tap copyable public profile link. */
+/** Modal presenting a scannable SVG QR code and inline copy icon button at the end of the URL. */
 export function ProfileShareModal({ visible, username, fullName, onClose }: Props) {
   const { t } = useT();
   const { colors, palette } = useTheme();
@@ -99,20 +99,19 @@ export function ProfileShareModal({ visible, username, fullName, onClose }: Prop
             <Text style={[styles.urlText, { color: colors.textMuted }]} numberOfLines={1} selectable>
               {profileUrl}
             </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('copyLink')}
+              onPress={() => void handleCopy()}
+              style={({ pressed }) => [
+                styles.inlineCopyBtn,
+                { backgroundColor: copied ? '#16A34A' : colors.surface, borderColor: colors.border },
+                pressed && { opacity: 0.8 },
+              ]}
+            >
+              <Icon name={copied ? 'check' : 'copy'} size={15} color={copied ? '#FFFFFF' : colors.text} strokeWidth={2} />
+            </Pressable>
           </View>
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void handleCopy()}
-            style={({ pressed }) => [
-              styles.copyBtn,
-              { backgroundColor: copied ? '#16A34A' : palette.royalBlue },
-              pressed && { opacity: 0.88 },
-            ]}
-          >
-            <Icon name={copied ? 'check' : 'copy'} size={16} color="#FFFFFF" strokeWidth={2.2} />
-            <Text style={styles.copyBtnText}>{copied ? t('copied') : t('copyLink')}</Text>
-          </Pressable>
         </View>
       </View>
     </Modal>
@@ -181,27 +180,25 @@ const styles = StyleSheet.create({
   },
   urlBox: {
     width: '100%',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  urlText: {
-    fontSize: 12,
-    textAlign: 'center',
-  },
-  copyBtn: {
-    width: '100%',
-    height: 46,
+    paddingLeft: 12,
+    paddingRight: 6,
+    paddingVertical: 6,
     borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     gap: 8,
   },
-  copyBtnText: {
-    color: '#FFFFFF',
-    fontSize: 14.5,
-    fontWeight: '700',
+  urlText: {
+    flex: 1,
+    fontSize: 12.5,
+  },
+  inlineCopyBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

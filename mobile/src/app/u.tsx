@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/AppText';
 import { BadgesGrid, type BadgeItem } from '../components/BadgesGrid';
+import { FollowListModal } from '../components/FollowListModal';
 import { Icon } from '../components/Icon';
 import { ProfileShareModal } from '../components/ProfileShareModal';
 import { Card, CountryFlag, EmptyState, H2, LoadingScreen, Muted, RatesCredit, Screen } from '../components/ui';
@@ -32,7 +33,7 @@ const BANNER_HEX: Record<BannerColor, { light: string; dark: string }> = {
 export default function PublicProfileScreen() {
   const { username: rawParam } = useLocalSearchParams<{ username?: string }>();
   const { t, tf, lang } = useT();
-  const { colors, palette, shadow, isDark } = useTheme();
+  const { colors, palette, isDark } = useTheme();
   const { session } = useSession();
   const ownerProfile = useOwnerPublicProfile(session);
   const ownerBadges = useOwnerBadges();
@@ -41,6 +42,7 @@ export default function PublicProfileScreen() {
   const targetUsername = (rawParam ?? ownerProfile.username).trim().replace(/^@+/, '').toLowerCase();
   const [loaded, setLoaded] = useState<{ key: string; profile: PublicTravelerProfile | null } | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [followModal, setFollowModal] = useState<'followers' | 'following' | null>(null);
   const isOwner = targetUsername === ownerProfile.username;
 
   useEffect(() => {
@@ -143,16 +145,15 @@ export default function PublicProfileScreen() {
             accessibilityRole="button"
             accessibilityLabel={t('shareProfile')}
             onPress={() => setShareOpen(true)}
-            style={({ pressed }) => [styles.bannerShareBtn, pressed && { opacity: 0.82 }]}
+            style={({ pressed }) => [styles.bannerIconBtn, pressed && { opacity: 0.82 }]}
           >
-            <Icon name="share" size={14} color="#FFFFFF" strokeWidth={2.1} />
-            <Text style={styles.bannerShareText}>{t('shareProfile')}</Text>
+            <Icon name="share" size={16} color="#FFFFFF" strokeWidth={2.1} />
           </Pressable>
         </View>
 
         <View style={styles.heroBody}>
           <View style={styles.avatarRow}>
-            <View style={[styles.avatar, shadow.card, { backgroundColor: colors.surfaceSubtle, borderColor: colors.surface }]}>
+            <View style={[styles.avatar, { backgroundColor: colors.surfaceSubtle, borderColor: colors.surface }]}>
               {profile.avatarUrl ? (
                 <Image source={{ uri: profile.avatarUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
               ) : (
@@ -193,14 +194,15 @@ export default function PublicProfileScreen() {
             ) : (
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={t('editPublicProfile')}
                 onPress={() => router.replace('/profile')}
                 style={({ pressed }) => [
-                  styles.editChip,
+                  styles.iconPillBtn,
                   { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
                   pressed && { opacity: 0.8 },
                 ]}
               >
-                <Text style={[styles.editChipText, { color: colors.link }]}>{t('editPublicProfile')}</Text>
+                <Icon name="edit" size={16} color={colors.text} strokeWidth={2} />
               </Pressable>
             )}
           </View>
@@ -224,20 +226,32 @@ export default function PublicProfileScreen() {
           )}
 
           <View style={[styles.statsRow, { borderTopColor: colors.borderSubtle }]}>
-            <View style={styles.statCell}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setFollowModal('followers')}
+              style={({ pressed }) => [styles.statCell, pressed && { opacity: 0.72 }]}
+            >
               <Text style={[styles.statVal, { color: colors.text }]}>{effectiveFollowers}</Text>
               <Muted>{t('followersLabel')}</Muted>
-            </View>
+            </Pressable>
             <View style={[styles.statDivider, { backgroundColor: colors.borderSubtle }]} />
-            <View style={styles.statCell}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setFollowModal('following')}
+              style={({ pressed }) => [styles.statCell, pressed && { opacity: 0.72 }]}
+            >
               <Text style={[styles.statVal, { color: colors.text }]}>{profile.followingCount}</Text>
               <Muted>{t('followingLabel')}</Muted>
-            </View>
+            </Pressable>
             <View style={[styles.statDivider, { backgroundColor: colors.borderSubtle }]} />
-            <View style={styles.statCell}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push(`/badges?username=${encodeURIComponent(profile.username)}`)}
+              style={({ pressed }) => [styles.statCell, pressed && { opacity: 0.72 }]}
+            >
               <Text style={[styles.statVal, { color: palette.royalBlue }]}>{earnedCount}</Text>
               <Muted>{t('badgesTitle').split(' ')[0]}</Muted>
-            </View>
+            </Pressable>
           </View>
         </View>
       </Card>
@@ -274,10 +288,19 @@ export default function PublicProfileScreen() {
 
       <Card style={{ gap: 12 }}>
         <View style={styles.cardHeader}>
-          <Text style={[styles.secTitle, { color: colors.text }]}>{t('badgesTitle')}</Text>
-          <Muted>{tf('badgesEarnedCount', { n: earnedCount, total: badgeItems.length })}</Muted>
+          <View>
+            <Text style={[styles.secTitle, { color: colors.text }]}>{t('badgesTitle')}</Text>
+            <Muted>{tf('badgesEarnedCount', { n: earnedCount, total: badgeItems.length })}</Muted>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push(`/badges?username=${encodeURIComponent(profile.username)}`)}
+            style={({ pressed }) => [styles.moreBtn, pressed && { opacity: 0.72 }]}
+          >
+            <Text style={[styles.moreBtnText, { color: colors.link }]}>{t('viewMoreBadges')}</Text>
+          </Pressable>
         </View>
-        <BadgesGrid items={badgeItems} />
+        <BadgesGrid items={badgeItems} limit={6} />
       </Card>
 
       <RatesCredit />
@@ -287,6 +310,12 @@ export default function PublicProfileScreen() {
         fullName={profile.fullName}
         onClose={() => setShareOpen(false)}
       />
+      <FollowListModal
+        visible={Boolean(followModal)}
+        kind={followModal ?? 'followers'}
+        target={profile}
+        onClose={() => setFollowModal(null)}
+      />
     </Screen>
   );
 }
@@ -295,32 +324,32 @@ const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   backBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   heroCard: { padding: 0, overflow: 'hidden', gap: 0 },
-  banner: { height: 82, padding: 12, alignItems: 'flex-end', justifyContent: 'flex-start', position: 'relative', overflow: 'hidden' },
-  bannerShareBtn: { height: 30, paddingHorizontal: 11, borderRadius: 15, backgroundColor: 'rgba(23, 22, 27, 0.42)', flexDirection: 'row', alignItems: 'center', gap: 6 },
-  bannerShareText: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
-  orb1: { position: 'absolute', right: -20, top: -30, width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(255,255,255,0.12)' },
-  orb2: { position: 'absolute', left: 30, bottom: -40, width: 85, height: 85, borderRadius: 43, backgroundColor: 'rgba(210,252,89,0.18)' },
-  heroBody: { paddingHorizontal: 18, paddingBottom: 18, marginTop: -30, gap: 10 },
-  avatarRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'flex-start' },
-  nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 4 },
-  avatar: { width: 68, height: 68, borderRadius: 34, borderWidth: 3, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  avatarText: { fontSize: 22, fontWeight: '800' },
+  banner: { height: 96, padding: 12, alignItems: 'flex-end', justifyContent: 'flex-start', position: 'relative', overflow: 'hidden' },
+  bannerIconBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(23, 22, 27, 0.42)', alignItems: 'center', justifyContent: 'center' },
+  orb1: { position: 'absolute', right: -24, bottom: -36, width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.12)' },
+  orb2: { position: 'absolute', left: -20, top: -28, width: 88, height: 88, borderRadius: 44, backgroundColor: 'rgba(255,255,255,0.08)' },
+  heroBody: { paddingHorizontal: 16, paddingBottom: 16, gap: 10 },
+  avatarRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'flex-start', marginTop: -34 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 2 },
+  avatar: { width: 68, height: 68, borderRadius: 16, borderWidth: 3, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  avatarText: { fontSize: 22, fontWeight: '800', letterSpacing: 0.3 },
   followBtn: { height: 38, paddingHorizontal: 16, borderRadius: 19, flexDirection: 'row', alignItems: 'center', gap: 7 },
   followText: { fontSize: 13.5, fontWeight: '700' },
-  editChip: { height: 34, paddingHorizontal: 14, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, justifyContent: 'center' },
-  editChipText: { fontSize: 12.5, fontWeight: '700' },
-  name: { fontSize: 20, fontWeight: '800', letterSpacing: -0.3 },
+  iconPillBtn: { width: 36, height: 36, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  name: { fontSize: 19, fontWeight: '700', letterSpacing: -0.2 },
   handle: { fontSize: 13.5, fontWeight: '700' },
-  bio: { fontSize: 14, lineHeight: 20 },
+  bio: { fontSize: 13.5, lineHeight: 19 },
   interestsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   interestPill: { paddingHorizontal: 11, paddingVertical: 5, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth },
   interestText: { fontSize: 12, fontWeight: '600' },
-  statsRow: { flexDirection: 'row', alignItems: 'center', paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, marginTop: 4 },
+  statsRow: { flexDirection: 'row', alignItems: 'center', paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, marginTop: 2 },
   statCell: { flex: 1, alignItems: 'center', gap: 2 },
   statVal: { fontSize: 17, fontWeight: '800' },
   statDivider: { width: 1, height: 26 },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   secTitle: { fontSize: 16, fontWeight: '700' },
+  moreBtn: { paddingHorizontal: 8, paddingVertical: 4 },
+  moreBtnText: { fontSize: 13, fontWeight: '700' },
   hiddenBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth },
   hiddenText: { flex: 1, fontSize: 13, lineHeight: 18 },
   stampsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

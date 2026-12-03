@@ -6,6 +6,7 @@ import * as Clipboard from 'expo-clipboard';
 import { router, type Href } from 'expo-router';
 import { BadgesGrid } from '../../components/BadgesGrid';
 import { CountryPicker } from '../../components/CountryPicker';
+import { FollowListModal } from '../../components/FollowListModal';
 import { Icon, type IconName } from '../../components/Icon';
 import { ProfileShareModal } from '../../components/ProfileShareModal';
 import { Card, Chip, CountryFlag, H1, Muted, Screen, Segmented, Toggle } from '../../components/ui';
@@ -97,6 +98,7 @@ export default function Profile() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [followModal, setFollowModal] = useState<'followers' | 'following' | null>(null);
   const [draftFullName, setDraftFullName] = useState('');
   const [draftUsername, setDraftUsername] = useState('');
   const [draftBio, setDraftBio] = useState('');
@@ -216,20 +218,17 @@ export default function Profile() {
                 accessibilityRole="button"
                 accessibilityLabel={t('shareProfile')}
                 onPress={() => setShareOpen(true)}
-                style={({ pressed }) => [styles.bannerColorBtn, pressed && { opacity: 0.82 }]}
+                style={({ pressed }) => [styles.bannerIconBtn, pressed && { opacity: 0.82 }]}
               >
-                <Icon name="share" size={14} color="#FFFFFF" strokeWidth={2.1} />
-                <Text style={styles.bannerColorBtnText}>{t('shareProfile')}</Text>
+                <Icon name="share" size={16} color="#FFFFFF" strokeWidth={2.1} />
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t('bannerColor')}
                 onPress={() => setColorPickerOpen((v) => !v)}
-                style={({ pressed }) => [styles.bannerColorBtn, pressed && { opacity: 0.82 }]}
+                style={({ pressed }) => [styles.bannerIconBtn, pressed && { opacity: 0.82 }]}
               >
-                <View style={[styles.bannerDot, { backgroundColor: bannerHex }]} />
-                <Text style={styles.bannerColorBtnText}>{t('bannerColor')}</Text>
-                <Icon name="chevronDown" size={13} color="#FFFFFF" strokeWidth={2.4} />
+                <Icon name="palette" size={16} color="#FFFFFF" strokeWidth={2} />
               </Pressable>
             </View>
           </View>
@@ -293,41 +292,52 @@ export default function Profile() {
             </View>
 
             <View style={[styles.socialBar, { borderTopColor: colors.borderSubtle }]}>
-              <Text style={[styles.socialStat, { color: colors.text }]}>
-                {ownerProfile.followersCount} <Muted>{t('followersLabel')}</Muted>
-              </Text>
-              <Text style={[styles.socialStat, { color: colors.text }]}>
-                {s.followingUsernames.length} <Muted>{t('followingLabel')}</Muted>
-              </Text>
-              <Text style={[styles.socialStat, { color: palette.royalBlue }]}>
-                {earnedBadges.length}/{ownerBadges.length} <Muted>{t('badgesTitle').split(' ')[0]}</Muted>
-              </Text>
-            </View>
-
-            <View style={styles.profileCtaRow}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push(`/u?username=${encodeURIComponent(ownerProfile.username)}`)}
-                style={({ pressed }) => [
-                  styles.profileActionPrimary,
-                  { backgroundColor: palette.royalBlue },
-                  pressed && { opacity: 0.86 },
-                ]}
-              >
-                <Icon name="globe" size={15} color="#FFFFFF" strokeWidth={2} />
-                <Text style={styles.profileActionPrimaryText}>{t('viewPublicProfile')}</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={openEditModal}
-                style={({ pressed }) => [
-                  styles.profileActionSecondary,
-                  { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                  pressed && { opacity: 0.8 },
-                ]}
-              >
-                <Text style={[styles.profileActionSecondaryText, { color: colors.text }]}>{t('editPublicProfile')}</Text>
-              </Pressable>
+              <View style={styles.socialCounts}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setFollowModal('followers')}
+                  style={({ pressed }) => [pressed && { opacity: 0.7 }]}
+                >
+                  <Text style={[styles.socialStat, { color: colors.text }]}>
+                    {ownerProfile.followersCount} <Muted>{t('followersLabel')}</Muted>
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setFollowModal('following')}
+                  style={({ pressed }) => [pressed && { opacity: 0.7 }]}
+                >
+                  <Text style={[styles.socialStat, { color: colors.text }]}>
+                    {s.followingUsernames.length} <Muted>{t('followingLabel')}</Muted>
+                  </Text>
+                </Pressable>
+              </View>
+              <View style={styles.socialIconActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('viewPublicProfile')}
+                  onPress={() => router.push(`/u?username=${encodeURIComponent(ownerProfile.username)}`)}
+                  style={({ pressed }) => [
+                    styles.socialIconBtn,
+                    { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                    pressed && { opacity: 0.8 },
+                  ]}
+                >
+                  <Icon name="eye" size={16} color={colors.text} strokeWidth={2} />
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('editPublicProfile')}
+                  onPress={openEditModal}
+                  style={({ pressed }) => [
+                    styles.socialIconBtn,
+                    { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                    pressed && { opacity: 0.8 },
+                  ]}
+                >
+                  <Icon name="edit" size={16} color={colors.text} strokeWidth={2} />
+                </Pressable>
+              </View>
             </View>
 
             {colorPickerOpen && (
@@ -362,10 +372,19 @@ export default function Profile() {
 
         <Card style={{ gap: 12 }}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={[styles.cardTitle, { color: colors.text }]}>{t('badgesTitle')}</Text>
-            <Muted>{tf('badgesEarnedCount', { n: earnedBadges.length, total: ownerBadges.length })}</Muted>
+            <View>
+              <Text style={[styles.cardTitle, { color: colors.text }]}>{t('badgesTitle')}</Text>
+              <Muted>{tf('badgesEarnedCount', { n: earnedBadges.length, total: ownerBadges.length })}</Muted>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push(`/badges?username=${encodeURIComponent(ownerProfile.username)}`)}
+              style={({ pressed }) => [styles.smallPillBtn, pressed && { opacity: 0.72 }]}
+            >
+              <Text style={[styles.link, { color: colors.link }]}>{t('viewMoreBadges')}</Text>
+            </Pressable>
           </View>
-          <BadgesGrid items={ownerBadges} />
+          <BadgesGrid items={ownerBadges} limit={6} />
         </Card>
 
         <Card style={{ gap: 12 }}>
@@ -816,6 +835,13 @@ export default function Profile() {
         onClose={() => setShareOpen(false)}
       />
 
+      <FollowListModal
+        visible={Boolean(followModal)}
+        kind={followModal ?? 'followers'}
+        target={ownerProfile}
+        onClose={() => setFollowModal(null)}
+      />
+
       <Modal visible={editOpen} transparent animationType="fade" onRequestClose={() => { if (!savingPublic) setEditOpen(false); }}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalBackdrop}>
           <ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled">
@@ -944,9 +970,7 @@ const styles = StyleSheet.create({
   bannerTopActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   bannerOrb1: { position: 'absolute', right: -24, bottom: -36, width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.12)' },
   bannerOrb2: { position: 'absolute', left: -20, top: -28, width: 88, height: 88, borderRadius: 44, backgroundColor: 'rgba(255,255,255,0.08)' },
-  bannerColorBtn: { height: 30, paddingHorizontal: 10, borderRadius: 15, backgroundColor: 'rgba(23, 22, 27, 0.42)', flexDirection: 'row', alignItems: 'center', gap: 6 },
-  bannerDot: { width: 12, height: 12, borderRadius: 4, borderWidth: 1.5, borderColor: '#FFFFFF' },
-  bannerColorBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
+  bannerIconBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(23, 22, 27, 0.42)', alignItems: 'center', justifyContent: 'center' },
   headerBody: { paddingHorizontal: 16, paddingBottom: 16 },
   avatarRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: -34 },
   avatarWrap: { position: 'relative' },
@@ -997,13 +1021,11 @@ const styles = StyleSheet.create({
   signOutText: { fontSize: 14, fontWeight: '600' },
   usernameHandle: { fontSize: 13.5, fontWeight: '700' },
   bioPreview: { fontSize: 13.5, lineHeight: 19 },
-  socialBar: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingTop: 10, marginTop: 10, borderTopWidth: StyleSheet.hairlineWidth, flexWrap: 'wrap' },
+  socialBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingTop: 10, marginTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  socialCounts: { flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap', flex: 1 },
   socialStat: { fontSize: 13.5, fontWeight: '700' },
-  profileCtaRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  profileActionPrimary: { flex: 1, height: 40, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 12 },
-  profileActionPrimaryText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
-  profileActionSecondary: { height: 40, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
-  profileActionSecondaryText: { fontSize: 13, fontWeight: '600' },
+  socialIconActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  socialIconBtn: { width: 36, height: 36, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   smallPillBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
   stampsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -1014,7 +1036,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, fontSize: 14, height: '100%' },
   travelerRow: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
   travelerMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 11 },
-  travelerAvatar: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  travelerAvatar: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   travelerInitials: { fontSize: 14, fontWeight: '800' },
   travelerName: { fontSize: 14, fontWeight: '700' },
   travelerHandle: { fontSize: 12, fontWeight: '700' },

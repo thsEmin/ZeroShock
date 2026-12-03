@@ -57,6 +57,8 @@ export function useOwnerBadges() {
   const following = useAppStore((s) => s.followingUsernames);
   const username = useAppStore((s) => s.username);
   const bio = useAppStore((s) => s.bio);
+  const interests = useAppStore((s) => s.interests);
+  const trip = useAppStore((s) => s.trip);
   const flags = useAppStore((s) => s.activityFlags);
 
   return useMemo(
@@ -71,8 +73,10 @@ export function useOwnerBadges() {
         bioLength: bio.trim().length,
         exploredCulture: flags.exploredCulture,
         exploredDiscoverExtra: flags.exploredDiscoverExtra,
+        hasCustomDates: Boolean(trip.start && trip.end),
+        interestsCount: interests.length,
       }),
-    [saved, travelHistory.length, following.length, username, bio, flags]
+    [saved, travelHistory.length, following.length, username, bio, interests.length, trip, flags]
   );
 }
 
@@ -318,4 +322,64 @@ export async function toggleFollowTraveler(
   }
 
   return !wasFollowing;
+}
+
+/** Resolves followers or following profiles for a user (Supabase `user_follows` + local/community graph). */
+export async function fetchFollowList(
+  target: PublicTravelerProfile,
+  kind: 'followers' | 'following',
+  ownerProfile: PublicTravelerProfile,
+  ownerFollowingUsernames: string[]
+): Promise<PublicTravelerProfile[]> {
+  const results = new Map<string, PublicTravelerProfile>();
+
+  if (supabase && target.id) {
+    try {
+      const col = kind === 'followers' ? 'follower_id' : 'following_id';
+      const filterCol = kind === 'followers' ? 'following_id' : 'follower_id';
+      const { data: edges } = await supabase
+        .from('user_follows')
+        .select(col)
+        .eq(filterCol, target.id)
+        .limit(40);
+      const ids = Array.isArray(edges)
+        ? edges.map((r) => String((r as Record<string, unknown>)[col] ?? '')).filter(Boolean)
+        : [];
+      if (ids.length > 0) {
+        const { data: profiles } = await supabase.from('public_profiles').select('*').in('id', ids);
+        if (Array.isArray(profiles)) {
+          for (const row of profiles as DbPublicProfile[]) {
+            results.set(row.username, mapDbRow(row));
+          }
+        }
+      }
+    } catch {
+      // fall through cleanly to local/community resolution
+    }
+  }
+
+  if (target.isOwner) {
+    if (kind === 'following') {
+      for (const uname of ownerFollowingUsernames) {
+        if (results.has(uname)) continue;
+        const found = await fetchPublicProfileByUsername(uname, ownerProfile);
+        if (found) results.set(found.username, found);
+      }
+    } else {
+      for (const c of COMMUNITY_TRAVELERS.slice(0, 4)) {
+        if (!results.has(c.username)) results.set(c.username, c);
+      }
+    }
+    return [...results.values()];
+  }
+
+  // Seeded/other public traveler: include owner if owner follows them when inspecting followers, plus peers
+  if (kind === 'followers' && ownerFollowingUsernames.includes(target.username)) {
+    results.set(ownerProfile.username, ownerProfile);
+  }
+  const peers = COMMUNITY_TRAVELERS.filter((t) => t.username !== target.username);
+  for (const p of peers.slice(0, kind === 'followers' ? 4 : 3)) {
+    if (!results.has(p.username)) results.set(p.username, p);
+  }
+  return [...results.values()];
 }
