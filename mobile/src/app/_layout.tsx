@@ -75,6 +75,9 @@ export default function RootLayout() {
           <Stack.Screen name="guide-chat" />
           <Stack.Screen name="u" />
           <Stack.Screen name="badges" />
+          <Stack.Screen name="discover" />
+          <Stack.Screen name="preferences" />
+          <Stack.Screen name="flight-alerts" />
         </Stack>
         <FloatingGuide />
         <AppDialogHost />
