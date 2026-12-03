@@ -108,6 +108,7 @@ export default function Profile() {
   const [addCountryOpen, setAddCountryOpen] = useState(false);
   const [travelerQuery, setTravelerQuery] = useState('');
   const [travelers, setTravelers] = useState<PublicTravelerProfile[]>([]);
+  const [travelersLimit, setTravelersLimit] = useState(8);
 
   const fullName: string = ownerProfile.fullName;
   const initials = fullName
@@ -454,19 +455,27 @@ export default function Profile() {
         </Card>
 
         <Card style={{ gap: 12 }}>
-          <Text style={[styles.cardTitle, { color: colors.text }]}>{t('communityTitle')}</Text>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>{t('communityTitle')}</Text>
+            <View style={[styles.smallPillBtn, { backgroundColor: colors.surfaceSubtle }]}>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textMuted }}>{travelers.length}</Text>
+            </View>
+          </View>
           <View style={[styles.searchBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle }]}>
             <Icon name="search" size={16} color={colors.textMuted} />
             <TextInput
               value={travelerQuery}
-              onChangeText={setTravelerQuery}
+              onChangeText={(val) => {
+                setTravelerQuery(val);
+                setTravelersLimit(8);
+              }}
               placeholder={t('searchTravelersPh')}
               placeholderTextColor={colors.textMuted}
               style={[styles.searchInput, { color: colors.text }]}
               autoCapitalize="none"
             />
             {!!travelerQuery && (
-              <Pressable onPress={() => setTravelerQuery('')} hitSlop={6}>
+              <Pressable onPress={() => { setTravelerQuery(''); setTravelersLimit(8); }} hitSlop={6}>
                 <Icon name="close" size={14} color={colors.textMuted} />
               </Pressable>
             )}
@@ -475,7 +484,7 @@ export default function Profile() {
             <Muted>{t('noTravelersFound')}</Muted>
           ) : (
             <View style={{ gap: 10 }}>
-              {travelers.slice(0, 6).map((tr) => {
+              {travelers.slice(0, travelersLimit).map((tr) => {
                 const isFollowing = s.followingUsernames.includes(tr.username);
                 const trInitials = tr.fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? '').join('') || 'U';
                 return (
@@ -523,6 +532,21 @@ export default function Profile() {
                   </View>
                 );
               })}
+              {travelers.length > travelersLimit && (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setTravelersLimit((n) => n + 20)}
+                  style={({ pressed }) => [
+                    styles.moreTravelersBtn,
+                    { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle },
+                    pressed && { opacity: 0.8 },
+                  ]}
+                >
+                  <Text style={[styles.moreTravelersText, { color: colors.text }]}>
+                    {t('viewMoreBadges')} ({travelers.length - travelersLimit})
+                  </Text>
+                </Pressable>
+              )}
             </View>
           )}
         </Card>
@@ -1042,6 +1066,8 @@ const styles = StyleSheet.create({
   travelerHandle: { fontSize: 12, fontWeight: '700' },
   followMiniBtn: { height: 34, paddingHorizontal: 12, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   followMiniText: { fontSize: 12, fontWeight: '700' },
+  moreTravelersBtn: { height: 40, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  moreTravelersText: { fontSize: 13, fontWeight: '700' },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(10, 12, 20, 0.58)' },
   modalScroll: { flexGrow: 1, justifyContent: 'center', padding: 20 },
   modalCard: { borderRadius: 24, padding: 20, borderWidth: StyleSheet.hairlineWidth, gap: 14, width: '100%', maxWidth: 440, alignSelf: 'center' },

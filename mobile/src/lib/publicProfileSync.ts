@@ -6,9 +6,26 @@ import {
   type PublicTravelerProfile,
   type TravelStamp,
 } from '../data/badges';
-import { COMMUNITY_TRAVELERS } from '../data/community';
+import {
+  COMMUNITY_TRAVELERS,
+  OWNER_SEED_FOLLOWERS,
+  SEEDED_FOLLOW_EDGES,
+} from '../data/community';
 import { useAppStore, type BannerColor } from '../state/useAppStore';
 import { supabase } from './supabase';
+
+const COMMUNITY_BY_USERNAME = new Map<string, PublicTravelerProfile>(
+  COMMUNITY_TRAVELERS.map((t) => [t.username, t])
+);
+
+const SEEDED_FOLLOWERS_BY_USER = new Map<string, string[]>();
+for (const [follower, targets] of Object.entries(SEEDED_FOLLOW_EDGES)) {
+  for (const target of targets) {
+    const existing = SEEDED_FOLLOWERS_BY_USER.get(target);
+    if (existing) existing.push(follower);
+    else SEEDED_FOLLOWERS_BY_USER.set(target, [follower]);
+  }
+}
 
 export const USERNAME_RE = /^[a-z0-9_.]{3,24}$/;
 
@@ -102,7 +119,7 @@ export function useOwnerPublicProfile(session: Session | null): PublicTravelerPr
       showTravelHistory: s.showTravelHistory,
       travelHistory: s.travelHistory,
       unlockedBadges: unlocked,
-      followersCount: 14,
+      followersCount: OWNER_SEED_FOLLOWERS.length,
       followingCount: s.followingUsernames.length,
       isOwner: true,
     };
@@ -243,21 +260,53 @@ export async function fetchPublicProfileByUsername(
         .eq('username', clean)
         .maybeSingle<DbPublicProfile>();
       if (data) {
+        let followersQuery = supabase
+          .from('user_follows')
+          .select('follower_id', { count: 'exact', head: true })
+          .eq('following_id', data.id);
+        if (ownerProfile.id) {
+          followersQuery = followersQuery.neq('follower_id', ownerProfile.id);
+        }
         const [{ count: followersCount }, { count: followingCount }] = await Promise.all([
-          supabase.from('user_follows').select('follower_id', { count: 'exact', head: true }).eq('following_id', data.id),
+          followersQuery,
           supabase.from('user_follows').select('following_id', { count: 'exact', head: true }).eq('follower_id', data.id),
         ]);
         return mapDbRow(data, followersCount ?? 0, followingCount ?? 0);
       }
     } catch {
-      // fall back to curated community travelers cleanly
+      // fall back to curated/seeded community travelers cleanly
     }
   }
 
-  return COMMUNITY_TRAVELERS.find((t) => t.username === clean) ?? null;
+  const localSeeded = COMMUNITY_BY_USERNAME.get(clean);
+  if (localSeeded) return localSeeded;
+
+  if (supabase) {
+    try {
+      const { data } = await supabase
+        .from('community_profiles')
+        .select('*')
+        .eq('username', clean)
+        .maybeSingle<Omit<DbPublicProfile, 'id'>>();
+      if (data) {
+        const [{ count: followersCount }, { count: followingCount }] = await Promise.all([
+          supabase.from('community_follows').select('follower_username', { count: 'exact', head: true }).eq('following_username', clean),
+          supabase.from('community_follows').select('following_username', { count: 'exact', head: true }).eq('follower_username', clean),
+        ]);
+        return {
+          ...mapDbRow({ ...data, id: '' }, followersCount ?? 0, followingCount ?? 0),
+          id: undefined,
+        };
+      }
+    } catch {
+      // ignore if community_profiles table is not migrated yet
+    }
+  }
+
+  return null;
 }
 
-/** Searches community travelers + live Supabase public profiles by username or full name. */
+/** Searches community travelers + live Supabase public profiles by username, full name, or bio. */
 export async function searchCommunityTravelers(
   query: string,
   ownerUsername: string
@@ -267,14 +316,19 @@ export async function searchCommunityTravelers(
 
   for (const t of COMMUNITY_TRAVELERS) {
     if (t.username === ownerUsername) continue;
-    if (!q || t.username.includes(q) || t.fullName.toLowerCase().includes(q) || t.bio.toLowerCase().includes(q)) {
+    if (
+      !q ||
+      t.username.includes(q) ||
+      t.fullName.toLowerCase().includes(q) ||
+      t.bio.toLowerCase().includes(q)
+    ) {
       matches.set(t.username, t);
     }
   }
 
   if (supabase) {
     try {
-      let builder = supabase.from('public_profiles').select('*').limit(15);
+      let builder = supabase.from('public_profiles').select('*').limit(25);
       if (q) {
         builder = builder.or(`username.ilike.%${q}%,full_name.ilike.%${q}%`);
       }
@@ -324,7 +378,7 @@ export async function toggleFollowTraveler(
   return !wasFollowing;
 }
 
-/** Resolves followers or following profiles for a user (Supabase `user_follows` + local/community graph). */
+/** Resolves exact followers or following profiles matching displayed counts 1:1. */
 export async function fetchFollowList(
   target: PublicTravelerProfile,
   kind: 'followers' | 'following',
@@ -337,11 +391,15 @@ export async function fetchFollowList(
     try {
       const col = kind === 'followers' ? 'follower_id' : 'following_id';
       const filterCol = kind === 'followers' ? 'following_id' : 'follower_id';
-      const { data: edges } = await supabase
+      let edgeQuery = supabase
         .from('user_follows')
         .select(col)
         .eq(filterCol, target.id)
-        .limit(40);
+        .limit(500);
+      if (kind === 'followers' && !target.isOwner && ownerProfile.id) {
+        edgeQuery = edgeQuery.neq('follower_id', ownerProfile.id);
+      }
+      const { data: edges } = await edgeQuery;
       const ids = Array.isArray(edges)
         ? edges.map((r) => String((r as Record<string, unknown>)[col] ?? '')).filter(Boolean)
         : [];
@@ -362,24 +420,83 @@ export async function fetchFollowList(
     if (kind === 'following') {
       for (const uname of ownerFollowingUsernames) {
         if (results.has(uname)) continue;
+        const seeded = COMMUNITY_BY_USERNAME.get(uname);
+        if (seeded) {
+          results.set(seeded.username, seeded);
+          continue;
+        }
         const found = await fetchPublicProfileByUsername(uname, ownerProfile);
         if (found) results.set(found.username, found);
       }
     } else {
-      for (const c of COMMUNITY_TRAVELERS.slice(0, 4)) {
-        if (!results.has(c.username)) results.set(c.username, c);
+      for (const uname of OWNER_SEED_FOLLOWERS) {
+        if (results.has(uname)) continue;
+        const seeded = COMMUNITY_BY_USERNAME.get(uname);
+        if (seeded) results.set(seeded.username, seeded);
       }
     }
     return [...results.values()];
   }
 
-  // Seeded/other public traveler: include owner if owner follows them when inspecting followers, plus peers
-  if (kind === 'followers' && ownerFollowingUsernames.includes(target.username)) {
-    results.set(ownerProfile.username, ownerProfile);
+  if (target.id) {
+    if (kind === 'followers' && ownerFollowingUsernames.includes(target.username)) {
+      results.set(ownerProfile.username, ownerProfile);
+    }
+    return [...results.values()];
   }
-  const peers = COMMUNITY_TRAVELERS.filter((t) => t.username !== target.username);
-  for (const p of peers.slice(0, kind === 'followers' ? 4 : 3)) {
-    if (!results.has(p.username)) results.set(p.username, p);
+
+  // Seeded Azerbaijani community traveler: exact 1:1 graph resolution
+  if (kind === 'following') {
+    const edgeList = SEEDED_FOLLOW_EDGES[target.username];
+    if (edgeList) {
+      for (const uname of edgeList) {
+        const seeded = COMMUNITY_BY_USERNAME.get(uname);
+        if (seeded) results.set(seeded.username, seeded);
+      }
+      return [...results.values()];
+    }
+  } else {
+    if (ownerFollowingUsernames.includes(target.username)) {
+      results.set(ownerProfile.username, ownerProfile);
+    }
+    const followerList = SEEDED_FOLLOWERS_BY_USER.get(target.username);
+    if (followerList) {
+      for (const uname of followerList) {
+        const seeded = COMMUNITY_BY_USERNAME.get(uname);
+        if (seeded) results.set(seeded.username, seeded);
+      }
+      return [...results.values()];
+    }
   }
+
+  // Fallback for DB-only community_profiles rows not in local bundle
+  if (supabase) {
+    try {
+      const col = kind === 'followers' ? 'follower_username' : 'following_username';
+      const filterCol = kind === 'followers' ? 'following_username' : 'follower_username';
+      const { data: edges } = await supabase
+        .from('community_follows')
+        .select(col)
+        .eq(filterCol, target.username)
+        .limit(500);
+      const usernames = Array.isArray(edges)
+        ? edges.map((r) => String((r as Record<string, unknown>)[col] ?? '')).filter(Boolean)
+        : [];
+      if (usernames.length > 0) {
+        const { data: profiles } = await supabase
+          .from('community_profiles')
+          .select('*')
+          .in('username', usernames);
+        if (Array.isArray(profiles)) {
+          for (const row of profiles as Omit<DbPublicProfile, 'id'>[]) {
+            results.set(row.username, { ...mapDbRow({ ...row, id: '' }), id: undefined });
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
   return [...results.values()];
 }

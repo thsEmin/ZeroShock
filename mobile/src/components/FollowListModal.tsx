@@ -27,7 +27,7 @@ export function FollowListModal({ visible, kind, target, onClose }: Props) {
   const ownerProfile = useOwnerPublicProfile(session);
   const followingUsernames = useAppStore((s) => s.followingUsernames);
   const [loaded, setLoaded] = useState<{ key: string; rows: PublicTravelerProfile[] } | null>(null);
-  const fetchKey = visible && target ? `${target.username}:${kind}:${followingUsernames.length}` : '';
+  const fetchKey = visible && target ? `${target.username}:${kind}:${followingUsernames.join(',')}` : '';
 
   useEffect(() => {
     if (!visible || !target || !fetchKey) return;
@@ -43,7 +43,8 @@ export function FollowListModal({ visible, kind, target, onClose }: Props) {
   const loading = Boolean(fetchKey) && loaded?.key !== fetchKey;
   const list = loaded?.key === fetchKey ? loaded.rows : [];
 
-  const title = kind === 'followers' ? t('followersTitle') : t('followingTitle');
+  const baseTitle = kind === 'followers' ? t('followersTitle') : t('followingTitle');
+  const title = loading ? baseTitle : `${baseTitle} (${list.length})`;
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>

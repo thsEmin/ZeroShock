@@ -144,6 +144,23 @@ test('public profiles, unique usernames, and follows enforce RLS and constraints
   await assert.rejects(as('authenticated', A, `insert into user_follows (follower_id, following_id) values ('${B}', '${A}')`));
 });
 
+test('seeded 100 Azerbaijani community profiles have unique first names and valid follow graph', async () => {
+  const counts = await rows(`
+    select
+      count(*)::int as total,
+      count(distinct split_part(full_name, ' ', 1))::int as unique_first_names
+    from public.community_profiles
+  `);
+  assert.equal(counts[0].total, 100);
+  assert.equal(counts[0].unique_first_names, 100);
+
+  const edgeStats = await rows(`select count(*)::int as total from public.community_follows`);
+  assert.equal(edgeStats[0].total >= 400, true);
+
+  const publicRead = await as('anon', null, `select username from public.community_profiles limit 5`);
+  assert.equal(publicRead.length, 5);
+});
+
 test('deleting an account removes everything stored for it', async () => {
   await rows('delete from auth.users where id = $1', [A]);
   for (const t of ['profiles where id', 'public_profiles where id', 'user_follows where follower_id', 'flights where user_id', 'push_tokens where user_id', 'inbound_addresses where user_id']) {
