@@ -176,10 +176,16 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut }: Props) {
           </View>
 
           <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-            {groups.map((group) => (
-              <View key={group.title} style={styles.group}>
+            {groups.map((group, gIdx) => (
+              <View
+                key={group.title}
+                style={[
+                  styles.group,
+                  gIdx > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle, paddingTop: 14 },
+                ]}
+              >
                 <Text style={[styles.groupTitle, { color: colors.textMuted }]}>{group.title}</Text>
-                <View style={[styles.groupCard, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle }]}>
+                <View style={styles.groupList}>
                   {group.items.map((item, idx) => (
                     <Pressable
                       key={item.id}
@@ -197,7 +203,7 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut }: Props) {
                           {
                             backgroundColor: item.danger
                               ? 'rgba(235, 87, 87, 0.12)'
-                              : colors.surface,
+                              : colors.surfaceSubtle,
                           },
                         ]}
                       >
@@ -282,11 +288,11 @@ const styles = StyleSheet.create({
   },
   headerTitle: { fontSize: 19, fontWeight: '800' },
   closeBtn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  scrollContent: { padding: 16, gap: 18, paddingBottom: 32 },
-  group: { gap: 8 },
-  groupTitle: { fontSize: 11.5, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, paddingHorizontal: 4 },
-  groupCard: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 12, paddingHorizontal: 12 },
+  scrollContent: { padding: 16, gap: 16, paddingBottom: 32 },
+  group: { gap: 4 },
+  groupTitle: { fontSize: 12.5, fontWeight: '700', paddingHorizontal: 4, marginBottom: 4 },
+  groupList: {},
+  row: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 11, paddingHorizontal: 4 },
   iconBox: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { fontSize: 14, fontWeight: '700' },
   rowSub: { fontSize: 11.5, lineHeight: 15 },
