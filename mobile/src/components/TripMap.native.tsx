@@ -1,9 +1,9 @@
 // Phone version: a real map (Google Maps on Android, Apple Maps on iOS) with a pin per place,
 // coloured by how recommended it is. Works in Expo Go; release Android
 // builds need a Google Maps API key in app.json (android.config.googleMaps.apiKey).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import MapView, { Marker, type Region } from 'react-native-maps';
+import MapView, { Marker, Polyline, type Region } from 'react-native-maps';
 import { layoutPins, PinBody } from './mapPins';
 import { pick, useT } from '../i18n';
 import type { TripMapProps } from './TripMap';
@@ -18,20 +18,62 @@ function regionFor(points: { lat: number; lng: number }[]): Region {
   };
 }
 
-export function TripMap({ places, picked, onToggle, topInset, covered, center, fitPlaces }: TripMapProps) {
+export function TripMap({ places, picked, onToggle, topInset, covered, center, fitPlaces, routeOrder, animateRouteKey = 0 }: TripMapProps) {
   const { lang } = useT();
   const [initial] = useState(() => regionFor([center, ...fitPlaces]));
   const [region, setRegion] = useState(initial);
   const [size, setSize] = useState({ w: 360, h: 420 });
+  const [animState, setAnimState] = useState<{ key: number; progress: number }>({ key: 0, progress: 1 });
+
+  useEffect(() => {
+    if (!animateRouteKey || !routeOrder || routeOrder.length < 2) return;
+    let raf = 0;
+    const t0 = Date.now();
+    const duration = Math.min(2800, 680 * (routeOrder.length - 1));
+    const step = () => {
+      const raw = Math.min(1, (Date.now() - t0) / duration);
+      const eased = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+      setAnimState({ key: animateRouteKey, progress: eased });
+      if (raw < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [animateRouteKey, routeOrder]);
+
   const pins = layoutPins(places, picked, lang, (lat, lng) => ({
     x: ((lng - region.longitude) / region.longitudeDelta + 0.5) * size.w,
     y: (0.5 - (lat - region.latitude) / region.latitudeDelta) * size.h,
   }));
 
+  let polylineCoords: { latitude: number; longitude: number }[] = [];
+  let cursorCoord: { latitude: number; longitude: number } | null = null;
+  if (routeOrder && routeOrder.length >= 2) {
+    const progress = animateRouteKey > 0 && animState.key === animateRouteKey ? animState.progress : 1;
+    const segments = routeOrder.length - 1;
+    const exact = progress * segments;
+    const idx = Math.min(segments - 1, Math.floor(exact));
+    const frac = exact - idx;
+    const curLat = routeOrder[idx].lat + (routeOrder[idx + 1].lat - routeOrder[idx].lat) * frac;
+    const curLng = routeOrder[idx].lng + (routeOrder[idx + 1].lng - routeOrder[idx].lng) * frac;
+    polylineCoords = [
+      ...routeOrder.slice(0, idx + 1).map((a) => ({ latitude: a.lat, longitude: a.lng })),
+      { latitude: curLat, longitude: curLng },
+    ];
+    if (animateRouteKey > 0 && progress < 1) cursorCoord = { latitude: curLat, longitude: curLng };
+  }
+
   return (
     <View style={StyleSheet.absoluteFill} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       <MapView style={StyleSheet.absoluteFill} initialRegion={initial} onRegionChangeComplete={setRegion}
         mapPadding={{ top: topInset, right: 0, bottom: covered, left: 0 }} toolbarEnabled={false}>
+        {polylineCoords.length >= 2 && (
+          <Polyline coordinates={polylineCoords} strokeColor="#3760F9" strokeWidth={4} />
+        )}
+        {cursorCoord && (
+          <Marker coordinate={cursorCoord} anchor={{ x: 0.5, y: 0.5 }} zIndex={50}>
+            <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: '#D2FC59', borderWidth: 3, borderColor: '#3760F9' }} />
+          </Marker>
+        )}
         {pins.map((pin) => (
           // Markers are drawn once (tracksViewChanges off), so the key changes with the look.
           <Marker key={`${pin.place.id}/${pin.order}/${pin.labelled}/${lang}`} coordinate={{ latitude: pin.place.lat, longitude: pin.place.lng }}

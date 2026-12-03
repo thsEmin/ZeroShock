@@ -71,6 +71,8 @@ interface AppState {
   removeTravelStamp: (iso2: string) => void;
   toggleFollowUsername: (username: string) => void;
   markActivity: (flag: 'exploredCulture' | 'exploredDiscoverExtra') => void;
+  routeGuideOpen: boolean;
+  setRouteGuideOpen: (open: boolean) => void;
 }
 
 const defaults = {
@@ -118,6 +120,7 @@ export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       hydrated: false,
+      routeGuideOpen: false,
       language: 'az',
       themeMode: readInitialThemeMode(),
       ...defaults,
@@ -182,6 +185,7 @@ export const useAppStore = create<AppState>()(
         if (prev[flag]) return;
         set({ activityFlags: { ...prev, [flag]: true } });
       },
+      setRouteGuideOpen: (routeGuideOpen) => set({ routeGuideOpen }),
     }),
     {
       name: 'zeroshock-app-state',
@@ -191,7 +195,7 @@ export const useAppStore = create<AppState>()(
           ? { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} }
           : AsyncStorage
       ),
-      partialize: ({ hydrated, ...rest }) => rest,
+      partialize: ({ hydrated, routeGuideOpen: _rg, ...rest }) => rest,
       onRehydrateStorage: () => () => useAppStore.setState({ hydrated: true }),
     }
   )

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../../components/AppText';
 import { router } from 'expo-router';
@@ -6,12 +6,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DropdownSelect } from '../../components/DropdownSelect';
 import { DraggableSheet, type Snap } from '../../components/DraggableSheet';
 import { Icon } from '../../components/Icon';
+import { RouteAiDrawer } from '../../components/RouteAiDrawer';
 import { TripMap } from '../../components/TripMap';
 import { EmptyState, PricePill, RatesCredit, PrimaryButton } from '../../components/ui';
 import { tierOfPlace, type City } from '../../data/cities';
 import { useCountryCatalog } from '../../lib/catalog';
 import type { Attraction, Tier } from '../../data/tokyo';
-import { km } from '../../lib/optimizer';
+import { km, orderedStops } from '../../lib/optimizer';
 import { useAppStore } from '../../state/useAppStore';
 import { pick, useT, type StringKey } from '../../i18n';
 import { useTheme } from '../../theme';
@@ -54,10 +55,19 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
   const [areaH, setAreaH] = useState(0);
   const [headerH, setHeaderH] = useState(84);
   const [tab, setTab] = useState<'chosen' | 'all'>('chosen');
+  const [drawKey, setDrawKey] = useState(0);
+  const routeGuideOpen = useAppStore((s) => s.routeGuideOpen);
+  const setRouteGuideOpen = useAppStore((s) => s.setRouteGuideOpen);
   const core = useMemo(() => coreOf(city), [city]);
 
+  useEffect(() => {
+    return () => setRouteGuideOpen(false);
+  }, [setRouteGuideOpen]);
+
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  const chosen = picked.map((id) => attractions.find((a) => a.id === id)!).filter(Boolean);
+  const chosen = useMemo(() => picked.map((id) => attractions.find((a) => a.id === id)!).filter(Boolean), [picked, attractions]);
+  const ordered = useMemo(() => (chosen.length >= 2 ? orderedStops(chosen, city) : chosen), [chosen, city]);
+  const effectiveSnap: Snap = routeGuideOpen ? 'peek' : snap;
   const mins = chosen.reduce((s, a) => s + a.mins, 0);
   const q = query.trim().toLocaleLowerCase();
   const matching = attractions.filter(
@@ -71,7 +81,7 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
   const topInset = 152;
   const half = Math.max(headerH, Math.round(Math.min(Math.max(areaH * 0.45, 320), areaH - 80)));
   const heights = { peek: headerH, half, full: Math.max(half, areaH) };
-  const covered = snap === 'peek' ? heights.peek : heights.half; // map height hidden behind the list
+  const covered = effectiveSnap === 'peek' ? heights.peek : heights.half; // map height hidden behind the list
   // Tapping the open tab lowers the list; tapping a tab while it is down raises it.
   const pickTab = (id: 'chosen' | 'all') => {
     if (snap === 'peek') setSnap('half');
@@ -87,7 +97,7 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.mapBg }} edges={['top']}>
       <View style={{ flex: 1 }} onLayout={(e) => setAreaH(Math.round(e.nativeEvent.layout.height))}>
         {areaH > 0 && <TripMap places={visible} picked={picked} onToggle={toggle} topInset={topInset} bottomInset={heights.half} covered={covered}
-          center={city.center} fitPlaces={core} />}
+          center={city.center} fitPlaces={core} routeOrder={ordered} animateRouteKey={drawKey} />}
         <View style={styles.top} pointerEvents="box-none">
           <View style={styles.searchRow}>
             <View style={[styles.search, shadow.card, { flex: 1, backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
@@ -133,7 +143,7 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
             <View key={x.id} style={styles.legendItem}><TierDot tier={x.id} /><Text style={[styles.legendText, { color: colors.text }]}>{t(x.label)}</Text></View>
           ))}
         </View>}
-        {areaH > 0 && <DraggableSheet snap={snap} onSnap={setSnap} heights={heights} handleLabel={t('placeList')} onHeaderHeight={setHeaderH} listKey={tab}
+        {areaH > 0 && <DraggableSheet snap={effectiveSnap} onSnap={setSnap} heights={heights} handleLabel={t('placeList')} onHeaderHeight={setHeaderH} listKey={tab}
           header={<>
             <View style={styles.tabs}>
               {([['chosen', t('chosenTab'), chosen.length], ['all', t('allPlaces'), matching.length]] as const).map(([id, label, n]) => (
@@ -190,6 +200,14 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
             );
           })}
         </DraggableSheet>}
+        <RouteAiDrawer
+          visible={routeGuideOpen}
+          city={city}
+          picked={picked}
+          onChangePicked={setPicked}
+          onReplayDraw={() => setDrawKey((k) => k + 1)}
+          onClose={() => setRouteGuideOpen(false)}
+        />
       </View>
     </SafeAreaView>
   );

@@ -32,11 +32,14 @@ export function FloatingGuide() {
   const hydrated = useAppStore((s) => s.hydrated);
   const guest = useAppStore((s) => s.guest);
   const onboarded = useAppStore((s) => s.onboarded);
+  const routeGuideOpen = useAppStore((s) => s.routeGuideOpen);
+  const setRouteGuideOpen = useAppStore((s) => s.setRouteGuideOpen);
   const { colors, palette, isDark } = useTheme();
   const { t } = useT();
 
   if (!hydrated || (!session && !guest) || !onboarded) return null;
   const normalized = pathname || '/';
+  if (normalized === '/route' && routeGuideOpen) return null;
   if (HIDDEN_PREFIXES.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`))) {
     return null;
   }
@@ -59,7 +62,10 @@ export function FloatingGuide() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('guideTitle')}
-        onPress={() => router.push('/guide')}
+        onPress={() => {
+          if (normalized === '/route') setRouteGuideOpen(true);
+          else router.push('/guide');
+        }}
         style={({ pressed }) => [
           styles.island,
           { backgroundColor: bg, borderColor, shadowOpacity: isDark ? 0.28 : 0.1 },

@@ -1,7 +1,8 @@
 // Web version: OpenStreetMap tiles with a pin per place, coloured by how recommended it is.
 // Drag to move, wheel / pinch / buttons to zoom. No API key needed. Phones use TripMap.native.tsx.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent, type ViewProps, type ViewStyle } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { Text } from './AppText';
 import { layoutPins, PIN_HEIGHT, PinBody } from './mapPins';
 import type { Attraction } from '../data/tokyo';
@@ -20,6 +21,10 @@ export type TripMapProps = {
   center: { lat: number; lng: number };
   /** Places the first view is fitted to, so filtering does not move the map. */
   fitPlaces: { lat: number; lng: number }[];
+  /** Ordered stops for visual route lines and animated cursor drawing. */
+  routeOrder?: Attraction[];
+  /** Bump to replay the progressive cursor & route drawing animation. */
+  animateRouteKey?: number;
 };
 
 const TILE = 256;
@@ -45,13 +50,31 @@ function zoomAt(c: Camera, dz: number, px: number, py: number): Camera {
 
 type WheelLike = { deltaY: number; clientX: number; clientY: number; currentTarget: { getBoundingClientRect: () => { left: number; top: number } } };
 
-export function TripMap({ places, picked, onToggle, topInset, bottomInset, covered, center, fitPlaces }: TripMapProps) {
+export function TripMap({ places, picked, onToggle, topInset, bottomInset, covered, center, fitPlaces, routeOrder, animateRouteKey = 0 }: TripMapProps) {
   const { t, lang } = useT();
   const { colors, isDark } = useTheme();
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [moved, setMoved] = useState<Camera | null>(null); // null = still the fitted view
   const start = useRef({ x: 0, y: 0 });
   const last = useRef<{ x: number; y: number; dist: number; fingers: number } | null>(null);
+  const [animState, setAnimState] = useState<{ key: number; progress: number }>({ key: 0, progress: 1 });
+
+  useEffect(() => {
+    if (!animateRouteKey || !routeOrder || routeOrder.length < 2) return;
+    let raf = 0;
+    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const duration = Math.min(2800, 680 * (routeOrder.length - 1));
+    const step = () => {
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const raw = Math.min(1, (now - t0) / duration);
+      // Smooth ease-in-out cubic
+      const eased = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+      setAnimState({ key: animateRouteKey, progress: eased });
+      if (raw < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [animateRouteKey, routeOrder]);
 
   const fitted = (): Camera => {
     const pts = [center, ...fitPlaces].map((p) => project(p.lat, p.lng));
@@ -125,6 +148,44 @@ export function TripMap({ places, picked, onToggle, topInset, bottomInset, cover
       {tiles.map((tile) => (
         <Image key={tile.key} source={{ uri: tile.uri }} style={[styles.tile, { left: tile.x, top: tile.y, width: tilePx + 0.5, height: tilePx + 0.5 }]} accessible={false} />
       ))}
+      {size.w > 0 && routeOrder && routeOrder.length >= 2 && (() => {
+        const pts = routeOrder.map((stop) => {
+          const p = project(stop.lat, stop.lng);
+          return { x: p.x * scale - ox, y: p.y * scale - oy };
+        });
+        const progress = animateRouteKey > 0 && animState.key === animateRouteKey ? animState.progress : 1;
+        const segments = pts.length - 1;
+        const exact = progress * segments;
+        const idx = Math.min(segments - 1, Math.floor(exact));
+        const frac = exact - idx;
+        const curX = pts[idx].x + (pts[idx + 1].x - pts[idx].x) * frac;
+        const curY = pts[idx].y + (pts[idx + 1].y - pts[idx].y) * frac;
+        const drawn: { x: number; y: number }[] = pts.slice(0, idx + 1);
+        drawn.push({ x: curX, y: curY });
+        const d = drawn.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
+        const animating = animateRouteKey > 0 && progress < 1;
+
+        return (
+          <Svg width={size.w} height={size.h} style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Path d={d} stroke="#3760F9" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" strokeOpacity={0.24} fill="none" />
+            <Path d={d} stroke="#3760F9" strokeWidth={3.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <Path d={d} stroke="#D2FC59" strokeWidth={1.6} strokeDasharray="5 6" strokeLinecap="round" fill="none" />
+            {animating && (
+              <>
+                <Circle cx={curX} cy={curY} r={14} fill="#D2FC59" fillOpacity={0.35} />
+                <Circle cx={curX} cy={curY} r={8.5} fill="#3760F9" stroke="#FFFFFF" strokeWidth={2} />
+                <Path
+                  d={`M${curX - 2},${curY - 12} L${curX + 10},${curY} L${curX + 3},${curY + 2} L${curX + 5},${curY + 9} L${curX + 1},${curY + 11} L${curX - 2},${curY + 4} L${curX - 7},${curY + 7} Z`}
+                  fill="#17161B"
+                  stroke="#D2FC59"
+                  strokeWidth={1.5}
+                  strokeLinejoin="round"
+                />
+              </>
+            )}
+          </Svg>
+        );
+      })()}
       {size.w > 0 && pins.map((pin) => (
         <Pressable key={pin.place.id} accessibilityRole="button" accessibilityState={{ selected: pin.order >= 0 }} accessibilityLabel={pick(pin.place.name, lang)}
           hitSlop={6} onPress={() => onToggle(pin.place.id)}
