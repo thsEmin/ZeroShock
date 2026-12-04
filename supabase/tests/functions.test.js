@@ -5,7 +5,7 @@ import { sameSecret } from '../functions/_shared/http.ts';
 import { alertText } from '../functions/_shared/alertText.ts';
 import { pickRates } from '../functions/fx/rates.ts';
 import { parseRequest } from '../functions/guide/validate.ts';
-import { checkFlights, readEmail, toInstant, tripFrom } from '../functions/inbound-email/flights.ts';
+import { checkFlights, readEmail, toInstant, tripFrom, worthRetrying } from '../functions/inbound-email/flights.ts';
 import { parsePlaces, readPlaces, googleBody } from '../functions/places/places.ts';
 import { parseEvents, readEvents } from '../functions/events/events.ts';
 import { departure, parseTransit, readLeg } from '../functions/transit/transit.ts';
@@ -92,6 +92,16 @@ test('inbound email: finds the private token and readable text', () => {
   assert.doesNotMatch(postmark.text, /x\{\}/);
   assert.equal(readEmail({ to: 'someone@in.test', text: 'hi' }), null);
   assert.equal(readEmail(null), null);
+});
+
+test('inbound email: retried only when a retry can work', () => {
+  let notJson;
+  try { JSON.parse('{"flights": ['); } catch (err) { notJson = err; }
+  assert.equal(worthRetrying(notJson), false, "Claude's answer was not JSON");
+  for (const status of [400, 413, 422]) assert.equal(worthRetrying(Object.assign(new Error('bad request'), { status })), false, `Claude ${status}`);
+  for (const status of [401, 429, 500, 529]) assert.equal(worthRetrying(Object.assign(new Error('try later'), { status })), true, `Claude ${status}`);
+  assert.equal(worthRetrying(new Error('relation "flights" does not exist')), true, 'database error');
+  assert.equal(worthRetrying(new TypeError('fetch failed')), true, 'network error');
 });
 
 test('places: checks the request and reads Google', () => {
