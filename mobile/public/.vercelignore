@@ -1,0 +1,3 @@
+# The built site keeps fonts under assets/node_modules; upload them too.
+!assets/node_modules
+!assets/node_modules/**
