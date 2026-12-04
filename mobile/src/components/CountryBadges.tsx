@@ -63,11 +63,8 @@ const fromIds = (ids: string[]) => ids.map(countryBadgeById).filter((b): b is Co
 /** Adds the country badges to the counts of the general ones. */
 export const withCountryCounts = (ids: string[], n: number, total: number) => ({ n: n + fromIds(ids).length, total: total + COUNTRY_BADGE_TOTAL });
 
-/**
- * Country badges from stored ids: the earned ones first, then every country still to visit.
- * `limit` shows a preview; the owner can open the full page from here.
- */
-export function CountryBadgesCard({ ids, owner, limit }: { ids: string[]; owner: boolean; limit?: number }) {
+/** Country badges from stored ids: the earned ones first, then every country still to visit. The owner can open the full page from here. */
+export function CountryBadgesCard({ ids, owner }: { ids: string[]; owner: boolean }) {
   const { t, tf } = useT();
   const { colors } = useTheme();
   const earned = fromIds(ids);
@@ -87,7 +84,7 @@ export function CountryBadgesCard({ ids, owner, limit }: { ids: string[]; owner:
           </Pressable>
         )}
       </View>
-      <CountryBadgeGrid items={limit ? items.slice(0, limit) : items} flags />
+      <CountryBadgeGrid items={items} flags />
     </Card>
   );
 }
