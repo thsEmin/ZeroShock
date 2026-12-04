@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { resumeFrozenAccount } from './auth';
 import { useAppStore } from '../state/useAppStore';
 
 type Store = ReturnType<typeof useAppStore.getState>;
@@ -87,7 +88,7 @@ export function useProfileSync(session: Session | null) {
       if (failed) retry = setTimeout(() => void load(attempt + 1), Math.min(60_000, 2000 * 2 ** attempt));
       else loaded = true;
     };
-    void load();
+    void resumeFrozenAccount().then(() => load());
 
     const save = async () => {
       const sent = pending;

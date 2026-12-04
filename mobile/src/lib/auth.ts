@@ -97,11 +97,8 @@ export async function signInWithProvider(provider: 'google' | 'apple'): Promise<
 export async function signInWithEmail(email: string, password: string): Promise<AuthResult> {
   if (!supabase) return { ok: false, demo: true };
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({ email: normalizeEmail(email), password });
+    const { error } = await supabase.auth.signInWithPassword({ email: normalizeEmail(email), password });
     if (error) return { ok: false, code: mapAuthError(error) };
-    if (data.user?.user_metadata?.frozen_at) {
-      void supabase.auth.updateUser({ data: { frozen_at: null } });
-    }
     return { ok: true };
   } catch {
     return { ok: false, code: 'networkError' };
@@ -277,6 +274,8 @@ export async function freezeAccount(): Promise<boolean> {
     const { data: sessData } = await supabase.auth.getSession();
     const userId = sessData.session?.user.id;
     if (!userId) return false;
+    const { data: before, error: readErr } = await supabase.from('profiles').select('sync, alerts').eq('id', userId).maybeSingle();
+    if (readErr) return false;
     await forgetPushToken();
     const { error: pauseErr } = await supabase
       .from('profiles')
@@ -287,7 +286,7 @@ export async function freezeAccount(): Promise<boolean> {
       .eq('id', userId);
     // Don't mark the account frozen while its alerts and email import are still on.
     if (pauseErr) return false;
-    const { error: metaErr } = await supabase.auth.updateUser({ data: { frozen_at: new Date().toISOString() } });
+    const { error: metaErr } = await supabase.auth.updateUser({ data: { frozen_at: new Date().toISOString(), paused: before } });
     if (metaErr) return false;
     const { error } = await supabase.auth.signOut();
     if (error) await supabase.auth.signOut({ scope: 'local' });
@@ -298,6 +297,29 @@ export async function freezeAccount(): Promise<boolean> {
   useAppStore.getState().setSync('calendar', false);
   useAppStore.getState().resetUser();
   return true;
+}
+
+/** After any kind of sign-in: unfreezes a frozen account and puts its alerts and sync back. */
+export async function resumeFrozenAccount(): Promise<void> {
+  if (!supabase) return;
+  try {
+    const { data } = await supabase.auth.getSession();
+    const user = data.session?.user;
+    if (!user?.user_metadata?.frozen_at) return;
+    // Accounts frozen before the settings were saved get the defaults for alerts.
+    const paused = user.user_metadata.paused as { sync?: object; alerts?: object } | null | undefined;
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        alerts: paused?.alerts ?? { onBooking: true, fiveDaysBefore: true, onLanding: true },
+        ...(paused?.sync ? { sync: paused.sync } : {}),
+      })
+      .eq('id', user.id);
+    // Stays marked as frozen if this failed, so the next sign-in tries again.
+    if (!error) await supabase.auth.updateUser({ data: { frozen_at: null, paused: null } });
+  } catch {
+    // tried again on the next sign-in
+  }
 }
 
 /** Permanently deletes the signed-in account and everything stored for it. */
