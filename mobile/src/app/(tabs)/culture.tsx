@@ -31,8 +31,9 @@ export default function Culture() {
   }, [markActivity]);
   const [tab, setTab] = useState<'diff' | 'shock' | 'sim' | 'tips'>('diff');
   const [openMap, setOpenMap] = useState<Record<string, boolean>>({});
-  const toggleSection = (key: string) =>
-    setOpenMap((prev) => ({ ...prev, [key]: !prev[key] }));
+  const isSectionOpen = (key: string, defaultOpen = false) => openMap[key] ?? defaultOpen;
+  const toggleSection = (key: string, defaultOpen = false) =>
+    setOpenMap((prev) => ({ ...prev, [key]: !(prev[key] ?? defaultOpen) }));
   const homeCountry = useCountry(home);
   const destCountry = useCountry(dest);
   const azCountry = useCountry('AZ');
@@ -119,15 +120,16 @@ export default function Culture() {
             />
             {tab === 'diff' && (
               <View style={{ gap: 10 }}>
-                {cmp.groups.map((g) => {
+                {cmp.groups.map((g, idx) => {
                   const secKey = `diff:${home}:${dest}:${g.key}`;
+                  const defaultOpen = idx === 0;
                   return (
                     <AccordionCard
                       key={secKey}
                       title={t(g.key)}
                       count={g.items.length}
-                      open={Boolean(openMap[secKey])}
-                      onToggle={() => toggleSection(secKey)}
+                      open={isSectionOpen(secKey, defaultOpen)}
+                      onToggle={() => toggleSection(secKey, defaultOpen)}
                     >
                       <EntryRows items={g.items} />
                     </AccordionCard>
@@ -139,7 +141,7 @@ export default function Culture() {
               <FaqEntryList
                 items={cmp.shocks}
                 prefix={`shock:${home}:${dest}`}
-                openMap={openMap}
+                isSectionOpen={isSectionOpen}
                 onToggle={toggleSection}
               />
             )}
@@ -147,7 +149,7 @@ export default function Culture() {
               <FaqEntryList
                 items={cmp.similarities}
                 prefix={`sim:${home}:${dest}`}
-                openMap={openMap}
+                isSectionOpen={isSectionOpen}
                 onToggle={toggleSection}
               />
             )}
@@ -155,14 +157,14 @@ export default function Culture() {
               <View style={{ gap: 10 }}>
                 <AccordionCard
                   title={t('greetingTip')}
-                  open={Boolean(openMap[`tips:${home}:${dest}:greeting`])}
-                  onToggle={() => toggleSection(`tips:${home}:${dest}:greeting`)}
+                  open={isSectionOpen(`tips:${home}:${dest}:greeting`, true)}
+                  onToggle={() => toggleSection(`tips:${home}:${dest}:greeting`, true)}
                 >
                   <Muted style={styles.tipBody}>{pick(cmp.tips.greeting, lang)}</Muted>
                 </AccordionCard>
                 <AccordionCard
                   title={t('tippingTip')}
-                  open={Boolean(openMap[`tips:${home}:${dest}:tipping`])}
+                  open={isSectionOpen(`tips:${home}:${dest}:tipping`)}
                   onToggle={() => toggleSection(`tips:${home}:${dest}:tipping`)}
                 >
                   <Muted style={styles.tipBody}>{pick(cmp.tips.tipping, lang)}</Muted>
@@ -170,7 +172,7 @@ export default function Culture() {
                 <AccordionCard
                   title={t('phrases')}
                   count={cmp.tips.phrases.length}
-                  open={Boolean(openMap[`tips:${home}:${dest}:phrases`])}
+                  open={isSectionOpen(`tips:${home}:${dest}:phrases`)}
                   onToggle={() => toggleSection(`tips:${home}:${dest}:phrases`)}
                 >
                   <View style={styles.accordionBodyList}>
@@ -271,13 +273,13 @@ function EntryRows({ items }: { items: (Entry & { severity?: Severity })[] }) {
 function FaqEntryList({
   items,
   prefix,
-  openMap,
+  isSectionOpen,
   onToggle,
 }: {
   items: (Entry & { severity?: Severity })[];
   prefix: string;
-  openMap: Record<string, boolean>;
-  onToggle: (key: string) => void;
+  isSectionOpen: (key: string, defaultOpen?: boolean) => boolean;
+  onToggle: (key: string, defaultOpen?: boolean) => void;
 }) {
   const { t, lang } = useT();
   const { colors, palette, isDark } = useTheme();
@@ -287,13 +289,14 @@ function FaqEntryList({
     <Card style={styles.list}>
       {sorted.map((it, i) => {
         const key = `${prefix}:${i}`;
-        const open = Boolean(openMap[key]);
+        const defaultOpen = i === 0;
+        const open = isSectionOpen(key, defaultOpen);
         return (
           <Pressable
             key={key}
             accessibilityRole="button"
             accessibilityState={{ expanded: open }}
-            onPress={() => onToggle(key)}
+            onPress={() => onToggle(key, defaultOpen)}
             style={({ pressed }) => [
               styles.faqRow,
               i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle },
