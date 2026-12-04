@@ -145,7 +145,7 @@ async function answer(
   for (let i = 0; ; i++) {
     const s = anthropic.messages.stream({
       model: 'claude-haiku-5-5',
-      max_tokens: 8000,
+      max_tokens: 2048,
       output_config: { effort: 'low' },
       system,
       ...(tools.length ? { tools } : {}),

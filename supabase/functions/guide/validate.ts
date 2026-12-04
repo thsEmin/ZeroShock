@@ -6,7 +6,7 @@ export type GuideRequest = { messages: Turn[]; context: Context; stream: boolean
 
 export const MAX_BODY_BYTES = 128_000;
 const MAX_QUESTION = 1000;
-const MAX_ANSWER = 8000;
+const MAX_ANSWER = 2000; // older answers are cut to this, so a client can't send long made-up history
 const MAX_TURNS = 12;
 
 const LANGS = ['az', 'en', 'ru'];
@@ -34,8 +34,9 @@ export function parseRequest(body: unknown): { ok: true; value: GuideRequest } |
   let messages: Turn[] = [];
   for (const m of body.messages.slice(-MAX_TURNS)) {
     if (!isObject(m) || (m.role !== 'user' && m.role !== 'assistant') || typeof m.content !== 'string') return { ok: false, error: 'bad_message' };
-    const content = m.content.trim();
-    if (content.length > (m.role === 'user' ? MAX_QUESTION : MAX_ANSWER)) return { ok: false, error: 'too_long' };
+    let content = m.content.trim();
+    if (m.role === 'user' && content.length > MAX_QUESTION) return { ok: false, error: 'too_long' };
+    if (m.role === 'assistant') content = content.slice(0, MAX_ANSWER);
     if (content) messages.push({ role: m.role, content });
   }
   // Cutting old turns can leave an answer first, but a conversation has to start with the user.
