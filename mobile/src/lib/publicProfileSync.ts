@@ -326,11 +326,13 @@ export async function searchCommunityTravelers(
     }
   }
 
-  if (supabase) {
+  // Only what usernames and names are made of: commas, brackets and quotes would change the filter itself.
+  const safe = q.replace(/[^\p{L}\p{M}\p{N}_.' -]+/gu, ' ').trim();
+  if (supabase && (!q || safe)) {
     try {
       let builder = supabase.from('public_profiles').select('*').limit(25);
-      if (q) {
-        builder = builder.or(`username.ilike.%${q}%,full_name.ilike.%${q}%`);
+      if (safe) {
+        builder = builder.or(`username.ilike.%${safe}%,full_name.ilike.%${safe}%`);
       }
       const { data } = await builder;
       if (Array.isArray(data)) {
