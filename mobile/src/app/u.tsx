@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/AppText';
 import { BadgesGrid, type BadgeItem } from '../components/BadgesGrid';
 import { FollowListModal } from '../components/FollowListModal';
+import { FollowButton } from '../components/FollowButton';
 import { Icon } from '../components/Icon';
 import { ProfileShareModal } from '../components/ProfileShareModal';
 import { Card, CountryFlag, EmptyState, H2, LoadingScreen, Muted, RatesCredit, Screen } from '../components/ui';
@@ -13,7 +14,6 @@ import { findCountry } from '../data/countries';
 import { pick, useT } from '../i18n';
 import {
   fetchPublicProfileByUsername,
-  toggleFollowTraveler,
   useOwnerBadges,
   useOwnerPublicProfile,
 } from '../lib/publicProfileSync';
@@ -109,6 +109,8 @@ export default function PublicProfileScreen() {
   const effectiveFollowers = profile.isOwner
     ? profile.followersCount
     : profile.followersCount + (isFollowing ? 1 : 0);
+  // Private accounts show their lists, stamps and badges to followers only (as on TikTok).
+  const locked = !profile.isOwner && profile.isPrivate === true && !isFollowing;
   const earnedCount = badgeItems.filter((b) => b.progress.unlocked).length;
   const bannerPair = BANNER_HEX[profile.bannerColor] ?? BANNER_HEX.ocean;
   const bannerHex = isDark ? bannerPair.dark : bannerPair.light;
@@ -168,29 +170,7 @@ export default function PublicProfileScreen() {
               <Text style={[styles.handle, { color: palette.tealStrong }]}>@{profile.username}</Text>
             </View>
             {!profile.isOwner ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => void toggleFollowTraveler(profile, session)}
-                style={({ pressed }) => [
-                  styles.followBtn,
-                  {
-                    backgroundColor: isFollowing ? colors.surfaceSubtle : palette.royalBlue,
-                    borderWidth: isFollowing ? 1 : 0,
-                    borderColor: colors.border,
-                  },
-                  pressed && { opacity: 0.85 },
-                ]}
-              >
-                <Icon
-                  name={isFollowing ? 'check' : 'user'}
-                  size={15}
-                  color={isFollowing ? colors.text : '#FFFFFF'}
-                  strokeWidth={2}
-                />
-                <Text style={[styles.followText, { color: isFollowing ? colors.text : '#FFFFFF' }]}>
-                  {isFollowing ? t('followingBtn') : t('followBtn')}
-                </Text>
-              </Pressable>
+              <FollowButton target={profile} />
             ) : (
               <Pressable
                 accessibilityRole="button"
@@ -228,7 +208,7 @@ export default function PublicProfileScreen() {
           <View style={[styles.statsRow, { borderTopColor: colors.borderSubtle }]}>
             <Pressable
               accessibilityRole="button"
-              onPress={() => setFollowModal('followers')}
+              onPress={() => { if (!locked) setFollowModal('followers'); }}
               style={({ pressed }) => [styles.statCell, pressed && { opacity: 0.72 }]}
             >
               <Text style={[styles.statVal, { color: colors.text }]}>{effectiveFollowers}</Text>
@@ -237,7 +217,7 @@ export default function PublicProfileScreen() {
             <View style={[styles.statDivider, { backgroundColor: colors.borderSubtle }]} />
             <Pressable
               accessibilityRole="button"
-              onPress={() => setFollowModal('following')}
+              onPress={() => { if (!locked) setFollowModal('following'); }}
               style={({ pressed }) => [styles.statCell, pressed && { opacity: 0.72 }]}
             >
               <Text style={[styles.statVal, { color: colors.text }]}>{profile.followingCount}</Text>
@@ -246,7 +226,7 @@ export default function PublicProfileScreen() {
             <View style={[styles.statDivider, { backgroundColor: colors.borderSubtle }]} />
             <Pressable
               accessibilityRole="button"
-              onPress={() => router.push(`/badges?username=${encodeURIComponent(profile.username)}`)}
+              onPress={() => { if (!locked) router.push(`/badges?username=${encodeURIComponent(profile.username)}`); }}
               style={({ pressed }) => [styles.statCell, pressed && { opacity: 0.72 }]}
             >
               <Text style={[styles.statVal, { color: palette.royalBlue }]}>{earnedCount}</Text>
@@ -256,6 +236,16 @@ export default function PublicProfileScreen() {
         </View>
       </Card>
 
+      {locked ? (
+        <Card style={styles.lockedCard}>
+          <View style={[styles.lockedIcon, { backgroundColor: colors.surfaceSubtle }]}>
+            <Icon name="lock" size={22} color={colors.text} strokeWidth={1.9} />
+          </View>
+          <Text style={[styles.secTitle, { color: colors.text }]}>{t('privateProfileTitle')}</Text>
+          <Muted style={{ textAlign: 'center' }}>{t('privateProfileBody')}</Muted>
+        </Card>
+      ) : (
+        <>
       <Card style={{ gap: 12 }}>
         <View style={styles.cardHeader}>
           <Text style={[styles.secTitle, { color: colors.text }]}>{t('travelHistoryTitle')}</Text>
@@ -302,6 +292,8 @@ export default function PublicProfileScreen() {
         </View>
         <BadgesGrid items={badgeItems} limit={6} />
       </Card>
+        </>
+      )}
 
       <RatesCredit />
       <ProfileShareModal
@@ -333,8 +325,8 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 2 },
   avatar: { width: 68, height: 68, borderRadius: 16, borderWidth: 3, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   avatarText: { fontSize: 22, fontWeight: '800', letterSpacing: 0.3 },
-  followBtn: { height: 38, paddingHorizontal: 16, borderRadius: 19, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  followText: { fontSize: 13.5, fontWeight: '700' },
+  lockedCard: { alignItems: 'center', gap: 8, paddingVertical: 26 },
+  lockedIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   iconPillBtn: { width: 36, height: 36, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 19, fontWeight: '700', letterSpacing: -0.2 },
   handle: { fontSize: 13.5, fontWeight: '700' },

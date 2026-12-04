@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
   evaluateAllBadges,
@@ -26,14 +26,36 @@ for (const [follower, targets] of Object.entries(SEEDED_FOLLOW_EDGES)) {
   }
 }
 
-export const USERNAME_RE = /^[a-z0-9_.]{3,24}$/;
+export const USERNAME_MAX = 30;
 
 export function normalizeUsername(raw: string): string {
   return raw.trim().replace(/^@+/, '').toLowerCase();
 }
 
+/** What is wrong with a username under Instagram's rules (same check as the database), or null. */
+export type UsernameProblem = 'empty' | 'tooLong' | 'chars' | 'dotEdge' | 'doubleDot';
+export function usernameProblem(raw: string): UsernameProblem | null {
+  const u = normalizeUsername(raw);
+  if (!u) return 'empty';
+  if (u.length > USERNAME_MAX) return 'tooLong';
+  if (!/^[a-z0-9._]+$/.test(u)) return 'chars';
+  if (u.startsWith('.') || u.endsWith('.')) return 'dotEdge';
+  if (u.includes('..')) return 'doubleDot';
+  return null;
+}
+
 export function isValidUsername(raw: string): boolean {
-  return USERNAME_RE.test(normalizeUsername(raw));
+  return usernameProblem(raw) === null;
+}
+
+/** True when the name is valid and nobody (no account, no community traveler) has it. */
+export async function isUsernameAvailable(raw: string): Promise<boolean | null> {
+  const u = normalizeUsername(raw);
+  if (!isValidUsername(u)) return false;
+  if (COMMUNITY_BY_USERNAME.has(u)) return false;
+  if (!supabase) return true;
+  const { data, error } = await supabase.rpc('username_available', { p_username: u });
+  return error ? null : data === true;
 }
 
 type DbPublicProfile = {
@@ -47,6 +69,7 @@ type DbPublicProfile = {
   show_travel_history: boolean;
   travel_history: TravelStamp[];
   unlocked_badges: string[];
+  is_private?: boolean;
 };
 
 function mapDbRow(row: DbPublicProfile, followersCount = 0, followingCount = 0): PublicTravelerProfile {
@@ -63,6 +86,7 @@ function mapDbRow(row: DbPublicProfile, followersCount = 0, followingCount = 0):
     unlockedBadges: (Array.isArray(row.unlocked_badges) ? row.unlocked_badges : []) as BadgeId[],
     followersCount,
     followingCount,
+    isPrivate: row.is_private === true,
   };
 }
 
@@ -96,27 +120,11 @@ export function useOwnerBadges() {
   );
 }
 
-/** How many real accounts follow this user (0 for guests and offline). */
-function useOwnerFollowersCount(userId: string | undefined): number {
-  // Kept with the account it belongs to, so switching accounts never shows the previous count.
-  const [loaded, setLoaded] = useState<{ userId: string; count: number } | null>(null);
-  useEffect(() => {
-    if (!supabase || !userId) return;
-    let active = true;
-    supabase
-      .from('user_follows')
-      .select('follower_id', { count: 'exact', head: true })
-      .eq('following_id', userId)
-      .then(({ count }) => { if (active && typeof count === 'number') setLoaded({ userId, count }); });
-    return () => { active = false; };
-  }, [userId]);
-  return userId && loaded?.userId === userId ? loaded.count : 0;
-}
-
 export function useOwnerPublicProfile(session: Session | null): PublicTravelerProfile {
   const s = useAppStore();
   const evaluated = useOwnerBadges();
-  const followersCount = useOwnerFollowersCount(session?.user.id);
+  // Real followers, loaded by useSocialSync; guests have none.
+  const followersCount = session ? s.followerUsernames.length : 0;
   const sessionName =
     ((session?.user.user_metadata?.full_name as string | undefined) ||
       (session?.user.user_metadata?.name as string | undefined) ||
@@ -159,7 +167,9 @@ export function useOwnerPublicProfile(session: Session | null): PublicTravelerPr
 
 export type SavePublicProfileResult =
   | { ok: true; username: string }
-  | { ok: false; reason: 'invalid_username' | 'username_taken' | 'save_failed' };
+  | { ok: false; reason: 'invalid_username' | 'username_taken' | 'save_failed' }
+  /** Changed twice in the last 14 days; `nextAt` is when it may change again. */
+  | { ok: false; reason: 'username_limit'; nextAt: string | null };
 
 /** Validates uniqueness, updates local store immediately, and persists to Supabase `public_profiles` when signed in. */
 export async function saveOwnerPublicProfile(
@@ -211,6 +221,7 @@ export async function saveOwnerPublicProfile(
           avatar_url: state.avatarUri,
           banner_color: state.bannerColor,
           show_travel_history: payload.showTravelHistory,
+          username_chosen: true,
           travel_history: state.travelHistory,
           unlocked_badges: unlockedBadges,
           updated_at: new Date().toISOString(),
@@ -220,6 +231,7 @@ export async function saveOwnerPublicProfile(
 
       if (error) {
         if (error.code === '23505') return { ok: false, reason: 'username_taken' };
+        if (error.message?.includes('username_change_limit')) return { ok: false, reason: 'username_limit', nextAt: error.details || null };
         return { ok: false, reason: 'save_failed' };
       }
     } catch {
@@ -365,44 +377,22 @@ export async function searchCommunityTravelers(
   return [...matches.values()];
 }
 
-/** Follows or unfollows a traveler (updates local following list + persists to Supabase `user_follows` for real DB users). */
-export async function toggleFollowTraveler(
-  target: PublicTravelerProfile,
-  session: Session | null
-): Promise<boolean> {
-  const store = useAppStore.getState();
-  const clean = normalizeUsername(target.username);
-  const wasFollowing = store.followingUsernames.includes(clean);
-  store.toggleFollowUsername(clean);
-
-  if (supabase && session?.user.id && target.id && target.id !== session.user.id) {
-    try {
-      if (wasFollowing) {
-        await supabase
-          .from('user_follows')
-          .delete()
-          .eq('follower_id', session.user.id)
-          .eq('following_id', target.id);
-      } else {
-        await supabase
-          .from('user_follows')
-          .upsert({ follower_id: session.user.id, following_id: target.id }, { onConflict: 'follower_id,following_id' });
-      }
-    } catch {
-      // keep optimistic state if offline or migration pending
-    }
-  }
-
-  return !wasFollowing;
-}
-
 /** Resolves exact followers or following profiles matching displayed counts 1:1. */
 export async function fetchFollowList(
   target: PublicTravelerProfile,
-  kind: 'followers' | 'following',
+  kind: 'followers' | 'following' | 'friends',
   ownerProfile: PublicTravelerProfile,
   ownerFollowingUsernames: string[]
 ): Promise<PublicTravelerProfile[]> {
+  if (kind === 'friends') {
+    // Friends: people on both lists (they follow each other).
+    const [followers, following] = await Promise.all([
+      fetchFollowList(target, 'followers', ownerProfile, ownerFollowingUsernames),
+      fetchFollowList(target, 'following', ownerProfile, ownerFollowingUsernames),
+    ]);
+    const back = new Set(following.map((p) => p.username));
+    return followers.filter((p) => back.has(p.username));
+  }
   const results = new Map<string, PublicTravelerProfile>();
 
   if (supabase && target.id) {

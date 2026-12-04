@@ -7,6 +7,7 @@ import { BadgesGrid } from '../../components/BadgesGrid';
 import { CountryPicker } from '../../components/CountryPicker';
 import { FollowListModal } from '../../components/FollowListModal';
 import { GuestProfileGate } from '../../components/GuestAuth';
+import { UsernameField } from '../../components/UsernameField';
 import { Icon } from '../../components/Icon';
 import { ProfileMenuDrawer } from '../../components/ProfileMenuDrawer';
 import { ProfileShareModal } from '../../components/ProfileShareModal';
@@ -24,6 +25,7 @@ import {
   useOwnerPublicProfile,
 } from '../../lib/publicProfileSync';
 import { useSession } from '../../lib/session';
+import { answerFollowRequest, setAccountPrivate } from '../../lib/social';
 import { useAppStore, type BannerColor } from '../../state/useAppStore';
 import { useTheme } from '../../theme';
 
@@ -83,7 +85,7 @@ export default function Profile() {
   const [editOpen, setEditOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [followModal, setFollowModal] = useState<'followers' | 'following' | null>(null);
+  const [followModal, setFollowModal] = useState<'followers' | 'following' | 'friends' | null>(null);
   const [draftFullName, setDraftFullName] = useState('');
   const [draftUsername, setDraftUsername] = useState('');
   const [draftBio, setDraftBio] = useState('');
@@ -100,6 +102,8 @@ export default function Profile() {
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('') || 'U';
   const earnedBadges = ownerBadges.filter((b) => b.progress.unlocked);
+  // Friends: people who follow each other.
+  const friendsCount = s.followingUsernames.filter((u) => s.followerUsernames.includes(u)).length;
 
   const openEditModal = () => {
     setDraftFullName(ownerProfile.fullName);
@@ -132,6 +136,13 @@ export default function Profile() {
       if (!res.ok) {
         if (res.reason === 'invalid_username') setEditError(t('usernameInvalid'));
         else if (res.reason === 'username_taken') setEditError(t('usernameTaken'));
+        else if (res.reason === 'username_limit') {
+          const next = res.nextAt ? new Date(res.nextAt) : null;
+          const date = next && !Number.isNaN(next.getTime())
+            ? next.toLocaleDateString(lang === 'az' ? 'az-Latn-AZ' : lang, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+            : '14';
+          setEditError(tf('usernameChangeLimit', { date }));
+        }
         else setEditError(t('authGenericError'));
         return;
       }
@@ -297,6 +308,15 @@ export default function Profile() {
                     {s.followingUsernames.length} <Muted>{t('followingLabel')}</Muted>
                   </Text>
                 </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setFollowModal('friends')}
+                  style={({ pressed }) => [pressed && { opacity: 0.7 }]}
+                >
+                  <Text style={[styles.socialStat, { color: colors.text }]}>
+                    {friendsCount} <Muted>{t('friendsLabel')}</Muted>
+                  </Text>
+                </Pressable>
               </View>
               <View style={styles.socialIconActions}>
                 <Pressable
@@ -355,6 +375,59 @@ export default function Profile() {
             )}
           </View>
         </Card>
+
+        {!!session && (
+          <Card style={{ gap: 12 }}>
+            <View style={styles.toggleRow}>
+              <Icon name="lock" size={18} color={colors.text} strokeWidth={1.9} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={[styles.toggleLabel, { color: colors.text }]}>{t('privateAccountLabel')}</Text>
+                <Muted>{t('privateAccountHint')}</Muted>
+              </View>
+              <Toggle
+                value={s.isPrivate}
+                label={t('privateAccountLabel')}
+                onChange={async (v) => {
+                  if (!(await setAccountPrivate(v, session))) showMessage(t('authGenericError'), t('privateAccountLabel'));
+                }}
+              />
+            </View>
+            {s.incomingRequests.length > 0 && (
+              <View style={{ gap: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle, paddingTop: 12 }}>
+                <View>
+                  <Text style={[styles.cardTitle, { color: colors.text }]}>{t('followRequestsTitle')}</Text>
+                  <Muted>{tf('followRequestsCount', { n: s.incomingRequests.length })}</Muted>
+                </View>
+                {s.incomingRequests.map((r) => (
+                  <View key={r.username} style={styles.requestRow}>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => router.push(`/u?username=${encodeURIComponent(r.username)}`)}
+                      style={({ pressed }) => [{ flex: 1, gap: 1 }, pressed && { opacity: 0.72 }]}
+                    >
+                      <Text style={[styles.toggleLabel, { color: colors.text }]} numberOfLines={1}>{r.fullName}</Text>
+                      <Muted>@{r.username}</Muted>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => void answerFollowRequest(r, true, session)}
+                      style={({ pressed }) => [styles.requestBtn, { backgroundColor: palette.royalBlue }, pressed && { opacity: 0.82 }]}
+                    >
+                      <Text style={[styles.requestBtnText, { color: '#FFFFFF' }]}>{t('acceptBtn')}</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => void answerFollowRequest(r, false, session)}
+                      style={({ pressed }) => [styles.requestBtn, { backgroundColor: colors.surfaceSubtle, borderWidth: 1, borderColor: colors.border }, pressed && { opacity: 0.82 }]}
+                    >
+                      <Text style={[styles.requestBtnText, { color: colors.text }]}>{t('declineBtn')}</Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            )}
+          </Card>
+        )}
 
         <Card style={{ gap: 12 }}>
           <View style={styles.sectionHeaderRow}>
@@ -484,20 +557,15 @@ export default function Profile() {
 
               <View style={{ gap: 6 }}>
                 <Text style={[styles.label, { color: colors.textMuted }]}>{t('usernameLabel')}</Text>
-                <TextInput
+                <UsernameField
                   value={draftUsername}
                   onChangeText={(txt) => {
-                    setDraftUsername(txt.toLowerCase());
+                    setDraftUsername(txt);
                     if (editError) setEditError('');
                   }}
-                  placeholder="username"
-                  placeholderTextColor={colors.textMuted}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  maxLength={24}
-                  style={[styles.modalInput, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border, color: colors.text }]}
+                  ownUsername={ownerProfile.username}
                 />
-                <Muted style={{ fontSize: 11.5 }}>{t('usernameHint')}</Muted>
+                <Muted style={{ fontSize: 11.5 }}>{t('usernameChangeRule')}</Muted>
               </View>
 
               <View style={{ gap: 6 }}>
@@ -583,6 +651,9 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
+  requestRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  requestBtn: { height: 32, paddingHorizontal: 12, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  requestBtnText: { fontSize: 12.5, fontWeight: '700' },
   pageHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   headerActionsRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerIconBtn: { width: 40, height: 40, borderRadius: 13, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },

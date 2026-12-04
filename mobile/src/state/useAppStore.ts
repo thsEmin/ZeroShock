@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import type { Language } from '../i18n/strings';
 import type { Diet } from '../data/tokyo';
-import type { TravelStamp } from '../data/badges';
+import type { PublicTravelerProfile, TravelStamp } from '../data/badges';
 import { findCountry } from '../data/countries';
 
 export type TravelerType = 'tourist' | 'student' | 'expat';
@@ -43,6 +43,16 @@ interface AppState {
   showTravelHistory: boolean;
   travelHistory: TravelStamp[];
   followingUsernames: string[];
+  /** Private accounts this person asked to follow and that haven't answered yet. */
+  requestedUsernames: string[];
+  /** Accounts that follow this person (signed-in only; loaded from the server). */
+  followerUsernames: string[];
+  /** People asking to follow this private account. Not stored on the device. */
+  incomingRequests: PublicTravelerProfile[];
+  /** Only people whose follow requests are accepted can follow a private account. */
+  isPrivate: boolean;
+  /** False while a signed-in account still has the made-up username from sign-up; null for guests. */
+  usernameChosen: boolean | null;
   activityFlags: { exploredCulture: boolean; exploredDiscoverExtra: boolean };
 
   /** Forgets this person's choices. The app language stays, and the introduction is not shown again. */
@@ -70,6 +80,8 @@ interface AppState {
   addTravelStamp: (iso2: string, year?: string) => void;
   removeTravelStamp: (iso2: string) => void;
   toggleFollowUsername: (username: string) => void;
+  /** Follow state loaded from or confirmed by the server. */
+  setSocial: (p: Partial<Pick<AppState, 'username' | 'followingUsernames' | 'requestedUsernames' | 'followerUsernames' | 'incomingRequests' | 'isPrivate' | 'usernameChosen'>>) => void;
   markActivity: (flag: 'exploredCulture' | 'exploredDiscoverExtra') => void;
   routeGuideOpen: boolean;
   setRouteGuideOpen: (open: boolean) => void;
@@ -98,6 +110,11 @@ const defaults = {
   showTravelHistory: true,
   travelHistory: [{ iso2: 'JP', year: '2026' }] as TravelStamp[],
   followingUsernames: [] as string[], // new accounts follow nobody
+  requestedUsernames: [] as string[],
+  followerUsernames: [] as string[],
+  incomingRequests: [] as PublicTravelerProfile[],
+  isPrivate: false,
+  usernameChosen: null as boolean | null,
   activityFlags: { exploredCulture: true, exploredDiscoverExtra: false },
 };
 
@@ -186,6 +203,7 @@ export const useAppStore = create<AppState>()(
         set({ activityFlags: { ...prev, [flag]: true } });
       },
       setRouteGuideOpen: (routeGuideOpen) => set({ routeGuideOpen }),
+      setSocial: (p) => set(p),
     }),
     {
       name: 'zeroshock-app-state',
@@ -205,7 +223,7 @@ export const useAppStore = create<AppState>()(
           ? { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} }
           : AsyncStorage
       ),
-      partialize: ({ hydrated, routeGuideOpen: _rg, ...rest }) => rest,
+      partialize: ({ hydrated, routeGuideOpen: _rg, incomingRequests: _ir, ...rest }) => rest,
       onRehydrateStorage: () => () => useAppStore.setState({ hydrated: true }),
     }
   )

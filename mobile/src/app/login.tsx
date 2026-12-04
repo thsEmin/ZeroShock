@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { AuthBanner, FieldError, PasswordInput, PasswordRules } from '../components/AuthFields';
 import { Icon, type IconName } from '../components/Icon';
+import { UsernameField, useUsernameStatus } from '../components/UsernameField';
 import { BrandLogo, LoadingScreen, PrimaryButton, Segmented } from '../components/ui';
 import { languages, useT, type StringKey } from '../i18n';
 import {
@@ -35,6 +36,7 @@ const logo = require('../../assets/zeroshock-logo.png');
 
 type FieldErrors = {
   name?: string;
+  username?: string;
   email?: string;
   password?: string;
   confirmPassword?: string;
@@ -75,6 +77,8 @@ export default function Login() {
   const [langOpen, setLangOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const [name, setName] = useState('');
+  const [username, setUsername] = useState('');
+  const usernameCheck = useUsernameStatus(username);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -149,6 +153,12 @@ export default function Login() {
     if (!login) {
       const nameErr = validateName(name);
       if (nameErr) next.name = t(nameErr);
+      // A failed check (offline) doesn't block sign-up: the app asks again after sign-in if the name was taken.
+      if (usernameCheck.status === 'invalid' || usernameCheck.status === 'taken') {
+        next.username = t(usernameCheck.message ?? 'usernameErrEmpty');
+      } else if (usernameCheck.status === 'checking') {
+        next.username = t('usernameChecking');
+      }
     }
     const emailErr = validateEmail(email);
     if (emailErr) next.email = t(emailErr);
@@ -242,7 +252,7 @@ export default function Login() {
     const cleanEmail = normalizeEmail(email);
     setEmail(cleanEmail);
     void handle(
-      login ? signInWithEmail(cleanEmail, password) : signUpWithEmail(cleanEmail, password, name),
+      login ? signInWithEmail(cleanEmail, password) : signUpWithEmail(cleanEmail, password, name, username),
       cleanEmail
     );
   };
@@ -431,6 +441,18 @@ export default function Login() {
                   ]}
                 />
                 <FieldError message={errors.name} />
+              </View>
+            )}
+            {!login && (
+              <View style={styles.field}>
+                <Text style={[styles.label, { color: colors.text }]}>{t('usernameLabel')}</Text>
+                <UsernameField
+                  value={username}
+                  onChangeText={(v) => { setUsername(v); clearField('username'); }}
+                  editable={!busy}
+                  error={errors.username}
+                  onSubmitEditing={() => emailRef.current?.focus()}
+                />
               </View>
             )}
             <View style={styles.field}>

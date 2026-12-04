@@ -2,17 +2,16 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Text, TextInput } from '../components/AppText';
+import { FollowButton } from '../components/FollowButton';
 import { Icon } from '../components/Icon';
 import { Card, H2, Muted, Screen } from '../components/ui';
 import type { PublicTravelerProfile } from '../data/badges';
 import { useT } from '../i18n';
 import {
   searchCommunityTravelers,
-  toggleFollowTraveler,
   useOwnerPublicProfile,
 } from '../lib/publicProfileSync';
 import { useSession } from '../lib/session';
-import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
 
 /** Standalone traveler discovery page opened from the Profile top-right `user+` action. */
@@ -21,7 +20,6 @@ export default function DiscoverTravelersScreen() {
   const { colors, palette } = useTheme();
   const { session } = useSession();
   const ownerProfile = useOwnerPublicProfile(session);
-  const followingUsernames = useAppStore((s) => s.followingUsernames);
 
   const [query, setQuery] = useState('');
   const [travelers, setTravelers] = useState<PublicTravelerProfile[]>([]);
@@ -93,7 +91,6 @@ export default function DiscoverTravelersScreen() {
         ) : (
           <View style={{ gap: 10 }}>
             {travelers.slice(0, limit).map((tr, idx) => {
-              const isFollowing = followingUsernames.includes(tr.username);
               const initials =
                 tr.fullName
                   .split(/\s+/)
@@ -132,23 +129,7 @@ export default function DiscoverTravelersScreen() {
                       )}
                     </View>
                   </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => void toggleFollowTraveler(tr, session)}
-                    style={({ pressed }) => [
-                      styles.followBtn,
-                      {
-                        backgroundColor: isFollowing ? colors.surfaceSubtle : palette.royalBlue,
-                        borderWidth: isFollowing ? 1 : 0,
-                        borderColor: colors.border,
-                      },
-                      pressed && { opacity: 0.82 },
-                    ]}
-                  >
-                    <Text style={[styles.followBtnText, { color: isFollowing ? colors.text : '#FFFFFF' }]}>
-                      {isFollowing ? t('followingBtn') : t('followBtn')}
-                    </Text>
-                  </Pressable>
+                  <FollowButton target={tr} size="sm" />
                 </View>
               );
             })}
@@ -188,8 +169,6 @@ const styles = StyleSheet.create({
   travelerInitials: { fontSize: 14, fontWeight: '800' },
   travelerName: { fontSize: 14, fontWeight: '700' },
   travelerHandle: { fontSize: 12, fontWeight: '700' },
-  followBtn: { height: 34, paddingHorizontal: 12, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  followBtnText: { fontSize: 12, fontWeight: '700' },
   moreBtn: { height: 40, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   moreBtnText: { fontSize: 13, fontWeight: '700' },
 });

@@ -147,7 +147,8 @@ test('transit: checks the request and reads Google', () => {
 
 test('essentials: every country, topic and language once, with no gaps', () => {
   const rows = essentialChunks();
-  assert.equal(rows.length, 29 * 4 * 3);
+  // 29 destinations x 4 trip topics, plus 30 countries (home included) x plugs, water, driving; 3 languages each.
+  assert.equal(rows.length, (29 * 4 + 30 * 3) * 3);
   assert.equal(new Set(rows.map((r) => r.source_key)).size, rows.length);
   for (const r of rows) assert.ok(r.title && r.text.length > 20 && !/undefined|\{cur\}/.test(r.title + r.text), r.source_key);
   for (const r of rows.filter((x) => x.topic === 'emergency')) assert.ok(/\d{3}/.test(r.text) && r.source_url?.startsWith('https://www.gov.uk/'), r.source_key);

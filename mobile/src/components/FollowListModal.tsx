@@ -3,18 +3,19 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } fro
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Text } from './AppText';
+import { FollowButton } from './FollowButton';
 import { Icon } from './Icon';
 import { Muted } from './ui';
 import type { PublicTravelerProfile } from '../data/badges';
 import { useT } from '../i18n';
-import { fetchFollowList, toggleFollowTraveler, useOwnerPublicProfile } from '../lib/publicProfileSync';
+import { fetchFollowList, useOwnerPublicProfile } from '../lib/publicProfileSync';
 import { useSession } from '../lib/session';
 import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
 
 type Props = {
   visible: boolean;
-  kind: 'followers' | 'following';
+  kind: 'followers' | 'following' | 'friends';
   target: PublicTravelerProfile | null;
   onClose: () => void;
 };
@@ -43,7 +44,7 @@ export function FollowListModal({ visible, kind, target, onClose }: Props) {
   const loading = Boolean(fetchKey) && loaded?.key !== fetchKey;
   const list = loaded?.key === fetchKey ? loaded.rows : [];
 
-  const baseTitle = kind === 'followers' ? t('followersTitle') : t('followingTitle');
+  const baseTitle = t(kind === 'followers' ? 'followersTitle' : kind === 'following' ? 'followingTitle' : 'friendsTitle');
   const title = loading ? baseTitle : `${baseTitle} (${list.length})`;
 
   return (
@@ -80,7 +81,6 @@ export function FollowListModal({ visible, kind, target, onClose }: Props) {
             <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollInner}>
               {list.map((u) => {
                 const isSelf = u.username === ownerProfile.username;
-                const isFollowing = followingUsernames.includes(u.username);
                 const initials =
                   u.fullName
                     .split(/\s+/)
@@ -110,25 +110,7 @@ export function FollowListModal({ visible, kind, target, onClose }: Props) {
                         <Text style={[styles.handle, { color: palette.tealStrong }]} numberOfLines={1}>@{u.username}</Text>
                       </View>
                     </Pressable>
-                    {!isSelf && (
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => void toggleFollowTraveler(u, session)}
-                        style={({ pressed }) => [
-                          styles.followBtn,
-                          {
-                            backgroundColor: isFollowing ? colors.surfaceSubtle : palette.royalBlue,
-                            borderWidth: isFollowing ? 1 : 0,
-                            borderColor: colors.border,
-                          },
-                          pressed && { opacity: 0.82 },
-                        ]}
-                      >
-                        <Text style={[styles.followText, { color: isFollowing ? colors.text : '#FFFFFF' }]}>
-                          {isFollowing ? t('followingBtn') : t('followBtn')}
-                        </Text>
-                      </Pressable>
-                    )}
+                    {!isSelf && <FollowButton target={u} size="sm" />}
                   </View>
                 );
               })}
@@ -216,17 +198,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   handle: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  followBtn: {
-    height: 32,
-    paddingHorizontal: 12,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  followText: {
     fontSize: 12,
     fontWeight: '700',
   },
