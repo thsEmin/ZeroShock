@@ -51,17 +51,22 @@ async function retrieve(context: Context, question: string): Promise<Chunk[]> {
   return data ?? [];
 }
 
+const REGION_NAMES = new Intl.DisplayNames(['en'], { type: 'region' });
+const countryName = (iso2: string) => { try { return `${REGION_NAMES.of(iso2) ?? iso2} (${iso2})`; } catch { return iso2; } };
+
 function systemPrompt(context: Context, chunks: Chunk[], web: boolean) {
   const lang = context.lang;
   const knowledge = chunks
     .map((c, i) => `[${i + 1}] ${c.title}\n${c.text}${c.source_url ? `\n(Official page: ${c.source_url})` : ''}`)
     .join('\n\n');
 
+  // Full country names: a bare "AZ" reads as Arizona.
   const intro =
-    `You are ZeroShock's travel and cultural guide. The traveler is from ${context.home_iso2}, ` +
-    `going to ${context.city} (${context.dest_iso2}), traveler type: ${context.traveler_type}` +
+    `You are ZeroShock's travel and cultural guide. The traveler is from ${countryName(context.home_iso2)}, ` +
+    `going to ${context.city}, ${countryName(context.dest_iso2)}, traveler type: ${context.traveler_type}` +
     (context.diets?.length ? `, dietary needs: ${context.diets.join(', ')}` : '') + '.\n' +
-    `Answer in ${LANG_NAME[lang] ?? 'English'}, in 2–5 short sentences, practical and friendly. ` +
+    `Answer in ${LANG_NAME[lang] ?? 'English'}, in 2–5 short sentences, practical and friendly, as plain text without tables. ` +
+    'When comparing with home (plugs, voltage, prices, customs), compare with the traveler\'s home country. ' +
     (lang === 'az'
       ? 'Write natural, everyday Azerbaijani as spoken in Azerbaijan: no word-for-word translation from English, no Turkish vocabulary. ' +
         'Keep terms people use in English (AI, SIM, eSIM, check-in, Wi-Fi, brand names) in English. '

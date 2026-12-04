@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
   evaluateAllBadges,
@@ -8,7 +8,6 @@ import {
 } from '../data/badges';
 import {
   COMMUNITY_TRAVELERS,
-  OWNER_SEED_FOLLOWERS,
   SEEDED_FOLLOW_EDGES,
 } from '../data/community';
 import { useAppStore, type BannerColor } from '../state/useAppStore';
@@ -97,9 +96,27 @@ export function useOwnerBadges() {
   );
 }
 
+/** How many real accounts follow this user (0 for guests and offline). */
+function useOwnerFollowersCount(userId: string | undefined): number {
+  // Kept with the account it belongs to, so switching accounts never shows the previous count.
+  const [loaded, setLoaded] = useState<{ userId: string; count: number } | null>(null);
+  useEffect(() => {
+    if (!supabase || !userId) return;
+    let active = true;
+    supabase
+      .from('user_follows')
+      .select('follower_id', { count: 'exact', head: true })
+      .eq('following_id', userId)
+      .then(({ count }) => { if (active && typeof count === 'number') setLoaded({ userId, count }); });
+    return () => { active = false; };
+  }, [userId]);
+  return userId && loaded?.userId === userId ? loaded.count : 0;
+}
+
 export function useOwnerPublicProfile(session: Session | null): PublicTravelerProfile {
   const s = useAppStore();
   const evaluated = useOwnerBadges();
+  const followersCount = useOwnerFollowersCount(session?.user.id);
   const sessionName =
     ((session?.user.user_metadata?.full_name as string | undefined) ||
       (session?.user.user_metadata?.name as string | undefined) ||
@@ -119,7 +136,7 @@ export function useOwnerPublicProfile(session: Session | null): PublicTravelerPr
       showTravelHistory: s.showTravelHistory,
       travelHistory: s.travelHistory,
       unlockedBadges: unlocked,
-      followersCount: OWNER_SEED_FOLLOWERS.length,
+      followersCount,
       followingCount: s.followingUsernames.length,
       isOwner: true,
     };
@@ -136,6 +153,7 @@ export function useOwnerPublicProfile(session: Session | null): PublicTravelerPr
     s.showTravelHistory,
     s.travelHistory,
     s.followingUsernames.length,
+    followersCount,
   ]);
 }
 
@@ -428,13 +446,8 @@ export async function fetchFollowList(
         const found = await fetchPublicProfileByUsername(uname, ownerProfile);
         if (found) results.set(found.username, found);
       }
-    } else {
-      for (const uname of OWNER_SEED_FOLLOWERS) {
-        if (results.has(uname)) continue;
-        const seeded = COMMUNITY_BY_USERNAME.get(uname);
-        if (seeded) results.set(seeded.username, seeded);
-      }
     }
+    // Followers: only the real ones loaded from `user_follows` above.
     return [...results.values()];
   }
 

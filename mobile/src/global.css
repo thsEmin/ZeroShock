@@ -1,11 +1,6 @@
 /* Web only (native ignores global CSS): theme-matched root canvas and hover style. */
 html, body, #root {
-  background-color: #F6F7FC;
-}
-@media (prefers-color-scheme: dark) {
-  html, body, #root {
-    background-color: #000000;
-  }
+  background-color: var(--zs-bg, #F6F7FC);
 }
 
 @media (hover: hover) {

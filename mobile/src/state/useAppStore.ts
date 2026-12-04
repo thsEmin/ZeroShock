@@ -97,7 +97,7 @@ const defaults = {
   interests: ['culture', 'cuisine'] as string[],
   showTravelHistory: true,
   travelHistory: [{ iso2: 'JP', year: '2026' }] as TravelStamp[],
-  followingUsernames: ['aysel.travels', 'leyla.kyoto'] as string[],
+  followingUsernames: [] as string[], // new accounts follow nobody
   activityFlags: { exploredCulture: true, exploredDiscoverExtra: false },
 };
 
@@ -113,7 +113,7 @@ function readInitialThemeMode(): ThemeMode {
       // ignore storage errors
     }
   }
-  return 'system';
+  return 'light'; // first visit: light (Açıq) until the person picks another theme
 }
 
 export const useAppStore = create<AppState>()(
@@ -189,6 +189,16 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'zeroshock-app-state',
+      // v1: older versions started everyone following two demo travelers; drop them if never changed.
+      version: 1,
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<AppState>;
+        const f = state?.followingUsernames;
+        if (version < 1 && f?.length === 2 && f.includes('aysel.travels') && f.includes('leyla.kyoto')) {
+          state.followingUsernames = [];
+        }
+        return state as AppState;
+      },
       // During static web rendering (Node) there is no `window`: use a no-op store there.
       storage: createJSONStorage(() =>
         Platform.OS === 'web' && typeof window === 'undefined'

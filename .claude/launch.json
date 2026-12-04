@@ -12,6 +12,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "mobile", "run", "web", "--", "--port", "8082"],
       "port": 8082
+    },
+    {
+      "name": "zeroshock-dist",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "serve", "mobile/dist", "-l", "8090"],
+      "port": 8090
     }
   ]
 }
