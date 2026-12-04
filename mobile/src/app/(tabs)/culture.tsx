@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/AppText';
 import { Icon } from '../../components/Icon';
-import { Card, CountryFlag, EmptyState, H1, H2, Muted, PrimaryButton, Screen, Segmented } from '../../components/ui';
+import { Card, CountryFlag, EmptyState, H1, Muted, PrimaryButton, Screen, Segmented } from '../../components/ui';
 import { findComparison, type Entry, type Severity } from '../../data/comparisons';
 import { useCountry, useCountryCatalog } from '../../lib/catalog';
 import { pick, useT } from '../../i18n';
@@ -30,6 +30,9 @@ export default function Culture() {
     markActivity('exploredCulture');
   }, [markActivity]);
   const [tab, setTab] = useState<'diff' | 'shock' | 'sim' | 'tips'>('diff');
+  const [openMap, setOpenMap] = useState<Record<string, boolean>>({});
+  const toggleSection = (key: string) =>
+    setOpenMap((prev) => ({ ...prev, [key]: !prev[key] }));
   const homeCountry = useCountry(home);
   const destCountry = useCountry(dest);
   const azCountry = useCountry('AZ');
@@ -114,36 +117,79 @@ export default function Culture() {
                 { value: 'tips', label: t('tips'), sub: String(cmp.tips.phrases.length) },
               ]}
             />
-            {tab === 'diff' &&
-              cmp.groups.map((g) => (
-                <View key={g.key} style={{ gap: 8 }}>
-                  <H2>{t(g.key)}</H2>
-                  <EntryList items={g.items} />
-                </View>
-              ))}
-            {tab === 'shock' && <EntryList items={cmp.shocks} />}
-            {tab === 'sim' && <EntryList items={cmp.similarities} />}
+            {tab === 'diff' && (
+              <View style={{ gap: 10 }}>
+                {cmp.groups.map((g) => {
+                  const secKey = `diff:${home}:${dest}:${g.key}`;
+                  return (
+                    <AccordionCard
+                      key={secKey}
+                      title={t(g.key)}
+                      count={g.items.length}
+                      open={Boolean(openMap[secKey])}
+                      onToggle={() => toggleSection(secKey)}
+                    >
+                      <EntryRows items={g.items} />
+                    </AccordionCard>
+                  );
+                })}
+              </View>
+            )}
+            {tab === 'shock' && (
+              <FaqEntryList
+                items={cmp.shocks}
+                prefix={`shock:${home}:${dest}`}
+                openMap={openMap}
+                onToggle={toggleSection}
+              />
+            )}
+            {tab === 'sim' && (
+              <FaqEntryList
+                items={cmp.similarities}
+                prefix={`sim:${home}:${dest}`}
+                openMap={openMap}
+                onToggle={toggleSection}
+              />
+            )}
             {tab === 'tips' && (
-              <>
-                <Card>
-                  <H2>{t('greetingTip')}</H2>
-                  <Muted>{pick(cmp.tips.greeting, lang)}</Muted>
-                </Card>
-                <Card>
-                  <H2>{t('tippingTip')}</H2>
-                  <Muted>{pick(cmp.tips.tipping, lang)}</Muted>
-                </Card>
-                <Card>
-                  <H2>{t('phrases')}</H2>
-                  {cmp.tips.phrases.map((f, i) => (
-                    <View key={i} style={[styles.phrase, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle, paddingTop: 12 }]}>
-                      <Text style={[styles.itemTitle, { color: colors.text }]} selectable>{f.local}</Text>
-                      <Text style={[styles.pronunciation, { color: palette.tealStrong }]}>{f.pronunciation}</Text>
-                      <Muted>{pick(f.meaning, lang)}</Muted>
-                    </View>
-                  ))}
-                </Card>
-              </>
+              <View style={{ gap: 10 }}>
+                <AccordionCard
+                  title={t('greetingTip')}
+                  open={Boolean(openMap[`tips:${home}:${dest}:greeting`])}
+                  onToggle={() => toggleSection(`tips:${home}:${dest}:greeting`)}
+                >
+                  <Muted style={styles.tipBody}>{pick(cmp.tips.greeting, lang)}</Muted>
+                </AccordionCard>
+                <AccordionCard
+                  title={t('tippingTip')}
+                  open={Boolean(openMap[`tips:${home}:${dest}:tipping`])}
+                  onToggle={() => toggleSection(`tips:${home}:${dest}:tipping`)}
+                >
+                  <Muted style={styles.tipBody}>{pick(cmp.tips.tipping, lang)}</Muted>
+                </AccordionCard>
+                <AccordionCard
+                  title={t('phrases')}
+                  count={cmp.tips.phrases.length}
+                  open={Boolean(openMap[`tips:${home}:${dest}:phrases`])}
+                  onToggle={() => toggleSection(`tips:${home}:${dest}:phrases`)}
+                >
+                  <View style={styles.accordionBodyList}>
+                    {cmp.tips.phrases.map((f, i) => (
+                      <View
+                        key={i}
+                        style={[
+                          styles.phrase,
+                          i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle, paddingTop: 12 },
+                        ]}
+                      >
+                        <Text style={[styles.itemTitle, { color: colors.text }]} selectable>{f.local}</Text>
+                        <Text style={[styles.pronunciation, { color: palette.tealStrong }]}>{f.pronunciation}</Text>
+                        <Muted>{pick(f.meaning, lang)}</Muted>
+                      </View>
+                    ))}
+                  </View>
+                </AccordionCard>
+              </View>
             )}
           </>
         )}
@@ -155,21 +201,118 @@ export default function Culture() {
 
 const severityOrder: Record<Severity, number> = { high: 0, medium: 1, low: 2 };
 
-/** One card of entries, most serious first. Only the serious ones are called out. */
-function EntryList({ items }: { items: (Entry & { severity?: Severity })[] }) {
-  const { t, lang } = useT();
-  const { colors, palette } = useTheme();
-  const rank = (e: { severity?: Severity }) => severityOrder[e.severity ?? 'low'];
-  const sorted = [...items].sort((a, b) => rank(a) - rank(b));
+const sortBySeverity = (items: (Entry & { severity?: Severity })[]) =>
+  [...items].sort((a, b) => severityOrder[a.severity ?? 'low'] - severityOrder[b.severity ?? 'low']);
+
+/** Collapsible FAQ-style section card with title, optional count badge, and chevron toggle. */
+function AccordionCard({
+  title,
+  count,
+  open,
+  onToggle,
+  children,
+}: {
+  title: string;
+  count?: number;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  const { colors } = useTheme();
   return (
-    <Card style={styles.list}>
+    <Card style={styles.accordionCard}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={onToggle}
+        style={({ pressed }) => [styles.accordionHeader, pressed && { opacity: 0.76 }]}
+      >
+        <View style={styles.accordionTitleRow}>
+          <Text style={[styles.accordionTitle, { color: colors.text }]}>{title}</Text>
+          {typeof count === 'number' && (
+            <View style={[styles.countPill, { backgroundColor: colors.surfaceSubtle }]}>
+              <Text style={[styles.countPillText, { color: colors.textMuted }]}>{count}</Text>
+            </View>
+          )}
+        </View>
+        <View style={open ? { transform: [{ rotate: '180deg' }] } : undefined}>
+          <Icon name="chevronDown" size={18} color={colors.textMuted} strokeWidth={2} />
+        </View>
+      </Pressable>
+      {open && (
+        <View style={[styles.accordionContent, { borderTopColor: colors.borderSubtle }]}>
+          {children}
+        </View>
+      )}
+    </Card>
+  );
+}
+
+/** Expanded entry rows rendered inside a collapsible Culture section. */
+function EntryRows({ items }: { items: (Entry & { severity?: Severity })[] }) {
+  const { t, lang } = useT();
+  const { colors, palette, isDark } = useTheme();
+  const sorted = sortBySeverity(items);
+  const importantBlue = isDark ? '#5B7FFF' : palette.royalBlue;
+  return (
+    <View>
       {sorted.map((it, i) => (
         <View key={i} style={[styles.entry, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle }]}>
-          {it.severity === 'high' && <Text style={[styles.important, { color: palette.coralStrong }]}>{t('important')}</Text>}
+          {it.severity === 'high' && <Text style={[styles.important, { color: importantBlue }]}>{t('important')}</Text>}
           <Text style={[styles.entryTitle, { color: colors.text }]}>{pick(it.title, lang)}</Text>
           <Muted style={styles.entryDetail}>{pick(it.detail, lang)}</Muted>
         </View>
       ))}
+    </View>
+  );
+}
+
+/** FAQ-style collapsible entries for flat Culture tabs (shocks & similarities). */
+function FaqEntryList({
+  items,
+  prefix,
+  openMap,
+  onToggle,
+}: {
+  items: (Entry & { severity?: Severity })[];
+  prefix: string;
+  openMap: Record<string, boolean>;
+  onToggle: (key: string) => void;
+}) {
+  const { t, lang } = useT();
+  const { colors, palette, isDark } = useTheme();
+  const sorted = sortBySeverity(items);
+  const importantBlue = isDark ? '#5B7FFF' : palette.royalBlue;
+  return (
+    <Card style={styles.list}>
+      {sorted.map((it, i) => {
+        const key = `${prefix}:${i}`;
+        const open = Boolean(openMap[key]);
+        return (
+          <Pressable
+            key={key}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
+            onPress={() => onToggle(key)}
+            style={({ pressed }) => [
+              styles.faqRow,
+              i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle },
+              pressed && { opacity: 0.78 },
+            ]}
+          >
+            <View style={styles.faqHeader}>
+              <View style={{ flex: 1, gap: 3 }}>
+                {it.severity === 'high' && <Text style={[styles.important, { color: importantBlue }]}>{t('important')}</Text>}
+                <Text style={[styles.entryTitle, { color: colors.text }]}>{pick(it.title, lang)}</Text>
+              </View>
+              <View style={open ? { transform: [{ rotate: '180deg' }] } : undefined}>
+                <Icon name="chevronDown" size={18} color={colors.textMuted} strokeWidth={2} />
+              </View>
+            </View>
+            {open && <Muted style={styles.entryDetail}>{pick(it.detail, lang)}</Muted>}
+          </Pressable>
+        );
+      })}
     </Card>
   );
 }
@@ -188,6 +331,17 @@ const styles = StyleSheet.create({
   bannerFooter: { paddingHorizontal: 18, paddingVertical: 11 },
   bannerFooterText: { fontSize: 12.5, fontWeight: '600' },
   list: { paddingVertical: 0, gap: 0 },
+  accordionCard: { padding: 0, gap: 0, overflow: 'hidden' },
+  accordionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 15 },
+  accordionTitleRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  accordionTitle: { fontSize: 16.5, fontWeight: '700', letterSpacing: -0.2 },
+  countPill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  countPillText: { fontSize: 12, fontWeight: '700' },
+  accordionContent: { paddingHorizontal: 16, paddingBottom: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  accordionBodyList: { gap: 10, paddingTop: 12 },
+  tipBody: { paddingTop: 12, fontSize: 14, lineHeight: 20 },
+  faqRow: { paddingVertical: 14, gap: 6 },
+  faqHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   entry: { paddingVertical: 14, gap: 4 },
   important: { fontSize: 12, fontWeight: '700' },
   entryTitle: { fontSize: 15, fontWeight: '700' },
