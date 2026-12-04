@@ -106,12 +106,102 @@ const PAY_MORE = {
 };
 const PAY_SOURCE = { CU: gov('cuba').replace('/getting-help', ''), CN: gov('china').replace('/getting-help', '') };
 
+// --- Everyday basics: power plugs, tap water, driving. General knowledge, NOT checked one by one: review them.
+// These also cover Japan, which has no other generated entries.
+COUNTRY.az.JP = 'Yaponiya'; COUNTRY.en.JP = 'Japan'; COUNTRY.ru.JP = 'Япония';
+
+// [plug types, voltage, frequency in Hz]
+const PLUGS = {
+  FR: ['C, E', '230', 50], ES: ['C, F', '230', 50], IT: ['C, F, L', '230', 50], TR: ['C, F', '230', 50], GB: ['G', '230', 50],
+  AZ: ['C, F', '220', 50], CN: ['A, C, I', '220', 50], TH: ['A, B, C, O', '220', 50], AE: ['G (C, D)', '230', 50], EG: ['C, F', '220', 50],
+  MA: ['C, E', '220', 50], ZA: ['M, N (C)', '230', 50], TN: ['C, E', '230', 50], KE: ['G', '240', 50], US: ['A, B', '120', 60],
+  CA: ['A, B', '120', 60], MX: ['A, B', '127', 60], CU: ['A, B, C, L', '110/220', 60], DO: ['A, B', '120', 60], BR: ['N (C)', '127/220', 60],
+  AR: ['I (C)', '220', 50], PE: ['A, C', '220', 60], CO: ['A, B', '110', 60], CL: ['C, L', '220', 50], AU: ['I', '230', 50],
+  NZ: ['I', '230', 50], FJ: ['I', '240', 50], PG: ['I', '240', 50], WS: ['I', '230', 50], JP: ['A, B', '100', '50/60'],
+};
+const PLUG_MORE = {
+  BR: { az: 'Gərginlik şəhərdən asılıdır: bəzi yerlərdə 127 V, bəzilərində 220 V.', en: 'Voltage depends on the city: 127 V in some, 220 V in others.', ru: 'Напряжение зависит от города: где-то 127 В, где-то 220 В.' },
+  CU: { az: 'Otellərdə həm 110 V, həm 220 V rozetka ola bilər; cihazı qoşmazdan əvvəl yazıya baxın.', en: 'Hotels may have both 110 V and 220 V sockets; check the label before plugging in.', ru: 'В отелях бывают розетки и на 110 В, и на 220 В; смотрите надпись перед подключением.' },
+  JP: { az: 'Şərqdə (Tokio) 50 Hz, qərbdə (Osaka, Kioto) 60 Hz-dir.', en: 'The east (Tokyo) uses 50 Hz, the west (Osaka, Kyoto) 60 Hz.', ru: 'На востоке (Токио) 50 Гц, на западе (Осака, Киото) 60 Гц.' },
+};
+
+// safe: drink from the tap. city: treated in big cities, but many drink bottled. bottled: don't drink tap water.
+const WATER = {
+  FR: 'safe', ES: 'safe', IT: 'safe', GB: 'safe', US: 'safe', CA: 'safe', AU: 'safe', NZ: 'safe', JP: 'safe',
+  TR: 'city', AE: 'city', ZA: 'city', AR: 'city', CL: 'city', CO: 'city', BR: 'city',
+  AZ: 'bottled', CN: 'bottled', TH: 'bottled', EG: 'bottled', MA: 'bottled', TN: 'bottled', KE: 'bottled', MX: 'bottled',
+  CU: 'bottled', DO: 'bottled', PE: 'bottled', FJ: 'bottled', PG: 'bottled', WS: 'bottled',
+};
+const WATER_TEXT = {
+  safe: {
+    az: 'Kran suyunu içmək olar. Restoranda pulsuz kran suyu istəyə bilərsiniz.',
+    en: 'Tap water is safe to drink. In restaurants you can usually ask for free tap water.',
+    ru: 'Водопроводную воду можно пить. В ресторане обычно можно попросить бесплатную воду из-под крана.',
+  },
+  city: {
+    az: 'Böyük şəhərlərdə kran suyu təmizlənir, amma çoxları butulka suyu və ya süzülmüş su içir; otelinizdən soruşun. Şəhərdən kənarda butulka suyu alın.',
+    en: 'Tap water in big cities is treated, but many people drink bottled or filtered water; ask at your hotel. Outside the cities, buy bottled water.',
+    ru: 'В крупных городах водопроводную воду очищают, но многие пьют бутилированную или фильтрованную; уточните в отеле. За городом покупайте бутилированную воду.',
+  },
+  bottled: {
+    az: 'Kran suyunu içməyin: butulka suyu və ya qaynadılmış su için, mədəniz həssasdırsa, dişlərinizi də bu su ilə fırçalayın. Kiçik yerlərdə buza və çiy salatlara diqqət edin.',
+    en: 'Don’t drink tap water: use bottled or boiled water, also for brushing your teeth if your stomach is sensitive. Be careful with ice and raw salads in small places.',
+    ru: 'Не пейте воду из-под крана: пейте бутилированную или кипячёную, при чувствительном желудке чистите ею и зубы. В небольших заведениях осторожнее со льдом и сырыми салатами.',
+  },
+};
+
+const DRIVES_LEFT = new Set(['GB', 'TH', 'ZA', 'KE', 'AU', 'NZ', 'FJ', 'PG', 'WS', 'JP']);
+const DRIVE_TEXT = {
+  right: { az: 'Maşınlar yolun sağ tərəfi ilə hərəkət edir.', en: 'Traffic drives on the right.', ru: 'Движение правостороннее.' },
+  left: {
+    az: 'Maşınlar yolun sol tərəfi ilə hərəkət edir: küçəni keçəndə əvvəlcə sağa baxın.',
+    en: 'Traffic drives on the left: when crossing the street, look right first.',
+    ru: 'Движение левостороннее: переходя улицу, сначала смотрите направо.',
+  },
+  rental: {
+    az: 'Maşın icarəyə götürmək üçün adətən öz sürücülük vəsiqəniz və beynəlxalq sürücülük vəsiqəsi lazımdır; şərtləri icarə şirkətindən dəqiqləşdirin.',
+    en: 'To rent a car you usually need your own driving licence and an International Driving Permit; confirm the terms with the rental company.',
+    ru: 'Для аренды машины обычно нужны ваши права и международное водительское удостоверение; условия уточняйте в прокатной компании.',
+  },
+};
+const DRIVE_MORE = {
+  CN: {
+    az: 'Çin xarici və beynəlxalq sürücülük vəsiqəsini qəbul etmir, Çin vəsiqəsi lazımdır. Metro, DiDi taksisi və ya sürücülü maşın daha rahatdır.',
+    en: 'China does not accept foreign or international licences; you need a Chinese one. The metro, DiDi taxis or a car with a driver are easier.',
+    ru: 'Китай не признаёт иностранные и международные права, нужны китайские. Удобнее метро, такси DiDi или машина с водителем.',
+  },
+  PG: {
+    az: 'Turistlərə özləri maşın sürmək tövsiyə olunmur; sürücülü maşın sifariş edin.',
+    en: 'Driving yourself is not recommended for visitors; book a car with a driver.',
+    ru: 'Самостоятельно водить туристам не рекомендуют; заказывайте машину с водителем.',
+  },
+};
+
 const T = {
   emergency: { az: 'təcili nömrələr', en: 'emergency numbers', ru: 'экстренные номера' },
   sim: { az: 'SIM kart və eSIM', en: 'SIM cards and eSIM', ru: 'SIM-карты и eSIM' },
   transit: { az: 'ictimai nəqliyyat, metro və avtobus', en: 'public transport, metro and bus tickets', ru: 'общественный транспорт, метро и автобус' },
   payments: { az: 'nağd pul və kartla ödəniş', en: 'cash and cards', ru: 'наличные и карты' },
+  plugs: { az: 'elektrik rozetkası, adapter və gərginlik', en: 'power plugs, sockets, adapters and voltage', ru: 'розетки, переходники и напряжение' },
+  water: { az: 'kran suyu və içməli su', en: 'tap water and drinking water', ru: 'водопроводная и питьевая вода' },
+  driving: { az: 'maşın sürmək, maşın icarəsi və hərəkət tərəfi', en: 'driving, car rental and which side of the road', ru: 'вождение, аренда машины и сторона движения' },
 };
+
+function plugText(country, lang) {
+  const [types, volts, hz] = PLUGS[country];
+  const text = {
+    az: `Rozetka tipləri: ${types}. Gərginlik: ${volts} V, ${hz} Hz. Rozetkanız fərqlidirsə, adapter götürün. Telefon və noutbuk adapterlərinin çoxu 100–240 V ilə işləyir (üstündəki yazıya baxın), amma fen və ütü kimi cihazlar işləməyə bilər.`,
+    en: `Plug types: ${types}. Voltage: ${volts} V, ${hz} Hz. If your plugs are different, bring an adapter. Most phone and laptop chargers work on 100–240 V (check the label), but hair dryers and irons may not.`,
+    ru: `Типы розеток: ${types}. Напряжение: ${volts} В, ${hz} Гц. Если вилки у вас другие, возьмите переходник. Большинство зарядок для телефона и ноутбука работают от 100–240 В (смотрите надпись), а фен или утюг могут не подойти.`,
+  }[lang];
+  return [text, PLUG_MORE[country]?.[lang]].filter(Boolean).join(' ');
+}
+
+function drivingText(country, lang) {
+  const side = DRIVE_TEXT[DRIVES_LEFT.has(country) ? 'left' : 'right'][lang];
+  const more = DRIVE_MORE[country]?.[lang];
+  return [side, more ? null : DRIVE_TEXT.rental[lang], more].filter(Boolean).join(' ');
+}
 
 function emergencyText(n, more, lang) {
   const one = typeof n === 'string';
@@ -149,6 +239,16 @@ export function essentialChunks() {
       add('transit', cities[LANGS.indexOf(lang)], { az, en, ru }[lang], url);
       const [level, currency] = PAYMENT[country];
       add('payments', name, [PAY[level][lang].replace('{cur}', currency), PAY_MORE[country]?.[lang]].filter(Boolean).join(' '), PAY_SOURCE[country] ?? null);
+    }
+  }
+  for (const country of Object.keys(PLUGS)) {
+    for (const lang of LANGS) {
+      const name = COUNTRY[lang][country];
+      const add = (topic, text) =>
+        rows.push({ country_iso2: country, home_iso2: null, lang, topic, title: `${name}: ${T[topic][lang]}`, text, source_url: null, source_key: `essentials:${country}:${topic}:${lang}` });
+      add('plugs', plugText(country, lang));
+      add('water', WATER_TEXT[WATER[country]][lang]);
+      add('driving', drivingText(country, lang));
     }
   }
   return rows;

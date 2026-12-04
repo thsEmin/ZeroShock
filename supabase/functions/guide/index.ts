@@ -1,6 +1,8 @@
 // ZeroShock RAG guide — Supabase Edge Function (Deno).
-// Retrieves country knowledge from `kb_chunks`, then asks Claude. The Anthropic key
-// lives only here (set with `supabase secrets set ANTHROPIC_API_KEY=...`).
+// Retrieves country knowledge from `kb_chunks`, then asks Claude. When that knowledge does not
+// answer the question, Claude may search the web and says clearly that the answer comes from the
+// internet, not from ZeroShock's own guide. The Anthropic key lives only here
+// (set with `supabase secrets set ANTHROPIC_API_KEY=...`).
 // Request body: { messages, context, stream? }. With stream=true the answer is sent as
 // Server-Sent Events: {type:"delta",text} … then {type:"done",text,sources}.
 // Open to guests, so every request is validated and rate-limited before Claude is called.
@@ -13,6 +15,18 @@ type Chunk = { title: string; text: string; source_url: string | null };
 
 const LANG_NAME = { az: 'Azerbaijani', en: 'English', ru: 'Russian' } as const;
 const REFUSAL_TEXT = { az: 'Bağışlayın, bu suala cavab verə bilmirəm.', en: 'Sorry, I can’t help with that question.', ru: 'Извините, с этим вопросом я помочь не могу.' };
+// How a web-based answer starts, so the traveler knows it is not from our checked guide.
+const WEB_LEAD = {
+  az: 'Bələdçimizdə bu barədə kifayət qədər məlumat yoxdur, amma internetdə tapdıqlarım bunlardır:',
+  en: 'Our guide doesn’t have enough information on this, but here’s what I found online:',
+  ru: 'В нашем гиде недостаточно информации об этом, но вот что нашлось в интернете:',
+};
+// What to say when neither the guide nor the web has a usable answer.
+const NOTHING_FOUND = {
+  az: 'Bu barədə nə bələdçimizdə, nə də internetdə etibarlı məlumat tapa bildim.',
+  en: 'I couldn’t find reliable information on this in our guide or online.',
+  ru: 'Надёжной информации об этом нет ни в нашем гиде, ни в интернете.',
+};
 
 const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
 
@@ -23,6 +37,12 @@ const LIMITS = {
   guestsPerDay: envNumber('GUIDE_GUEST_DAILY_LIMIT', 1000), totalPerDay: envNumber('GUIDE_DAILY_LIMIT', 2000),
 } satisfies Limits;
 
+// Web searches per answer (each search is billed): `supabase secrets set GUIDE_WEB_SEARCHES=3`.
+// `supabase secrets set GUIDE_WEB_SEARCH=off` turns the web fallback off.
+const WEB_SEARCHES = Deno.env.get('GUIDE_WEB_SEARCH') === 'off' ? 0 : envNumber('GUIDE_WEB_SEARCHES', 2);
+const MAX_CONTINUATIONS = 2; // a long server-side search turn can pause; resume it at most this often
+const MAX_SOURCES = 6;
+
 async function retrieve(context: Context, question: string): Promise<Chunk[]> {
   const { data, error } = await db.rpc('search_kb', {
     p_dest: context.dest_iso2, p_home: context.home_iso2, p_lang: context.lang, p_question: question, p_limit: 6,
@@ -31,34 +51,109 @@ async function retrieve(context: Context, question: string): Promise<Chunk[]> {
   return data ?? [];
 }
 
-function systemPrompt(context: Context, chunks: Chunk[]) {
-  const knowledge = chunks.map((c, i) => `[${i + 1}] ${c.title}\n${c.text}`).join('\n\n');
-  return (
+function systemPrompt(context: Context, chunks: Chunk[], web: boolean) {
+  const lang = context.lang;
+  const knowledge = chunks
+    .map((c, i) => `[${i + 1}] ${c.title}\n${c.text}${c.source_url ? `\n(Official page: ${c.source_url})` : ''}`)
+    .join('\n\n');
+
+  const intro =
     `You are ZeroShock's travel and cultural guide. The traveler is from ${context.home_iso2}, ` +
     `going to ${context.city} (${context.dest_iso2}), traveler type: ${context.traveler_type}` +
     (context.diets?.length ? `, dietary needs: ${context.diets.join(', ')}` : '') + '.\n' +
-    `Answer in ${LANG_NAME[context.lang] ?? 'English'}, in 2–5 short sentences, practical and friendly. ` +
-    (context.lang === 'az'
+    `Answer in ${LANG_NAME[lang] ?? 'English'}, in 2–5 short sentences, practical and friendly. ` +
+    (lang === 'az'
       ? 'Write natural, everyday Azerbaijani as spoken in Azerbaijan: no word-for-word translation from English, no Turkish vocabulary. ' +
         'Keep terms people use in English (AI, SIM, eSIM, check-in, Wi-Fi, brand names) in English. '
-      : '') +
-    'Base your answer on the knowledge below and cite it with [n]. Entries unrelated to the question can be ignored. If the knowledge does not cover the ' +
-    'question, say so briefly and suggest an official source — do not invent facts, prices or numbers. ' +
-    'For medical or legal questions, point to official services.\n\n' +
-    `Knowledge:\n${knowledge || '(no entries yet for this country)'}`
-  );
+      : '') + '\n\n';
+
+  const guideRules =
+    'How to answer:\n' +
+    '1. First look in the Knowledge below. It is ZeroShock\'s own checked guide for this country. The search that picked these ' +
+    'entries is simple, so some may be unrelated to the question: ignore those. When an entry answers the question, base your ' +
+    'answer on it and cite it with [n]. If an entry links an official page, you may point the traveler to it.\n';
+
+  const fallback = web
+    ? '2. If the Knowledge does not answer the question, or answers only part of it, use web search for the missing part. ' +
+      'Prefer official and reliable sources: government and embassy sites, transport operators, mobile operators, tourism boards. ' +
+      `Start that part of the answer with exactly this sentence: "${WEB_LEAD[lang] ?? WEB_LEAD.en}" ` +
+      'Do not use [n] for facts from the web. Mention that prices, rules and opening hours can change, and that it is worth checking before the trip.\n' +
+      `3. If web search finds nothing reliable either, say: "${NOTHING_FOUND[lang] ?? NOTHING_FOUND.en}" and suggest an official source to check.\n` +
+      '4. Do not search the web for small talk or for questions the Knowledge already answers. Search in English or the local language if that gives better results, but answer in the traveler\'s language.\n'
+    : '2. If the Knowledge does not cover the question, say so briefly and suggest an official source.\n';
+
+  const always =
+    'Never invent facts, prices or phone numbers. For medical or legal questions, point to official services and, in an emergency, to the local emergency number.\n\n';
+
+  return intro + guideRules + fallback + always + `Knowledge:\n${knowledge || '(no entries yet for this country)'}`;
 }
 
-const citedSources = (answer: string, chunks: Chunk[]) => {
+/** The final answer text. Web-search answers come split into several text blocks around citations, so join without separators. */
+const answerText = (content: Anthropic.ContentBlock[]) =>
+  content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('').trim();
+
+const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };
+
+/** Guide entries the answer cites with [n], then the web pages it cites (or, failing that, the ones it found). */
+function sourcesOf(answer: string, content: Anthropic.ContentBlock[], chunks: Chunk[]): string[] {
   const cited = new Set([...answer.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1]) - 1));
-  return chunks.filter((_, i) => cited.has(i)).map((c) => c.title);
-};
+  const out = chunks.filter((_, i) => cited.has(i)).map((c) => c.title);
+
+  const pages = new Map<string, string>(); // url -> label
+  const add = (url: string | undefined, title: string | null | undefined) => {
+    if (url && !pages.has(url)) pages.set(url, title ? `${title} — ${hostOf(url)}` : hostOf(url));
+  };
+  for (const b of content) {
+    if (b.type !== 'text' || !b.citations) continue;
+    for (const c of b.citations) if (c.type === 'web_search_result_location') add(c.url, c.title);
+  }
+  if (!pages.size) {
+    for (const b of content) {
+      if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) for (const r of b.content.slice(0, 3)) add(r.url, r.title);
+    }
+  }
+  return [...out, ...pages.values()].slice(0, MAX_SOURCES);
+}
 
 function errorBody(err: unknown) {
   if (err instanceof Anthropic.RateLimitError) return { status: 429, error: 'rate_limited' };
   if (err instanceof Anthropic.APIError) { console.error('Claude API error', err.status, err.message); return { status: 502, error: 'upstream_error' }; }
   console.error(err);
   return { status: 500, error: 'internal_error' };
+}
+
+type Turn = { stop_reason: Anthropic.Message['stop_reason']; content: Anthropic.ContentBlock[] };
+
+/**
+ * Runs the answer, resuming a search turn the server paused. Calls `onText` for every piece of
+ * answer text as it arrives. `setCurrent` keeps the live stream so a disconnect can abort it.
+ */
+async function answer(
+  context: Context, chunks: Chunk[], messages: Anthropic.MessageParam[],
+  onText?: (text: string) => void, setCurrent?: (s: { abort(): void }) => void,
+): Promise<Turn> {
+  const web = WEB_SEARCHES > 0;
+  const system = systemPrompt(context, chunks, web);
+  const tools: Anthropic.ToolUnion[] = web ? [{ type: 'web_search_20250305', name: 'web_search', max_uses: WEB_SEARCHES }] : [];
+  let convo = messages;
+  const content: Anthropic.ContentBlock[] = [];
+  for (let i = 0; ; i++) {
+    const s = anthropic.messages.stream({
+      model: 'claude-haiku-5-5',
+      max_tokens: 8000,
+      output_config: { effort: 'low' },
+      system,
+      ...(tools.length ? { tools } : {}),
+      messages: convo,
+    });
+    setCurrent?.(s);
+    if (onText) s.on('text', onText);
+    const msg = await s.finalMessage();
+    content.push(...msg.content);
+    if (msg.stop_reason !== 'pause_turn' || i >= MAX_CONTINUATIONS) return { stop_reason: msg.stop_reason, content };
+    // The server resumes on its own when the paused assistant turn is sent back.
+    convo = [...convo, { role: 'assistant', content: msg.content }];
+  }
 }
 
 Deno.serve(async (req) => {
@@ -86,20 +181,14 @@ Deno.serve(async (req) => {
     return fail(500, 'internal_error');
   }
 
-  const claudeStream = anthropic.messages.stream({
-    model: 'claude-haiku-5-5',
-    max_tokens: 8000,
-    output_config: { effort: 'low' },
-    system: systemPrompt(context, chunks),
-    messages,
-  });
+  const refusal = REFUSAL_TEXT[context.lang] ?? REFUSAL_TEXT.en;
 
   if (!stream) {
     try {
-      const response = await claudeStream.finalMessage();
-      if (response.stop_reason === 'refusal') return Response.json({ answer: REFUSAL_TEXT[context.lang] ?? REFUSAL_TEXT.en, sources: [] }, { headers: cors });
-      const answer = response.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('\n').trim();
-      return Response.json({ answer, sources: citedSources(answer, chunks) }, { headers: cors });
+      const turn = await answer(context, chunks, messages);
+      if (turn.stop_reason === 'refusal') return Response.json({ answer: refusal, sources: [] }, { headers: cors });
+      const text = answerText(turn.content);
+      return Response.json({ answer: text, sources: sourcesOf(text, turn.content, chunks) }, { headers: cors });
     } catch (err) {
       const e = errorBody(err);
       return Response.json({ error: e.error }, { status: e.status, headers: cors });
@@ -107,27 +196,31 @@ Deno.serve(async (req) => {
   }
 
   const enc = new TextEncoder();
+  let current: { abort(): void } | undefined;
+  let cancelled = false;
   const sse = new ReadableStream({
     async start(controller) {
       const send = (obj: unknown) => {
         try { controller.enqueue(enc.encode(`data: ${JSON.stringify(obj)}\n\n`)); } catch { /* the app disconnected */ }
       };
-      claudeStream.on('text', (text) => send({ type: 'delta', text }));
       try {
-        const response = await claudeStream.finalMessage();
-        if (response.stop_reason === 'refusal') {
-          send({ type: 'done', text: REFUSAL_TEXT[context.lang] ?? REFUSAL_TEXT.en, sources: [] });
+        const turn = await answer(context, chunks, messages, (text) => send({ type: 'delta', text }), (s) => {
+          current = s;
+          if (cancelled) s.abort();
+        });
+        if (turn.stop_reason === 'refusal') {
+          send({ type: 'done', text: refusal, sources: [] });
         } else {
-          const answer = response.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('\n').trim();
-          send({ type: 'done', text: answer, sources: citedSources(answer, chunks) });
+          const text = answerText(turn.content);
+          send({ type: 'done', text, sources: sourcesOf(text, turn.content, chunks) });
         }
       } catch (err) {
-        send({ type: 'error', error: errorBody(err).error });
+        if (!cancelled) send({ type: 'error', error: errorBody(err).error });
       } finally {
         try { controller.close(); } catch { /* the app disconnected */ }
       }
     },
-    cancel() { claudeStream.abort(); }, // the app disconnected: stop paying for the answer
+    cancel() { cancelled = true; current?.abort(); }, // the app disconnected: stop paying for the answer
   });
   return new Response(sse, { headers: { ...cors, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' } });
 });
