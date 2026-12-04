@@ -1,10 +1,13 @@
 // What a guest sees on the Profile tab: a blurred outline of a profile (no real data) and a card asking them
 // to sign in or create an account. It cannot be closed; the tab bar stays usable to go elsewhere.
+import { useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { create } from 'zustand';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './AppText';
 import { Icon } from './Icon';
+import { ProfileMenuDrawer } from './ProfileMenuDrawer';
 import { useT } from '../i18n';
 import { useTheme } from '../theme';
 
@@ -85,6 +88,8 @@ function GuestAuthCard({ body, onLeave, onContinue }: { body: string; onLeave?: 
 export function GuestProfileGate() {
   const { t } = useT();
   const { colors, isDark } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <ProfileOutline />
@@ -92,6 +97,20 @@ export function GuestProfileGate() {
       <View style={styles.center} accessibilityViewIsModal>
         <GuestAuthCard body={t('guestPromptBody')} onContinue={() => router.navigate('/')} />
       </View>
+      {/* The menu stays open to guests so they can still change the language, preferences and read the legal pages. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('menuTitle')}
+        onPress={() => setMenuOpen(true)}
+        style={({ pressed }) => [
+          styles.menuBtn,
+          { top: insets.top + 16, backgroundColor: colors.surface, borderColor: colors.border },
+          pressed && { opacity: 0.78 },
+        ]}
+      >
+        <Icon name="menu" size={20} color={colors.text} strokeWidth={1.8} />
+      </Pressable>
+      <ProfileMenuDrawer visible={menuOpen} onClose={() => setMenuOpen(false)} guest />
     </View>
   );
 }
@@ -139,6 +158,7 @@ const styles = StyleSheet.create({
   banner: { height: 110 },
   avatar: { width: 84, height: 84, borderRadius: 20, borderWidth: 4, marginTop: -42, marginLeft: 18 },
   badge: { width: 72, height: 72, borderRadius: 36 },
+  menuBtn: { position: 'absolute', right: 16, width: 46, height: 46, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   center: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', padding: 20 },
   prompt: { width: '100%', maxWidth: 400, borderRadius: 20, borderWidth: 1, padding: 20, gap: 12 },
   icon: { width: 46, height: 46, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

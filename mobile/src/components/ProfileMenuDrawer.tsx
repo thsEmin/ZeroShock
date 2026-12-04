@@ -4,7 +4,7 @@ import { router, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './AppText';
 import { Icon, type IconName } from './Icon';
-import { useT } from '../i18n';
+import { languages, useT } from '../i18n';
 import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
 
@@ -17,18 +17,24 @@ type DrawerItem = {
   subtitle?: string;
   badge?: number;
   danger?: boolean;
-  onPress: () => void;
+  /** Shows AZ / EN / RU chips in place of the chevron; the row itself is not a link. */
+  languageSwitch?: boolean;
+  onPress?: () => void;
 };
 
 type Props = {
   visible: boolean;
   onClose: () => void;
-  onSignOut: () => void;
+  onSignOut?: () => void;
+  /** Guests get only the language, preferences and legal rows, plus a sign-in row. */
+  guest?: boolean;
 };
 
 /** Right-to-left slide-in menu drawer hosting profile settings, saved items, legal, and account actions. */
-export function ProfileMenuDrawer({ visible, onClose, onSignOut }: Props) {
-  const { t } = useT();
+export function ProfileMenuDrawer({ visible, onClose, onSignOut, guest = false }: Props) {
+  const { t, lang } = useT();
+  const setLanguage = useAppStore((s) => s.setLanguage);
+  const activeLang = languages.find((l) => l.id === lang) ?? languages[0];
   const { colors, palette } = useTheme();
   const insets = useSafeAreaInsets();
   const saved = useAppStore((s) => s.saved);
@@ -70,10 +76,17 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut }: Props) {
     }, 40);
   };
 
-  const groups: { title: string; items: DrawerItem[] }[] = [
+  const allGroups: { title: string; items: DrawerItem[] }[] = [
     {
       title: t('preferencesSection'),
       items: [
+        {
+          id: 'language',
+          icon: 'globe',
+          title: t('appLanguage'),
+          subtitle: activeLang.name,
+          languageSwitch: true,
+        },
         {
           id: 'preferences',
           icon: 'sliders',
@@ -127,12 +140,26 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut }: Props) {
           title: t('signOut'),
           onPress: () => {
             onClose();
-            setTimeout(onSignOut, 120);
+            if (onSignOut) setTimeout(onSignOut, 120);
           },
+        },
+        {
+          id: 'sign-in',
+          icon: 'user',
+          title: t('tabLogin'),
+          onPress: () => navigateTo({ pathname: '/login', params: { mode: 'login' } }),
         },
       ],
     },
   ];
+
+  const guestOnly = ['language', 'preferences', 'legal', 'sign-in'];
+  const groups = allGroups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((i) => (guest ? guestOnly.includes(i.id) : i.id !== 'sign-in')),
+    }))
+    .filter((g) => g.items.length > 0);
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={closeAnimated}>
@@ -189,7 +216,8 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut }: Props) {
                   {group.items.map((item, idx) => (
                     <Pressable
                       key={item.id}
-                      accessibilityRole="button"
+                      accessibilityRole={item.languageSwitch ? undefined : 'button'}
+                      disabled={item.languageSwitch}
                       onPress={item.onPress}
                       style={({ pressed }) => [
                         styles.row,
@@ -234,14 +262,42 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut }: Props) {
                           <Text style={styles.badgeText}>{item.badge}</Text>
                         </View>
                       )}
-                      <View style={{ transform: [{ rotate: '180deg' }] }}>
-                        <Icon
-                          name="chevronLeft"
-                          size={15}
-                          color={item.danger ? palette.coralStrong : colors.textMuted}
-                          strokeWidth={1.8}
-                        />
-                      </View>
+                      {item.languageSwitch ? (
+                        <View style={styles.langPills} accessibilityRole="radiogroup" accessibilityLabel={t('langAria')}>
+                          {languages.map((l) => {
+                            const on = l.id === lang;
+                            return (
+                              <Pressable
+                                key={l.id}
+                                accessibilityRole="radio"
+                                accessibilityLabel={l.name}
+                                accessibilityState={{ checked: on }}
+                                onPress={() => setLanguage(l.id)}
+                                hitSlop={4}
+                                style={({ pressed }) => [
+                                  styles.langChip,
+                                  { borderColor: colors.border, backgroundColor: colors.surface },
+                                  on && { backgroundColor: palette.accentFill, borderColor: palette.accentFill },
+                                  pressed && { opacity: 0.75 },
+                                ]}
+                              >
+                                <Text style={[styles.langCode, { color: colors.textMuted }, on && { color: palette.onAccent }]}>
+                                  {l.code}
+                                </Text>
+                              </Pressable>
+                            );
+                          })}
+                        </View>
+                      ) : (
+                        <View style={{ transform: [{ rotate: '180deg' }] }}>
+                          <Icon
+                            name="chevronLeft"
+                            size={15}
+                            color={item.danger ? palette.coralStrong : colors.textMuted}
+                            strokeWidth={1.8}
+                          />
+                        </View>
+                      )}
                     </Pressable>
                   ))}
                 </View>
@@ -297,5 +353,8 @@ const styles = StyleSheet.create({
   rowTitle: { fontSize: 14, fontWeight: '700' },
   rowSub: { fontSize: 11.5, lineHeight: 15 },
   badgePill: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
+  langPills: { flexDirection: 'row', gap: 4 },
+  langChip: { height: 28, paddingHorizontal: 8, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  langCode: { fontSize: 11.5, fontWeight: '700' },
   badgeText: { fontSize: 11.5, fontWeight: '800', color: '#17161B' },
 });
