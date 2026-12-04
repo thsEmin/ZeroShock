@@ -231,7 +231,7 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut }: Props) {
                           </Text>
                         )}
                       </View>
-                      {typeof item.badge === 'number' && (
+                      {!!item.badge && ( // no pill for 0
                         <View style={[styles.badgePill, { backgroundColor: palette.lime }]}>
                           <Text style={styles.badgeText}>{item.badge}</Text>
                         </View>
