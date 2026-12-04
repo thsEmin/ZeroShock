@@ -10,6 +10,7 @@ import {
   COMMUNITY_TRAVELERS,
   SEEDED_FOLLOW_EDGES,
 } from '../data/community';
+import { earnedCountryBadges } from '../data/countryBadges';
 import { useAppStore, type BannerColor } from '../state/useAppStore';
 import { supabase } from './supabase';
 
@@ -90,6 +91,9 @@ function mapDbRow(row: DbPublicProfile, followersCount = 0, followingCount = 0):
   };
 }
 
+/** The stored list holds the general badges plus the country badges earned on this device. */
+const withCountryBadges = (ids: string[]) => [...ids, ...earnedCountryBadges(useAppStore.getState().visits).map((b) => b.id)];
+
 /** Evaluates all badges for the signed-in / guest owner from live store activity. */
 export function useOwnerBadges() {
   const saved = useAppStore((s) => s.saved);
@@ -123,6 +127,7 @@ export function useOwnerBadges() {
 export function useOwnerPublicProfile(session: Session | null): PublicTravelerProfile {
   const s = useAppStore();
   const evaluated = useOwnerBadges();
+  const visits = s.visits;
   // Real followers, loaded by useSocialSync; guests have none.
   const followersCount = session ? s.followerUsernames.length : 0;
   const sessionName =
@@ -143,13 +148,14 @@ export function useOwnerPublicProfile(session: Session | null): PublicTravelerPr
       avatarUrl: s.avatarUri,
       showTravelHistory: s.showTravelHistory,
       travelHistory: s.travelHistory,
-      unlockedBadges: unlocked,
+      unlockedBadges: [...unlocked, ...earnedCountryBadges(visits).map((b) => b.id as BadgeId)],
       followersCount,
       followingCount: s.followingUsernames.length,
       isOwner: true,
     };
   }, [
     evaluated,
+    visits,
     s.fullName,
     sessionName,
     session?.user.id,
@@ -223,7 +229,7 @@ export async function saveOwnerPublicProfile(
           show_travel_history: payload.showTravelHistory,
           username_chosen: true,
           travel_history: state.travelHistory,
-          unlocked_badges: unlockedBadges,
+          unlocked_badges: withCountryBadges(unlockedBadges),
           updated_at: new Date().toISOString(),
         },
         { onConflict: 'id' }
@@ -262,7 +268,7 @@ export async function syncOwnerPublicExtras(session: Session | null, unlockedBad
         banner_color: s.bannerColor,
         show_travel_history: s.showTravelHistory,
         travel_history: s.travelHistory,
-        unlocked_badges: unlockedBadges,
+        unlocked_badges: withCountryBadges(unlockedBadges),
         updated_at: new Date().toISOString(),
       })
       .eq('id', session.user.id);

@@ -12,6 +12,7 @@ import { useT } from '../../i18n';
 import { refreshRates } from '../../lib/rates';
 import { useSession } from '../../lib/session';
 import { useSocialSync } from '../../lib/social';
+import { useVisitSync } from '../../lib/visitSync';
 import { useAppStore } from '../../state/useAppStore';
 import { fontFamily, useTheme } from '../../theme';
 
@@ -37,6 +38,7 @@ export default function TabsLayout() {
   const onboarded = useAppStore((s) => s.onboarded);
   useProfileSync(session);
   useSocialSync(session);
+  useVisitSync(session);
   useEffect(() => { void refreshRates(); }, []);
   // Alerts are sent to signed-in people only, so that is when permission is asked.
   const userId = session?.user.id;

@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { Text, TextInput } from '../../components/AppText';
 import { router } from 'expo-router';
 import { BadgesGrid } from '../../components/BadgesGrid';
+import { CountryBadgesCard, withCountryCounts } from '../../components/CountryBadges';
 import { CountryPicker } from '../../components/CountryPicker';
 import { FollowListModal } from '../../components/FollowListModal';
 import { GuestProfileGate } from '../../components/GuestAuth';
@@ -433,7 +434,7 @@ export default function Profile() {
           <View style={styles.sectionHeaderRow}>
             <View>
               <Text style={[styles.cardTitle, { color: colors.text }]}>{t('badgesTitle')}</Text>
-              <Muted>{tf('badgesEarnedCount', { n: earnedBadges.length, total: ownerBadges.length })}</Muted>
+              <Muted>{tf('badgesEarnedCount', withCountryCounts(ownerProfile.unlockedBadges, earnedBadges.length, ownerBadges.length))}</Muted>
             </View>
             <Pressable
               accessibilityRole="button"
@@ -445,6 +446,8 @@ export default function Profile() {
           </View>
           <BadgesGrid items={ownerBadges} limit={6} />
         </Card>
+
+        <CountryBadgesCard ids={ownerProfile.unlockedBadges} owner limit={6} />
 
         <Card style={{ gap: 12 }}>
           <View style={styles.sectionHeaderRow}>

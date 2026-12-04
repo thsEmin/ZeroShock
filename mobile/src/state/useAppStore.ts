@@ -8,6 +8,7 @@ import type { Language } from '../i18n/strings';
 import type { Diet } from '../data/tokyo';
 import type { PublicTravelerProfile, TravelStamp } from '../data/badges';
 import { findCountry } from '../data/countries';
+import type { Visits } from '../data/countryBadges';
 
 export type TravelerType = 'tourist' | 'student' | 'expat';
 export type CurrencyMode = 'local_usd' | 'local_home';
@@ -54,6 +55,10 @@ interface AppState {
   /** False while a signed-in account still has the made-up username from sign-up; null for guests. */
   usernameChosen: boolean | null;
   activityFlags: { exploredCulture: boolean; exploredDiscoverExtra: boolean };
+  /** The traveller turned on noticing visits from the phone's location. Off until they do. */
+  visitTracking: boolean;
+  /** Countries and places noticed from the location (country badges). */
+  visits: Visits;
 
   /** Forgets this person's choices. The app language stays, and the introduction is not shown again. */
   resetUser: () => void;
@@ -83,6 +88,11 @@ interface AppState {
   /** Follow state loaded from or confirmed by the server. */
   setSocial: (p: Partial<Pick<AppState, 'username' | 'followingUsernames' | 'requestedUsernames' | 'followerUsernames' | 'incomingRequests' | 'isPrivate' | 'usernameChosen'>>) => void;
   markActivity: (flag: 'exploredCulture' | 'exploredDiscoverExtra') => void;
+  setVisitTracking: (on: boolean) => void;
+  /** Records a detected country and places; true when any of them is new. */
+  addVisits: (country: string | null, places: string[]) => boolean;
+  /** Adds visits stored on the server; the earlier date wins. */
+  mergeVisits: (v: Visits) => void;
   routeGuideOpen: boolean;
   setRouteGuideOpen: (open: boolean) => void;
 }
@@ -116,6 +126,8 @@ const defaults = {
   isPrivate: false,
   usernameChosen: null as boolean | null,
   activityFlags: { exploredCulture: true, exploredDiscoverExtra: false },
+  visitTracking: false,
+  visits: { countries: {}, places: {} } as Visits,
 };
 
 function readInitialThemeMode(): ThemeMode {
@@ -201,6 +213,48 @@ export const useAppStore = create<AppState>()(
         const prev = get().activityFlags;
         if (prev[flag]) return;
         set({ activityFlags: { ...prev, [flag]: true } });
+      },
+      setVisitTracking: (visitTracking) => set({ visitTracking }),
+      addVisits: (country, placeIds) => {
+        const { visits } = get();
+        const now = new Date().toISOString();
+        const countries = { ...visits.countries };
+        const places = { ...visits.places };
+        let added = false;
+        // Being at a place also means being in its country (ids start with the country code).
+        for (const code of [country, ...placeIds.map((id) => id.slice(0, 2))]) {
+          if (code && !countries[code]) {
+            countries[code] = now;
+            added = true;
+            get().addTravelStamp(code);
+          }
+        }
+        for (const id of placeIds) {
+          if (!places[id]) {
+            places[id] = now;
+            added = true;
+          }
+        }
+        if (added) set({ visits: { countries, places } });
+        return added;
+      },
+      mergeVisits: (remote) => {
+        const { visits } = get();
+        let changed = false;
+        const merge = (mine: Record<string, string>, theirs: Record<string, string>) => {
+          const out = { ...mine };
+          for (const [k, at] of Object.entries(theirs)) {
+            if (!out[k] || Date.parse(at) < Date.parse(out[k])) {
+              out[k] = at;
+              changed = true;
+            }
+          }
+          return out;
+        };
+        const next = { countries: merge(visits.countries, remote.countries), places: merge(visits.places, remote.places) };
+        if (!changed) return;
+        set({ visits: next });
+        for (const [code, at] of Object.entries(remote.countries)) get().addTravelStamp(code, at.slice(0, 4));
       },
       setRouteGuideOpen: (routeGuideOpen) => set({ routeGuideOpen }),
       setSocial: (p) => set(p),

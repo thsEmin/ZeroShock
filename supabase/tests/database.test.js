@@ -227,3 +227,15 @@ test('deleting an account removes everything stored for it', async () => {
   }
   assert.equal((await rows('select 1 from profiles where id = $1', [B])).length, 1);
 });
+
+test('visits are private to the traveller who made them', async () => {
+  const E = 'e1000000-0000-0000-0000-000000000000';
+  const F = 'f1000000-0000-0000-0000-000000000000';
+  await db.exec(`insert into auth.users (id) values ('${E}'), ('${F}')`);
+  await as('authenticated', E, `insert into user_visits (user_id, kind, key) values ('${E}', 'country', 'FR'), ('${E}', 'place', 'FR-eiffel')`);
+  assert.equal((await as('authenticated', E, 'select key from user_visits')).length, 2);
+  assert.equal((await as('authenticated', F, 'select key from user_visits')).length, 0);
+  await assert.rejects(as('authenticated', F, `insert into user_visits (user_id, kind, key) values ('${E}', 'country', 'JP')`));
+  await assert.rejects(as('authenticated', E, `insert into user_visits (user_id, kind, key) values ('${E}', 'city', 'Paris')`));
+  await assert.rejects(as('anon', null, 'select * from user_visits'), /permission denied/);
+});

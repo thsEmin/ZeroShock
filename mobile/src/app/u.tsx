@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/AppText';
 import { BadgesGrid, type BadgeItem } from '../components/BadgesGrid';
+import { CountryBadgesCard, withCountryCounts } from '../components/CountryBadges';
 import { FollowListModal } from '../components/FollowListModal';
 import { FollowButton } from '../components/FollowButton';
 import { Icon } from '../components/Icon';
@@ -280,7 +281,7 @@ export default function PublicProfileScreen() {
         <View style={styles.cardHeader}>
           <View>
             <Text style={[styles.secTitle, { color: colors.text }]}>{t('badgesTitle')}</Text>
-            <Muted>{tf('badgesEarnedCount', { n: earnedCount, total: badgeItems.length })}</Muted>
+            <Muted>{tf('badgesEarnedCount', withCountryCounts(profile.unlockedBadges, earnedCount, badgeItems.length))}</Muted>
           </View>
           <Pressable
             accessibilityRole="button"
@@ -292,6 +293,7 @@ export default function PublicProfileScreen() {
         </View>
         <BadgesGrid items={badgeItems} limit={6} />
       </Card>
+      <CountryBadgesCard ids={profile.unlockedBadges} owner={Boolean(profile.isOwner)} limit={6} />
         </>
       )}
 

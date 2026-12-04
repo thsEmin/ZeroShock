@@ -15,11 +15,13 @@ import { AppDialogHost } from '../components/AppDialog';
 import { FloatingGuide } from '../components/FloatingGuide';
 import { GuestPromptHost } from '../components/GuestAuth';
 import { LoadingScreen } from '../components/ui';
+import { useVisitTracker } from '../lib/visits';
 import { useTheme } from '../theme';
 import '../global.css';
 
 export default function RootLayout() {
   const { colors, isDark } = useTheme();
+  useVisitTracker();
   const [fontsLoaded, fontError] = useFonts({
     Montserrat_400Regular,
     Montserrat_500Medium,
@@ -76,6 +78,7 @@ export default function RootLayout() {
           <Stack.Screen name="guide-chat" />
           <Stack.Screen name="u" />
           <Stack.Screen name="badges" />
+          <Stack.Screen name="passport" />
           <Stack.Screen name="discover" />
           <Stack.Screen name="preferences" />
           <Stack.Screen name="flight-alerts" />
