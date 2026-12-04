@@ -60,6 +60,11 @@ in the Anthropic Console.
 together 2,000 a day, of which guests can use 1,000. Change the last two with
 `supabase secrets set GUIDE_DAILY_LIMIT=500 GUIDE_GUEST_DAILY_LIMIT=250`.
 
+**Web fallback:** when the guide's own knowledge doesn't answer a question, the guide searches the web
+(at most 2 searches per answer, $10 per 1,000 searches) and says the answer comes from the internet.
+Change the number with `supabase secrets set GUIDE_WEB_SEARCHES=1`, or turn it off with
+`supabase secrets set GUIDE_WEB_SEARCH=off`. Web search must also be allowed for your organization in the Claude Console.
+
 **Exchange rates** come from the free Exchange Rate API, refreshed at most every 6 hours. Its terms require
 the "Rates By Exchange Rate API" link on screens that use the rates (`RatesCredit`); keep it there.
 

@@ -2,7 +2,7 @@
 // EXPO_PUBLIC_LIVE (for example "places,events,transit"), and every failure falls back to the bundled data.
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from './supabase';
-import { optimize, orderedStops } from './optimizer';
+import { optimize, orderedStops, type RouteStart } from './optimizer';
 import { getCatalogCity } from './catalog';
 import { type City } from '../data/cities';
 import { categoryLabels, dateLabel, type EventCategory } from '../data/events';
@@ -91,15 +91,16 @@ const asked = new Map<string, Promise<{ legs: (LiveLeg | null)[] } | null>>(); /
 const stopsLabel = (n: number) => ({ az: `${n} dayanacaq`, en: `${n} stop${n === 1 ? '' : 's'}`, ru: `остановок: ${n}` });
 
 /** The day plan; real times, lines and fares replace the estimates when they arrive. */
-export function usePlan(selected: Attraction[], city: City) {
+/** `walk`: every leg between places on foot; live transit is not asked for. */
+export function usePlan(selected: Attraction[], city: City, start: RouteStart, walk = false) {
   const date = useAppStore((s) => s.trip.start);
-  const order = useMemo(() => orderedStops(selected, city), [selected, city]);
-  const key = `${date}:${order.map((a) => a.id).join(',')}`;
+  const order = useMemo(() => orderedStops(selected, city, { start, walk }), [selected, city, start, walk]);
+  const key = `${date}:${start.lat},${start.lng}:${order.map((a) => a.id).join(',')}`;
   const [live, setLive] = useState<{ key: string; legs: (Leg | null)[] }>({ key: '', legs: [] });
   useEffect(() => {
-    if (!liveFeatures.transit || !order.length || order.length > 10) return;
+    if (walk || !liveFeatures.transit || !order.length || order.length > 10) return;
     let cancelled = false;
-    const points = [city.center, ...order].map(({ lat, lng }) => ({ lat, lng }));
+    const points = [start, ...order].map(({ lat, lng }) => ({ lat, lng }));
     if (!asked.has(key)) asked.set(key, call('transit', { points, date }));
     asked.get(key)!.then((answer) => {
       if (!answer) asked.delete(key); // try again next time
@@ -107,6 +108,9 @@ export function usePlan(selected: Attraction[], city: City) {
       setLive({ key, legs: answer.legs.map((l): Leg | null => l && { mode: l.mode, minutes: l.minutes, line: l.line, lineColor: l.lineColor ?? '#CBD5E1', detail: l.stops ? stopsLabel(l.stops) : undefined, fare: l.fare }) });
     });
     return () => { cancelled = true; };
-  }, [key, order, city, date]);
-  return useMemo(() => optimize(selected, city, undefined, live.key === key ? live.legs : undefined), [selected, city, live, key]);
+  }, [key, order, start, date, walk]);
+  return useMemo(
+    () => optimize(selected, city, { start, walk, liveLegs: !walk && live.key === key ? live.legs : undefined }),
+    [selected, city, live, key, start, walk]
+  );
 }

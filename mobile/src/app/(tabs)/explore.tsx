@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useToggleSaved } from '../../lib/saved';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Text } from '../../components/AppText';
 import { confirmOpenUrl } from '../../lib/confirm';
@@ -67,7 +68,7 @@ export default function Explore() {
   const toggleDiet = useAppStore((s) => s.toggleDiet);
   const clearDiets = useAppStore((s) => s.clearDiets);
   const saved = useAppStore((s) => s.saved);
-  const toggleSaved = useAppStore((s) => s.toggleSaved);
+  const toggleSaved = useToggleSaved();
   const markActivity = useAppStore((s) => s.markActivity);
   const trip = useAppStore((s) => s.trip);
   const [tripOnly, setTripOnly] = useState(true);

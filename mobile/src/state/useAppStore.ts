@@ -6,15 +6,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import type { Language } from '../i18n/strings';
 import type { Diet } from '../data/tokyo';
-import type { TravelStamp } from '../data/badges';
+import type { PublicTravelerProfile, TravelStamp } from '../data/badges';
 import { findCountry } from '../data/countries';
+import type { Visits } from '../data/countryBadges';
 
 export type TravelerType = 'tourist' | 'student' | 'expat';
 export type CurrencyMode = 'local_usd' | 'local_home';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type BannerColor = 'ocean' | 'slate' | 'sage' | 'indigo' | 'terracotta' | 'charcoal';
 
-type Saved = { restaurants: string[]; events: string[]; routes: string[] };
+export type Saved = { restaurants: string[]; events: string[]; routes: string[] };
 export type StoredGuideMsg = { id: string; sender: 'user' | 'guide'; body: string; createdAt: string };
 
 interface AppState {
@@ -43,7 +44,21 @@ interface AppState {
   showTravelHistory: boolean;
   travelHistory: TravelStamp[];
   followingUsernames: string[];
+  /** Private accounts this person asked to follow and that haven't answered yet. */
+  requestedUsernames: string[];
+  /** Accounts that follow this person (signed-in only; loaded from the server). */
+  followerUsernames: string[];
+  /** People asking to follow this private account. Not stored on the device. */
+  incomingRequests: PublicTravelerProfile[];
+  /** Only people whose follow requests are accepted can follow a private account. */
+  isPrivate: boolean;
+  /** False while a signed-in account still has the made-up username from sign-up; null for guests. */
+  usernameChosen: boolean | null;
   activityFlags: { exploredCulture: boolean; exploredDiscoverExtra: boolean };
+  /** The traveller turned on noticing visits from the phone's location. Off until they do. */
+  visitTracking: boolean;
+  /** Countries and places noticed from the location (country badges). */
+  visits: Visits;
 
   /** Forgets this person's choices. The app language stays, and the introduction is not shown again. */
   resetUser: () => void;
@@ -70,7 +85,14 @@ interface AppState {
   addTravelStamp: (iso2: string, year?: string) => void;
   removeTravelStamp: (iso2: string) => void;
   toggleFollowUsername: (username: string) => void;
+  /** Follow state loaded from or confirmed by the server. */
+  setSocial: (p: Partial<Pick<AppState, 'username' | 'followingUsernames' | 'requestedUsernames' | 'followerUsernames' | 'incomingRequests' | 'isPrivate' | 'usernameChosen'>>) => void;
   markActivity: (flag: 'exploredCulture' | 'exploredDiscoverExtra') => void;
+  setVisitTracking: (on: boolean) => void;
+  /** Records a detected country and places; true when any of them is new. */
+  addVisits: (country: string | null, places: string[]) => boolean;
+  /** Adds visits stored on the server; the earlier date wins. */
+  mergeVisits: (v: Visits) => void;
   routeGuideOpen: boolean;
   setRouteGuideOpen: (open: boolean) => void;
 }
@@ -97,8 +119,15 @@ const defaults = {
   interests: ['culture', 'cuisine'] as string[],
   showTravelHistory: true,
   travelHistory: [{ iso2: 'JP', year: '2026' }] as TravelStamp[],
-  followingUsernames: ['aysel.travels', 'leyla.kyoto'] as string[],
+  followingUsernames: [] as string[], // new accounts follow nobody
+  requestedUsernames: [] as string[],
+  followerUsernames: [] as string[],
+  incomingRequests: [] as PublicTravelerProfile[],
+  isPrivate: false,
+  usernameChosen: null as boolean | null,
   activityFlags: { exploredCulture: true, exploredDiscoverExtra: false },
+  visitTracking: false,
+  visits: { countries: {}, places: {} } as Visits,
 };
 
 function readInitialThemeMode(): ThemeMode {
@@ -113,7 +142,7 @@ function readInitialThemeMode(): ThemeMode {
       // ignore storage errors
     }
   }
-  return 'system';
+  return 'light'; // first visit: light (Açıq) until the person picks another theme
 }
 
 export const useAppStore = create<AppState>()(
@@ -185,17 +214,70 @@ export const useAppStore = create<AppState>()(
         if (prev[flag]) return;
         set({ activityFlags: { ...prev, [flag]: true } });
       },
+      setVisitTracking: (visitTracking) => set({ visitTracking }),
+      addVisits: (country, placeIds) => {
+        const { visits } = get();
+        const now = new Date().toISOString();
+        const countries = { ...visits.countries };
+        const places = { ...visits.places };
+        let added = false;
+        // Being at a place also means being in its country (ids start with the country code).
+        for (const code of [country, ...placeIds.map((id) => id.slice(0, 2))]) {
+          if (code && !countries[code]) {
+            countries[code] = now;
+            added = true;
+            get().addTravelStamp(code);
+          }
+        }
+        for (const id of placeIds) {
+          if (!places[id]) {
+            places[id] = now;
+            added = true;
+          }
+        }
+        if (added) set({ visits: { countries, places } });
+        return added;
+      },
+      mergeVisits: (remote) => {
+        const { visits } = get();
+        let changed = false;
+        const merge = (mine: Record<string, string>, theirs: Record<string, string>) => {
+          const out = { ...mine };
+          for (const [k, at] of Object.entries(theirs)) {
+            if (!out[k] || Date.parse(at) < Date.parse(out[k])) {
+              out[k] = at;
+              changed = true;
+            }
+          }
+          return out;
+        };
+        const next = { countries: merge(visits.countries, remote.countries), places: merge(visits.places, remote.places) };
+        if (!changed) return;
+        set({ visits: next });
+        for (const [code, at] of Object.entries(remote.countries)) get().addTravelStamp(code, at.slice(0, 4));
+      },
       setRouteGuideOpen: (routeGuideOpen) => set({ routeGuideOpen }),
+      setSocial: (p) => set(p),
     }),
     {
       name: 'zeroshock-app-state',
+      // v1: older versions started everyone following two demo travelers; drop them if never changed.
+      version: 1,
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<AppState>;
+        const f = state?.followingUsernames;
+        if (version < 1 && f?.length === 2 && f.includes('aysel.travels') && f.includes('leyla.kyoto')) {
+          state.followingUsernames = [];
+        }
+        return state as AppState;
+      },
       // During static web rendering (Node) there is no `window`: use a no-op store there.
       storage: createJSONStorage(() =>
         Platform.OS === 'web' && typeof window === 'undefined'
           ? { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} }
           : AsyncStorage
       ),
-      partialize: ({ hydrated, routeGuideOpen: _rg, ...rest }) => rest,
+      partialize: ({ hydrated, routeGuideOpen: _rg, incomingRequests: _ir, ...rest }) => rest,
       onRehydrateStorage: () => () => useAppStore.setState({ hydrated: true }),
     }
   )

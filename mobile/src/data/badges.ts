@@ -544,5 +544,7 @@ export type PublicTravelerProfile = {
   unlockedBadges: BadgeId[];
   followersCount: number;
   followingCount: number;
+  /** Only approved followers can follow; history and badges are hidden from others. */
+  isPrivate?: boolean;
   isOwner?: boolean;
 };

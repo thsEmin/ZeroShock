@@ -8,6 +8,8 @@ import { PGlite } from '@electric-sql/pglite';
 const dir = new URL('../migrations/', import.meta.url);
 const A = '00000000-0000-0000-0000-00000000000a';
 const B = '00000000-0000-0000-0000-00000000000b';
+const C = '00000000-0000-0000-0000-00000000000c';
+const D = '00000000-0000-0000-0000-00000000000d';
 let db;
 
 const rows = async (sql, params) => (await db.query(sql, params)).rows;
@@ -144,6 +146,63 @@ test('public profiles, unique usernames, and follows enforce RLS and constraints
   await assert.rejects(as('authenticated', A, `insert into user_follows (follower_id, following_id) values ('${B}', '${A}')`));
 });
 
+test('usernames follow Instagram rules and the name given at sign-up is kept when free', async () => {
+  const free = async (u) => (await as('anon', null, 'select username_available($1) as ok', [u]))[0].ok;
+  assert.equal(await free('alice_travel'), false);
+  assert.equal(await free('new.name_1'), true);
+  for (const bad of ['.dot', 'dot.', 'a..b', 'Upper', 'has space', 'x'.repeat(31), '']) assert.equal(await free(bad), false, bad);
+  assert.equal(await free('x'.repeat(30)), true);
+  const community = (await rows('select username from public.community_profiles limit 1'))[0].username;
+  assert.equal(await free(community), false);
+  await assert.rejects(as('authenticated', B, `update public_profiles set username = '${community}' where id = '${B}'`));
+
+  await rows(`insert into auth.users (id, raw_user_meta_data) values ($1, '{"full_name":"Carol","username":"Carol.Trips"}'), ($2, '{"full_name":"Dan","username":"alice_travel"}')`, [C, D]);
+  const [c, d] = await rows('select id, username, username_chosen from public_profiles where id in ($1, $2) order by username', [C, D]);
+  assert.deepEqual([c.username, c.username_chosen], ['carol.trips', true]);
+  assert.match(d.username, /^dan_/);
+  assert.equal(d.username_chosen, false);
+});
+
+test('a username can change at most twice in 14 days; the first pick does not count', async () => {
+  const rename = (u) => as('authenticated', D, `update public_profiles set username = $1, username_chosen = true where id = '${D}' returning username`, [u]);
+  await rename('dan.first'); // replaces the made-up name: free
+  await rename('dan.second');
+  await rename('dan.third');
+  await assert.rejects(rename('dan.fourth'), /username_change_limit/);
+  // Saving the profile without changing the name still works.
+  assert.equal((await rename('dan.third')).length, 1);
+  // Changes older than 14 days no longer count.
+  await rows(`update username_changes set changed_at = now() - interval '15 days' where user_id = $1`, [D]);
+  assert.equal((await rename('dan.fourth'))[0].username, 'dan.fourth');
+  await assert.rejects(as('authenticated', D, 'select * from username_changes'), /permission denied/);
+});
+
+test('private accounts: follow requests, accepting, and going public', async () => {
+  const follows = async (from, to) => (await rows('select 1 from user_follows where follower_id = $1 and following_id = $2', [from, to])).length === 1;
+  await as('authenticated', B, `update public_profiles set is_private = true where id = '${B}'`);
+  // A followed B before it went private and stays; C must ask.
+  await assert.rejects(as('authenticated', C, `insert into user_follows (follower_id, following_id) values ('${C}', '${B}')`));
+  await as('authenticated', C, `insert into follow_requests (requester_id, target_id) values ('${C}', '${B}')`);
+  await assert.rejects(as('authenticated', A, `insert into follow_requests (requester_id, target_id) values ('${A}', '${B}')`));
+  await assert.rejects(as('authenticated', B, `insert into follow_requests (requester_id, target_id) values ('${B}', '${C}')`)); // C is public
+  // Only the two sides see a request; only the target can accept it.
+  assert.equal((await as('authenticated', B, 'select * from follow_requests')).length, 1);
+  assert.equal((await as('authenticated', A, 'select * from follow_requests')).length, 0);
+  await assert.rejects(as('authenticated', A, `select accept_follow_request('${C}')`));
+  await as('authenticated', B, `select accept_follow_request('${C}')`);
+  assert.equal(await follows(C, B), true);
+  assert.equal((await rows('select 1 from follow_requests')).length, 0);
+  // B removes a follower; D asks, then B goes public and D is let in.
+  assert.equal((await as('authenticated', B, `delete from user_follows where follower_id = '${C}' and following_id = '${B}' returning 1`)).length, 1);
+  await as('authenticated', D, `insert into follow_requests (requester_id, target_id) values ('${D}', '${B}')`);
+  await as('authenticated', B, `update public_profiles set is_private = false where id = '${B}'`);
+  assert.equal(await follows(D, B), true);
+  assert.equal((await rows('select 1 from follow_requests')).length, 0);
+  // Friends: following each other.
+  await as('authenticated', B, `insert into user_follows (follower_id, following_id) values ('${B}', '${D}')`);
+  assert.equal((await follows(B, D)) && (await follows(D, B)), true);
+});
+
 test('seeded 100 Azerbaijani community profiles have unique first names and valid follow graph', async () => {
   const counts = await rows(`
     select
@@ -167,4 +226,16 @@ test('deleting an account removes everything stored for it', async () => {
     assert.equal((await rows(`select 1 from ${t} = $1`, [A])).length, 0, t);
   }
   assert.equal((await rows('select 1 from profiles where id = $1', [B])).length, 1);
+});
+
+test('visits are private to the traveller who made them', async () => {
+  const E = 'e1000000-0000-0000-0000-000000000000';
+  const F = 'f1000000-0000-0000-0000-000000000000';
+  await db.exec(`insert into auth.users (id) values ('${E}'), ('${F}')`);
+  await as('authenticated', E, `insert into user_visits (user_id, kind, key) values ('${E}', 'country', 'FR'), ('${E}', 'place', 'FR-eiffel')`);
+  assert.equal((await as('authenticated', E, 'select key from user_visits')).length, 2);
+  assert.equal((await as('authenticated', F, 'select key from user_visits')).length, 0);
+  await assert.rejects(as('authenticated', F, `insert into user_visits (user_id, kind, key) values ('${E}', 'country', 'JP')`));
+  await assert.rejects(as('authenticated', E, `insert into user_visits (user_id, kind, key) values ('${E}', 'city', 'Paris')`));
+  await assert.rejects(as('anon', null, 'select * from user_visits'), /permission denied/);
 });

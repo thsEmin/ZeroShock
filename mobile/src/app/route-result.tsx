@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useToggleSaved } from '../lib/saved';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/AppText';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -6,6 +7,7 @@ import { Icon } from '../components/Icon';
 import { Card, EmptyState, Muted, PricePill, RatesCredit, PrimaryButton, Screen } from '../components/ui';
 import { useRouteCatalogLookup } from '../lib/catalog';
 import { usePlan } from '../lib/live';
+import { startParam, useFixedStart } from '../lib/location';
 import { pick, useT } from '../i18n';
 import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
@@ -13,13 +15,16 @@ import { useTheme } from '../theme';
 export default function RouteResult() {
   const { t, tf, lang } = useT();
   const { colors, palette } = useTheme();
-  const { ids } = useLocalSearchParams<{ ids?: string }>();
-  const toggleSaved = useAppStore((s) => s.toggleSaved);
+  const { ids, walk, from } = useLocalSearchParams<{ ids?: string; walk?: string; from?: string }>();
+  const walkOnly = walk === '1';
+  const toggleSaved = useToggleSaved();
   const savedRoutes = useAppStore((s) => s.saved.routes);
 
   const idList = useMemo(() => (ids ?? '').split(',').filter(Boolean), [ids]);
   const { selected, city } = useRouteCatalogLookup(idList);
-  const plan = usePlan(selected, city);
+  // The start the route was built from; it does not move while this screen is open.
+  const start = useFixedStart(city, from);
+  const plan = usePlan(selected, city, start, walkOnly);
   const routeId = selected.map((a) => a.id).sort().join('+');
   const isSaved = savedRoutes.includes(routeId);
 
@@ -48,7 +53,15 @@ export default function RouteResult() {
         <View style={styles.summaryOrb1} pointerEvents="none" />
         <View style={styles.summaryOrb2} pointerEvents="none" />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={[styles.summaryTitle, { color: '#FFFFFF' }]}>{t('optimalOrder')}</Text>
+          <View style={{ flexShrink: 1 }}>
+            <Text style={[styles.summaryTitle, { color: '#FFFFFF' }]}>{t('optimalOrder')}</Text>
+            {walkOnly && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <Icon name="walk" size={14} color="#FFFFFF" strokeWidth={1.8} />
+                <Text style={{ color: '#DAD9FB', fontSize: 12.5, fontWeight: '600' }}>{tf('walkKm', { km: lang === 'en' ? String(Math.round(plan.walkKm * 10) / 10) : String(Math.round(plan.walkKm * 10) / 10).replace('.', ',') })}</Text>
+              </View>
+            )}
+          </View>
           {plan.savedMinutes > 0 && (
             <View style={[styles.savedPill, { backgroundColor: palette.lime }]}>
               <Text style={[styles.savedText, { color: '#17161B' }]}>{plan.savedMinutes} {t('savedMin')}</Text>
@@ -65,7 +78,7 @@ export default function RouteResult() {
       <Card>
         <View style={styles.stopRow}>
           <View style={[styles.hotelDot, { borderColor: colors.text }]} />
-          <Text style={[styles.stopName, { fontSize: 14, color: colors.text }]}>{tf('hotel', { city: pick(city.name, lang) })}</Text>
+          <Text style={[styles.stopName, { fontSize: 14, color: colors.text }]}>{start.id === 'here' ? t('startHere') : tf('hotel', { city: pick(city.name, lang) })}</Text>
           <Muted>09:00</Muted>
         </View>
         {plan.stops.map((s, i) => (
@@ -104,7 +117,7 @@ export default function RouteResult() {
         ))}
       </Card>
 
-      <PrimaryButton label={t('startRoute')} icon="play" onPress={() => router.navigate({ pathname: '/navigate', params: { ids: plan.stops.map((s) => s.attraction.id).join(',') } })} />
+      <PrimaryButton label={t('startRoute')} icon="play" onPress={() => router.navigate({ pathname: '/navigate', params: { ids: plan.stops.map((s) => s.attraction.id).join(','), from: startParam(start), ...(walkOnly ? { walk: '1' } : {}) } })} />
       <RatesCredit />
     </Screen>
   );

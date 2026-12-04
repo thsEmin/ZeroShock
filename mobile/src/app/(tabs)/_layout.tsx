@@ -4,12 +4,15 @@ import { Redirect, Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../../components/Icon';
 import { OfflineBanner } from '../../components/OfflineBanner';
+import { UsernameGate } from '../../components/UsernameGate';
 import { LoadingScreen } from '../../components/ui';
 import { useProfileSync } from '../../lib/profileSync';
 import { registerForPush, usePushTaps } from '../../lib/push';
 import { useT } from '../../i18n';
 import { refreshRates } from '../../lib/rates';
 import { useSession } from '../../lib/session';
+import { useSocialSync } from '../../lib/social';
+import { useVisitSync } from '../../lib/visitSync';
 import { useAppStore } from '../../state/useAppStore';
 import { fontFamily, useTheme } from '../../theme';
 
@@ -34,6 +37,8 @@ export default function TabsLayout() {
   const guest = useAppStore((s) => s.guest);
   const onboarded = useAppStore((s) => s.onboarded);
   useProfileSync(session);
+  useSocialSync(session);
+  useVisitSync(session);
   useEffect(() => { void refreshRates(); }, []);
   // Alerts are sent to signed-in people only, so that is when permission is asked.
   const userId = session?.user.id;
@@ -49,6 +54,7 @@ export default function TabsLayout() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <OfflineBanner />
+      <UsernameGate />
       <Tabs
         screenOptions={{
           headerShown: false,

@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon';
 import { Card, EmptyState, Muted, PricePill, RatesCredit, PrimaryButton, Screen } from '../components/ui';
 import { useRouteCatalogLookup } from '../lib/catalog';
 import { usePlan } from '../lib/live';
+import { useFixedStart } from '../lib/location';
 import { pick, useT } from '../i18n';
 import { useTheme } from '../theme';
 
@@ -17,10 +18,13 @@ type Step =
 export default function Navigate() {
   const { t, tf, lang } = useT();
   const { colors, palette } = useTheme();
-  const { ids } = useLocalSearchParams<{ ids?: string }>();
+  const { ids, walk, from } = useLocalSearchParams<{ ids?: string; walk?: string; from?: string }>();
+  const walkOnly = walk === '1';
   const idList = useMemo(() => (ids ?? '').split(',').filter(Boolean), [ids]);
   const { selected, city } = useRouteCatalogLookup(idList);
-  const plan = usePlan(selected, city);
+  // Fixed for the whole walk-through: the order must not change on the way to the next stop.
+  const start = useFixedStart(city, from);
+  const plan = usePlan(selected, city, start, walkOnly);
   const steps: Step[] = plan.stops.flatMap((_, index) => [{ kind: 'leg', index } as Step, { kind: 'stop', index } as Step]);
   const [cur, setCur] = useState(0);
   const done = cur >= steps.length;
@@ -28,7 +32,7 @@ export default function Navigate() {
 
   const openInMaps = (index: number) => {
     const to = plan.stops[index].attraction;
-    const from = index === 0 ? city.center : plan.stops[index - 1].attraction;
+    const from = index === 0 ? start : plan.stops[index - 1].attraction;
     const mode = plan.stops[index].leg.mode === 'walk' ? 'walking' : 'transit';
     Linking.openURL(`https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${to.lat},${to.lng}&travelmode=${mode}`);
   };

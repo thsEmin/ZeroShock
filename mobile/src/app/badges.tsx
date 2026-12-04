@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/AppText';
 import { BadgesGrid, type BadgeItem } from '../components/BadgesGrid';
+import { CountryBadgesCard, withCountryCounts } from '../components/CountryBadges';
 import { Icon } from '../components/Icon';
 import { Card, Chip, EmptyState, H2, LoadingScreen, Muted, Screen } from '../components/ui';
 import { BADGE_CATEGORIES, BADGE_DEFS, type BadgeCategory, type PublicTravelerProfile } from '../data/badges';
@@ -97,7 +98,7 @@ export default function AllBadgesScreen() {
         <View style={{ flex: 1 }}>
           <H2>{t('badgesTitle')}</H2>
           <Muted>
-            @{profile?.username ?? targetUsername} · {tf('badgesEarnedCount', { n: earnedCount, total: items.length })}
+            @{profile?.username ?? targetUsername} · {tf('badgesEarnedCount', withCountryCounts(profile?.unlockedBadges ?? [], earnedCount, items.length))}
           </Muted>
         </View>
       </View>
@@ -113,6 +114,8 @@ export default function AllBadgesScreen() {
           />
         ))}
       </ScrollView>
+
+      {catFilter === 'all' && <CountryBadgesCard ids={profile?.unlockedBadges ?? []} owner={isOwner} />}
 
       {shownCategories.map((cat) => {
         const catItems = items.filter((item) => item.badge.category === cat.id);

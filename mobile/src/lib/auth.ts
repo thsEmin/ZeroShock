@@ -108,7 +108,7 @@ export async function signInWithEmail(email: string, password: string): Promise<
   }
 }
 
-export async function signUpWithEmail(email: string, password: string, fullName: string): Promise<AuthResult> {
+export async function signUpWithEmail(email: string, password: string, fullName: string, username: string): Promise<AuthResult> {
   if (!supabase) return { ok: false, demo: true };
   try {
     // Without this the confirmation link opens the project's default Site URL instead of the app.
@@ -116,7 +116,8 @@ export async function signUpWithEmail(email: string, password: string, fullName:
     const { data, error } = await supabase.auth.signUp({
       email: normalizeEmail(email),
       password,
-      options: { data: { full_name: fullName.trim() }, emailRedirectTo },
+      // The database gives the account this username if it is still free (see handle_new_user).
+      options: { data: { full_name: fullName.trim(), username: username.trim().replace(/^@+/, '').toLowerCase() }, emailRedirectTo },
     });
     if (error) {
       return { ok: false, code: mapAuthError(error), ...(error.code === 'user_already_exists' ? { exists: true as const } : {}) };

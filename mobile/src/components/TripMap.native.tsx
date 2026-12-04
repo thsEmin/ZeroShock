@@ -18,7 +18,7 @@ function regionFor(points: { lat: number; lng: number }[]): Region {
   };
 }
 
-export function TripMap({ places, picked, onToggle, topInset, covered, center, fitPlaces, routeOrder, animateRouteKey = 0 }: TripMapProps) {
+export function TripMap({ places, picked, onToggle, topInset, covered, center, fitPlaces, routeOrder, routeStart, animateRouteKey = 0 }: TripMapProps) {
   const { lang } = useT();
   const [initial] = useState(() => regionFor([center, ...fitPlaces]));
   const [region, setRegion] = useState(initial);
@@ -47,16 +47,17 @@ export function TripMap({ places, picked, onToggle, topInset, covered, center, f
 
   let polylineCoords: { latitude: number; longitude: number }[] = [];
   let cursorCoord: { latitude: number; longitude: number } | null = null;
-  if (routeOrder && routeOrder.length >= 2) {
+  const path = [...(routeStart ? [routeStart] : []), ...(routeOrder ?? [])];
+  if (path.length >= 2) {
     const progress = animateRouteKey > 0 && animState.key === animateRouteKey ? animState.progress : 1;
-    const segments = routeOrder.length - 1;
+    const segments = path.length - 1;
     const exact = progress * segments;
     const idx = Math.min(segments - 1, Math.floor(exact));
     const frac = exact - idx;
-    const curLat = routeOrder[idx].lat + (routeOrder[idx + 1].lat - routeOrder[idx].lat) * frac;
-    const curLng = routeOrder[idx].lng + (routeOrder[idx + 1].lng - routeOrder[idx].lng) * frac;
+    const curLat = path[idx].lat + (path[idx + 1].lat - path[idx].lat) * frac;
+    const curLng = path[idx].lng + (path[idx + 1].lng - path[idx].lng) * frac;
     polylineCoords = [
-      ...routeOrder.slice(0, idx + 1).map((a) => ({ latitude: a.lat, longitude: a.lng })),
+      ...path.slice(0, idx + 1).map((a) => ({ latitude: a.lat, longitude: a.lng })),
       { latitude: curLat, longitude: curLng },
     ];
     if (animateRouteKey > 0 && progress < 1) cursorCoord = { latitude: curLat, longitude: curLng };
@@ -68,6 +69,11 @@ export function TripMap({ places, picked, onToggle, topInset, covered, center, f
         mapPadding={{ top: topInset, right: 0, bottom: covered, left: 0 }} toolbarEnabled={false}>
         {polylineCoords.length >= 2 && (
           <Polyline coordinates={polylineCoords} strokeColor="#3760F9" strokeWidth={4} />
+        )}
+        {routeStart && (
+          <Marker coordinate={{ latitude: routeStart.lat, longitude: routeStart.lng }} anchor={{ x: 0.5, y: 0.5 }} zIndex={40} tracksViewChanges={false}>
+            <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: '#17161B', borderWidth: 3, borderColor: '#FFFFFF' }} />
+          </Marker>
         )}
         {cursorCoord && (
           <Marker coordinate={cursorCoord} anchor={{ x: 0.5, y: 0.5 }} zIndex={50}>
