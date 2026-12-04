@@ -210,7 +210,9 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
       if (nextIds.length > 2) {
         // Remove the stop the person named ("remove Skytree"); with no name, shorten from the end.
         // The stop whose name shares the most words with the request, so "Tokyo Skytree" beats "Tokyo Tower".
-        const said = words(q);
+        // City words don't name a stop: "make the Tokyo route shorter" must not remove "Tokyo Tower".
+        const cityWords = new Set(Object.values(city.name).flatMap(words));
+        const said = words(q).filter((w) => !cityWords.has(w));
         const score = (id: string) => {
           const a = city.attractions.find((x) => x.id === id);
           if (!a) return 0;
