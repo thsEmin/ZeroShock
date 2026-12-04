@@ -13,6 +13,7 @@ import {
 } from '../data/community';
 import { useAppStore, type BannerColor } from '../state/useAppStore';
 import { supabase } from './supabase';
+import { pick } from '../i18n';
 
 const COMMUNITY_BY_USERNAME = new Map<string, PublicTravelerProfile>(
   COMMUNITY_TRAVELERS.map((t) => [t.username, t])
@@ -107,7 +108,7 @@ export function useOwnerPublicProfile(session: Session | null): PublicTravelerPr
 
   return useMemo(() => {
     const unlocked = evaluated.filter((e) => e.progress.unlocked).map((e) => e.badge.id);
-    const fullName = s.fullName.trim() || sessionName || 'Səyyah';
+    const fullName = s.fullName.trim() || sessionName || pick({ az: 'Səyyah', en: 'Traveler', ru: 'Путешественник' }, s.language);
     return {
       id: session?.user.id,
       username: normalizeUsername(s.username) || 'zeroshock_traveler',
@@ -126,6 +127,7 @@ export function useOwnerPublicProfile(session: Session | null): PublicTravelerPr
   }, [
     evaluated,
     s.fullName,
+    s.language,
     sessionName,
     session?.user.id,
     s.username,
