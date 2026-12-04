@@ -116,7 +116,7 @@ export default function DangerZone() {
       setActiveAction(null);
       setSecret('');
       router.replace('/login');
-      showMessage(t('deleteDone'), t('deleteConfirm'), 'success');
+      showMessage(t('deleteAccount'), t('deleteDone'), 'success');
     } catch {
       setBusy(false);
       setErrorMsg(t('authGenericError'));

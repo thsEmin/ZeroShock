@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/AppText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '../components/Icon';
-import { Card, Muted, PricePill, RatesCredit, PrimaryButton, Screen } from '../components/ui';
+import { Card, EmptyState, Muted, PricePill, RatesCredit, PrimaryButton, Screen } from '../components/ui';
 import { useRouteCatalogLookup } from '../lib/catalog';
 import { usePlan } from '../lib/live';
 import { startParam, useFixedStart } from '../lib/location';
@@ -27,6 +27,15 @@ export default function RouteResult() {
   const plan = usePlan(selected, city, start, walkOnly);
   const routeId = selected.map((a) => a.id).sort().join('+');
   const isSaved = savedRoutes.includes(routeId);
+
+  // Opened without ids (or with ids that no longer exist): don't show an empty day or let it be saved.
+  if (!selected.length) {
+    return (
+      <Screen>
+        <EmptyState icon="route" message={t('pickTwo')} actionLabel={t('tabRoute')} onAction={() => router.navigate('/route')} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen>

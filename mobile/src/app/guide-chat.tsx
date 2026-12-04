@@ -22,6 +22,8 @@ export default function GuideChatScreen() {
   const { colors, palette, isDark } = useTheme();
   const { session } = useSession();
   const guide = useLocalGuide(id);
+  // Opened by direct link or after a web refresh there is no history to go back to.
+  const goBack = () => (router.canGoBack() ? router.back() : router.navigate('/guide'));
   const home = useAppStore((s) => s.homeIso2);
   const dest = useAppStore((s) => s.destIso2);
   const { places } = useCountryCatalog(guide?.countryIso2 ?? dest, home, lang);
@@ -56,7 +58,7 @@ export default function GuideChatScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('back')}
-            onPress={() => router.back()}
+            onPress={goBack}
             style={({ pressed }) => [styles.backBtn, { backgroundColor: colors.surfaceSubtle }, pressed && { opacity: 0.7 }]}
           >
             <Icon name="chevronLeft" size={20} color={colors.text} />
@@ -64,7 +66,7 @@ export default function GuideChatScreen() {
           <Text style={[styles.title, { color: colors.text }]}>{t('liveGuidesTab')}</Text>
         </View>
         <View style={{ padding: 20 }}>
-          <EmptyState icon="chat" message={t('noResults')} actionLabel={t('back')} onAction={() => router.back()} />
+          <EmptyState icon="chat" message={t('noResults')} actionLabel={t('back')} onAction={goBack} />
         </View>
       </SafeAreaView>
     );
@@ -78,7 +80,7 @@ export default function GuideChatScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('back')}
-          onPress={() => router.back()}
+          onPress={goBack}
           style={({ pressed }) => [styles.backBtn, { backgroundColor: colors.surfaceSubtle }, pressed && { opacity: 0.7 }]}
         >
           <Icon name="chevronLeft" size={20} color={colors.text} />

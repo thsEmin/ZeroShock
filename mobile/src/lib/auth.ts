@@ -278,13 +278,15 @@ export async function freezeAccount(): Promise<boolean> {
     const userId = sessData.session?.user.id;
     if (!userId) return false;
     await forgetPushToken();
-    await supabase
+    const { error: pauseErr } = await supabase
       .from('profiles')
       .update({
         sync: { email: false, calendar: false },
         alerts: { onBooking: false, fiveDaysBefore: false, onLanding: false },
       })
       .eq('id', userId);
+    // Don't mark the account frozen while its alerts and email import are still on.
+    if (pauseErr) return false;
     const { error: metaErr } = await supabase.auth.updateUser({ data: { frozen_at: new Date().toISOString() } });
     if (metaErr) return false;
     const { error } = await supabase.auth.signOut();

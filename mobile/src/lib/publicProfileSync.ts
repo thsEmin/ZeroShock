@@ -13,6 +13,7 @@ import {
 import { earnedCountryBadges } from '../data/countryBadges';
 import { useAppStore, type BannerColor } from '../state/useAppStore';
 import { supabase } from './supabase';
+import { pick } from '../i18n';
 
 const COMMUNITY_BY_USERNAME = new Map<string, PublicTravelerProfile>(
   COMMUNITY_TRAVELERS.map((t) => [t.username, t])
@@ -137,7 +138,7 @@ export function useOwnerPublicProfile(session: Session | null): PublicTravelerPr
 
   return useMemo(() => {
     const unlocked = evaluated.filter((e) => e.progress.unlocked).map((e) => e.badge.id);
-    const fullName = s.fullName.trim() || sessionName || 'Səyyah';
+    const fullName = s.fullName.trim() || sessionName || pick({ az: 'Səyyah', en: 'Traveler', ru: 'Путешественник' }, s.language);
     return {
       id: session?.user.id,
       username: normalizeUsername(s.username) || 'zeroshock_traveler',
@@ -157,6 +158,7 @@ export function useOwnerPublicProfile(session: Session | null): PublicTravelerPr
     evaluated,
     visits,
     s.fullName,
+    s.language,
     sessionName,
     session?.user.id,
     s.username,
@@ -362,11 +364,13 @@ export async function searchCommunityTravelers(
     }
   }
 
-  if (supabase) {
+  // Only what usernames and names are made of: commas, brackets and quotes would change the filter itself.
+  const safe = q.replace(/[^\p{L}\p{M}\p{N}_.' -]+/gu, ' ').trim();
+  if (supabase && (!q || safe)) {
     try {
       let builder = supabase.from('public_profiles').select('*').limit(25);
-      if (q) {
-        builder = builder.or(`username.ilike.%${q}%,full_name.ilike.%${q}%`);
+      if (safe) {
+        builder = builder.or(`username.ilike.%${safe}%,full_name.ilike.%${safe}%`);
       }
       const { data } = await builder;
       if (Array.isArray(data)) {

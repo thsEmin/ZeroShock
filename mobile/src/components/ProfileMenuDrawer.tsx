@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './AppText';
@@ -9,6 +9,8 @@ import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
 
 const DRAWER_WIDTH = 318;
+// react-native-web has no native animated module and warns when asked for it.
+const NATIVE_DRIVER = Platform.OS !== 'web';
 
 type DrawerItem = {
   id: string;
@@ -49,7 +51,7 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut, guest = false }
       toValue: 1,
       duration: 240,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
+      useNativeDriver: NATIVE_DRIVER,
     }).start();
   }, [visible, progress]);
 
@@ -60,7 +62,7 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut, guest = false }
       toValue: 0,
       duration: 180,
       easing: Easing.in(Easing.cubic),
-      useNativeDriver: true,
+      useNativeDriver: NATIVE_DRIVER,
     }).start(() => onClose());
   };
 
@@ -257,7 +259,7 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut, guest = false }
                           </Text>
                         )}
                       </View>
-                      {typeof item.badge === 'number' && (
+                      {!!item.badge && ( // no pill for 0
                         <View style={[styles.badgePill, { backgroundColor: palette.lime }]}>
                           <Text style={styles.badgeText}>{item.badge}</Text>
                         </View>

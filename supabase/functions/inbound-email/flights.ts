@@ -113,3 +113,12 @@ export function readEmail(body: unknown): { token: string; text: string } | null
   const full = `${field('subject', 'Subject')}\n\n${plain}`.trim().slice(0, 40_000);
   return full ? { token, text: full } : null;
 }
+
+/** Whether the mail provider should send the email again. Not when the same email would fail the same way:
+ * Claude's answer was not JSON, or Claude refused the request itself (400, 413, 422). Database, network,
+ * rate-limit, server and key errors are worth retrying: a retry can work once they are fixed. */
+export function worthRetrying(err: unknown): boolean {
+  if (err instanceof SyntaxError) return false;
+  const status = (err as { status?: unknown } | null)?.status;
+  return status !== 400 && status !== 413 && status !== 422;
+}

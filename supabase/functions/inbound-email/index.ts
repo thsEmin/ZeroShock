@@ -5,7 +5,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 import { fail, json, readJson, sameSecret } from '../_shared/http.ts';
 import { db, envNumber, takeSlot } from '../_shared/db.ts';
 import { sendAlert } from '../_shared/push.ts';
-import { checkFlights, FLIGHT_SCHEMA, readEmail, tripFrom } from './flights.ts';
+import { checkFlights, FLIGHT_SCHEMA, readEmail, tripFrom, worthRetrying } from './flights.ts';
 
 const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
 const MAX_BYTES = 12_000_000; // providers send attachments along; only the text is read
@@ -76,6 +76,8 @@ Deno.serve(async (req) => {
     return json({ saved: rows.length });
   } catch (err) {
     console.error('inbound email failed', err instanceof Error ? err.message : err); // never the email itself
+    // 200 when a retry would fail the same way, so the provider doesn't resend it and pay for Claude again.
+    if (!worthRetrying(err)) return json({ ignored: 'unreadable' });
     return fail(500, 'internal_error'); // the provider tries again later
   }
 });

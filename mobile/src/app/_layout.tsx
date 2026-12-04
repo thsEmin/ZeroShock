@@ -17,10 +17,12 @@ import { GuestPromptHost } from '../components/GuestAuth';
 import { LoadingScreen } from '../components/ui';
 import { useVisitTracker } from '../lib/visits';
 import { useTheme } from '../theme';
+import { useAppStore } from '../state/useAppStore';
 import '../global.css';
 
 export default function RootLayout() {
   const { colors, isDark } = useTheme();
+  const language = useAppStore((s) => s.language);
   useVisitTracker();
   const [fontsLoaded, fontError] = useFonts({
     Montserrat_400Regular,
@@ -39,6 +41,13 @@ export default function RootLayout() {
     const root = document.getElementById('root');
     if (root) root.style.backgroundColor = colors.background;
   }, [isDark, colors.background]);
+
+  // +html.tsx starts every page as lang="az". Keep it in step with the app language: browsers use it
+  // for uppercase text ("az" turns "i" into "İ") and screen readers use it to pick a voice.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    document.documentElement.lang = language;
+  }, [language]);
 
   // Wait for the typeface so text doesn't flash in the system font; fall back if loading fails.
   if (!fontsLoaded && !fontError) {

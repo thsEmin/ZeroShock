@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Text, TextInput } from '../components/AppText';
 import { FollowButton } from '../components/FollowButton';
 import { Icon } from '../components/Icon';
-import { Card, H2, Muted, Screen } from '../components/ui';
+import { Card, H2, LoadingBlock, Muted, Screen } from '../components/ui';
 import type { PublicTravelerProfile } from '../data/badges';
 import { useT } from '../i18n';
 import {
@@ -24,12 +24,20 @@ export default function DiscoverTravelersScreen() {
   const [query, setQuery] = useState('');
   const [travelers, setTravelers] = useState<PublicTravelerProfile[]>([]);
   const [limit, setLimit] = useState(20);
+  // Which search the shown list answers; while it differs from the current one, a search is running.
+  const searchKey = `${ownerProfile.username}|${query}`;
+  const [answeredKey, setAnsweredKey] = useState<string | null>(null);
+  const searching = answeredKey !== searchKey;
 
   useEffect(() => {
     let cancelled = false;
-    searchCommunityTravelers(query, ownerProfile.username).then((list) => {
-      if (!cancelled) setTravelers(list);
-    });
+    searchCommunityTravelers(query, ownerProfile.username)
+      .then((list) => {
+        if (!cancelled) setTravelers(list);
+      })
+      .finally(() => {
+        if (!cancelled) setAnsweredKey(`${ownerProfile.username}|${query}`);
+      });
     return () => {
       cancelled = true;
     };
@@ -84,7 +92,10 @@ export default function DiscoverTravelersScreen() {
           )}
         </View>
 
-        {travelers.length === 0 ? (
+        {/* Until the first answer arrives, a spinner rather than "no travelers found". */}
+        {searching && travelers.length === 0 ? (
+          <LoadingBlock />
+        ) : travelers.length === 0 ? (
           <View style={{ paddingVertical: 24, alignItems: 'center' }}>
             <Muted>{t('noTravelersFound')}</Muted>
           </View>

@@ -15,6 +15,8 @@ export default function GuideProfileScreen() {
   const { t, tf, lang } = useT();
   const { colors, palette, isDark } = useTheme();
   const guide = useLocalGuide(id);
+  // Opened by direct link or after a web refresh there is no history to go back to.
+  const goBack = () => (router.canGoBack() ? router.back() : router.navigate('/guide'));
 
   if (!guide) {
     return (
@@ -23,7 +25,7 @@ export default function GuideProfileScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('back')}
-            onPress={() => router.back()}
+            onPress={goBack}
             style={({ pressed }) => [styles.backBtn, { backgroundColor: colors.surfaceSubtle }, pressed && { opacity: 0.7 }]}
           >
             <Icon name="chevronLeft" size={20} color={colors.text} />
@@ -34,7 +36,7 @@ export default function GuideProfileScreen() {
           icon="user"
           message={t('noResults')}
           actionLabel={t('back')}
-          onAction={() => router.back()}
+          onAction={goBack}
         />
       </Screen>
     );
@@ -46,7 +48,7 @@ export default function GuideProfileScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('back')}
-          onPress={() => router.back()}
+          onPress={goBack}
           style={({ pressed }) => [styles.backBtn, { backgroundColor: colors.surfaceSubtle }, pressed && { opacity: 0.7 }]}
         >
           <Icon name="chevronLeft" size={20} color={colors.text} />

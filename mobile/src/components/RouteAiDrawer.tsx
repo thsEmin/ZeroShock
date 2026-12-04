@@ -22,6 +22,10 @@ import { useTheme } from '../theme';
 
 const GUIDE_AVATAR = require('../../assets/guide-avatar.png');
 
+/** Words of 4+ letters, lower-case and without accents, so "senso" finds "Sensō-ji" and "Skytree-ni" finds "Skytree". */
+const words = (text: string) =>
+  text.toLocaleLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4);
+
 type DrawerMsg = {
   id: string;
   role: 'assistant' | 'user';
@@ -204,11 +208,22 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
           : lang === 'ru'
             ? 'Я обновил стандартный оптимальный маршрут.'
             : 'I rebuilt the standard optimal route.';
-    } else if (/qısa|azalt|çıxar|short|less|remove|fewer|короч|убер/.test(lower)) {
+    } else if (/qısa|azalt|çıxar|short|less|remove|fewer|короч|убер|убра|сократ|удал/.test(lower)) {
       if (nextIds.length > 2) {
-        const removedId = nextIds[nextIds.length - 1];
+        // Remove the stop the person named ("remove Skytree"); with no name, shorten from the end.
+        // The stop whose name shares the most words with the request, so "Tokyo Skytree" beats "Tokyo Tower".
+        // City words don't name a stop: "make the Tokyo route shorter" must not remove "Tokyo Tower".
+        const cityWords = new Set(Object.values(city.name).flatMap(words));
+        const said = words(q).filter((w) => !cityWords.has(w));
+        const score = (id: string) => {
+          const a = city.attractions.find((x) => x.id === id);
+          if (!a) return 0;
+          return Math.max(...Object.values(a.name).map((n) => words(n).filter((w) => said.some((s) => s.startsWith(w))).length));
+        };
+        const best = nextIds.reduce((top, id) => (score(id) > score(top) ? id : top), nextIds[0]);
+        const removedId = score(best) > 0 ? best : nextIds[nextIds.length - 1];
         const removed = city.attractions.find((a) => a.id === removedId);
-        nextIds = nextIds.slice(0, -1);
+        nextIds = nextIds.filter((id) => id !== removedId);
         const rName = removed ? pick(removed.name, lang) : '';
         replyNote =
           lang === 'az'
