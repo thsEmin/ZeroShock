@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/AppText';
 import { BadgesGrid, type BadgeItem } from '../components/BadgesGrid';
 import { Icon } from '../components/Icon';
-import { Card, Chip, H2, LoadingScreen, Muted, Screen } from '../components/ui';
+import { Card, Chip, EmptyState, H2, LoadingScreen, Muted, Screen } from '../components/ui';
 import { BADGE_CATEGORIES, BADGE_DEFS, type BadgeCategory, type PublicTravelerProfile } from '../data/badges';
 import { pick, useT } from '../i18n';
 import { fetchPublicProfileByUsername, useOwnerBadges, useOwnerPublicProfile } from '../lib/publicProfileSync';
@@ -39,7 +39,8 @@ export default function AllBadgesScreen() {
   const profile = isOwner ? ownerProfile : (loaded?.key === targetUsername ? loaded.profile : null);
 
   const items = useMemo<BadgeItem[]>(() => {
-    if (isOwner || !profile) return ownerBadges;
+    if (isOwner) return ownerBadges;
+    if (!profile) return [];
     const unlockedSet = new Set(profile.unlockedBadges);
     return BADGE_DEFS.map((badge) => {
       const unlocked = unlockedSet.has(badge.id);
@@ -61,6 +62,26 @@ export default function AllBadgesScreen() {
     if (router.canGoBack()) router.back();
     else router.replace(isOwner ? '/profile' : `/u?username=${encodeURIComponent(targetUsername)}`);
   };
+
+  // Unknown username: say so instead of showing the viewer's own badges under that name.
+  if (!isOwner && !profile) {
+    return (
+      <Screen>
+        <View style={styles.topBar}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('back')}
+            onPress={goBack}
+            style={({ pressed }) => [styles.backBtn, { backgroundColor: colors.surfaceSubtle }, pressed && { opacity: 0.72 }]}
+          >
+            <Icon name="chevronLeft" size={20} color={colors.text} />
+          </Pressable>
+          <H2>{t('badgesTitle')}</H2>
+        </View>
+        <EmptyState icon="user" message={t('publicProfileMissing')} actionLabel={t('back')} onAction={goBack} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen>
