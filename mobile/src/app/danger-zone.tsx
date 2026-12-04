@@ -11,6 +11,7 @@ import { useSession } from '../lib/session';
 import { useTheme } from '../theme';
 
 type ActionKind = 'reset' | 'freeze' | 'delete';
+const DANGER_RED = '#E70000';
 
 export default function DangerZone() {
   const { t } = useT();
@@ -145,7 +146,7 @@ export default function DangerZone() {
       </View>
 
       <Card style={styles.noticeCard}>
-        <Icon name="warning" size={18} color={palette.coralStrong} strokeWidth={1.8} />
+        <Icon name="warning" size={18} color={DANGER_RED} strokeWidth={1.8} />
         <Muted style={{ flex: 1 }}>{t('dangerWarningNote')}</Muted>
       </Card>
 
@@ -193,9 +194,9 @@ export default function DangerZone() {
 
       <Card style={{ gap: 14 }}>
         <View style={styles.item}>
-          <Icon name="warning" size={18} color={palette.coralStrong} strokeWidth={1.8} />
+          <Icon name="warning" size={18} color={DANGER_RED} strokeWidth={1.8} />
           <View style={styles.itemBody}>
-            <Text style={[styles.itemTitle, { color: palette.coralStrong }]}>{t('deleteAccount')}</Text>
+            <Text style={[styles.itemTitle, { color: DANGER_RED }]}>{t('deleteAccount')}</Text>
             <Muted>{t('deleteAccountDesc')}</Muted>
           </View>
         </View>
@@ -204,11 +205,11 @@ export default function DangerZone() {
           onPress={() => openConfirm('delete')}
           style={({ pressed }) => [
             styles.btn,
-            { backgroundColor: palette.coralTint },
+            { backgroundColor: 'rgba(231, 0, 0, 0.12)' },
             pressed && { opacity: 0.8 },
           ]}
         >
-          <Text style={[styles.btnText, { color: palette.coralStrong }]}>{t('deleteAccount')}</Text>
+          <Text style={[styles.btnText, { color: DANGER_RED }]}>{t('deleteAccount')}</Text>
         </Pressable>
       </Card>
 
@@ -221,10 +222,10 @@ export default function DangerZone() {
                 <Icon
                   name="warning"
                   size={18}
-                  color={modalMeta.danger ? palette.coralStrong : colors.text}
+                  color={modalMeta.danger ? DANGER_RED : colors.text}
                   strokeWidth={1.9}
                 />
-                <Text style={[styles.modalTitle, { color: modalMeta.danger ? palette.coralStrong : colors.text }]}>
+                <Text style={[styles.modalTitle, { color: modalMeta.danger ? DANGER_RED : colors.text }]}>
                   {modalMeta.title}
                 </Text>
               </View>
@@ -247,7 +248,7 @@ export default function DangerZone() {
                     styles.inputRow,
                     {
                       backgroundColor: isDark ? '#14141A' : colors.surfaceSubtle,
-                      borderColor: errorMsg ? palette.coralStrong : colors.borderSubtle,
+                      borderColor: errorMsg ? DANGER_RED : colors.borderSubtle,
                     },
                   ]}
                 >
@@ -280,7 +281,7 @@ export default function DangerZone() {
               <Muted>{t('guestBody')}</Muted>
             )}
 
-            {errorMsg && <Text style={[styles.errorText, { color: palette.coralStrong }]}>{errorMsg}</Text>}
+            {errorMsg && <Text style={[styles.errorText, { color: DANGER_RED }]}>{errorMsg}</Text>}
 
             <View style={styles.modalActions}>
               <Pressable
@@ -302,7 +303,7 @@ export default function DangerZone() {
                 style={({ pressed }) => [
                   styles.actionBtn,
                   {
-                    backgroundColor: modalMeta.danger ? palette.coralStrong : isDark ? palette.lime : '#17161B',
+                    backgroundColor: modalMeta.danger ? DANGER_RED : isDark ? palette.lime : '#17161B',
                     opacity: confirmDisabled ? 0.45 : pressed ? 0.85 : 1,
                   },
                 ]}

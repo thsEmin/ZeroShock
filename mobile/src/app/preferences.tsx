@@ -4,10 +4,13 @@ import { router } from 'expo-router';
 import { Text } from '../components/AppText';
 import { Icon, type IconName } from '../components/Icon';
 import { TripDates } from '../components/TripDates';
-import { Card, Chip, CountryFlag, H2, Muted, Screen, Segmented } from '../components/ui';
+import { Card, Chip, CountryFlag, H2, Muted, Screen, Segmented, Toggle } from '../components/ui';
 import type { Diet } from '../data/tokyo';
 import { languages, pick, useT, type StringKey } from '../i18n';
 import { useCountry } from '../lib/catalog';
+import { showMessage } from '../lib/confirm';
+import { useSession } from '../lib/session';
+import { setAccountPrivate } from '../lib/social';
 import { useAppStore, type ThemeMode, type TravelerType } from '../state/useAppStore';
 import { useTheme } from '../theme';
 
@@ -32,6 +35,7 @@ const themeOptions: { id: ThemeMode; icon: IconName; key: StringKey }[] = [
 export default function PreferencesScreen() {
   const { t, lang } = useT();
   const { colors, shadow } = useTheme();
+  const { session } = useSession();
   const s = useAppStore();
   const [langOpen, setLangOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
@@ -210,6 +214,25 @@ export default function PreferencesScreen() {
           <Muted>{t('dietHint')}</Muted>
         </View>
       </Card>
+
+      {!!session && (
+        <Card>
+          <View style={styles.toggleRow}>
+            <Icon name="lock" size={18} color={colors.text} strokeWidth={1.9} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[styles.toggleLabel, { color: colors.text }]}>{t('privateAccountLabel')}</Text>
+              <Muted>{t('privateAccountHint')}</Muted>
+            </View>
+            <Toggle
+              value={s.isPrivate}
+              label={t('privateAccountLabel')}
+              onChange={async (v) => {
+                if (!(await setAccountPrivate(v, session))) showMessage(t('authGenericError'), t('privateAccountLabel'));
+              }}
+            />
+          </View>
+        </Card>
+      )}
     </Screen>
   );
 }
@@ -218,6 +241,8 @@ const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   backBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { fontSize: 16, fontWeight: '700' },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
+  toggleLabel: { fontSize: 15, fontWeight: '600' },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
   rowLabel: { fontSize: 14 },
   rowValue: { flex: 1, fontSize: 15, fontWeight: '600' },

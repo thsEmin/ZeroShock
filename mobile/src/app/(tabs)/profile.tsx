@@ -26,7 +26,7 @@ import {
   useOwnerPublicProfile,
 } from '../../lib/publicProfileSync';
 import { useSession } from '../../lib/session';
-import { answerFollowRequest, setAccountPrivate } from '../../lib/social';
+import { answerFollowRequest } from '../../lib/social';
 import { useAppStore, type BannerColor } from '../../state/useAppStore';
 import { useTheme } from '../../theme';
 
@@ -273,7 +273,7 @@ export default function Profile() {
             </View>
 
             <View style={{ gap: 4, marginTop: 10 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <View style={{ gap: 2 }}>
                 <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{fullName}</Text>
                 <Text style={[styles.usernameHandle, { color: palette.tealStrong }]}>@{ownerProfile.username}</Text>
               </View>
@@ -377,56 +377,40 @@ export default function Profile() {
           </View>
         </Card>
 
-        {!!session && (
+        {!!session && s.incomingRequests.length > 0 && (
           <Card style={{ gap: 12 }}>
-            <View style={styles.toggleRow}>
-              <Icon name="lock" size={18} color={colors.text} strokeWidth={1.9} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={[styles.toggleLabel, { color: colors.text }]}>{t('privateAccountLabel')}</Text>
-                <Muted>{t('privateAccountHint')}</Muted>
+            <View style={{ gap: 10 }}>
+              <View>
+                <Text style={[styles.cardTitle, { color: colors.text }]}>{t('followRequestsTitle')}</Text>
+                <Muted>{tf('followRequestsCount', { n: s.incomingRequests.length })}</Muted>
               </View>
-              <Toggle
-                value={s.isPrivate}
-                label={t('privateAccountLabel')}
-                onChange={async (v) => {
-                  if (!(await setAccountPrivate(v, session))) showMessage(t('authGenericError'), t('privateAccountLabel'));
-                }}
-              />
-            </View>
-            {s.incomingRequests.length > 0 && (
-              <View style={{ gap: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle, paddingTop: 12 }}>
-                <View>
-                  <Text style={[styles.cardTitle, { color: colors.text }]}>{t('followRequestsTitle')}</Text>
-                  <Muted>{tf('followRequestsCount', { n: s.incomingRequests.length })}</Muted>
+              {s.incomingRequests.map((r) => (
+                <View key={r.username} style={styles.requestRow}>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => router.push(`/u?username=${encodeURIComponent(r.username)}`)}
+                    style={({ pressed }) => [{ flex: 1, gap: 1 }, pressed && { opacity: 0.72 }]}
+                  >
+                    <Text style={[styles.toggleLabel, { color: colors.text }]} numberOfLines={1}>{r.fullName}</Text>
+                    <Muted>@{r.username}</Muted>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => void answerFollowRequest(r, true, session)}
+                    style={({ pressed }) => [styles.requestBtn, { backgroundColor: palette.royalBlue }, pressed && { opacity: 0.82 }]}
+                  >
+                    <Text style={[styles.requestBtnText, { color: '#FFFFFF' }]}>{t('acceptBtn')}</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => void answerFollowRequest(r, false, session)}
+                    style={({ pressed }) => [styles.requestBtn, { backgroundColor: colors.surfaceSubtle, borderWidth: 1, borderColor: colors.border }, pressed && { opacity: 0.82 }]}
+                  >
+                    <Text style={[styles.requestBtnText, { color: colors.text }]}>{t('declineBtn')}</Text>
+                  </Pressable>
                 </View>
-                {s.incomingRequests.map((r) => (
-                  <View key={r.username} style={styles.requestRow}>
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => router.push(`/u?username=${encodeURIComponent(r.username)}`)}
-                      style={({ pressed }) => [{ flex: 1, gap: 1 }, pressed && { opacity: 0.72 }]}
-                    >
-                      <Text style={[styles.toggleLabel, { color: colors.text }]} numberOfLines={1}>{r.fullName}</Text>
-                      <Muted>@{r.username}</Muted>
-                    </Pressable>
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => void answerFollowRequest(r, true, session)}
-                      style={({ pressed }) => [styles.requestBtn, { backgroundColor: palette.royalBlue }, pressed && { opacity: 0.82 }]}
-                    >
-                      <Text style={[styles.requestBtnText, { color: '#FFFFFF' }]}>{t('acceptBtn')}</Text>
-                    </Pressable>
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => void answerFollowRequest(r, false, session)}
-                      style={({ pressed }) => [styles.requestBtn, { backgroundColor: colors.surfaceSubtle, borderWidth: 1, borderColor: colors.border }, pressed && { opacity: 0.82 }]}
-                    >
-                      <Text style={[styles.requestBtnText, { color: colors.text }]}>{t('declineBtn')}</Text>
-                    </Pressable>
-                  </View>
-                ))}
-              </View>
-            )}
+              ))}
+            </View>
           </Card>
         )}
 

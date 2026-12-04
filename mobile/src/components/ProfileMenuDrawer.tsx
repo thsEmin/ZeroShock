@@ -9,6 +9,7 @@ import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
 
 const DRAWER_WIDTH = 318;
+const DANGER_RED = '#E70000';
 // react-native-web has no native animated module and warns when asked for it.
 const NATIVE_DRIVER = Platform.OS !== 'web';
 
@@ -140,6 +141,7 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut, guest = false }
           id: 'sign-out',
           icon: 'logout',
           title: t('signOut'),
+          danger: true,
           onPress: () => {
             onClose();
             if (onSignOut) setTimeout(onSignOut, 120);
@@ -232,7 +234,7 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut, guest = false }
                           styles.iconBox,
                           {
                             backgroundColor: item.danger
-                              ? 'rgba(235, 87, 87, 0.12)'
+                              ? 'rgba(231, 0, 0, 0.12)'
                               : colors.surfaceSubtle,
                           },
                         ]}
@@ -240,7 +242,7 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut, guest = false }
                         <Icon
                           name={item.icon}
                           size={17}
-                          color={item.danger ? palette.coralStrong : colors.text}
+                          color={item.danger ? DANGER_RED : colors.text}
                           strokeWidth={1.85}
                         />
                       </View>
@@ -248,7 +250,7 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut, guest = false }
                         <Text
                           style={[
                             styles.rowTitle,
-                            { color: item.danger ? palette.coralStrong : colors.text },
+                            { color: item.danger ? DANGER_RED : colors.text },
                           ]}
                         >
                           {item.title}
@@ -295,7 +297,7 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut, guest = false }
                           <Icon
                             name="chevronLeft"
                             size={15}
-                            color={item.danger ? palette.coralStrong : colors.textMuted}
+                            color={item.danger ? DANGER_RED : colors.textMuted}
                             strokeWidth={1.8}
                           />
                         </View>
