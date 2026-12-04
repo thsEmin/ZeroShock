@@ -94,7 +94,7 @@ const RULES: Record<CountryBadgeKind, Rule> = {
     howToEarn: (n) => ({ az: `Siyahıdakı ${n} məkana gedin.`, en: `Visit ${n} places from the list.`, ru: `Посетите ${n} мест из списка.` }),
   },
   complete: {
-    kind: 'complete', difficulty: 'legendary', icon: '👑',
+    kind: 'complete', difficulty: 'hard', icon: '👑',
     title: (c) => ({ az: `${c.az}: hər yeri gəzən`, en: `${c.en} Completionist`, ru: `${c.ru}: все места` }),
     howToEarn: (n) => ({ az: `Siyahıdakı bütün ${n} məkana gedin.`, en: `Visit all ${n} places on the list.`, ru: `Посетите все места из списка (${n}).` }),
   },

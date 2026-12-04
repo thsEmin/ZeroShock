@@ -4,6 +4,7 @@ alter table if exists public.post_comments
   add column if not exists parent_comment_id uuid references public.post_comments(id) on delete cascade;
 
 drop policy if exists "post comments delete own" on public.post_comments;
+drop policy if exists "post comments delete own or post owner" on public.post_comments;
 create policy "post comments delete own or post owner" on public.post_comments
   for delete using (
     auth.uid() = author_id

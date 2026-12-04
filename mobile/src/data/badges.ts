@@ -1,6 +1,6 @@
 import type { BannerColor } from '../state/useAppStore';
 
-export type BadgeDifficulty = 'easy' | 'medium' | 'hard' | 'legendary';
+export type BadgeDifficulty = 'easy' | 'medium' | 'hard';
 export type BadgeCategory = 'explorer' | 'food_culture' | 'planner' | 'community';
 
 export type BadgeId =
@@ -74,12 +74,12 @@ export const TIER_STYLE: Record<
   }
 > = {
   easy: {
-    primary: '#CD7F32',
-    secondary: '#F5B971',
-    bgTint: '#FDF3E7',
-    darkBgTint: '#261A10',
-    ring: '#E89B54',
-    label: { az: 'Asan · Bürünc', en: 'Easy · Bronze', ru: 'Легко · Бронза' },
+    primary: '#16A34A',
+    secondary: '#86EFAC',
+    bgTint: '#ECFDF3',
+    darkBgTint: '#0D2618',
+    ring: '#22C55E',
+    label: { az: 'Asan', en: 'Easy', ru: 'Лёгкий' },
   },
   medium: {
     primary: '#3760F9',
@@ -87,7 +87,7 @@ export const TIER_STYLE: Record<
     bgTint: '#EEF2FF',
     darkBgTint: '#141A33',
     ring: '#6D8DFB',
-    label: { az: 'Orta · Gümüş', en: 'Medium · Silver', ru: 'Средне · Серебро' },
+    label: { az: 'Orta', en: 'Medium', ru: 'Средний' },
   },
   hard: {
     primary: '#D97706',
@@ -95,15 +95,7 @@ export const TIER_STYLE: Record<
     bgTint: '#FEF8E6',
     darkBgTint: '#261E0B',
     ring: '#F59E0B',
-    label: { az: 'Çətin · Qızıl', en: 'Hard · Gold', ru: 'Сложно · Золото' },
-  },
-  legendary: {
-    primary: '#06B6D4',
-    secondary: '#D2FC59',
-    bgTint: '#ECFEFF',
-    darkBgTint: '#0D2329',
-    ring: '#22D3EE',
-    label: { az: 'Əfsanəvi · Almaz', en: 'Legendary · Diamond', ru: 'Легенда · Алмаз' },
+    label: { az: 'Çətin', en: 'Hard', ru: 'Сложный' },
   },
 };
 
@@ -175,7 +167,7 @@ export const BADGE_DEFS: BadgeDef[] = [
   {
     id: 'world_tour',
     category: 'explorer',
-    difficulty: 'legendary',
+    difficulty: 'hard',
     title: { az: 'Dünya Turu', en: 'World Tour', ru: 'Кругосветка' },
     tagline: {
       az: 'Yeddi ölkənin küləyini görmüş əsl səyyah.',
@@ -475,7 +467,7 @@ export const BADGE_DEFS: BadgeDef[] = [
   {
     id: 'zeroshock_master',
     category: 'community',
-    difficulty: 'legendary',
+    difficulty: 'hard',
     title: { az: 'ZeroShock Ustası', en: 'ZeroShock Master', ru: 'Мастер ZeroShock' },
     tagline: {
       az: 'Mədəni şok yaşamayan əsl dünya vətəndaşı.',
