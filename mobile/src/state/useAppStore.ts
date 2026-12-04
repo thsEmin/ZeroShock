@@ -69,6 +69,8 @@ interface AppState {
   likedPostIds: string[];
   repostedPostIds: string[];
   savedPostIds: string[];
+  likedCommentIds: string[];
+  deletedCommentIds: string[];
   userComments: Record<string, PostComment[]>;
   directMessages: DirectMessage[];
   communityNotifs: CommunityNotification[];
@@ -111,12 +113,14 @@ interface AppState {
   toggleLikedPostId: (postId: string) => boolean;
   toggleRepostedPostId: (postId: string) => boolean;
   toggleSavedPostId: (postId: string) => boolean;
+  toggleLikedCommentId: (commentId: string) => boolean;
   appendPostComment: (postId: string, comment: PostComment) => void;
+  deletePostCommentLocal: (postId: string, commentId: string) => void;
   appendDirectMessage: (msg: DirectMessage) => void;
   markDmThreadRead: (partnerUsername: string) => void;
   pushCommunityNotif: (n: CommunityNotification) => void;
   markAllCommunityNotifsRead: (extraIds?: string[]) => void;
-  setCommunityRemote: (p: Partial<Pick<AppState, 'likedPostIds' | 'repostedPostIds' | 'savedPostIds' | 'directMessages' | 'communityNotifs'>>) => void;
+  setCommunityRemote: (p: Partial<Pick<AppState, 'likedPostIds' | 'repostedPostIds' | 'savedPostIds' | 'likedCommentIds' | 'directMessages' | 'communityNotifs'>>) => void;
   routeGuideOpen: boolean;
   setRouteGuideOpen: (open: boolean) => void;
 }
@@ -156,6 +160,8 @@ const defaults = {
   likedPostIds: [] as string[],
   repostedPostIds: [] as string[],
   savedPostIds: [] as string[],
+  likedCommentIds: [] as string[],
+  deletedCommentIds: [] as string[],
   userComments: {} as Record<string, PostComment[]>,
   directMessages: [] as DirectMessage[],
   communityNotifs: [] as CommunityNotification[],
@@ -313,11 +319,27 @@ export const useAppStore = create<AppState>()(
         set({ savedPostIds: on ? prev.filter((id) => id !== postId) : [...prev, postId] });
         return !on;
       },
+      toggleLikedCommentId: (commentId) => {
+        const prev = get().likedCommentIds;
+        const on = prev.includes(commentId);
+        set({ likedCommentIds: on ? prev.filter((id) => id !== commentId) : [...prev, commentId] });
+        return !on;
+      },
       appendPostComment: (postId, comment) => {
         const prevMap = get().userComments;
         const list = prevMap[postId] ?? [];
         if (list.some((c) => c.id === comment.id)) return;
         set({ userComments: { ...prevMap, [postId]: [...list, comment] } });
+      },
+      deletePostCommentLocal: (postId, commentId) => {
+        const prevMap = get().userComments;
+        const nextList = (prevMap[postId] ?? []).filter(
+          (c) => c.id !== commentId && c.parentCommentId !== commentId
+        );
+        set({
+          userComments: { ...prevMap, [postId]: nextList },
+          deletedCommentIds: [...new Set([...get().deletedCommentIds, commentId])],
+        });
       },
       appendDirectMessage: (msg) => {
         const prev = get().directMessages;

@@ -16,7 +16,9 @@ import { pick, useT } from '../../i18n';
 import {
   addPostComment,
   createCommunityPost,
+  deletePostComment,
   sendDirectMessage,
+  toggleLikeComment,
   toggleLikePost,
   toggleRepostPost,
   toggleSavePost,
@@ -47,6 +49,7 @@ export default function CommunityScreen() {
     likedPostIds,
     repostedPostIds,
     savedPostIds,
+    likedCommentIds,
     getCommentsForPost,
   } = useCommunityFeed(session);
   const { unreadCount: unreadNotifs } = useCommunityNotifications(session);
@@ -299,10 +302,19 @@ export default function CommunityScreen() {
         visible={Boolean(activeCommentPost)}
         post={activeCommentPost}
         comments={activeCommentPost ? getCommentsForPost(activeCommentPost.id) : []}
+        ownerUsername={ownerProfile.username}
+        likedCommentIds={likedCommentIds}
         onClose={() => setCommentPostId(null)}
-        onSubmitComment={async (text) => {
+        onSubmitComment={async (text, parentCommentId) => {
           if (!activeCommentPost || !requireSignedIn()) return;
-          await addPostComment(activeCommentPost, text, ownerProfile, session);
+          await addPostComment(activeCommentPost, text, ownerProfile, session, parentCommentId);
+        }}
+        onLikeComment={(c) => {
+          if (requireSignedIn()) void toggleLikeComment(c, session);
+        }}
+        onDeleteComment={(c) => {
+          if (!activeCommentPost || !requireSignedIn()) return;
+          void deletePostComment(activeCommentPost, c, session);
         }}
         onPressHashtag={filterTag}
       />

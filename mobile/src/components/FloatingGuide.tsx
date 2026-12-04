@@ -9,11 +9,13 @@ import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
 
 const GUIDE_AVATAR = require('../../assets/guide-avatar.png');
-const TAB_ROUTES = new Set(['/', '/index', '/culture', '/explore', '/route', '/profile']);
+const TAB_ROUTES = new Set(['/', '/index', '/culture', '/explore', '/route', '/community', '/profile']);
 const HIDDEN_PREFIXES = [
   '/guide',
   '/guide-profile',
   '/guide-chat',
+  '/messages',
+  '/dm',
   '/login',
   '/onboarding',
   '/confirm',

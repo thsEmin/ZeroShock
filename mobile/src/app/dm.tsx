@@ -7,8 +7,8 @@ import { Text, TextInput } from '../components/AppText';
 import { openGuestPrompt } from '../components/GuestAuth';
 import { Icon } from '../components/Icon';
 import { LoadingScreen, Muted } from '../components/ui';
-import type { PublicTravelerProfile } from '../data/badges';
-import { useT } from '../i18n';
+import { TRAVELER_INTERESTS, type PublicTravelerProfile } from '../data/badges';
+import { pick, useT } from '../i18n';
 import {
   formatRelativeTime,
   markDmThreadRead,
@@ -33,6 +33,7 @@ export default function DirectMessageScreen() {
   const insets = useSafeAreaInsets();
   const { session } = useSession();
   const isGuest = useAppStore((s) => s.guest && !session);
+  const followingUsernames = useAppStore((s) => s.followingUsernames);
   const ownerProfile = useOwnerPublicProfile(session);
   const { messages } = useDirectMessages(session);
   const { posts } = useCommunityFeed(session);
@@ -98,6 +99,8 @@ export default function DirectMessageScreen() {
       .slice(0, 2)
       .map((p) => p[0]?.toUpperCase() ?? '')
       .join('') || 'U';
+  const effectiveFollowers =
+    recipientTarget.followersCount + (followingUsernames.includes(recipientTarget.username) ? 1 : 0);
 
   const handleSend = async () => {
     if (!draft.trim() || busy) return;
@@ -162,6 +165,55 @@ export default function DirectMessageScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push(`/u?username=${encodeURIComponent(recipientTarget.username)}`)}
+          style={({ pressed }) => [
+            styles.dmProfileHero,
+            { borderBottomColor: colors.borderSubtle },
+            pressed && { opacity: 0.8 },
+          ]}
+        >
+          <View style={[styles.heroAvatar, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
+            {recipientTarget.avatarUrl ? (
+              <Image source={{ uri: recipientTarget.avatarUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+            ) : (
+              <Text style={[styles.heroInitials, { color: colors.text }]}>{initials}</Text>
+            )}
+          </View>
+          <Text style={[styles.heroName, { color: colors.text }]} numberOfLines={1}>
+            {recipientTarget.fullName}
+          </Text>
+          <Text style={[styles.heroHandle, { color: palette.tealStrong }]} numberOfLines={1}>
+            @{recipientTarget.username}
+          </Text>
+          <Text style={[styles.heroStats, { color: colors.textMuted }]}>
+            <Text style={{ fontWeight: '700', color: colors.text }}>{effectiveFollowers}</Text> {t('followersLabel')} ·{' '}
+            <Text style={{ fontWeight: '700', color: colors.text }}>{recipientTarget.followingCount}</Text> {t('followingLabel')}
+          </Text>
+          {!!recipientTarget.bio && (
+            <Text style={[styles.heroBio, { color: colors.textMuted }]} numberOfLines={2}>
+              {recipientTarget.bio}
+            </Text>
+          )}
+          {recipientTarget.interests.length > 0 && (
+            <View style={styles.heroInterests}>
+              {recipientTarget.interests.slice(0, 4).map((id) => {
+                const preset = TRAVELER_INTERESTS.find((p) => p.id === id);
+                const label = preset ? pick(preset.label, lang) : id;
+                return (
+                  <View
+                    key={id}
+                    style={[styles.heroChip, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle }]}
+                  >
+                    <Text style={[styles.heroChipText, { color: colors.text }]}>{label}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+        </Pressable>
+
         {thread.length === 0 ? (
           <View style={styles.emptyBox}>
             <Muted>{t('noMessagesYet')}</Muted>
@@ -259,7 +311,24 @@ const styles = StyleSheet.create({
   partnerName: { fontSize: 15, fontWeight: '700' },
   partnerHandle: { fontSize: 12, fontWeight: '600' },
   scrollContent: { padding: 16, gap: 10, flexGrow: 1 },
-  emptyBox: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 48 },
+  dmProfileHero: {
+    alignItems: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 14,
+    gap: 6,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    marginBottom: 6,
+  },
+  heroAvatar: { width: 64, height: 64, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  heroInitials: { fontSize: 20, fontWeight: '800' },
+  heroName: { fontSize: 16.5, fontWeight: '800', textAlign: 'center' },
+  heroHandle: { fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  heroStats: { fontSize: 12.5, textAlign: 'center', marginTop: 2 },
+  heroBio: { fontSize: 12.5, lineHeight: 17.5, textAlign: 'center', maxWidth: 320, marginTop: 2 },
+  heroInterests: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginTop: 4 },
+  heroChip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth },
+  heroChipText: { fontSize: 11.5, fontWeight: '600' },
+  emptyBox: { justifyContent: 'center', alignItems: 'center', paddingVertical: 28 },
   msgWrap: { flexDirection: 'row' },
   msgLeft: { justifyContent: 'flex-start' },
   msgRight: { justifyContent: 'flex-end' },

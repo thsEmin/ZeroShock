@@ -6,7 +6,7 @@ export type IconName =
   | 'swap' | 'arrowRight' | 'warning' | 'check' | 'bookmark' | 'food' | 'calendar' | 'plane' | 'walk'
   | 'play' | 'phone' | 'eye' | 'eyeOff' | 'copy' | 'sparkle' | 'send' | 'close' | 'external' | 'logout'
   | 'mail' | 'info' | 'shield' | 'sun' | 'moon' | 'monitor' | 'camera' | 'mapPin' | 'sliders' | 'bell' | 'music' | 'shirt' | 'award' | 'share' | 'edit' | 'palette' | 'lock' | 'menu'
-  | 'users' | 'heart' | 'repeat' | 'image' | 'plus' | 'messageCircle';
+  | 'users' | 'heart' | 'repeat' | 'image' | 'plus' | 'messageCircle' | 'trash' | 'whatsapp' | 'telegram' | 'xBrand' | 'instagram';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number; fill?: string };
 
@@ -69,6 +69,11 @@ export function Icon({ name, size = 22, color, strokeWidth = 1.65, fill = 'none'
       {name === 'image' && (<><Rect {...p} x={3.5} y={4.5} width={17} height={15} rx={3} /><Circle {...p} cx={8.8} cy={9.5} r={1.6} /><Path {...p} d="M20.5 15.5l-4.5-4.5-6.5 6.5-2.5-2.5-3.5 3.5" /></>)}
       {name === 'plus' && <Path {...p} d="M12 5v14M5 12h14" />}
       {name === 'messageCircle' && <Path {...p} d="M12 20a8 8 0 1 0-6.8-3.8L4 20.2l4-1.1A8 8 0 0 0 12 20z" />}
+      {name === 'trash' && <Path {...p} d="M4.5 7h15M9.5 4.5h5M7.5 7l.8 11.5a1.5 1.5 0 0 0 1.5 1.4h4.4a1.5 1.5 0 0 0 1.5-1.4L16.5 7M10 10.5v5.5M14 10.5v5.5" />}
+      {name === 'whatsapp' && (<><Path {...p} d="M12 3.8a8.2 8.2 0 0 0-7 12.4L4 20.2l4.2-1A8.2 8.2 0 1 0 12 3.8z" /><Path {...p} d="M9.6 9.2c-.2-.5-.5-.5-.8-.5h-.5c-.3 0-.7.2-.9.6-.2.4-.7 1.3-.3 2.5.4 1.2 1.6 2.6 3.1 3.4 1.5.7 2.2.6 2.7.5.5-.1 1.2-.6 1.4-1.1.2-.5.2-.9.1-1-.1-.2-.4-.3-.9-.5-.5-.3-1-.5-1.2-.3-.2.2-.5.6-.7.8-.2.2-.4.2-.7 0-.3-.1-1.3-.5-2-1.4-.5-.6-.9-1.3-1-1.6-.1-.3 0-.5.2-.7.2-.2.4-.5.5-.7.1-.2.1-.4 0-.7z" /></>)}
+      {name === 'telegram' && <Path {...p} d="M20.2 4.8L3.8 11.3c-.7.3-.7 1.3.1 1.5l4.2 1.3 1.7 5.1c.2.6 1 .7 1.4.2l2.4-2.8 4.4 3.2c.6.4 1.4.1 1.6-.6l2.4-13c.2-.9-.7-1.6-1.8-1.4zM8.1 14.1l9.5-6.1-7.4 7.7" />}
+      {name === 'xBrand' && <Path {...p} d="M4.5 4.5l6.4 8.5L4.5 19.5h2l5.1-5.4 4.1 5.4h3.8l-6.7-8.9L18.8 4.5h-2l-4.7 5-3.8-5z" />}
+      {name === 'instagram' && (<><Rect {...p} x={3.8} y={3.8} width={16.4} height={16.4} rx={4.5} /><Circle {...p} cx={12} cy={12} r={3.6} /><Circle cx={16.8} cy={7.2} r={1} fill={strokeColor} /></>)}
     </Svg>
   );
 }

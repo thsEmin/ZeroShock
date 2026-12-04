@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Text, TextInput } from './AppText';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
+import { Muted } from './ui';
 import type { PublicTravelerProfile } from '../data/badges';
 import type { CommunityPost } from '../data/communityPosts';
 import { useT } from '../i18n';
 import { showMessage } from '../lib/confirm';
-import { searchCommunityTravelers } from '../lib/publicProfileSync';
+import { normalizeUsername, searchCommunityTravelers } from '../lib/publicProfileSync';
+import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
 
 type Props = {
@@ -18,12 +20,15 @@ type Props = {
   onSendInApp: (recipient: PublicTravelerProfile, post: CommunityPost) => Promise<void>;
 };
 
-/** Modal for sharing a post inside ZeroShock DMs or to WhatsApp, Telegram, X, Instagram, or clipboard. */
+/** Modal for sending posts in-app (recent chats first, then followed, plus search) or via icon-only external share. */
 export function SharePostModal({ visible, post, ownerUsername, onClose, onSendInApp }: Props) {
   const { t } = useT();
   const { colors, palette } = useTheme();
+  const directMessages = useAppStore((s) => s.directMessages);
+  const followingUsernames = useAppStore((s) => s.followingUsernames);
+
   const [query, setQuery] = useState('');
-  const [users, setUsers] = useState<PublicTravelerProfile[]>([]);
+  const [directory, setDirectory] = useState<PublicTravelerProfile[]>([]);
   const [sentTo, setSentTo] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
 
@@ -31,12 +36,51 @@ export function SharePostModal({ visible, post, ownerUsername, onClose, onSendIn
     if (!visible) return;
     let cancelled = false;
     searchCommunityTravelers(query, ownerUsername).then((rows) => {
-      if (!cancelled) setUsers(rows.slice(0, 14));
+      if (!cancelled) setDirectory(rows);
     });
     return () => {
       cancelled = true;
     };
   }, [visible, query, ownerUsername]);
+
+  const orderedUsers = useMemo(() => {
+    const me = normalizeUsername(ownerUsername);
+    const recentOrder = new Map<string, number>();
+    for (const m of directMessages) {
+      const s = normalizeUsername(m.senderUsername);
+      const r = normalizeUsername(m.recipientUsername);
+      const partner = s === me ? r : s;
+      if (!partner || partner === me) continue;
+      const ts = Date.parse(m.createdAt) || 0;
+      const prev = recentOrder.get(partner) ?? 0;
+      if (ts > prev) recentOrder.set(partner, ts);
+    }
+
+    const followedSet = new Set(followingUsernames.map(normalizeUsername));
+    const q = query.trim().toLowerCase();
+
+    if (!q) {
+      const dmList: PublicTravelerProfile[] = [];
+      const followList: PublicTravelerProfile[] = [];
+      for (const u of directory) {
+        if (recentOrder.has(u.username)) dmList.push(u);
+        else if (followedSet.has(u.username)) followList.push(u);
+      }
+      dmList.sort((a, b) => (recentOrder.get(b.username) ?? 0) - (recentOrder.get(a.username) ?? 0));
+      return [...dmList, ...followList];
+    }
+
+    return [...directory]
+      .sort((a, b) => {
+        const aDm = recentOrder.get(a.username) ?? -1;
+        const bDm = recentOrder.get(b.username) ?? -1;
+        if (aDm !== bDm) return bDm - aDm;
+        const aF = followedSet.has(a.username) ? 1 : 0;
+        const bF = followedSet.has(b.username) ? 1 : 0;
+        return bF - aF;
+      })
+      .slice(0, 20);
+  }, [directory, directMessages, followingUsernames, ownerUsername, query]);
 
   if (!post) return null;
 
@@ -83,6 +127,15 @@ export function SharePostModal({ visible, post, ownerUsername, onClose, onSendIn
     }
   };
 
+  const shareButtons: { id: string; icon: IconName; label: string; onPress: () => void }[] = [
+    { id: 'whatsapp', icon: 'whatsapp', label: 'WhatsApp', onPress: () => void openExternal('whatsapp') },
+    { id: 'telegram', icon: 'telegram', label: 'Telegram', onPress: () => void openExternal('telegram') },
+    { id: 'x', icon: 'xBrand', label: 'X', onPress: () => void openExternal('x') },
+    { id: 'instagram', icon: 'instagram', label: 'Instagram', onPress: () => void openExternal('instagram') },
+    { id: 'copy', icon: copied ? 'check' : 'copy', label: t('copyPostLink'), onPress: () => void handleCopy() },
+    { id: 'more', icon: 'plus', label: t('systemShare'), onPress: () => void handleSystemShare() },
+  ];
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
@@ -111,84 +164,78 @@ export function SharePostModal({ visible, post, ownerUsername, onClose, onSendIn
               style={[styles.searchInput, { color: colors.text }]}
               autoCapitalize="none"
             />
+            {!!query && (
+              <Pressable onPress={() => setQuery('')} hitSlop={6}>
+                <Icon name="close" size={14} color={colors.textMuted} />
+              </Pressable>
+            )}
           </View>
 
-          <ScrollView style={styles.usersList} contentContainerStyle={{ gap: 8 }} keyboardShouldPersistTaps="handled">
-            {users.map((u) => {
-              const sent = sentTo.includes(u.username);
-              return (
-                <View key={u.username} style={[styles.userRow, { borderTopColor: colors.borderSubtle }]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.userName, { color: colors.text }]} numberOfLines={1}>{u.fullName}</Text>
-                    <Text style={[styles.userHandle, { color: palette.tealStrong }]} numberOfLines={1}>@{u.username}</Text>
-                  </View>
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={sent}
-                    onPress={async () => {
-                      await onSendInApp(u, post);
-                      setSentTo((prev) => [...prev, u.username]);
-                    }}
+          {orderedUsers.length === 0 ? (
+            <View style={{ paddingVertical: 18, alignItems: 'center' }}>
+              <Muted>{t('noTravelersFound')}</Muted>
+            </View>
+          ) : (
+            <ScrollView style={styles.usersList} contentContainerStyle={{ gap: 8 }} keyboardShouldPersistTaps="handled">
+              {orderedUsers.map((u, idx) => {
+                const sent = sentTo.includes(u.username);
+                return (
+                  <View
+                    key={u.username}
                     style={[
-                      styles.sendChip,
-                      { backgroundColor: sent ? colors.surfaceSubtle : palette.royalBlue },
+                      styles.userRow,
+                      idx === 0 && { borderTopWidth: 0, paddingTop: 2 },
+                      { borderTopColor: colors.borderSubtle },
                     ]}
                   >
-                    <Text style={{ fontSize: 12, fontWeight: '700', color: sent ? colors.textMuted : '#FFFFFF' }}>
-                      {sent ? t('sharedSuccess') : t('sendMessageBtn')}
-                    </Text>
-                  </Pressable>
-                </View>
-              );
-            })}
-          </ScrollView>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.userName, { color: colors.text }]} numberOfLines={1}>{u.fullName}</Text>
+                      <Text style={[styles.userHandle, { color: palette.tealStrong }]} numberOfLines={1}>@{u.username}</Text>
+                    </View>
+                    <Pressable
+                      accessibilityRole="button"
+                      disabled={sent}
+                      onPress={async () => {
+                        await onSendInApp(u, post);
+                        setSentTo((prev) => [...prev, u.username]);
+                      }}
+                      style={[
+                        styles.sendChip,
+                        { backgroundColor: sent ? colors.surfaceSubtle : palette.royalBlue },
+                      ]}
+                    >
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: sent ? colors.textMuted : '#FFFFFF' }}>
+                        {sent ? t('sharedSuccess') : t('sendActionBtn')}
+                      </Text>
+                    </Pressable>
+                  </View>
+                );
+              })}
+            </ScrollView>
+          )}
 
           <Text style={[styles.sectionLabel, { color: colors.textMuted, marginTop: 4 }]}>{t('shareExternal')}</Text>
-          <View style={styles.platformsGrid}>
-            {[
-              { id: 'whatsapp' as const, label: 'WhatsApp', bg: '#25D366', fg: '#FFFFFF' },
-              { id: 'telegram' as const, label: 'Telegram', bg: '#229ED9', fg: '#FFFFFF' },
-              { id: 'x' as const, label: 'X', bg: '#17161B', fg: '#FFFFFF' },
-              { id: 'instagram' as const, label: 'Instagram', bg: '#E1306C', fg: '#FFFFFF' },
-            ].map((p) => (
+          <View style={styles.iconActionsRow}>
+            {shareButtons.map((btn) => (
               <Pressable
-                key={p.id}
+                key={btn.id}
                 accessibilityRole="button"
-                onPress={() => void openExternal(p.id)}
-                style={({ pressed }) => [styles.platformBtn, { backgroundColor: p.bg }, pressed && { opacity: 0.82 }]}
+                accessibilityLabel={btn.label}
+                onPress={btn.onPress}
+                style={({ pressed }) => [
+                  styles.iconShareBtn,
+                  { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                  pressed && { opacity: 0.72 },
+                ]}
               >
-                <Text style={[styles.platformText, { color: p.fg }]}>{p.label}</Text>
+                <Icon
+                  name={btn.icon}
+                  size={20}
+                  color={btn.id === 'copy' && copied ? palette.tealStrong : colors.text}
+                  strokeWidth={1.8}
+                />
               </Pressable>
             ))}
-          </View>
-
-          <View style={styles.bottomActions}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void handleCopy()}
-              style={({ pressed }) => [
-                styles.secondaryBtn,
-                { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                pressed && { opacity: 0.78 },
-              ]}
-            >
-              <Icon name={copied ? 'check' : 'copy'} size={15} color={colors.text} />
-              <Text style={[styles.secondaryText, { color: colors.text }]}>
-                {copied ? t('copied') : t('copyPostLink')}
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void handleSystemShare()}
-              style={({ pressed }) => [
-                styles.secondaryBtn,
-                { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                pressed && { opacity: 0.78 },
-              ]}
-            >
-              <Icon name="external" size={15} color={colors.text} />
-              <Text style={[styles.secondaryText, { color: colors.text }]}>{t('systemShare')}</Text>
-            </Pressable>
           </View>
         </View>
       </View>
@@ -205,15 +252,18 @@ const styles = StyleSheet.create({
   sectionLabel: { fontSize: 12, fontWeight: '700' },
   searchBox: { height: 38, borderRadius: 11, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchInput: { flex: 1, fontSize: 13.5, height: '100%' },
-  usersList: { maxHeight: 160 },
+  usersList: { maxHeight: 190 },
   userRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
   userName: { fontSize: 13.5, fontWeight: '700' },
   userHandle: { fontSize: 12, fontWeight: '600' },
-  sendChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14 },
-  platformsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  platformBtn: { flex: 1, minWidth: '45%', height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  platformText: { fontSize: 13, fontWeight: '700' },
-  bottomActions: { flexDirection: 'row', gap: 8, marginTop: 2 },
-  secondaryBtn: { flex: 1, height: 40, borderRadius: 11, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  secondaryText: { fontSize: 12.5, fontWeight: '700' },
+  sendChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 14 },
+  iconActionsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingTop: 4 },
+  iconShareBtn: {
+    flex: 1,
+    height: 46,
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

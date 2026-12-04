@@ -252,6 +252,21 @@ test('community posts, interactions, notifications, and DMs enforce RLS and trig
   await as('authenticated', C, `insert into direct_messages (sender_id, sender_username, recipient_id, recipient_username, content, shared_post_id) values ('${C}', 'carol.trips', '${D}', 'dan.fourth', 'Check this', '${post.id}')`);
   assert.equal((await as('authenticated', D, `select * from direct_messages`)).length, 1);
   assert.equal((await as('authenticated', B, `select * from direct_messages`)).length, 0);
+
+  // Comment replies, likes, and post-owner deletion
+  const [parentComment] = await rows(`select id from post_comments where post_id = $1 limit 1`, [post.id]);
+  const [reply] = await as(
+    'authenticated',
+    B,
+    `insert into post_comments (post_id, author_id, author_username, author_name, content, parent_comment_id)
+     values ('${post.id}', '${B}', 'bob_nomad', 'Bob', 'Agreed!', '${parentComment.id}')
+     returning id`
+  );
+  await as('authenticated', C, `insert into comment_likes (comment_id, user_id) values ('${reply.id}', '${C}')`);
+  assert.equal((await rows(`select count(*)::int as n from comment_likes where comment_id = $1`, [reply.id]))[0].n, 1);
+  // Post owner (C) can delete D's comment; unrelated B cannot delete D's comment
+  assert.equal((await as('authenticated', B, `delete from post_comments where id = '${parentComment.id}' returning id`)).length, 0);
+  assert.equal((await as('authenticated', C, `delete from post_comments where id = '${parentComment.id}' returning id`)).length, 1);
 });
 
 test('deleting an account removes everything stored for it', async () => {

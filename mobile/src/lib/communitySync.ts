@@ -41,6 +41,7 @@ type DbCommentRow = {
   author_name: string;
   content: string;
   mentions: string[] | null;
+  parent_comment_id?: string | null;
   created_at: string;
 };
 
@@ -88,7 +89,7 @@ export function formatRelativeTime(iso: string, lang: 'az' | 'en' | 'ru'): strin
 async function fetchFeedSnapshot(userId: string | undefined) {
   if (!supabase) return null;
   try {
-    const [postsRes, likesRes, repostsRes, commentsRes, savesRes] = await Promise.all([
+    const [postsRes, likesRes, repostsRes, commentsRes, savesRes, commentLikesRes] = await Promise.all([
       supabase.from('community_posts').select('*').order('created_at', { ascending: false }).limit(80),
       supabase.from('post_likes').select('post_id, user_id').limit(1000),
       supabase.from('post_reposts').select('post_id, user_id').limit(1000),
@@ -96,6 +97,7 @@ async function fetchFeedSnapshot(userId: string | undefined) {
       userId
         ? supabase.from('post_saves').select('post_id').eq('user_id', userId).limit(500)
         : Promise.resolve({ data: null, error: null }),
+      supabase.from('comment_likes').select('comment_id, user_id').limit(1000),
     ]);
 
     if (postsRes.error) return null;
@@ -114,6 +116,15 @@ async function fetchFeedSnapshot(userId: string | undefined) {
       if (userId && row.user_id === userId) myReposts.push(row.post_id);
     }
 
+    const commentLikeCounts: Record<string, number> = {};
+    const myCommentLikes: string[] = [];
+    if (!commentLikesRes.error) {
+      for (const row of (commentLikesRes.data ?? []) as { comment_id: string; user_id: string }[]) {
+        commentLikeCounts[row.comment_id] = (commentLikeCounts[row.comment_id] ?? 0) + 1;
+        if (userId && row.user_id === userId) myCommentLikes.push(row.comment_id);
+      }
+    }
+
     const commentsByPost: Record<string, PostComment[]> = {};
     for (const c of (commentsRes.data ?? []) as DbCommentRow[]) {
       const mapped: PostComment = {
@@ -124,6 +135,8 @@ async function fetchFeedSnapshot(userId: string | undefined) {
         authorName: c.author_name || c.author_username,
         content: c.content,
         mentions: Array.isArray(c.mentions) ? c.mentions : [],
+        parentCommentId: c.parent_comment_id ?? null,
+        likesCount: commentLikeCounts[c.id] ?? 0,
         createdAt: c.created_at,
       };
       const arr = commentsByPost[c.post_id];
@@ -166,9 +179,11 @@ async function fetchFeedSnapshot(userId: string | undefined) {
       likesCountByPost,
       repostsCountByPost,
       commentsByPost,
+      commentLikeCounts,
       myLikes,
       myReposts,
       mySaves,
+      myCommentLikes,
     };
   } catch {
     return null;
@@ -182,12 +197,15 @@ export function useCommunityFeed(session: Session | null) {
   const [likeDeltas, setLikeDeltas] = useState<Record<string, number>>({});
   const [repostDeltas, setRepostDeltas] = useState<Record<string, number>>({});
   const [remoteComments, setRemoteComments] = useState<Record<string, PostComment[]>>({});
+  const [commentLikeCounts, setCommentLikeCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
 
   const userPosts = useAppStore((s) => s.userPosts);
   const likedPostIds = useAppStore((s) => s.likedPostIds);
   const repostedPostIds = useAppStore((s) => s.repostedPostIds);
   const savedPostIds = useAppStore((s) => s.savedPostIds);
+  const likedCommentIds = useAppStore((s) => s.likedCommentIds);
+  const deletedCommentIds = useAppStore((s) => s.deletedCommentIds);
   const userComments = useAppStore((s) => s.userComments);
   const ownerUsername = useAppStore((s) => s.username);
 
@@ -198,11 +216,13 @@ export function useCommunityFeed(session: Session | null) {
       setLikeDeltas(snap.likesCountByPost);
       setRepostDeltas(snap.repostsCountByPost);
       setRemoteComments(snap.commentsByPost);
+      setCommentLikeCounts(snap.commentLikeCounts);
       if (snap.mySaves !== null) {
         useAppStore.getState().setCommunityRemote({
           likedPostIds: snap.myLikes,
           repostedPostIds: snap.myReposts,
           savedPostIds: snap.mySaves,
+          ...(snap.myCommentLikes.length > 0 ? { likedCommentIds: snap.myCommentLikes } : {}),
         });
       }
     },
@@ -226,6 +246,28 @@ export function useCommunityFeed(session: Session | null) {
     };
   }, [userId, applySnapshot]);
 
+  const getCommentsForPost = useCallback(
+    (postId: string): PostComment[] => {
+      const deletedSet = new Set(deletedCommentIds);
+      const merged = new Map<string, PostComment>();
+      for (const c of SEEDED_POST_COMMENTS[postId] ?? []) merged.set(c.id, c);
+      for (const c of remoteComments[postId] ?? []) merged.set(c.id, c);
+      for (const c of userComments[postId] ?? []) merged.set(c.id, c);
+      return [...merged.values()]
+        .filter((c) => !deletedSet.has(c.id) && (!c.parentCommentId || !deletedSet.has(c.parentCommentId)))
+        .map((c) => {
+          const isRemote = (remoteComments[postId] ?? []).some((rc) => rc.id === c.id);
+          const localLiked = likedCommentIds.includes(c.id) && !isRemote ? 1 : 0;
+          return {
+            ...c,
+            likesCount: (commentLikeCounts[c.id] ?? c.likesCount ?? 0) + localLiked,
+          };
+        })
+        .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+    },
+    [remoteComments, userComments, deletedCommentIds, likedCommentIds, commentLikeCounts]
+  );
+
   const posts = useMemo<CommunityPost[]>(() => {
     const byId = new Map<string, CommunityPost>();
     for (const p of SEEDED_COMMUNITY_POSTS) {
@@ -242,9 +284,6 @@ export function useCommunityFeed(session: Session | null) {
       const isRemoteBacked = remotePosts.some((r) => r.id === p.id);
       const localLiked = likedPostIds.includes(p.id) && !isRemoteBacked ? 1 : 0;
       const localReposted = repostedPostIds.includes(p.id) && !isRemoteBacked ? 1 : 0;
-      const localExtraComments = (userComments[p.id] ?? []).filter(
-        (uc) => !(remoteComments[p.id] ?? []).some((rc) => rc.id === uc.id)
-      ).length;
       const baseLikes = isRemoteBacked ? p.likesCount : p.likesCount + (likeDeltas[p.id] ?? 0) + localLiked;
       const baseReposts = isRemoteBacked
         ? p.repostsCount
@@ -253,7 +292,7 @@ export function useCommunityFeed(session: Session | null) {
         ...p,
         likesCount: baseLikes,
         repostsCount: baseReposts,
-        commentsCount: Math.max(p.commentsCount, (SEEDED_POST_COMMENTS[p.id]?.length ?? 0) + (remoteComments[p.id]?.length ?? 0)) + localExtraComments,
+        commentsCount: getCommentsForPost(p.id).length,
       };
     });
 
@@ -266,18 +305,7 @@ export function useCommunityFeed(session: Session | null) {
     });
 
     return enriched.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-  }, [remotePosts, userPosts, likedPostIds, repostedPostIds, userComments, remoteComments, likeDeltas, repostDeltas, ownerUsername]);
-
-  const getCommentsForPost = useCallback(
-    (postId: string): PostComment[] => {
-      const merged = new Map<string, PostComment>();
-      for (const c of SEEDED_POST_COMMENTS[postId] ?? []) merged.set(c.id, c);
-      for (const c of remoteComments[postId] ?? []) merged.set(c.id, c);
-      for (const c of userComments[postId] ?? []) merged.set(c.id, c);
-      return [...merged.values()].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
-    },
-    [remoteComments, userComments]
-  );
+  }, [remotePosts, userPosts, likedPostIds, repostedPostIds, likeDeltas, repostDeltas, ownerUsername, getCommentsForPost]);
 
   return {
     posts,
@@ -286,6 +314,7 @@ export function useCommunityFeed(session: Session | null) {
     likedPostIds,
     repostedPostIds,
     savedPostIds,
+    likedCommentIds,
     getCommentsForPost,
   };
 }
@@ -427,7 +456,8 @@ export async function addPostComment(
   post: CommunityPost,
   content: string,
   ownerProfile: PublicTravelerProfile,
-  session: Session | null
+  session: Session | null,
+  parentCommentId?: string | null
 ): Promise<PostComment | null> {
   const clean = content.trim();
   if (!clean) return null;
@@ -441,6 +471,8 @@ export async function addPostComment(
     authorName: ownerProfile.fullName,
     content: clean,
     mentions,
+    parentCommentId: parentCommentId ?? null,
+    likesCount: 0,
     createdAt: new Date().toISOString(),
   };
 
@@ -456,12 +488,48 @@ export async function addPostComment(
         author_name: ownerProfile.fullName,
         content: clean,
         mentions,
+        ...(parentCommentId && UUID_RE.test(parentCommentId) ? { parent_comment_id: parentCommentId } : {}),
       });
     } catch {
       // keep local comment
     }
   }
   return comment;
+}
+
+export async function toggleLikeComment(comment: PostComment, session: Session | null): Promise<boolean> {
+  const store = useAppStore.getState();
+  const next = store.toggleLikedCommentId(comment.id);
+  if (supabase && session?.user.id && UUID_RE.test(comment.id)) {
+    try {
+      if (next) {
+        await supabase.from('comment_likes').upsert(
+          { comment_id: comment.id, user_id: session.user.id },
+          { onConflict: 'comment_id,user_id' }
+        );
+      } else {
+        await supabase.from('comment_likes').delete().eq('comment_id', comment.id).eq('user_id', session.user.id);
+      }
+    } catch {
+      // keep optimistic toggle
+    }
+  }
+  return next;
+}
+
+export async function deletePostComment(
+  post: CommunityPost,
+  comment: PostComment,
+  session: Session | null
+): Promise<void> {
+  useAppStore.getState().deletePostCommentLocal(post.id, comment.id);
+  if (supabase && session?.user.id && UUID_RE.test(comment.id)) {
+    try {
+      await supabase.from('post_comments').delete().eq('id', comment.id);
+    } catch {
+      // keep optimistic local delete
+    }
+  }
 }
 
 async function fetchDmSnapshot(userId: string | undefined): Promise<DirectMessage[] | null> {

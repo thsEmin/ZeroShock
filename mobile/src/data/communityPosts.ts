@@ -10,6 +10,8 @@ export type PostComment = {
   authorName: string;
   content: string;
   mentions: string[];
+  parentCommentId?: string | null;
+  likesCount?: number;
   createdAt: string;
 };
 

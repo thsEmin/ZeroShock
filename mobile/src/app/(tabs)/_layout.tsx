@@ -75,9 +75,9 @@ export default function TabsLayout() {
       >
         <Tabs.Screen name="index" options={{ title: t('tabHome'), tabBarIcon: tab('home') }} />
         <Tabs.Screen name="culture" options={{ title: t('tabCulture'), tabBarIcon: tab('globe') }} />
-        <Tabs.Screen name="community" options={{ title: t('tabCommunity'), tabBarIcon: tab('users') }} />
         <Tabs.Screen name="explore" options={{ title: t('tabExplore'), tabBarIcon: tab('compass') }} />
         <Tabs.Screen name="route" options={{ title: t('tabRoute'), tabBarIcon: tab('route') }} />
+        <Tabs.Screen name="community" options={{ title: t('tabCommunity'), tabBarIcon: tab('users') }} />
         <Tabs.Screen name="profile" options={{ title: t('tabProfile'), tabBarIcon: tab('user') }} />
       </Tabs>
     </View>
