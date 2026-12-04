@@ -206,7 +206,7 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
           : lang === 'ru'
             ? 'Я обновил стандартный оптимальный маршрут.'
             : 'I rebuilt the standard optimal route.';
-    } else if (/qısa|azalt|çıxar|short|less|remove|fewer|короч|убер/.test(lower)) {
+    } else if (/qısa|azalt|çıxar|short|less|remove|fewer|короч|убер|убра|сократ|удал/.test(lower)) {
       if (nextIds.length > 2) {
         // Remove the stop the person named ("remove Skytree"); with no name, shorten from the end.
         // The stop whose name shares the most words with the request, so "Tokyo Skytree" beats "Tokyo Tower".
