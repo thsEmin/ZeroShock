@@ -72,7 +72,6 @@ export default function Login() {
   const themeMode = useAppStore((s) => s.themeMode);
   const setThemeMode = useAppStore((s) => s.setThemeMode);
   const setGuest = useAppStore((s) => s.setGuest);
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [langOpen, setLangOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const [name, setName] = useState('');
@@ -82,14 +81,17 @@ export default function Login() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [bannerError, setBannerError] = useState('');
   const [busy, setBusy] = useState(false);
-  const login = mode === 'login';
   const [providers, setProviders] = useState<Providers>({ google: false, apple: false });
   const { session, loading: sessionLoading } = useSession();
-  const { code: oauthCode, error: oauthError, error_code: oauthErrorCode } = useLocalSearchParams<{
+  const { code: oauthCode, error: oauthError, error_code: oauthErrorCode, mode: startMode } = useLocalSearchParams<{
+    mode?: string;
     code?: string;
     error?: string;
     error_code?: string;
   }>();
+  // `mode=signup` opens the form on "Create account" (e.g. from the guest prompt on Profile).
+  const [mode, setMode] = useState<'login' | 'signup'>(startMode === 'signup' ? 'signup' : 'login');
+  const login = mode === 'login';
 
   const emailRef = useRef<ComponentRef<typeof RNTextInput>>(null);
   const passwordRef = useRef<ComponentRef<typeof RNTextInput>>(null);

@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { BadgesGrid } from '../../components/BadgesGrid';
 import { CountryPicker } from '../../components/CountryPicker';
 import { FollowListModal } from '../../components/FollowListModal';
+import { GuestProfileGate } from '../../components/GuestAuth';
 import { Icon } from '../../components/Icon';
 import { ProfileMenuDrawer } from '../../components/ProfileMenuDrawer';
 import { ProfileShareModal } from '../../components/ProfileShareModal';
@@ -73,6 +74,8 @@ export default function Profile() {
   const { colors, palette, shadow, isDark } = useTheme();
   const s = useAppStore();
   const { session } = useSession();
+  const isGuest = s.guest && !session;
+
   const ownerProfile = useOwnerPublicProfile(session);
   const ownerBadges = useOwnerBadges();
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
@@ -155,6 +158,9 @@ export default function Profile() {
       showMessage(t('uploadPhoto'), t('photoWebOnly'), 'info');
     }
   };
+
+  // Guests never see the profile itself, only the sign-in prompt over a blurred outline.
+  if (isGuest) return <GuestProfileGate />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>

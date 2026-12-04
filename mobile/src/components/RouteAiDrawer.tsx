@@ -16,6 +16,7 @@ import { Icon } from './Icon';
 import { tierOfPlace, type City } from '../data/cities';
 import type { Attraction } from '../data/tokyo';
 import { pick, useT } from '../i18n';
+import { useStartPoint } from '../lib/location';
 import { km, optimize } from '../lib/optimizer';
 import { useTheme } from '../theme';
 
@@ -90,17 +91,18 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const nextIdRef = useRef(1);
 
+  const start = useStartPoint(city);
   const selected = useMemo(
     () => picked.map((id) => city.attractions.find((a) => a.id === id)!).filter(Boolean),
     [picked, city.attractions]
   );
-  const plan = useMemo(() => (selected.length ? optimize(selected, city) : null), [selected, city]);
+  const plan = useMemo(() => (selected.length ? optimize(selected, city, { start }) : null), [selected, city, start]);
 
   const initialSummary = useMemo(() => {
     const baseIds = picked.length >= 2 ? picked : pickStandardBestIds(city);
     const items = baseIds.map((id) => city.attractions.find((a) => a.id === id)!).filter(Boolean);
     if (!items.length) return null;
-    const p = optimize(items, city);
+    const p = optimize(items, city, { start });
     const visitMins = items.reduce((s, a) => s + a.mins, 0);
     const transitMin = p.stops.reduce((s, st) => s + st.leg.minutes, 0);
     return {
@@ -109,7 +111,7 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
       transitMin,
       stopNames: p.stops.map((st) => pick(st.attraction.name, lang)),
     };
-  }, [picked, city, lang]);
+  }, [picked, city, lang, start]);
 
   const initialMsg = useMemo<DrawerMsg | null>(() => {
     if (!initialSummary) return null;
@@ -124,7 +126,7 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
   }, [initialSummary, city.name, lang, tf]);
 
   const buildSummary = (items: Attraction[]) => {
-    const p = optimize(items, city);
+    const p = optimize(items, city, { start });
     const visitMins = items.reduce((s, a) => s + a.mins, 0);
     const transitMin = p.stops.reduce((s, st) => s + st.leg.minutes, 0);
     return {

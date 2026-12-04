@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/AppText';
-import { router } from 'expo-router';
 import { Icon } from '../../components/Icon';
 import { Card, CountryFlag, EmptyState, H1, H2, Muted, PrimaryButton, Screen, Segmented } from '../../components/ui';
 import { findComparison, type Entry, type Severity } from '../../data/comparisons';
@@ -21,7 +20,7 @@ function ablativeAz(name: string) {
 
 export default function Culture() {
   const { t, lang } = useT();
-  const { colors, palette, isDark } = useTheme();
+  const { colors, palette } = useTheme();
   const home = useAppStore((s) => s.homeIso2);
   const dest = useAppStore((s) => s.destIso2);
   const setPair = useAppStore((s) => s.setCountryPair);
@@ -150,21 +149,6 @@ export default function Culture() {
         )}
         <View style={{ height: 64 }} />
       </Screen>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.navigate('/guide')}
-        style={({ pressed }) => [
-          styles.fab,
-          { backgroundColor: isDark ? '#0D0D12' : '#17161B' },
-          isDark && { borderWidth: 1, borderColor: colors.border },
-          pressed && { opacity: 0.88 },
-        ]}
-      >
-        <View style={[styles.fabBadge, { backgroundColor: palette.lime }]}>
-          <Icon name="chat" size={15} color="#17161B" strokeWidth={1.9} />
-        </View>
-        <Text style={styles.fabText}>{t('askGuide')}</Text>
-      </Pressable>
     </View>
   );
 }
@@ -211,7 +195,4 @@ const styles = StyleSheet.create({
   itemTitle: { fontSize: 14, fontWeight: '600' },
   phrase: { gap: 2 },
   pronunciation: { fontSize: 13, fontStyle: 'italic' },
-  fab: { position: 'absolute', right: 20, bottom: 16, height: 48, paddingLeft: 10, paddingRight: 16, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 9, shadowColor: '#17161B', shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
-  fabBadge: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  fabText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
 });

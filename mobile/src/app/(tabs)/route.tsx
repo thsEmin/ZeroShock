@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Text, TextInput } from '../../components/AppText';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,14 +12,35 @@ import { EmptyState, PricePill, RatesCredit, PrimaryButton } from '../../compone
 import { tierOfPlace, type City } from '../../data/cities';
 import { useCountryCatalog } from '../../lib/catalog';
 import type { Attraction, Tier } from '../../data/tokyo';
-import { km, orderedStops } from '../../lib/optimizer';
+import { startParam, useFollowHere, useStartPoint } from '../../lib/location';
+import { km, orderedStops, WALK_FROM_START_KM } from '../../lib/optimizer';
+import { isPresetPicked, tripPresets, type TripPreset } from '../../lib/tripPresets';
 import { useAppStore } from '../../state/useAppStore';
 import { pick, useT, type StringKey } from '../../i18n';
 import { useTheme } from '../../theme';
 
 type Filter = 'all' | Attraction['category'];
+type SheetTab = 'trips' | 'chosen' | 'all';
+type TripFilter = 'all' | 'walk';
+const presetText: Record<Exclude<TripPreset['kind'], 'walk'>, { title: StringKey; sub: StringKey }> = {
+  classic: { title: 'tripClassic', sub: 'tripClassicSub' },
+  culture: { title: 'tripCulture', sub: 'tripCultureSub' },
+  relaxed: { title: 'tripRelaxed', sub: 'tripRelaxedSub' },
+};
+/** A walk between two places longer than this gets a warning in walking mode. */
+const LONG_WALK_KM = 2.5;
+/** Kilometres with one decimal and a decimal comma in az and ru. */
+const kmText = (n: number, lang: string) => {
+  const v = String(Math.round(n * 10) / 10);
+  return lang === 'en' ? v : v.replace('.', ',');
+};
 const tiers: { id: Tier; label: StringKey }[] = [{ id: 1, label: 'tierMust' }, { id: 2, label: 'tierRec' }, { id: 3, label: 'tierMore' }];
 const LONG_DAY_MINUTES = 10 * 60;
+/** Minutes as hours with one decimal, using a decimal comma in az and ru (4,5). */
+const hoursText = (mins: number, lang: string) => {
+  const h = String(Math.round(mins / 6) / 10);
+  return lang === 'en' ? h : h.replace('.', ',');
+};
 
 /** Places the map first shows: nearby must-sees plus the closest 60%, so day trips do not zoom the city out. */
 const coreOf = (city: City) => {
@@ -45,16 +66,22 @@ function CountryRoute({ cities }: { cities: City[] }) {
 }
 
 function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCity: (i: number) => void }) {
-  const { t, lang } = useT();
+  const { t, tf, lang } = useT();
   const { colors, palette, shadow, tierColors, isDark } = useTheme();
   const attractions = city.attractions;
-  const [picked, setPicked] = useState<string[]>(() => startPicks(city));
+  const start = useStartPoint(city);
+  const presets = useMemo(() => tripPresets(city, start), [city, start]);
+  // Start on the first ready-made trip, so the map and the highlighted card agree.
+  const [picked, setPicked] = useState<string[]>(() => (presets[0] ? presets[0].stops.map((a) => a.id) : startPicks(city)));
+  // Walk every leg between places (no bus or metro); chosen with a walking trip or the switch in the Selected tab.
+  const [walkOnly, setWalkOnly] = useState(Boolean(presets[0]?.walk));
+  const [tripFilter, setTripFilter] = useState<TripFilter>('all');
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [snap, setSnap] = useState<Snap>('half'); // how high the list over the map is
   const [areaH, setAreaH] = useState(0);
   const [headerH, setHeaderH] = useState(84);
-  const [tab, setTab] = useState<'chosen' | 'all'>('chosen');
+  const [tab, setTab] = useState<SheetTab>(presets.length ? 'trips' : 'chosen');
   const [drawKey, setDrawKey] = useState(0);
   const routeGuideOpen = useAppStore((s) => s.routeGuideOpen);
   const setRouteGuideOpen = useAppStore((s) => s.setRouteGuideOpen);
@@ -63,10 +90,26 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
   useEffect(() => {
     return () => setRouteGuideOpen(false);
   }, [setRouteGuideOpen]);
+  useFollowHere();
 
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   const chosen = useMemo(() => picked.map((id) => attractions.find((a) => a.id === id)!).filter(Boolean), [picked, attractions]);
-  const ordered = useMemo(() => (chosen.length >= 2 ? orderedStops(chosen, city) : chosen), [chosen, city]);
+  // Visit order from the start point; it depends only on which places are chosen, not on tap order.
+  const ordered = useMemo(() => orderedStops(chosen, city, { start, walk: walkOnly }), [chosen, city, start, walkOnly]);
+  // On-foot distance and the longest walk, shown in walking mode.
+  const walkStats = useMemo(() => {
+    let total = 0, longest = 0;
+    ordered.forEach((a, i) => {
+      const d = km(i === 0 ? start : ordered[i - 1], a);
+      if (i === 0 && d > WALK_FROM_START_KM) return; // transport takes you to the first place
+      total += d;
+      longest = Math.max(longest, d);
+    });
+    return { total, longest };
+  }, [ordered, start]);
+  const shownPresets = tripFilter === 'walk' ? presets.filter((p) => p.walk) : presets;
+  const hasWalks = presets.some((p) => p.walk);
+  const orderedIds = useMemo(() => ordered.map((a) => a.id), [ordered]);
   const effectiveSnap: Snap = routeGuideOpen ? 'peek' : snap;
   const mins = chosen.reduce((s, a) => s + a.mins, 0);
   const q = query.trim().toLocaleLowerCase();
@@ -83,12 +126,25 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
   const heights = { peek: headerH, half, full: Math.max(half, areaH) };
   const covered = effectiveSnap === 'peek' ? heights.peek : heights.half; // map height hidden behind the list
   // Tapping the open tab lowers the list; tapping a tab while it is down raises it.
-  const pickTab = (id: 'chosen' | 'all') => {
+  const pickTab = (id: SheetTab) => {
     if (snap === 'peek') setSnap('half');
     else if (tab === id) setSnap('peek');
     setTab(id);
   };
+  const choosePreset = (p: TripPreset) => {
+    setPicked(p.stops.map((a) => a.id));
+    setWalkOnly(p.walk);
+    setFilter('all');
+    setQuery('');
+    setDrawKey((k) => k + 1); // redraw the route line for the new trip
+  };
+  const sheetTabs: [SheetTab, string, number][] = [
+    ...(presets.length ? [['trips', t('tripsTab'), presets.length] as [SheetTab, string, number]] : []),
+    ['chosen', t('chosenTab'), chosen.length],
+    ['all', t('allPlaces'), matching.length],
+  ];
 
+  const tripFilters: { id: TripFilter; label: string }[] = [{ id: 'all', label: t('all') }, { id: 'walk', label: t('walkOnly') }];
   const filters: { id: Filter; label: string }[] = [
     { id: 'all', label: t('all') }, { id: 'landmark', label: t('landmarks') }, { id: 'temple', label: t('temples') }, { id: 'museum', label: t('museums') }, { id: 'park', label: t('parks') },
   ];
@@ -96,8 +152,8 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.mapBg }} edges={['top']}>
       <View style={{ flex: 1 }} onLayout={(e) => setAreaH(Math.round(e.nativeEvent.layout.height))}>
-        {areaH > 0 && <TripMap places={visible} picked={picked} onToggle={toggle} topInset={topInset} bottomInset={heights.half} covered={covered}
-          center={city.center} fitPlaces={core} routeOrder={ordered} animateRouteKey={drawKey} />}
+        {areaH > 0 && <TripMap places={visible} picked={orderedIds} onToggle={toggle} topInset={topInset} bottomInset={heights.half} covered={covered}
+          center={city.center} fitPlaces={core} routeOrder={ordered} routeStart={start} animateRouteKey={drawKey} />}
         <View style={styles.top} pointerEvents="box-none">
           <View style={styles.searchRow}>
             <View style={[styles.search, shadow.card, { flex: 1, backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
@@ -146,7 +202,8 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
         {areaH > 0 && <DraggableSheet snap={effectiveSnap} onSnap={setSnap} heights={heights} handleLabel={t('placeList')} onHeaderHeight={setHeaderH} listKey={tab}
           header={<>
             <View style={styles.tabs}>
-              {([['chosen', t('chosenTab'), chosen.length], ['all', t('allPlaces'), matching.length]] as const).map(([id, label, n]) => (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 8 }}>
+              {sheetTabs.map(([id, label, n]) => (
                 <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} onPress={() => pickTab(id)}
                   style={({ pressed }) => [
                     styles.tab,
@@ -157,7 +214,8 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
                   <Text style={[styles.chipText, { color: colors.textMuted }, tab === id && { color: '#FFFFFF' }]}>{label} · {n}</Text>
                 </Pressable>
               ))}
-              <Text style={[styles.muted, styles.hours, { color: colors.textMuted }]} numberOfLines={2}>≈{Math.round(mins / 6) / 10} {t('hoursVisit')}</Text>
+              </ScrollView>
+              <Text style={[styles.muted, styles.hours, { color: colors.textMuted }]} numberOfLines={2}>≈{hoursText(mins, lang)} {t('hoursVisit')}</Text>
             </View>
             {mins > LONG_DAY_MINUTES && <Text style={[styles.warn, { color: palette.coralStrong }]}>{t('longDay')}</Text>}
           </>}
@@ -166,10 +224,34 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
               label={chosen.length < 2 ? t('pickTwo') : t('optimize')}
               icon="route"
               disabled={chosen.length < 2}
-              onPress={() => router.navigate({ pathname: '/route-result', params: { ids: picked.join(',') } })}
+              onPress={() => router.navigate({ pathname: '/route-result', params: { ids: picked.join(','), from: startParam(start), ...(walkOnly ? { walk: '1' } : {}) } })}
             />
             <RatesCredit />
           </>}>
+          {tab === 'trips' && (
+            <View style={{ gap: 10, paddingTop: 6, paddingBottom: 4 }}>
+              <Text style={[styles.muted, { color: colors.textMuted }]}>{t('tripHint')}</Text>
+              {hasWalks && (
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  {tripFilters.map((f) => (
+                    <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: tripFilter === f.id }} onPress={() => setTripFilter(f.id)}
+                      style={({ pressed }) => [
+                        styles.miniChip,
+                        { borderColor: colors.borderSubtle },
+                        tripFilter === f.id && { backgroundColor: palette.lime, borderColor: palette.lime },
+                        pressed && { opacity: 0.8 },
+                      ]}>
+                      {f.id === 'walk' && <Icon name="walk" size={15} color={tripFilter === f.id ? '#17161B' : colors.text} strokeWidth={1.8} />}
+                      <Text style={[styles.chipText, { color: tripFilter === f.id ? '#17161B' : colors.text }]}>{f.label}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+              {shownPresets.map((p) => (
+                <PresetCard key={p.key} preset={p} on={isPresetPicked(p, picked, walkOnly)} onPress={() => choosePreset(p)} />
+              ))}
+            </View>
+          )}
           {tab === 'chosen' && chosen.length === 0 && (
             <EmptyState
               card={false}
@@ -179,7 +261,34 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
               onAction={() => setTab('all')}
             />
           )}
-          {tab === 'chosen' && chosen.map((a) => <PlaceRow key={a.id} place={a} on onPress={() => toggle(a.id)} />)}
+          {tab === 'chosen' && (
+            <Pressable accessibilityRole="switch" accessibilityState={{ checked: walkOnly }} aria-checked={walkOnly} accessibilityLabel={t('walkOnly')} onPress={() => setWalkOnly((v) => !v)}
+              style={[styles.walkRow, { borderColor: walkOnly ? palette.royalBlue : colors.borderSubtle }]}>
+              <Icon name="walk" size={18} color={colors.text} strokeWidth={1.8} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.itemName, { color: colors.text }]}>{t('walkOnly')}</Text>
+                <Text style={[styles.muted, { color: colors.textMuted }]}>
+                  {walkOnly && chosen.length > 0 ? tf('walkTotal', { km: kmText(walkStats.total, lang) }) : t('walkOnlySub')}
+                </Text>
+              </View>
+              <Switch
+                value={walkOnly}
+                onValueChange={setWalkOnly}
+                trackColor={{ false: colors.segmentBg, true: isDark ? palette.lime : palette.royalBlue }}
+                thumbColor={walkOnly && isDark ? '#17161B' : '#FFFFFF'}
+              />
+            </Pressable>
+          )}
+          {tab === 'chosen' && walkOnly && walkStats.longest > LONG_WALK_KM && (
+            <Text style={[styles.warn, { color: palette.coralStrong, paddingTop: 6 }]}>{tf('walkLongWarn', { km: kmText(walkStats.longest, lang) })}</Text>
+          )}
+          {tab === 'chosen' && chosen.length > 0 && (
+            <View style={[styles.item, { borderBottomColor: colors.borderSubtle }]}>
+              <View style={[styles.startDot, { borderColor: colors.text }]} />
+              <Text style={[styles.itemName, { color: colors.text, flex: 1 }]}>{start.id === 'here' ? t('startHere') : tf('hotel', { city: pick(city.name, lang) })}</Text>
+            </View>
+          )}
+          {tab === 'chosen' && ordered.map((a, i) => <PlaceRow key={a.id} place={a} on num={i + 1} onPress={() => toggle(a.id)} />)}
           {tab === 'all' && matching.length === 0 && (
             <EmptyState
               card={false}
@@ -218,13 +327,69 @@ function TierDot({ tier }: { tier: Tier }) {
   return <View style={[styles.tierDot, { backgroundColor: tierColors[tier] }]}>{tier === 1 && <Text style={styles.tierStar}>★</Text>}</View>;
 }
 
-function PlaceRow({ place, on, onPress }: { place: Attraction; on: boolean; onPress: () => void }) {
+function PresetCard({ preset, on, onPress }: { preset: TripPreset; on: boolean; onPress: () => void }) {
+  const { t, tf, lang } = useT();
+  const { colors, palette } = useTheme();
+  const hours = hoursText(preset.minutes, lang);
+  const title = preset.kind === 'walk' ? tf('tripWalkTitle', { place: preset.area ? pick(preset.area, lang) : '' }) : t(presetText[preset.kind].title);
+  const sub = preset.kind === 'walk' ? t('tripWalkSub') : t(presetText[preset.kind].sub);
+  return (
+    <Pressable accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={title} onPress={onPress}
+      style={({ pressed }) => [
+        styles.preset,
+        { backgroundColor: colors.surface, borderColor: colors.borderSubtle },
+        on && { borderColor: palette.royalBlue, borderWidth: 2 },
+        pressed && { opacity: 0.85 },
+      ]}>
+      <View style={styles.presetHead}>
+        <View style={{ flex: 1, gap: 2 }}>
+          {preset.walk && (
+            <View style={[styles.walkBadge, { backgroundColor: palette.lime }]}>
+              <Icon name="walk" size={13} color="#17161B" strokeWidth={2} />
+              <Text style={styles.walkBadgeText}>{t('walkBadge')}</Text>
+            </View>
+          )}
+          <Text style={[styles.presetTitle, { color: colors.text }]}>{title}</Text>
+          <Text style={[styles.muted, { color: colors.textMuted }]}>{sub}</Text>
+        </View>
+        <View style={[styles.radio, { borderColor: colors.borderSubtle }, on && { backgroundColor: palette.royalBlue, borderColor: palette.royalBlue }]}>
+          {on && <Icon name="check" size={14} color="#FFFFFF" strokeWidth={2.5} />}
+        </View>
+      </View>
+      <View style={styles.presetMeta}>
+        <Text style={[styles.metaText, { color: colors.text }]}>{tf('tripStops', { n: preset.stops.length })}</Text>
+        <Text style={[styles.metaText, { color: colors.textMuted }]}>·</Text>
+        <Text style={[styles.metaText, { color: colors.text }]}>{tf('tripHours', { h: hours })}</Text>
+        {preset.walk && <>
+          <Text style={[styles.metaText, { color: colors.textMuted }]}>·</Text>
+          <Text style={[styles.metaText, { color: colors.text }]}>{tf('walkKm', { km: kmText(preset.walkKm, lang) })}</Text>
+        </>}
+        <View style={{ flex: 1 }} />
+        <PricePill price={{ amount: preset.entry, currency: preset.currency, approx: preset.entry > 0 }} />
+      </View>
+      <View style={styles.presetStops}>
+        {preset.stops.map((a, i) => (
+          <View key={a.id} style={styles.presetStop}>
+            <View style={[styles.stopNum, { backgroundColor: on ? palette.royalBlue : colors.surfaceSubtle }]}>
+              <Text style={[styles.stopNumText, { color: on ? '#FFFFFF' : colors.textMuted }]}>{i + 1}</Text>
+            </View>
+            <Text style={[styles.stopName, { color: colors.text }]} numberOfLines={1}>{pick(a.short, lang)}</Text>
+          </View>
+        ))}
+      </View>
+    </Pressable>
+  );
+}
+
+function PlaceRow({ place, on, num, onPress }: { place: Attraction; on: boolean; num?: number; onPress: () => void }) {
   const { t, lang } = useT();
   const { colors, palette } = useTheme();
   return (
     <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={pick(place.name, lang)} onPress={onPress}
       style={[styles.item, { borderBottomColor: colors.borderSubtle }]}>
-      <TierDot tier={tierOfPlace(place)} />
+      {num ? (
+        <View style={[styles.stopNum, { backgroundColor: palette.royalBlue }]}><Text style={[styles.stopNumText, { color: '#FFFFFF' }]}>{num}</Text></View>
+      ) : <TierDot tier={tierOfPlace(place)} />}
       <View style={{ flex: 1 }}>
         <Text style={[styles.itemName, { color: colors.text }]}>{pick(place.name, lang)}</Text>
         <Text style={[styles.muted, { color: colors.textMuted }]}>{place.mins} {t('min')}</Text>
@@ -259,4 +424,20 @@ const styles = StyleSheet.create({
   muted: { fontSize: 13 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   itemName: { fontSize: 14, fontWeight: '600' },
+  preset: { borderRadius: 16, borderWidth: 1, padding: 14, gap: 10 },
+  presetHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  presetTitle: { fontSize: 15.5, fontWeight: '700' },
+  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  presetMeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  metaText: { fontSize: 13, fontWeight: '600' },
+  presetStops: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  presetStop: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%' },
+  stopNum: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  stopNumText: { fontSize: 11, fontWeight: '700' },
+  startDot: { width: 16, height: 16, borderRadius: 8, borderWidth: 3 },
+  miniChip: { height: 32, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 5 },
+  walkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, marginTop: 6 },
+  walkBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, marginBottom: 4 },
+  walkBadgeText: { fontSize: 11.5, fontWeight: '700', color: '#17161B' },
+  stopName: { fontSize: 13, flexShrink: 1, marginRight: 6 },
 });

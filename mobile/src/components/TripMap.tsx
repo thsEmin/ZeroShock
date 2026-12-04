@@ -23,6 +23,8 @@ export type TripMapProps = {
   fitPlaces: { lat: number; lng: number }[];
   /** Ordered stops for visual route lines and animated cursor drawing. */
   routeOrder?: Attraction[];
+  /** Where the route begins (the traveller or the city centre); the line starts here and it gets a marker. */
+  routeStart?: { lat: number; lng: number };
   /** Bump to replay the progressive cursor & route drawing animation. */
   animateRouteKey?: number;
 };
@@ -50,7 +52,7 @@ function zoomAt(c: Camera, dz: number, px: number, py: number): Camera {
 
 type WheelLike = { deltaY: number; clientX: number; clientY: number; currentTarget: { getBoundingClientRect: () => { left: number; top: number } } };
 
-export function TripMap({ places, picked, onToggle, topInset, bottomInset, covered, center, fitPlaces, routeOrder, animateRouteKey = 0 }: TripMapProps) {
+export function TripMap({ places, picked, onToggle, topInset, bottomInset, covered, center, fitPlaces, routeOrder, routeStart, animateRouteKey = 0 }: TripMapProps) {
   const { t, lang } = useT();
   const { colors, isDark } = useTheme();
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -148,8 +150,8 @@ export function TripMap({ places, picked, onToggle, topInset, bottomInset, cover
       {tiles.map((tile) => (
         <Image key={tile.key} source={{ uri: tile.uri }} style={[styles.tile, { left: tile.x, top: tile.y, width: tilePx + 0.5, height: tilePx + 0.5 }]} accessible={false} />
       ))}
-      {size.w > 0 && routeOrder && routeOrder.length >= 2 && (() => {
-        const pts = routeOrder.map((stop) => {
+      {size.w > 0 && routeOrder && [...(routeStart ? [routeStart] : []), ...routeOrder].length >= 2 && (() => {
+        const pts = [...(routeStart ? [routeStart] : []), ...routeOrder].map((stop) => {
           const p = project(stop.lat, stop.lng);
           return { x: p.x * scale - ox, y: p.y * scale - oy };
         });
@@ -170,6 +172,12 @@ export function TripMap({ places, picked, onToggle, topInset, bottomInset, cover
             <Path d={d} stroke="#3760F9" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" strokeOpacity={0.24} fill="none" />
             <Path d={d} stroke="#3760F9" strokeWidth={3.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
             <Path d={d} stroke="#D2FC59" strokeWidth={1.6} strokeDasharray="5 6" strokeLinecap="round" fill="none" />
+            {routeStart && (
+              <>
+                <Circle cx={pts[0].x} cy={pts[0].y} r={11} fill="#3760F9" fillOpacity={0.22} />
+                <Circle cx={pts[0].x} cy={pts[0].y} r={6.5} fill="#17161B" stroke="#FFFFFF" strokeWidth={2.5} />
+              </>
+            )}
             {animating && (
               <>
                 <Circle cx={curX} cy={curY} r={14} fill="#D2FC59" fillOpacity={0.35} />

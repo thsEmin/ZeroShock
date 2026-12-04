@@ -13,6 +13,7 @@ import {
 } from '@expo-google-fonts/montserrat';
 import { AppDialogHost } from '../components/AppDialog';
 import { FloatingGuide } from '../components/FloatingGuide';
+import { GuestPromptHost } from '../components/GuestAuth';
 import { LoadingScreen } from '../components/ui';
 import { useTheme } from '../theme';
 import '../global.css';
@@ -81,6 +82,7 @@ export default function RootLayout() {
         </Stack>
         <FloatingGuide />
         <AppDialogHost />
+        <GuestPromptHost />
       </SafeAreaProvider>
     </View>
   );

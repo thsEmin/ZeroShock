@@ -14,7 +14,7 @@ export type CurrencyMode = 'local_usd' | 'local_home';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type BannerColor = 'ocean' | 'slate' | 'sage' | 'indigo' | 'terracotta' | 'charcoal';
 
-type Saved = { restaurants: string[]; events: string[]; routes: string[] };
+export type Saved = { restaurants: string[]; events: string[]; routes: string[] };
 export type StoredGuideMsg = { id: string; sender: 'user' | 'guide'; body: string; createdAt: string };
 
 interface AppState {
