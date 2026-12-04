@@ -6,10 +6,8 @@ import type { Session } from '@supabase/supabase-js';
 import type { PublicTravelerProfile } from '../data/badges';
 import { COMMUNITY_TRAVELERS } from '../data/community';
 import { useAppStore } from '../state/useAppStore';
-import { showDialog } from './confirm';
 import { normalizeUsername } from './publicProfileSync';
 import { supabase } from './supabase';
-import { dictionaries } from '../i18n/strings';
 
 const COMMUNITY = new Set(COMMUNITY_TRAVELERS.map((t) => t.username));
 
@@ -119,11 +117,6 @@ export function relationshipFrom(
   return theyFollow ? 'followBack' : 'follow';
 }
 
-const lang = () => useAppStore.getState().language;
-const say = (key: 'followSignInNeeded') => {
-  showDialog({ tone: 'info', title: dictionaries[lang()].privateAccountLabel, message: dictionaries[lang()][key] });
-};
-
 /**
  * The Follow button: follows or unfollows; for a private account it sends or cancels a request.
  * Updates the screen at once, then the server; on a server error the screen is put back.
@@ -137,9 +130,13 @@ export async function toggleFollowTraveler(target: PublicTravelerProfile, sessio
   const real = !!target.id;
   const userId = session?.user.id;
 
-  // Private account, not followed yet: a request instead of a follow.
-  if (real && target.isPrivate && !iFollow) {
-    if (!supabase || !userId) return say('followSignInNeeded');
+  // Private account, not followed yet: send/cancel follow request instead of direct follow.
+  if (target.isPrivate && !iFollow) {
+    if (!real || !supabase || !userId) {
+      const before = store.requestedUsernames;
+      store.setSocial({ requestedUsernames: requested ? before.filter((x) => x !== u) : [...before, u] });
+      return;
+    }
     const before = store.requestedUsernames;
     store.setSocial({ requestedUsernames: requested ? before.filter((x) => x !== u) : [...before, u] });
     const { error } = requested

@@ -1,0 +1,694 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import type { PublicTravelerProfile } from '../data/badges';
+import {
+  extractHashtagsAndMentions,
+  SEEDED_COMMUNITY_POSTS,
+  SEEDED_POST_COMMENTS,
+  type CommunityNotification,
+  type CommunityPost,
+  type DirectMessage,
+  type PostComment,
+} from '../data/communityPosts';
+import { useAppStore } from '../state/useAppStore';
+import { fetchPublicProfileByUsername, normalizeUsername } from './publicProfileSync';
+import { supabase } from './supabase';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type DbPostRow = {
+  id: string;
+  author_id: string | null;
+  author_username: string;
+  author_name: string;
+  author_is_private: boolean;
+  content: string;
+  image_url: string | null;
+  hashtags: string[] | null;
+  mentions: string[] | null;
+  interests: string[] | null;
+  repost_of_id: string | null;
+  initial_likes: number | null;
+  initial_reposts: number | null;
+  created_at: string;
+};
+
+type DbCommentRow = {
+  id: string;
+  post_id: string;
+  author_id: string;
+  author_username: string;
+  author_name: string;
+  content: string;
+  mentions: string[] | null;
+  created_at: string;
+};
+
+type DbNotifRow = {
+  id: string;
+  actor_username: string;
+  actor_name: string;
+  kind: CommunityNotification['kind'];
+  post_id: string | null;
+  preview: string | null;
+  is_read: boolean;
+  created_at: string;
+};
+
+type DbDmRow = {
+  id: string;
+  sender_username: string;
+  recipient_id: string | null;
+  recipient_username: string;
+  content: string;
+  shared_post_id: string | null;
+  is_read: boolean;
+  created_at: string;
+};
+
+function makeLocalId(prefix: string): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** Formats relative time concisely for Community posts, notifications, and messages. */
+export function formatRelativeTime(iso: string, lang: 'az' | 'en' | 'ru'): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
+  if (diffSec < 60) return lang === 'az' ? 'indi' : lang === 'ru' ? 'сейчас' : 'now';
+  const min = Math.floor(diffSec / 60);
+  if (min < 60) return lang === 'az' ? `${min} dəq` : lang === 'ru' ? `${min} мин` : `${min}m`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return lang === 'az' ? `${hr} s` : lang === 'ru' ? `${hr} ч` : `${hr}h`;
+  const days = Math.floor(hr / 24);
+  return lang === 'az' ? `${days} g` : lang === 'ru' ? `${days} д` : `${days}d`;
+}
+
+async function fetchFeedSnapshot(userId: string | undefined) {
+  if (!supabase) return null;
+  try {
+    const [postsRes, likesRes, repostsRes, commentsRes, savesRes] = await Promise.all([
+      supabase.from('community_posts').select('*').order('created_at', { ascending: false }).limit(80),
+      supabase.from('post_likes').select('post_id, user_id').limit(1000),
+      supabase.from('post_reposts').select('post_id, user_id').limit(1000),
+      supabase.from('post_comments').select('*').order('created_at', { ascending: true }).limit(500),
+      userId
+        ? supabase.from('post_saves').select('post_id').eq('user_id', userId).limit(500)
+        : Promise.resolve({ data: null, error: null }),
+    ]);
+
+    if (postsRes.error) return null;
+
+    const likesCountByPost: Record<string, number> = {};
+    const myLikes: string[] = [];
+    for (const row of (likesRes.data ?? []) as { post_id: string; user_id: string }[]) {
+      likesCountByPost[row.post_id] = (likesCountByPost[row.post_id] ?? 0) + 1;
+      if (userId && row.user_id === userId) myLikes.push(row.post_id);
+    }
+
+    const repostsCountByPost: Record<string, number> = {};
+    const myReposts: string[] = [];
+    for (const row of (repostsRes.data ?? []) as { post_id: string; user_id: string }[]) {
+      repostsCountByPost[row.post_id] = (repostsCountByPost[row.post_id] ?? 0) + 1;
+      if (userId && row.user_id === userId) myReposts.push(row.post_id);
+    }
+
+    const commentsByPost: Record<string, PostComment[]> = {};
+    for (const c of (commentsRes.data ?? []) as DbCommentRow[]) {
+      const mapped: PostComment = {
+        id: c.id,
+        postId: c.post_id,
+        authorId: c.author_id,
+        authorUsername: c.author_username,
+        authorName: c.author_name || c.author_username,
+        content: c.content,
+        mentions: Array.isArray(c.mentions) ? c.mentions : [],
+        createdAt: c.created_at,
+      };
+      const arr = commentsByPost[c.post_id];
+      if (arr) arr.push(mapped);
+      else commentsByPost[c.post_id] = [mapped];
+    }
+
+    const seededById = new Map(SEEDED_COMMUNITY_POSTS.map((p) => [p.id, p]));
+    const mappedPosts: CommunityPost[] = ((postsRes.data ?? []) as DbPostRow[]).map((row) => {
+      const localAsset = seededById.get(row.id)?.imageUrl;
+      const dbLikes = likesCountByPost[row.id] ?? 0;
+      const dbReposts = repostsCountByPost[row.id] ?? 0;
+      const seedComments = SEEDED_POST_COMMENTS[row.id]?.length ?? 0;
+      const dbComments = commentsByPost[row.id]?.length ?? 0;
+      return {
+        id: row.id,
+        authorId: row.author_id ?? undefined,
+        authorUsername: row.author_username,
+        authorName: row.author_name || row.author_username,
+        authorIsPrivate: row.author_is_private === true,
+        content: row.content,
+        imageUrl: localAsset ?? row.image_url,
+        hashtags: Array.isArray(row.hashtags) ? row.hashtags : [],
+        mentions: Array.isArray(row.mentions) ? row.mentions : [],
+        interests: Array.isArray(row.interests) ? row.interests : [],
+        repostOfId: row.repost_of_id,
+        likesCount: (row.initial_likes ?? 0) + dbLikes,
+        commentsCount: seedComments + dbComments,
+        repostsCount: (row.initial_reposts ?? 0) + dbReposts,
+        createdAt: row.created_at,
+      };
+    });
+
+    const mySaves = userId
+      ? ((savesRes.data ?? []) as { post_id: string }[]).map((r) => r.post_id)
+      : null;
+
+    return {
+      mappedPosts,
+      likesCountByPost,
+      repostsCountByPost,
+      commentsByPost,
+      myLikes,
+      myReposts,
+      mySaves,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Loads posts, likes, comments, reposts, and saves from Supabase and merges with local/seeded state cleanly. */
+export function useCommunityFeed(session: Session | null) {
+  const userId = session?.user.id;
+  const [remotePosts, setRemotePosts] = useState<CommunityPost[]>([]);
+  const [likeDeltas, setLikeDeltas] = useState<Record<string, number>>({});
+  const [repostDeltas, setRepostDeltas] = useState<Record<string, number>>({});
+  const [remoteComments, setRemoteComments] = useState<Record<string, PostComment[]>>({});
+  const [loading, setLoading] = useState(false);
+
+  const userPosts = useAppStore((s) => s.userPosts);
+  const likedPostIds = useAppStore((s) => s.likedPostIds);
+  const repostedPostIds = useAppStore((s) => s.repostedPostIds);
+  const savedPostIds = useAppStore((s) => s.savedPostIds);
+  const userComments = useAppStore((s) => s.userComments);
+  const ownerUsername = useAppStore((s) => s.username);
+
+  const applySnapshot = useCallback(
+    (snap: Awaited<ReturnType<typeof fetchFeedSnapshot>>) => {
+      if (!snap) return;
+      setRemotePosts(snap.mappedPosts);
+      setLikeDeltas(snap.likesCountByPost);
+      setRepostDeltas(snap.repostsCountByPost);
+      setRemoteComments(snap.commentsByPost);
+      if (snap.mySaves !== null) {
+        useAppStore.getState().setCommunityRemote({
+          likedPostIds: snap.myLikes,
+          repostedPostIds: snap.myReposts,
+          savedPostIds: snap.mySaves,
+        });
+      }
+    },
+    []
+  );
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    const snap = await fetchFeedSnapshot(userId);
+    applySnapshot(snap);
+    setLoading(false);
+  }, [userId, applySnapshot]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchFeedSnapshot(userId).then((snap) => {
+      if (!cancelled) applySnapshot(snap);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, applySnapshot]);
+
+  const posts = useMemo<CommunityPost[]>(() => {
+    const byId = new Map<string, CommunityPost>();
+    for (const p of SEEDED_COMMUNITY_POSTS) {
+      byId.set(p.id, p);
+    }
+    for (const p of remotePosts) {
+      byId.set(p.id, p);
+    }
+    for (const p of userPosts) {
+      if (!byId.has(p.id)) byId.set(p.id, p);
+    }
+
+    const baseList = [...byId.values()].map((p) => {
+      const isRemoteBacked = remotePosts.some((r) => r.id === p.id);
+      const localLiked = likedPostIds.includes(p.id) && !isRemoteBacked ? 1 : 0;
+      const localReposted = repostedPostIds.includes(p.id) && !isRemoteBacked ? 1 : 0;
+      const localExtraComments = (userComments[p.id] ?? []).filter(
+        (uc) => !(remoteComments[p.id] ?? []).some((rc) => rc.id === uc.id)
+      ).length;
+      const baseLikes = isRemoteBacked ? p.likesCount : p.likesCount + (likeDeltas[p.id] ?? 0) + localLiked;
+      const baseReposts = isRemoteBacked
+        ? p.repostsCount
+        : p.repostsCount + (repostDeltas[p.id] ?? 0) + localReposted;
+      return {
+        ...p,
+        likesCount: baseLikes,
+        repostsCount: baseReposts,
+        commentsCount: Math.max(p.commentsCount, (SEEDED_POST_COMMENTS[p.id]?.length ?? 0) + (remoteComments[p.id]?.length ?? 0)) + localExtraComments,
+      };
+    });
+
+    // Surface reposted posts nicely with an attribution header if the user reposted another post
+    const enriched: CommunityPost[] = baseList.map((p) => {
+      if (repostedPostIds.includes(p.id) && normalizeUsername(p.authorUsername) !== normalizeUsername(ownerUsername)) {
+        return { ...p, repostedByUsername: normalizeUsername(ownerUsername), repostedByName: useAppStore.getState().fullName || ownerUsername };
+      }
+      return p;
+    });
+
+    return enriched.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  }, [remotePosts, userPosts, likedPostIds, repostedPostIds, userComments, remoteComments, likeDeltas, repostDeltas, ownerUsername]);
+
+  const getCommentsForPost = useCallback(
+    (postId: string): PostComment[] => {
+      const merged = new Map<string, PostComment>();
+      for (const c of SEEDED_POST_COMMENTS[postId] ?? []) merged.set(c.id, c);
+      for (const c of remoteComments[postId] ?? []) merged.set(c.id, c);
+      for (const c of userComments[postId] ?? []) merged.set(c.id, c);
+      return [...merged.values()].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+    },
+    [remoteComments, userComments]
+  );
+
+  return {
+    posts,
+    loading,
+    refresh,
+    likedPostIds,
+    repostedPostIds,
+    savedPostIds,
+    getCommentsForPost,
+  };
+}
+
+/** Publishes a new post (image optional) with automatic #hashtag & @mention extraction + DB persistence. */
+export async function createCommunityPost(
+  payload: { content: string; imageUrl?: string | null; interests?: string[] },
+  ownerProfile: PublicTravelerProfile,
+  session: Session | null
+): Promise<CommunityPost | null> {
+  const cleanContent = payload.content.trim();
+  if (!cleanContent) return null;
+
+  const { hashtags, mentions } = extractHashtagsAndMentions(cleanContent);
+  const id = makeLocalId('post');
+  const now = new Date().toISOString();
+  const store = useAppStore.getState();
+
+  const localPost: CommunityPost = {
+    id,
+    authorId: session?.user.id,
+    authorUsername: ownerProfile.username,
+    authorName: ownerProfile.fullName,
+    authorIsPrivate: store.isPrivate,
+    authorAvatarUrl: ownerProfile.avatarUrl,
+    content: cleanContent,
+    imageUrl: payload.imageUrl || null,
+    hashtags,
+    mentions,
+    interests: payload.interests ?? [],
+    likesCount: 0,
+    commentsCount: 0,
+    repostsCount: 0,
+    createdAt: now,
+  };
+
+  store.addUserPost(localPost);
+
+  if (supabase && session?.user.id) {
+    try {
+      const { error } = await supabase.from('community_posts').insert({
+        id,
+        author_id: session.user.id,
+        author_username: ownerProfile.username,
+        author_name: ownerProfile.fullName,
+        author_is_private: store.isPrivate,
+        content: cleanContent,
+        image_url: payload.imageUrl || null,
+        hashtags,
+        mentions,
+        interests: payload.interests ?? [],
+      });
+      if (!error && mentions.length > 0) {
+        // Notify real mentioned users
+        for (const m of mentions) {
+          const target = await fetchPublicProfileByUsername(m, ownerProfile);
+          if (target?.id && target.id !== session.user.id) {
+            await supabase.from('user_notifications').insert({
+              recipient_id: target.id,
+              actor_id: session.user.id,
+              actor_username: ownerProfile.username,
+              actor_name: ownerProfile.fullName,
+              kind: 'post_mention',
+              post_id: id,
+              preview: cleanContent.slice(0, 80),
+            });
+          }
+        }
+      }
+    } catch {
+      // keep local post optimistically
+    }
+  }
+
+  return localPost;
+}
+
+export async function toggleLikePost(post: CommunityPost, session: Session | null): Promise<boolean> {
+  const store = useAppStore.getState();
+  const next = store.toggleLikedPostId(post.id);
+  if (supabase && session?.user.id && UUID_RE.test(post.id)) {
+    try {
+      if (next) {
+        await supabase.from('post_likes').upsert(
+          { post_id: post.id, user_id: session.user.id, username: store.username },
+          { onConflict: 'post_id,user_id' }
+        );
+      } else {
+        await supabase.from('post_likes').delete().eq('post_id', post.id).eq('user_id', session.user.id);
+      }
+    } catch {
+      // keep optimistic toggle
+    }
+  }
+  return next;
+}
+
+export async function toggleRepostPost(post: CommunityPost, session: Session | null): Promise<boolean> {
+  const store = useAppStore.getState();
+  const next = store.toggleRepostedPostId(post.id);
+  if (supabase && session?.user.id && UUID_RE.test(post.id)) {
+    try {
+      if (next) {
+        await supabase.from('post_reposts').upsert(
+          { post_id: post.id, user_id: session.user.id, username: store.username },
+          { onConflict: 'post_id,user_id' }
+        );
+      } else {
+        await supabase.from('post_reposts').delete().eq('post_id', post.id).eq('user_id', session.user.id);
+      }
+    } catch {
+      // keep optimistic toggle
+    }
+  }
+  return next;
+}
+
+export async function toggleSavePost(post: CommunityPost, session: Session | null): Promise<boolean> {
+  const store = useAppStore.getState();
+  const next = store.toggleSavedPostId(post.id);
+  if (supabase && session?.user.id && UUID_RE.test(post.id)) {
+    try {
+      if (next) {
+        await supabase.from('post_saves').upsert(
+          { post_id: post.id, user_id: session.user.id },
+          { onConflict: 'post_id,user_id' }
+        );
+      } else {
+        await supabase.from('post_saves').delete().eq('post_id', post.id).eq('user_id', session.user.id);
+      }
+    } catch {
+      // keep optimistic toggle
+    }
+  }
+  return next;
+}
+
+export async function addPostComment(
+  post: CommunityPost,
+  content: string,
+  ownerProfile: PublicTravelerProfile,
+  session: Session | null
+): Promise<PostComment | null> {
+  const clean = content.trim();
+  if (!clean) return null;
+  const { mentions } = extractHashtagsAndMentions(clean);
+  const id = makeLocalId('comment');
+  const comment: PostComment = {
+    id,
+    postId: post.id,
+    authorId: session?.user.id,
+    authorUsername: ownerProfile.username,
+    authorName: ownerProfile.fullName,
+    content: clean,
+    mentions,
+    createdAt: new Date().toISOString(),
+  };
+
+  useAppStore.getState().appendPostComment(post.id, comment);
+
+  if (supabase && session?.user.id && UUID_RE.test(post.id)) {
+    try {
+      await supabase.from('post_comments').insert({
+        id,
+        post_id: post.id,
+        author_id: session.user.id,
+        author_username: ownerProfile.username,
+        author_name: ownerProfile.fullName,
+        content: clean,
+        mentions,
+      });
+    } catch {
+      // keep local comment
+    }
+  }
+  return comment;
+}
+
+async function fetchDmSnapshot(userId: string | undefined): Promise<DirectMessage[] | null> {
+  if (!supabase || !userId) return null;
+  try {
+    const { data, error } = await supabase
+      .from('direct_messages')
+      .select('*')
+      .or(`sender_id.eq.${userId},recipient_id.eq.${userId}`)
+      .order('created_at', { ascending: true })
+      .limit(500);
+    if (error || !Array.isArray(data)) return null;
+    return (data as DbDmRow[]).map((r) => ({
+      id: r.id,
+      senderUsername: r.sender_username,
+      recipientId: r.recipient_id ?? undefined,
+      recipientUsername: r.recipient_username,
+      content: r.content,
+      sharedPostId: r.shared_post_id,
+      isRead: r.is_read,
+      createdAt: r.created_at,
+    }));
+  } catch {
+    return null;
+  }
+}
+
+/** Loads direct messages from Supabase + merges local messages cleanly. */
+export function useDirectMessages(session: Session | null) {
+  const userId = session?.user.id;
+  const localMessages = useAppStore((s) => s.directMessages);
+  const ownerUsername = useAppStore((s) => normalizeUsername(s.username));
+  const [remoteMessages, setRemoteMessages] = useState<DirectMessage[]>([]);
+
+  const refresh = useCallback(async () => {
+    const rows = await fetchDmSnapshot(userId);
+    if (rows) setRemoteMessages(rows);
+  }, [userId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchDmSnapshot(userId).then((rows) => {
+      if (!cancelled && rows) setRemoteMessages(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  const messages = useMemo(() => {
+    const map = new Map<string, DirectMessage>();
+    for (const m of remoteMessages) map.set(m.id, m);
+    for (const m of localMessages) {
+      if (!map.has(m.id)) map.set(m.id, m);
+    }
+    return [...map.values()].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  }, [remoteMessages, localMessages]);
+
+  const unreadCount = useMemo(
+    () =>
+      messages.filter(
+        (m) => !m.isRead && normalizeUsername(m.recipientUsername) === ownerUsername
+      ).length,
+    [messages, ownerUsername]
+  );
+
+  return { messages, unreadCount, refresh };
+}
+
+export async function sendDirectMessage(
+  payload: { recipient: PublicTravelerProfile; content: string; sharedPost?: CommunityPost | null },
+  ownerProfile: PublicTravelerProfile,
+  session: Session | null
+): Promise<DirectMessage | null> {
+  const clean = payload.content.trim();
+  if (!clean && !payload.sharedPost) return null;
+
+  const id = makeLocalId('dm');
+  const msg: DirectMessage = {
+    id,
+    senderUsername: ownerProfile.username,
+    recipientUsername: payload.recipient.username,
+    recipientId: payload.recipient.id,
+    content: clean,
+    sharedPostId: payload.sharedPost?.id ?? null,
+    isRead: false,
+    createdAt: new Date().toISOString(),
+  };
+
+  useAppStore.getState().appendDirectMessage(msg);
+
+  if (supabase && session?.user.id) {
+    try {
+      const validPostId =
+        payload.sharedPost && UUID_RE.test(payload.sharedPost.id) ? payload.sharedPost.id : null;
+      await supabase.from('direct_messages').insert({
+        id,
+        sender_id: session.user.id,
+        sender_username: ownerProfile.username,
+        recipient_id: payload.recipient.id ?? null,
+        recipient_username: payload.recipient.username,
+        content: clean,
+        shared_post_id: validPostId,
+      });
+
+      if (payload.sharedPost && payload.recipient.id && payload.recipient.id !== session.user.id) {
+        await supabase.from('user_notifications').insert({
+          recipient_id: payload.recipient.id,
+          actor_id: session.user.id,
+          actor_username: ownerProfile.username,
+          actor_name: ownerProfile.fullName,
+          kind: 'post_share',
+          post_id: validPostId,
+          preview: payload.sharedPost.content.slice(0, 80),
+        });
+      }
+    } catch {
+      // keep optimistic local DM
+    }
+  }
+
+  return msg;
+}
+
+export async function markDmThreadRead(partnerUsername: string, session: Session | null): Promise<void> {
+  const clean = normalizeUsername(partnerUsername);
+  useAppStore.getState().markDmThreadRead(clean);
+  if (supabase && session?.user.id) {
+    try {
+      await supabase
+        .from('direct_messages')
+        .update({ is_read: true })
+        .eq('recipient_id', session.user.id)
+        .eq('sender_username', clean)
+        .eq('is_read', false);
+    } catch {
+      // ignore if table not migrated yet
+    }
+  }
+}
+
+async function fetchNotificationsSnapshot(userId: string | undefined): Promise<CommunityNotification[] | null> {
+  if (!supabase || !userId) return null;
+  try {
+    const { data, error } = await supabase
+      .from('user_notifications')
+      .select('*')
+      .eq('recipient_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(80);
+    if (error || !Array.isArray(data)) return null;
+    return (data as DbNotifRow[]).map((r) => ({
+      id: r.id,
+      actorUsername: r.actor_username,
+      actorName: r.actor_name,
+      kind: r.kind,
+      postId: r.post_id,
+      preview: r.preview ?? '',
+      isRead: r.is_read,
+      createdAt: r.created_at,
+    }));
+  } catch {
+    return null;
+  }
+}
+
+/** Loads post notifications (likes, comments, reposts, mentions, shares, follow requests) from Supabase + store. */
+export function useCommunityNotifications(session: Session | null) {
+  const userId = session?.user.id;
+  const incomingRequests = useAppStore((s) => s.incomingRequests);
+  const localNotifs = useAppStore((s) => s.communityNotifs);
+  const readIds = useAppStore((s) => s.readCommunityNotifIds);
+  const [remoteNotifs, setRemoteNotifs] = useState<CommunityNotification[]>([]);
+
+  const refresh = useCallback(async () => {
+    const rows = await fetchNotificationsSnapshot(userId);
+    if (rows) setRemoteNotifs(rows);
+  }, [userId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchNotificationsSnapshot(userId).then((rows) => {
+      if (!cancelled && rows) setRemoteNotifs(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  const notifications = useMemo(() => {
+    const map = new Map<string, CommunityNotification>();
+    for (const n of remoteNotifs) {
+      map.set(n.id, { ...n, isRead: n.isRead || readIds.includes(n.id) });
+    }
+    for (const n of localNotifs) {
+      if (!map.has(n.id)) map.set(n.id, { ...n, isRead: n.isRead || readIds.includes(n.id) });
+    }
+    return [...map.values()].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  }, [remoteNotifs, localNotifs, readIds]);
+
+  const unreadCount = useMemo(
+    () => incomingRequests.length + notifications.filter((n) => !n.isRead && n.kind !== 'follow_request').length,
+    [incomingRequests.length, notifications]
+  );
+
+  const markAllRead = useCallback(async () => {
+    const allIds = notifications.map((n) => n.id);
+    useAppStore.getState().markAllCommunityNotifsRead(allIds);
+    setRemoteNotifs((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    if (supabase && userId) {
+      try {
+        await supabase
+          .from('user_notifications')
+          .update({ is_read: true })
+          .eq('recipient_id', userId)
+          .eq('is_read', false);
+      } catch {
+        // ignore
+      }
+    }
+  }, [notifications, userId]);
+
+  return {
+    incomingRequests,
+    notifications,
+    unreadCount,
+    markAllRead,
+    refresh,
+  };
+}

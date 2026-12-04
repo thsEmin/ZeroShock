@@ -220,6 +220,40 @@ test('seeded 100 Azerbaijani community profiles have unique first names and vali
   assert.equal(publicRead.length, 5);
 });
 
+test('community posts, interactions, notifications, and DMs enforce RLS and triggers', async () => {
+  const [post] = await as(
+    'authenticated',
+    C,
+    `insert into community_posts (author_id, author_username, author_name, content, hashtags, mentions)
+     values ('${C}', 'carol.trips', 'Carol', 'Hello #tokio @dan.fourth', ARRAY['tokio'], ARRAY['dan.fourth'])
+     returning id`
+  );
+  assert.ok(post?.id);
+
+  // D likes, comments, and reposts C's post -> triggers 3 notifications for C
+  await as('authenticated', D, `insert into post_likes (post_id, user_id, username) values ('${post.id}', '${D}', 'dan.fourth')`);
+  await as('authenticated', D, `insert into post_comments (post_id, author_id, author_username, author_name, content) values ('${post.id}', '${D}', 'dan.fourth', 'Dan', 'Nice photo!')`);
+  await as('authenticated', D, `insert into post_reposts (post_id, user_id, username) values ('${post.id}', '${D}', 'dan.fourth')`);
+  await as('authenticated', D, `insert into post_saves (post_id, user_id) values ('${post.id}', '${D}')`);
+
+  const cNotifs = await as('authenticated', C, `select kind from user_notifications order by created_at asc`);
+  assert.deepEqual(cNotifs.map((r) => r.kind), ['follow_accepted', 'post_like', 'post_comment', 'post_repost']);
+
+  // Only D sees D's saved posts; C sees 0 rows in post_saves
+  assert.equal((await as('authenticated', C, `select * from post_saves`)).length, 0);
+  assert.equal((await as('authenticated', D, `select * from post_saves`)).length, 1);
+
+  // Cannot spoof another user's post or DM sender
+  await assert.rejects(
+    as('authenticated', D, `insert into community_posts (author_id, author_username, author_name, content) values ('${C}', 'carol.trips', 'Carol', 'spoof')`)
+  );
+
+  // Direct message between C and D: visible only to C and D, not B
+  await as('authenticated', C, `insert into direct_messages (sender_id, sender_username, recipient_id, recipient_username, content, shared_post_id) values ('${C}', 'carol.trips', '${D}', 'dan.fourth', 'Check this', '${post.id}')`);
+  assert.equal((await as('authenticated', D, `select * from direct_messages`)).length, 1);
+  assert.equal((await as('authenticated', B, `select * from direct_messages`)).length, 0);
+});
+
 test('deleting an account removes everything stored for it', async () => {
   await rows('delete from auth.users where id = $1', [A]);
   for (const t of ['profiles where id', 'public_profiles where id', 'user_follows where follower_id', 'flights where user_id', 'push_tokens where user_id', 'inbound_addresses where user_id']) {

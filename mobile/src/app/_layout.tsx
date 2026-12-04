@@ -91,6 +91,9 @@ export default function RootLayout() {
           <Stack.Screen name="discover" />
           <Stack.Screen name="preferences" />
           <Stack.Screen name="flight-alerts" />
+          <Stack.Screen name="messages" />
+          <Stack.Screen name="dm" />
+          <Stack.Screen name="community-notifications" />
         </Stack>
         <FloatingGuide />
         <AppDialogHost />

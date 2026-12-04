@@ -10,13 +10,17 @@ import {
   COMMUNITY_TRAVELERS,
   SEEDED_FOLLOW_EDGES,
 } from '../data/community';
+import { PRIVATE_SEED_USERNAMES } from '../data/communityPosts';
 import { earnedCountryBadges } from '../data/countryBadges';
 import { useAppStore, type BannerColor } from '../state/useAppStore';
 import { supabase } from './supabase';
 import { pick } from '../i18n';
 
+const withSeedPrivacy = (t: PublicTravelerProfile): PublicTravelerProfile =>
+  PRIVATE_SEED_USERNAMES.has(t.username) ? { ...t, isPrivate: true } : t;
+
 const COMMUNITY_BY_USERNAME = new Map<string, PublicTravelerProfile>(
-  COMMUNITY_TRAVELERS.map((t) => [t.username, t])
+  COMMUNITY_TRAVELERS.map((t) => [t.username, withSeedPrivacy(t)])
 );
 
 const SEEDED_FOLLOWERS_BY_USER = new Map<string, string[]>();
@@ -334,6 +338,7 @@ export async function fetchPublicProfileByUsername(
         return {
           ...mapDbRow({ ...data, id: '' }, followersCount ?? 0, followingCount ?? 0),
           id: undefined,
+          isPrivate: PRIVATE_SEED_USERNAMES.has(clean) || (data as { is_private?: boolean }).is_private === true,
         };
       }
     } catch {
@@ -360,7 +365,7 @@ export async function searchCommunityTravelers(
       t.fullName.toLowerCase().includes(q) ||
       t.bio.toLowerCase().includes(q)
     ) {
-      matches.set(t.username, t);
+      matches.set(t.username, withSeedPrivacy(t));
     }
   }
 

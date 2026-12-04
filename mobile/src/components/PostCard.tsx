@@ -1,0 +1,296 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { Text } from './AppText';
+import { FollowButton } from './FollowButton';
+import { Icon } from './Icon';
+import { Card } from './ui';
+import type { PublicTravelerProfile } from '../data/badges';
+import type { CommunityPost } from '../data/communityPosts';
+import { useT } from '../i18n';
+import { formatRelativeTime } from '../lib/communitySync';
+import { relationshipFrom } from '../lib/social';
+import { useAppStore } from '../state/useAppStore';
+import { useTheme } from '../theme';
+
+type TokenPart = { type: 'text' | 'hashtag' | 'mention'; value: string };
+
+/** Splits text into plain text, #hashtag, and @mention segments cleanly. */
+export function parseRichTokens(text: string): TokenPart[] {
+  const regex = /(#[\p{L}\p{N}_]+|@[a-zA-Z0-9_.]+)/gu;
+  const parts: TokenPart[] = [];
+  let lastIndex = 0;
+  for (const match of text.matchAll(regex)) {
+    const idx = match.index ?? 0;
+    if (idx > lastIndex) {
+      parts.push({ type: 'text', value: text.slice(lastIndex, idx) });
+    }
+    const token = match[0];
+    if (token.startsWith('#')) {
+      parts.push({ type: 'hashtag', value: token });
+    } else {
+      parts.push({ type: 'mention', value: token });
+    }
+    lastIndex = idx + token.length;
+  }
+  if (lastIndex < text.length) {
+    parts.push({ type: 'text', value: text.slice(lastIndex) });
+  }
+  return parts;
+}
+
+/** Renders post or comment text with clickable #hashtags and @mentions. */
+export function RichPostText({
+  text,
+  onPressHashtag,
+  style,
+}: {
+  text: string;
+  onPressHashtag?: (tag: string) => void;
+  style?: object;
+}) {
+  const { colors, palette } = useTheme();
+  const tokens = parseRichTokens(text);
+  const tagColor = palette.tealStrong;
+
+  return (
+    <Text style={[{ fontSize: 14.5, lineHeight: 21, color: colors.text }, style]}>
+      {tokens.map((tok, idx) => {
+        if (tok.type === 'hashtag') {
+          const cleanTag = tok.value.slice(1).toLowerCase();
+          return (
+            <Text
+              key={`${idx}-${tok.value}`}
+              onPress={() => onPressHashtag?.(cleanTag)}
+              style={{ color: palette.royalBlue, fontWeight: '700' }}
+            >
+              {tok.value}
+            </Text>
+          );
+        }
+        if (tok.type === 'mention') {
+          const cleanUser = tok.value.slice(1).toLowerCase().replace(/\.+$/, '');
+          return (
+            <Text
+              key={`${idx}-${tok.value}`}
+              onPress={() => router.push(`/u?username=${encodeURIComponent(cleanUser)}`)}
+              style={{ color: tagColor, fontWeight: '700' }}
+            >
+              {tok.value}
+            </Text>
+          );
+        }
+        return <Text key={idx}>{tok.value}</Text>;
+      })}
+    </Text>
+  );
+}
+
+type Props = {
+  post: CommunityPost;
+  liked: boolean;
+  reposted: boolean;
+  saved: boolean;
+  onLike: () => void;
+  onComment: () => void;
+  onRepost: () => void;
+  onSave: () => void;
+  onShare: () => void;
+  onPressHashtag?: (tag: string) => void;
+};
+
+/** LinkedIn-style Community feed card with optional image, #tags, @mentions, conditional Follow, and actions. */
+export function PostCard({
+  post,
+  liked,
+  reposted,
+  saved,
+  onLike,
+  onComment,
+  onRepost,
+  onSave,
+  onShare,
+  onPressHashtag,
+}: Props) {
+  const { t, lang } = useT();
+  const { colors, palette } = useTheme();
+  const relation = useAppStore((s) => relationshipFrom(s, post.authorUsername));
+
+  const showFollowBtn =
+    relation !== 'self' && relation !== 'following' && relation !== 'friends';
+
+  const authorTarget: PublicTravelerProfile = {
+    id: post.authorId,
+    username: post.authorUsername,
+    fullName: post.authorName,
+    bio: '',
+    interests: post.interests,
+    bannerColor: 'ocean',
+    avatarUrl: post.authorAvatarUrl ?? null,
+    showTravelHistory: true,
+    travelHistory: [],
+    unlockedBadges: [],
+    followersCount: 0,
+    followingCount: 0,
+    isPrivate: post.authorIsPrivate === true,
+  };
+
+  const initials =
+    post.authorName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? '')
+      .join('') || 'U';
+
+  const openAuthor = () => {
+    router.push(`/u?username=${encodeURIComponent(post.authorUsername)}`);
+  };
+
+  return (
+    <Card style={styles.card}>
+      {!!post.repostedByUsername && (
+        <View style={styles.repostBanner}>
+          <Icon name="repeat" size={13} color={colors.textMuted} strokeWidth={2} />
+          <Text style={[styles.repostText, { color: colors.textMuted }]} numberOfLines={1}>
+            @{post.repostedByUsername} {t('repostedByPrefix')}
+          </Text>
+        </View>
+      )}
+
+      <View style={styles.authorRow}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={openAuthor}
+          style={({ pressed }) => [styles.authorMain, pressed && { opacity: 0.78 }]}
+        >
+          <View style={[styles.avatar, { backgroundColor: colors.surfaceSubtle }]}>
+            {post.authorAvatarUrl ? (
+              <Image source={{ uri: post.authorAvatarUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+            ) : (
+              <Text style={[styles.avatarText, { color: colors.text }]}>{initials}</Text>
+            )}
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+            <View style={styles.nameLine}>
+              <Text style={[styles.authorName, { color: colors.text }]} numberOfLines={1}>
+                {post.authorName}
+              </Text>
+              {post.authorIsPrivate && (
+                <Icon name="lock" size={12} color={colors.textMuted} strokeWidth={2} />
+              )}
+            </View>
+            <Text style={[styles.meta, { color: colors.textMuted }]} numberOfLines={1}>
+              @{post.authorUsername} · {formatRelativeTime(post.createdAt, lang)}
+            </Text>
+          </View>
+        </Pressable>
+
+        {showFollowBtn && <FollowButton target={authorTarget} size="sm" />}
+      </View>
+
+      <RichPostText text={post.content} onPressHashtag={onPressHashtag} />
+
+      {!!post.imageUrl && (
+        <View style={[styles.imageWrap, { backgroundColor: colors.surfaceSubtle }]}>
+          <Image
+            source={typeof post.imageUrl === 'string' ? { uri: post.imageUrl } : post.imageUrl}
+            style={styles.postImage}
+            contentFit="cover"
+          />
+        </View>
+      )}
+
+      <View style={[styles.actionsRow, { borderTopColor: colors.borderSubtle }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('likeBtn')}
+          onPress={onLike}
+          style={({ pressed }) => [styles.actionBtn, pressed && { opacity: 0.72 }]}
+        >
+          <Icon
+            name="heart"
+            size={17}
+            color={liked ? '#E70000' : colors.textMuted}
+            fill={liked ? '#E70000' : 'none'}
+            strokeWidth={1.85}
+          />
+          <Text style={[styles.actionCount, { color: liked ? '#E70000' : colors.textMuted }]}>
+            {post.likesCount > 0 ? post.likesCount : ''}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('commentBtn')}
+          onPress={onComment}
+          style={({ pressed }) => [styles.actionBtn, pressed && { opacity: 0.72 }]}
+        >
+          <Icon name="messageCircle" size={17} color={colors.textMuted} strokeWidth={1.85} />
+          <Text style={[styles.actionCount, { color: colors.textMuted }]}>
+            {post.commentsCount > 0 ? post.commentsCount : ''}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('repostBtn')}
+          onPress={onRepost}
+          style={({ pressed }) => [styles.actionBtn, pressed && { opacity: 0.72 }]}
+        >
+          <Icon
+            name="repeat"
+            size={17}
+            color={reposted ? palette.royalBlue : colors.textMuted}
+            strokeWidth={reposted ? 2.2 : 1.85}
+          />
+          <Text style={[styles.actionCount, { color: reposted ? palette.royalBlue : colors.textMuted }]}>
+            {post.repostsCount > 0 ? post.repostsCount : ''}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={saved ? t('savedBtn') : t('saveBtn')}
+          onPress={onSave}
+          style={({ pressed }) => [styles.actionBtn, pressed && { opacity: 0.72 }]}
+        >
+          <Icon
+            name="bookmark"
+            size={17}
+            color={saved ? palette.tealStrong : colors.textMuted}
+            fill={saved ? palette.tealStrong : 'none'}
+            strokeWidth={1.85}
+          />
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('shareBtn')}
+          onPress={onShare}
+          style={({ pressed }) => [styles.actionBtn, pressed && { opacity: 0.72 }]}
+        >
+          <Icon name="share" size={16.5} color={colors.textMuted} strokeWidth={1.85} />
+        </Pressable>
+      </View>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { gap: 12, padding: 15 },
+  repostBanner: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: -4 },
+  repostText: { fontSize: 12, fontWeight: '600' },
+  authorRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  authorMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  avatar: { width: 42, height: 42, borderRadius: 13, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 14, fontWeight: '800' },
+  nameLine: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  authorName: { fontSize: 14.5, fontWeight: '700' },
+  meta: { fontSize: 12, fontWeight: '500' },
+  imageWrap: { width: '100%', height: 210, borderRadius: 14, overflow: 'hidden' },
+  postImage: { width: '100%', height: '100%' },
+  actionsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 4, paddingHorizontal: 6 },
+  actionCount: { fontSize: 12.5, fontWeight: '700' },
+});

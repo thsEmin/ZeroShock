@@ -171,7 +171,21 @@ export default function PublicProfileScreen() {
               <Text style={[styles.handle, { color: palette.tealStrong }]}>@{profile.username}</Text>
             </View>
             {!profile.isOwner ? (
-              <FollowButton target={profile} />
+              <View style={styles.publicActionsRow}>
+                <FollowButton target={profile} />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('sendMessageBtn')}
+                  onPress={() => router.push(`/dm?username=${encodeURIComponent(profile.username)}`)}
+                  style={({ pressed }) => [
+                    styles.iconPillBtn,
+                    { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                    pressed && { opacity: 0.8 },
+                  ]}
+                >
+                  <Icon name="chat" size={16} color={colors.text} strokeWidth={2} />
+                </Pressable>
+              </View>
             ) : (
               <Pressable
                 accessibilityRole="button"
@@ -328,7 +342,8 @@ const styles = StyleSheet.create({
   avatarText: { fontSize: 22, fontWeight: '800', letterSpacing: 0.3 },
   lockedCard: { alignItems: 'center', gap: 8, paddingVertical: 26 },
   lockedIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  iconPillBtn: { width: 36, height: 36, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  publicActionsRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  iconPillBtn: { width: 38, height: 38, borderRadius: 19, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 19, fontWeight: '700', letterSpacing: -0.2 },
   handle: { fontSize: 13.5, fontWeight: '700' },
   bio: { fontSize: 13.5, lineHeight: 19 },

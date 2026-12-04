@@ -7,6 +7,12 @@ import { Platform } from 'react-native';
 import type { Language } from '../i18n/strings';
 import type { Diet } from '../data/tokyo';
 import type { PublicTravelerProfile, TravelStamp } from '../data/badges';
+import type {
+  CommunityNotification,
+  CommunityPost,
+  DirectMessage,
+  PostComment,
+} from '../data/communityPosts';
 import { findCountry } from '../data/countries';
 import type { Visits } from '../data/countryBadges';
 
@@ -59,6 +65,14 @@ interface AppState {
   visitTracking: boolean;
   /** Countries and places noticed from the location (country badges). */
   visits: Visits;
+  userPosts: CommunityPost[];
+  likedPostIds: string[];
+  repostedPostIds: string[];
+  savedPostIds: string[];
+  userComments: Record<string, PostComment[]>;
+  directMessages: DirectMessage[];
+  communityNotifs: CommunityNotification[];
+  readCommunityNotifIds: string[];
 
   /** Forgets this person's choices. The app language stays, and the introduction is not shown again. */
   resetUser: () => void;
@@ -93,6 +107,16 @@ interface AppState {
   addVisits: (country: string | null, places: string[]) => boolean;
   /** Adds visits stored on the server; the earlier date wins. */
   mergeVisits: (v: Visits) => void;
+  addUserPost: (post: CommunityPost) => void;
+  toggleLikedPostId: (postId: string) => boolean;
+  toggleRepostedPostId: (postId: string) => boolean;
+  toggleSavedPostId: (postId: string) => boolean;
+  appendPostComment: (postId: string, comment: PostComment) => void;
+  appendDirectMessage: (msg: DirectMessage) => void;
+  markDmThreadRead: (partnerUsername: string) => void;
+  pushCommunityNotif: (n: CommunityNotification) => void;
+  markAllCommunityNotifsRead: (extraIds?: string[]) => void;
+  setCommunityRemote: (p: Partial<Pick<AppState, 'likedPostIds' | 'repostedPostIds' | 'savedPostIds' | 'directMessages' | 'communityNotifs'>>) => void;
   routeGuideOpen: boolean;
   setRouteGuideOpen: (open: boolean) => void;
 }
@@ -128,6 +152,14 @@ const defaults = {
   activityFlags: { exploredCulture: true, exploredDiscoverExtra: false },
   visitTracking: false,
   visits: { countries: {}, places: {} } as Visits,
+  userPosts: [] as CommunityPost[],
+  likedPostIds: [] as string[],
+  repostedPostIds: [] as string[],
+  savedPostIds: [] as string[],
+  userComments: {} as Record<string, PostComment[]>,
+  directMessages: [] as DirectMessage[],
+  communityNotifs: [] as CommunityNotification[],
+  readCommunityNotifIds: [] as string[],
 };
 
 function readInitialThemeMode(): ThemeMode {
@@ -258,6 +290,60 @@ export const useAppStore = create<AppState>()(
       },
       setRouteGuideOpen: (routeGuideOpen) => set({ routeGuideOpen }),
       setSocial: (p) => set(p),
+      addUserPost: (post) => {
+        const prev = get().userPosts;
+        if (prev.some((p) => p.id === post.id)) return;
+        set({ userPosts: [post, ...prev] });
+      },
+      toggleLikedPostId: (postId) => {
+        const prev = get().likedPostIds;
+        const on = prev.includes(postId);
+        set({ likedPostIds: on ? prev.filter((id) => id !== postId) : [...prev, postId] });
+        return !on;
+      },
+      toggleRepostedPostId: (postId) => {
+        const prev = get().repostedPostIds;
+        const on = prev.includes(postId);
+        set({ repostedPostIds: on ? prev.filter((id) => id !== postId) : [...prev, postId] });
+        return !on;
+      },
+      toggleSavedPostId: (postId) => {
+        const prev = get().savedPostIds;
+        const on = prev.includes(postId);
+        set({ savedPostIds: on ? prev.filter((id) => id !== postId) : [...prev, postId] });
+        return !on;
+      },
+      appendPostComment: (postId, comment) => {
+        const prevMap = get().userComments;
+        const list = prevMap[postId] ?? [];
+        if (list.some((c) => c.id === comment.id)) return;
+        set({ userComments: { ...prevMap, [postId]: [...list, comment] } });
+      },
+      appendDirectMessage: (msg) => {
+        const prev = get().directMessages;
+        if (prev.some((m) => m.id === msg.id)) return;
+        set({ directMessages: [...prev, msg] });
+      },
+      markDmThreadRead: (partnerUsername) => {
+        const clean = partnerUsername.trim().toLowerCase();
+        set({
+          directMessages: get().directMessages.map((m) =>
+            m.senderUsername.toLowerCase() === clean ? { ...m, isRead: true } : m
+          ),
+        });
+      },
+      pushCommunityNotif: (n) => {
+        const prev = get().communityNotifs;
+        if (prev.some((x) => x.id === n.id)) return;
+        set({ communityNotifs: [n, ...prev] });
+      },
+      markAllCommunityNotifsRead: (extraIds = []) => {
+        set({
+          communityNotifs: get().communityNotifs.map((n) => ({ ...n, isRead: true })),
+          readCommunityNotifIds: [...new Set([...get().readCommunityNotifIds, ...extraIds])],
+        });
+      },
+      setCommunityRemote: (p) => set(p),
     }),
     {
       name: 'zeroshock-app-state',
