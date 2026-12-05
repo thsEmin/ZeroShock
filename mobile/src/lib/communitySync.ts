@@ -16,6 +16,9 @@ import { supabase } from './supabase';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** What a guest has liked, saved, sent or received: nothing, whatever an earlier account left on this device. */
+const NONE: never[] = [];
+
 type DbPostRow = {
   id: string;
   author_id: string | null;
@@ -86,6 +89,15 @@ export function formatRelativeTime(iso: string, lang: 'az' | 'en' | 'ru'): strin
   return lang === 'az' ? `${days} g` : lang === 'ru' ? `${days} д` : `${days}d`;
 }
 
+/** Current profile photos of the given accounts. A failure only means initials are shown. */
+async function fetchAvatars(ids: (string | null)[]): Promise<Map<string, string>> {
+  const unique = [...new Set(ids.filter((id): id is string => !!id))];
+  if (!supabase || unique.length === 0) return new Map();
+  const { data } = await supabase.from('public_profiles').select('id, avatar_url').in('id', unique);
+  const rows = (data ?? []) as { id: string; avatar_url: string | null }[];
+  return new Map(rows.flatMap((r) => (r.avatar_url ? [[r.id, r.avatar_url] as const] : [])));
+}
+
 async function fetchFeedSnapshot(userId: string | undefined) {
   if (!supabase) return null;
   try {
@@ -146,6 +158,14 @@ async function fetchFeedSnapshot(userId: string | undefined) {
       else commentsByPost[c.post_id] = [mapped];
     }
 
+    const avatars = await fetchAvatars([
+      ...((postsRes.data ?? []) as DbPostRow[]).map((p) => p.author_id),
+      ...((commentsRes.data ?? []) as DbCommentRow[]).map((c) => c.author_id),
+    ]);
+    for (const list of Object.values(commentsByPost)) {
+      for (const c of list) c.authorAvatarUrl = avatars.get(c.authorId ?? '') ?? null;
+    }
+
     const seededById = new Map(SEEDED_COMMUNITY_POSTS.map((p) => [p.id, p]));
     const mappedPosts: CommunityPost[] = ((postsRes.data ?? []) as DbPostRow[]).map((row) => {
       const localAsset = seededById.get(row.id)?.imageUrl;
@@ -159,6 +179,7 @@ async function fetchFeedSnapshot(userId: string | undefined) {
         authorUsername: row.author_username,
         authorName: row.author_name || row.author_username,
         authorIsPrivate: row.author_is_private === true,
+        authorAvatarUrl: avatars.get(row.author_id ?? '') ?? null,
         content: row.content,
         imageUrl: localAsset ?? row.image_url,
         hashtags: Array.isArray(row.hashtags) ? row.hashtags : [],
@@ -172,7 +193,9 @@ async function fetchFeedSnapshot(userId: string | undefined) {
       };
     });
 
-    const mySaves = userId
+    // Signing out while this was loading must not bring that account's likes and saves back.
+    const stillSignedIn = !!userId && (await supabase.auth.getSession()).data.session?.user.id === userId;
+    const mySaves = stillSignedIn
       ? ((savesRes.data ?? []) as { post_id: string }[]).map((r) => r.post_id)
       : null;
 
@@ -185,7 +208,7 @@ async function fetchFeedSnapshot(userId: string | undefined) {
       myLikes,
       myReposts,
       mySaves,
-      myCommentLikes,
+      myCommentLikes: commentLikesRes.error ? null : myCommentLikes,
     };
   } catch {
     return null;
@@ -203,13 +226,14 @@ export function useCommunityFeed(session: Session | null) {
   const [loading, setLoading] = useState(false);
 
   const userPosts = useAppStore((s) => s.userPosts);
-  const likedPostIds = useAppStore((s) => s.likedPostIds);
-  const repostedPostIds = useAppStore((s) => s.repostedPostIds);
-  const savedPostIds = useAppStore((s) => s.savedPostIds);
-  const likedCommentIds = useAppStore((s) => s.likedCommentIds);
+  const likedPostIds = useAppStore((s) => (userId ? s.likedPostIds : NONE));
+  const repostedPostIds = useAppStore((s) => (userId ? s.repostedPostIds : NONE));
+  const savedPostIds = useAppStore((s) => (userId ? s.savedPostIds : NONE));
+  const likedCommentIds = useAppStore((s) => (userId ? s.likedCommentIds : NONE));
   const deletedCommentIds = useAppStore((s) => s.deletedCommentIds);
   const userComments = useAppStore((s) => s.userComments);
   const ownerUsername = useAppStore((s) => s.username);
+  const ownerAvatar = useAppStore((s) => s.avatarUri);
 
   const applySnapshot = useCallback(
     (snap: Awaited<ReturnType<typeof fetchFeedSnapshot>>) => {
@@ -224,7 +248,7 @@ export function useCommunityFeed(session: Session | null) {
           likedPostIds: snap.myLikes,
           repostedPostIds: snap.myReposts,
           savedPostIds: snap.mySaves,
-          ...(snap.myCommentLikes.length > 0 ? { likedCommentIds: snap.myCommentLikes } : {}),
+          ...(snap.myCommentLikes ? { likedCommentIds: snap.myCommentLikes } : {}),
         });
       }
     },
@@ -261,12 +285,14 @@ export function useCommunityFeed(session: Session | null) {
           const localLiked = likedCommentIds.includes(c.id) ? 1 : 0;
           return {
             ...c,
+            // Your own photo comes from the app state, so a new one shows at once.
+            authorAvatarUrl: normalizeUsername(c.authorUsername) === normalizeUsername(ownerUsername) ? ownerAvatar : c.authorAvatarUrl,
             likesCount: (commentLikeCounts[c.id] ?? c.likesCount ?? 0) + localLiked,
           };
         })
         .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
     },
-    [remoteComments, userComments, deletedCommentIds, likedCommentIds, commentLikeCounts]
+    [remoteComments, userComments, deletedCommentIds, likedCommentIds, commentLikeCounts, ownerUsername, ownerAvatar]
   );
 
   const posts = useMemo<CommunityPost[]>(() => {
@@ -288,6 +314,7 @@ export function useCommunityFeed(session: Session | null) {
       const otherReposts = isRemoteBacked ? 0 : (repostDeltas[p.id] ?? 0);
       return {
         ...p,
+        authorAvatarUrl: normalizeUsername(p.authorUsername) === normalizeUsername(ownerUsername) ? ownerAvatar : p.authorAvatarUrl,
         likesCount: p.likesCount + otherLikes + (likedPostIds.includes(p.id) ? 1 : 0),
         repostsCount: p.repostsCount + otherReposts + (repostedPostIds.includes(p.id) ? 1 : 0),
         commentsCount: getCommentsForPost(p.id).length,
@@ -303,7 +330,7 @@ export function useCommunityFeed(session: Session | null) {
     });
 
     return enriched.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-  }, [remotePosts, userPosts, likedPostIds, repostedPostIds, likeDeltas, repostDeltas, ownerUsername, getCommentsForPost]);
+  }, [remotePosts, userPosts, likedPostIds, repostedPostIds, likeDeltas, repostDeltas, ownerUsername, ownerAvatar, getCommentsForPost]);
 
   return {
     posts,
@@ -558,7 +585,7 @@ async function fetchDmSnapshot(userId: string | undefined): Promise<DirectMessag
 /** Loads direct messages from Supabase + merges local messages cleanly. */
 export function useDirectMessages(session: Session | null) {
   const userId = session?.user.id;
-  const localMessages = useAppStore((s) => s.directMessages);
+  const localMessages = useAppStore((s) => (userId ? s.directMessages : NONE));
   const ownerUsername = useAppStore((s) => normalizeUsername(s.username));
   const [remoteMessages, setRemoteMessages] = useState<DirectMessage[]>([]);
 
@@ -579,12 +606,12 @@ export function useDirectMessages(session: Session | null) {
 
   const messages = useMemo(() => {
     const map = new Map<string, DirectMessage>();
-    for (const m of remoteMessages) map.set(m.id, m);
+    for (const m of userId ? remoteMessages : NONE) map.set(m.id, m);
     for (const m of localMessages) {
       if (!map.has(m.id)) map.set(m.id, m);
     }
     return [...map.values()].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
-  }, [remoteMessages, localMessages]);
+  }, [userId, remoteMessages, localMessages]);
 
   const unreadCount = useMemo(
     () =>
@@ -698,7 +725,7 @@ async function fetchNotificationsSnapshot(userId: string | undefined): Promise<C
 export function useCommunityNotifications(session: Session | null) {
   const userId = session?.user.id;
   const incomingRequests = useAppStore((s) => s.incomingRequests);
-  const localNotifs = useAppStore((s) => s.communityNotifs);
+  const localNotifs = useAppStore((s) => (userId ? s.communityNotifs : NONE));
   const readIds = useAppStore((s) => s.readCommunityNotifIds);
   const [remoteNotifs, setRemoteNotifs] = useState<CommunityNotification[]>([]);
 
@@ -719,14 +746,14 @@ export function useCommunityNotifications(session: Session | null) {
 
   const notifications = useMemo(() => {
     const map = new Map<string, CommunityNotification>();
-    for (const n of remoteNotifs) {
+    for (const n of userId ? remoteNotifs : NONE) {
       map.set(n.id, { ...n, isRead: n.isRead || readIds.includes(n.id) });
     }
     for (const n of localNotifs) {
       if (!map.has(n.id)) map.set(n.id, { ...n, isRead: n.isRead || readIds.includes(n.id) });
     }
     return [...map.values()].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-  }, [remoteNotifs, localNotifs, readIds]);
+  }, [userId, remoteNotifs, localNotifs, readIds]);
 
   const unreadCount = useMemo(
     () => incomingRequests.length + notifications.filter((n) => !n.isRead && n.kind !== 'follow_request').length,

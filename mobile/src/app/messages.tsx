@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Text, TextInput } from '../components/AppText';
 import { Icon } from '../components/Icon';
@@ -18,6 +19,7 @@ import { useTheme } from '../theme';
 type ThreadSummary = {
   partnerUsername: string;
   partnerName: string;
+  partnerAvatar?: string | null;
   lastText: string;
   lastAt: string;
   unread: number;
@@ -65,6 +67,7 @@ export default function MessagesScreen() {
         map.set(partner, {
           partnerUsername: partner,
           partnerName: profile?.fullName ?? partner,
+          partnerAvatar: profile?.avatarUrl,
           lastText: preview,
           lastAt: m.createdAt,
           unread: (existing?.unread ?? 0) + unreadInc,
@@ -148,7 +151,11 @@ export default function MessagesScreen() {
                 ]}
               >
                 <View style={[styles.avatar, { backgroundColor: colors.surfaceSubtle }]}>
-                  <Text style={[styles.initials, { color: colors.text }]}>{initials}</Text>
+                  {th.partnerAvatar ? (
+                    <Image source={{ uri: th.partnerAvatar }} style={StyleSheet.absoluteFill} contentFit="cover" />
+                  ) : (
+                    <Text style={[styles.initials, { color: colors.text }]}>{initials}</Text>
+                  )}
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <View style={styles.rowTop}>
@@ -197,7 +204,11 @@ export default function MessagesScreen() {
               ]}
             >
               <View style={[styles.avatar, { backgroundColor: colors.surfaceSubtle }]}>
-                <Text style={[styles.initials, { color: colors.text }]}>{initials}</Text>
+                {tr.avatarUrl ? (
+                  <Image source={{ uri: tr.avatarUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+                ) : (
+                  <Text style={[styles.initials, { color: colors.text }]}>{initials}</Text>
+                )}
               </View>
               <View style={{ flex: 1, gap: 1 }}>
                 <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{tr.fullName}</Text>
@@ -221,7 +232,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, fontSize: 14, height: '100%' },
   sectionTitle: { fontSize: 15, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  avatar: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  avatar: { overflow: 'hidden', width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   initials: { fontSize: 14, fontWeight: '800' },
   rowTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   name: { flex: 1, fontSize: 14.5, fontWeight: '700' },

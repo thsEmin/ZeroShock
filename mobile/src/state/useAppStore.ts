@@ -32,6 +32,8 @@ interface AppState {
   language: Language;
   themeMode: ThemeMode;
   avatarUri: string | null;
+  /** The photo above has been matched with the account on the server. */
+  avatarSynced: boolean;
   bannerColor: BannerColor;
   homeIso2: string;
   destIso2: string;
@@ -102,7 +104,7 @@ interface AppState {
   removeTravelStamp: (iso2: string) => void;
   toggleFollowUsername: (username: string) => void;
   /** Follow state loaded from or confirmed by the server. */
-  setSocial: (p: Partial<Pick<AppState, 'username' | 'followingUsernames' | 'requestedUsernames' | 'followerUsernames' | 'incomingRequests' | 'isPrivate' | 'usernameChosen'>>) => void;
+  setSocial: (p: Partial<Pick<AppState, 'username' | 'followingUsernames' | 'requestedUsernames' | 'followerUsernames' | 'incomingRequests' | 'isPrivate' | 'usernameChosen' | 'avatarUri' | 'avatarSynced'>>) => void;
   markActivity: (flag: 'exploredCulture' | 'exploredDiscoverExtra') => void;
   setVisitTracking: (on: boolean) => void;
   /** Records a detected country and places; true when any of them is new. */
@@ -129,6 +131,7 @@ const defaults = {
   guest: false,
   onboarded: false,
   avatarUri: null as string | null,
+  avatarSynced: false,
   bannerColor: 'ocean' as BannerColor,
   trip: { start: '2026-12-14', end: '2026-12-20' },
   homeIso2: 'AZ',

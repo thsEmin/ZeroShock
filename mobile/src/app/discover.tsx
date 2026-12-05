@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Text, TextInput } from '../components/AppText';
 import { FollowButton } from '../components/FollowButton';
@@ -124,7 +125,11 @@ export default function DiscoverTravelersScreen() {
                     style={({ pressed }) => [styles.travelerMain, pressed && { opacity: 0.78 }]}
                   >
                     <View style={[styles.travelerAvatar, { backgroundColor: colors.surfaceSubtle }]}>
-                      <Text style={[styles.travelerInitials, { color: colors.text }]}>{initials}</Text>
+                      {tr.avatarUrl ? (
+                        <Image source={{ uri: tr.avatarUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+                      ) : (
+                        <Text style={[styles.travelerInitials, { color: colors.text }]}>{initials}</Text>
+                      )}
                     </View>
                     <View style={{ flex: 1, gap: 2 }}>
                       <Text style={[styles.travelerName, { color: colors.text }]} numberOfLines={1}>
@@ -176,7 +181,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, fontSize: 14, height: '100%' },
   travelerRow: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
   travelerMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 11 },
-  travelerAvatar: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  travelerAvatar: { overflow: 'hidden', width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   travelerInitials: { fontSize: 14, fontWeight: '800' },
   travelerName: { fontSize: 14, fontWeight: '700' },
   travelerHandle: { fontSize: 12, fontWeight: '700' },

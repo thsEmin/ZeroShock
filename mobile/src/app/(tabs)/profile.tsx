@@ -20,6 +20,7 @@ import { pick, useT } from '../../i18n';
 import { signOut } from '../../lib/auth';
 import { confirmAction, showMessage } from '../../lib/confirm';
 import {
+  saveOwnerAvatar,
   saveOwnerPublicProfile,
   syncOwnerPublicExtras,
   useOwnerBadges,
@@ -39,7 +40,7 @@ const bannerThemes: { id: BannerColor; light: string; dark: string }[] = [
   { id: 'charcoal', light: '#262834', dark: '#13131B' },
 ];
 
-function pickWebAvatar(onSelect: (dataUrl: string) => void) {
+function pickWebAvatar(onSelect: (dataUrl: string) => void, onError: () => void) {
   if (typeof document === 'undefined') return;
   const input = document.createElement('input');
   input.type = 'file';
@@ -66,6 +67,7 @@ function pickWebAvatar(onSelect: (dataUrl: string) => void) {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
+      onError(); // a format the browser cannot read, such as HEIC
     };
     img.src = url;
   };
@@ -163,9 +165,14 @@ export default function Profile() {
   const activeBanner = bannerThemes.find((b) => b.id === s.bannerColor) ?? bannerThemes[0];
   const bannerHex = isDark ? activeBanner.dark : activeBanner.light;
 
+  const photoFailed = () => showMessage(t('uploadPhoto'), t('photoFailed'), 'info');
+  const changeAvatar = async (uri: string | null) => {
+    if (!(await saveOwnerAvatar(uri, session))) photoFailed();
+  };
+
   const handleUploadAvatar = () => {
     if (Platform.OS === 'web') {
-      pickWebAvatar((dataUrl) => s.setAvatarUri(dataUrl));
+      pickWebAvatar((dataUrl) => void changeAvatar(dataUrl), photoFailed);
     } else {
       showMessage(t('uploadPhoto'), t('photoWebOnly'), 'info');
     }
@@ -256,7 +263,7 @@ export default function Profile() {
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t('removePhoto')}
-                    onPress={() => s.setAvatarUri(null)}
+                    onPress={() => void changeAvatar(null)}
                     style={({ pressed }) => [
                       styles.removePhotoBtn,
                       { backgroundColor: colors.surfaceSubtle },

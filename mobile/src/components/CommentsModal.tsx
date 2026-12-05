@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, TextInput } from './AppText';
 import { Icon } from './Icon';
@@ -182,7 +183,11 @@ export function CommentsModal({
             style={({ pressed }) => [styles.authorBtn, pressed && { opacity: 0.75 }]}
           >
             <View style={[styles.avatar, isReply && styles.avatarSm, { backgroundColor: colors.surfaceSubtle }]}>
-              <Text style={[styles.initials, isReply && { fontSize: 10 }, { color: colors.text }]}>{initials}</Text>
+              {c.authorAvatarUrl ? (
+                <Image source={{ uri: c.authorAvatarUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+              ) : (
+                <Text style={[styles.initials, isReply && { fontSize: 10 }, { color: colors.text }]}>{initials}</Text>
+              )}
             </View>
             <Text style={[styles.commentAuthor, { color: colors.text }]} numberOfLines={1}>
               {c.authorName}
@@ -377,7 +382,7 @@ const styles = StyleSheet.create({
   replyRow: { marginLeft: 32, paddingLeft: 10, borderLeftWidth: 2, marginTop: 6 },
   commentHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   authorBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  avatar: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  avatar: { overflow: 'hidden', width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   avatarSm: { width: 24, height: 24, borderRadius: 8 },
   initials: { fontSize: 11.5, fontWeight: '800' },
   commentAuthor: { fontSize: 13.5, fontWeight: '700', flexShrink: 1 },

@@ -288,3 +288,10 @@ test('visits are private to the traveller who made them', async () => {
   await assert.rejects(as('authenticated', E, `insert into user_visits (user_id, kind, key) values ('${E}', 'city', 'Paris')`));
   await assert.rejects(as('anon', null, 'select * from user_visits'), /permission denied/);
 });
+
+test('profile photo: only the owner can set it, everyone can see it', async () => {
+  const set = (who) => as('authenticated', who, `update public_profiles set avatar_url = 'data:image/jpeg;base64,AA' where id = '${C}' returning id`);
+  assert.equal((await set(D)).length, 0);
+  assert.equal((await set(C)).length, 1);
+  assert.equal((await as('anon', null, `select avatar_url from public_profiles where id = '${C}'`))[0].avatar_url, 'data:image/jpeg;base64,AA');
+});

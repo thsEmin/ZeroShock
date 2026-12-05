@@ -8,6 +8,7 @@ export type PostComment = {
   authorId?: string;
   authorUsername: string;
   authorName: string;
+  authorAvatarUrl?: string | null;
   content: string;
   mentions: string[];
   parentCommentId?: string | null;

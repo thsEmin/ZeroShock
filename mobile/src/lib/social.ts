@@ -50,8 +50,9 @@ async function profilesByIds(ids: string[]): Promise<ProfileRow[]> {
 export async function refreshSocial(userId: string): Promise<void> {
   if (!supabase) return;
   const db = supabase;
+  const photoBefore = useAppStore.getState().avatarUri;
   const [me, following, followers, outgoing, incoming] = await Promise.all([
-    db.from('public_profiles').select('username, is_private, username_chosen').eq('id', userId).maybeSingle(),
+    db.from('public_profiles').select('username, is_private, username_chosen, avatar_url').eq('id', userId).maybeSingle(),
     db.from('user_follows').select('following_id').eq('follower_id', userId).limit(1000),
     db.from('user_follows').select('follower_id').eq('following_id', userId).limit(1000),
     db.from('follow_requests').select('target_id').eq('requester_id', userId).limit(500),
@@ -72,7 +73,7 @@ export async function refreshSocial(userId: string): Promise<void> {
   const store = useAppStore.getState();
   // Community travelers followed on this device stay; real accounts come from the server.
   const localCommunity = store.followingUsernames.filter((u) => COMMUNITY.has(u));
-  const row = me.data as { username: string; is_private: boolean; username_chosen: boolean } | null;
+  const row = me.data as { username: string; is_private: boolean; username_chosen: boolean; avatar_url: string | null } | null;
   store.setSocial({
     ...(row ? { username: row.username, isPrivate: row.is_private, usernameChosen: row.username_chosen } : {}),
     followingUsernames: [...new Set([...localCommunity, ...followingP.map((p) => p.username)])],
@@ -83,6 +84,19 @@ export async function refreshSocial(userId: string): Promise<void> {
       .filter((p): p is ProfileRow => !!p)
       .map(toProfile),
   });
+  // Skipped when the photo was changed while this was loading.
+  if (row && useAppStore.getState().avatarUri === photoBefore) await syncPhoto(userId, row.avatar_url);
+}
+
+/** The account's photo wins. A photo that only ever existed on this device is uploaded instead of lost. */
+async function syncPhoto(userId: string, remote: string | null) {
+  const store = useAppStore.getState();
+  if (!remote && store.avatarUri && !store.avatarSynced) {
+    const { error } = await supabase!.from('public_profiles').update({ avatar_url: store.avatarUri }).eq('id', userId);
+    if (!error) store.setSocial({ avatarSynced: true });
+    return;
+  }
+  store.setSocial({ avatarUri: remote, avatarSynced: true });
 }
 
 /** Keeps follows and requests in step with the server while signed in (and on return to the app). */

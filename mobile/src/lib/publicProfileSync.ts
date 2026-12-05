@@ -230,7 +230,6 @@ export async function saveOwnerPublicProfile(
           full_name: fullName,
           bio,
           interests: payload.interests,
-          avatar_url: state.avatarUri,
           banner_color: state.bannerColor,
           show_travel_history: payload.showTravelHistory,
           username_chosen: true,
@@ -262,6 +261,29 @@ export async function saveOwnerPublicProfile(
   return { ok: true, username };
 }
 
+/** Shows the new profile photo (or none) at once and saves it to the account. False: not saved, old photo put back. */
+export async function saveOwnerAvatar(avatarUri: string | null, session: Session | null): Promise<boolean> {
+  const store = useAppStore.getState();
+  const before = store.avatarUri;
+  store.setAvatarUri(avatarUri);
+  if (!supabase || !session?.user.id) return true;
+  try {
+    const { data, error } = await supabase
+      .from('public_profiles')
+      .update({ avatar_url: avatarUri, updated_at: new Date().toISOString() })
+      .eq('id', session.user.id)
+      .select('id');
+    if (!error && data?.length) {
+      store.setSocial({ avatarSynced: true });
+      return true;
+    }
+  } catch {
+    // offline: reported below
+  }
+  store.setAvatarUri(before);
+  return false;
+}
+
 /** Syncs owner's travel history toggle, stamps, banner, and badges to `public_profiles` silently when signed in. */
 export async function syncOwnerPublicExtras(session: Session | null, unlockedBadges: BadgeId[]) {
   if (!supabase || !session?.user.id) return;
@@ -270,7 +292,6 @@ export async function syncOwnerPublicExtras(session: Session | null, unlockedBad
     await supabase
       .from('public_profiles')
       .update({
-        avatar_url: s.avatarUri,
         banner_color: s.bannerColor,
         show_travel_history: s.showTravelHistory,
         travel_history: s.travelHistory,
