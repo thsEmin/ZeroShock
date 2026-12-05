@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { StyleSheet, View, type ColorValue } from 'react-native';
+import { StyleSheet, useWindowDimensions, View, type ColorValue } from 'react-native';
 import { Redirect, Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../../components/Icon';
@@ -32,6 +32,9 @@ export default function TabsLayout() {
   const { t } = useT();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  // Six tabs share the width, so labels shrink on phones to keep the longest ("Mədəniyyət") whole.
+  const { width } = useWindowDimensions();
+  const labelSize = Math.min(10.5, width / 40);
   const { session, loading } = useSession();
   const hydrated = useAppStore((s) => s.hydrated);
   const guest = useAppStore((s) => s.guest);
@@ -65,11 +68,12 @@ export default function TabsLayout() {
             backgroundColor: colors.navBar,
             borderTopWidth: StyleSheet.hairlineWidth,
             borderTopColor: colors.borderSubtle,
-            height: 64 + insets.bottom,
-            paddingTop: 8,
-            paddingBottom: Math.max(insets.bottom, 8),
+            // Room for the icon pill (28), the label line (15) and the item's own padding (10).
+            height: 68 + insets.bottom,
+            paddingTop: 6,
+            paddingBottom: Math.max(insets.bottom, 6),
           },
-          tabBarLabelStyle: { fontSize: 10.5, fontFamily: fontFamily.semibold, letterSpacing: -0.1 },
+          tabBarLabelStyle: { fontSize: labelSize, lineHeight: 15, fontFamily: fontFamily.semibold, letterSpacing: -0.2, alignSelf: 'stretch', textAlign: 'center', marginHorizontal: -5, maxWidth: '125%' },
           tabBarItemStyle: { paddingHorizontal: 0 },
         }}
       >
