@@ -137,43 +137,22 @@ export default function Culture() {
                 })}
               </View>
             )}
-            {tab === 'shock' && (
-              <FaqEntryList
-                items={cmp.shocks}
-                prefix={`shock:${home}:${dest}`}
-                isSectionOpen={isSectionOpen}
-                onToggle={toggleSection}
-              />
-            )}
-            {tab === 'sim' && (
-              <FaqEntryList
-                items={cmp.similarities}
-                prefix={`sim:${home}:${dest}`}
-                isSectionOpen={isSectionOpen}
-                onToggle={toggleSection}
-              />
+            {(tab === 'shock' || tab === 'sim') && (
+              <Card style={styles.list}>
+                <EntryRows items={tab === 'shock' ? cmp.shocks : cmp.similarities} />
+              </Card>
             )}
             {tab === 'tips' && (
               <View style={{ gap: 10 }}>
-                <AccordionCard
-                  title={t('greetingTip')}
-                  open={isSectionOpen(`tips:${home}:${dest}:greeting`, true)}
-                  onToggle={() => toggleSection(`tips:${home}:${dest}:greeting`, true)}
-                >
+                <AccordionCard title={t('greetingTip')}>
                   <Muted style={styles.tipBody}>{pick(cmp.tips.greeting, lang)}</Muted>
                 </AccordionCard>
-                <AccordionCard
-                  title={t('tippingTip')}
-                  open={isSectionOpen(`tips:${home}:${dest}:tipping`)}
-                  onToggle={() => toggleSection(`tips:${home}:${dest}:tipping`)}
-                >
+                <AccordionCard title={t('tippingTip')}>
                   <Muted style={styles.tipBody}>{pick(cmp.tips.tipping, lang)}</Muted>
                 </AccordionCard>
                 <AccordionCard
                   title={t('phrases')}
                   count={cmp.tips.phrases.length}
-                  open={isSectionOpen(`tips:${home}:${dest}:phrases`)}
-                  onToggle={() => toggleSection(`tips:${home}:${dest}:phrases`)}
                 >
                   <View style={styles.accordionBodyList}>
                     {cmp.tips.phrases.map((f, i) => (
@@ -206,26 +185,27 @@ const severityOrder: Record<Severity, number> = { high: 0, medium: 1, low: 2 };
 const sortBySeverity = (items: (Entry & { severity?: Severity })[]) =>
   [...items].sort((a, b) => severityOrder[a.severity ?? 'low'] - severityOrder[b.severity ?? 'low']);
 
-/** Collapsible FAQ-style section card with title, optional count badge, and chevron toggle. */
+/** Section card with a title and optional count badge. With `onToggle` it collapses; without, it stays open. */
 function AccordionCard({
   title,
   count,
-  open,
+  open = true,
   onToggle,
   children,
 }: {
   title: string;
   count?: number;
-  open: boolean;
-  onToggle: () => void;
+  open?: boolean;
+  onToggle?: () => void;
   children: ReactNode;
 }) {
   const { colors } = useTheme();
   return (
     <Card style={styles.accordionCard}>
       <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
+        accessibilityRole={onToggle ? 'button' : 'header'}
+        accessibilityState={onToggle ? { expanded: open } : undefined}
+        disabled={!onToggle}
         onPress={onToggle}
         style={({ pressed }) => [styles.accordionHeader, pressed && { opacity: 0.76 }]}
       >
@@ -237,9 +217,11 @@ function AccordionCard({
             </View>
           )}
         </View>
-        <View style={open ? { transform: [{ rotate: '180deg' }] } : undefined}>
-          <Icon name="chevronDown" size={18} color={colors.textMuted} strokeWidth={2} />
-        </View>
+        {onToggle && (
+          <View style={open ? { transform: [{ rotate: '180deg' }] } : undefined}>
+            <Icon name="chevronDown" size={18} color={colors.textMuted} strokeWidth={2} />
+          </View>
+        )}
       </Pressable>
       {open && (
         <View style={[styles.accordionContent, { borderTopColor: colors.borderSubtle }]}>
@@ -250,7 +232,7 @@ function AccordionCard({
   );
 }
 
-/** Expanded entry rows rendered inside a collapsible Culture section. */
+/** Entry rows with their text shown, used inside Culture cards. */
 function EntryRows({ items }: { items: (Entry & { severity?: Severity })[] }) {
   const { t, lang } = useT();
   const { colors, palette, isDark } = useTheme();
@@ -266,57 +248,6 @@ function EntryRows({ items }: { items: (Entry & { severity?: Severity })[] }) {
         </View>
       ))}
     </View>
-  );
-}
-
-/** FAQ-style collapsible entries for flat Culture tabs (shocks & similarities). */
-function FaqEntryList({
-  items,
-  prefix,
-  isSectionOpen,
-  onToggle,
-}: {
-  items: (Entry & { severity?: Severity })[];
-  prefix: string;
-  isSectionOpen: (key: string, defaultOpen?: boolean) => boolean;
-  onToggle: (key: string, defaultOpen?: boolean) => void;
-}) {
-  const { t, lang } = useT();
-  const { colors, palette, isDark } = useTheme();
-  const sorted = sortBySeverity(items);
-  const importantBlue = isDark ? '#5B7FFF' : palette.royalBlue;
-  return (
-    <Card style={styles.list}>
-      {sorted.map((it, i) => {
-        const key = `${prefix}:${i}`;
-        const defaultOpen = i === 0;
-        const open = isSectionOpen(key, defaultOpen);
-        return (
-          <Pressable
-            key={key}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: open }}
-            onPress={() => onToggle(key, defaultOpen)}
-            style={({ pressed }) => [
-              styles.faqRow,
-              i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle },
-              pressed && { opacity: 0.78 },
-            ]}
-          >
-            <View style={styles.faqHeader}>
-              <View style={{ flex: 1, gap: 3 }}>
-                {it.severity === 'high' && <Text style={[styles.important, { color: importantBlue }]}>{t('important')}</Text>}
-                <Text style={[styles.entryTitle, { color: colors.text }]}>{pick(it.title, lang)}</Text>
-              </View>
-              <View style={open ? { transform: [{ rotate: '180deg' }] } : undefined}>
-                <Icon name="chevronDown" size={18} color={colors.textMuted} strokeWidth={2} />
-              </View>
-            </View>
-            {open && <Muted style={styles.entryDetail}>{pick(it.detail, lang)}</Muted>}
-          </Pressable>
-        );
-      })}
-    </Card>
   );
 }
 
@@ -343,8 +274,6 @@ const styles = StyleSheet.create({
   accordionContent: { paddingHorizontal: 16, paddingBottom: 10, borderTopWidth: StyleSheet.hairlineWidth },
   accordionBodyList: { gap: 10, paddingTop: 12 },
   tipBody: { paddingTop: 12, fontSize: 14, lineHeight: 20 },
-  faqRow: { paddingVertical: 14, gap: 6 },
-  faqHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   entry: { paddingVertical: 14, gap: 4 },
   important: { fontSize: 12, fontWeight: '700' },
   entryTitle: { fontSize: 15, fontWeight: '700' },
