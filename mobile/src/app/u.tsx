@@ -8,6 +8,7 @@ import { withCountryCounts } from '../components/CountryBadges';
 import { FollowListModal } from '../components/FollowListModal';
 import { FollowButton } from '../components/FollowButton';
 import { Icon } from '../components/Icon';
+import { ProfilePostsSection } from '../components/ProfilePostsSection';
 import { ProfileShareModal } from '../components/ProfileShareModal';
 import { Card, CountryFlag, EmptyState, H2, LoadingScreen, Muted, RatesCredit, Screen } from '../components/ui';
 import { BADGE_DEFS, TRAVELER_INTERESTS, type PublicTravelerProfile } from '../data/badges';
@@ -19,17 +20,8 @@ import {
   useOwnerPublicProfile,
 } from '../lib/publicProfileSync';
 import { useSession } from '../lib/session';
-import { useAppStore, type BannerColor } from '../state/useAppStore';
-import { useTheme } from '../theme';
-
-const BANNER_HEX: Record<BannerColor, { light: string; dark: string }> = {
-  ocean: { light: '#3760F9', dark: '#3760F9' },
-  slate: { light: '#17161B', dark: '#0D0D14' },
-  indigo: { light: '#5A56D6', dark: '#2E2B7A' },
-  sage: { light: '#2D6A5E', dark: '#173E37' },
-  terracotta: { light: '#9E4B3B', dark: '#54241C' },
-  charcoal: { light: '#262834', dark: '#13131B' },
-};
+import { useAppStore } from '../state/useAppStore';
+import { BANNER_HEX, useTheme } from '../theme';
 
 export default function PublicProfileScreen() {
   const { username: rawParam } = useLocalSearchParams<{ username?: string }>();
@@ -261,6 +253,8 @@ export default function PublicProfileScreen() {
         </Card>
       ) : (
         <>
+      <ProfilePostsSection username={profile.username} displayName={profile.fullName} />
+
       <Card style={{ gap: 12 }}>
         <View style={styles.cardHeader}>
           <Text style={[styles.secTitle, { color: colors.text }]}>{t('travelHistoryTitle')}</Text>

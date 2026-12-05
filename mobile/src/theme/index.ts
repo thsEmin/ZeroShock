@@ -1,9 +1,23 @@
 // ZeroShock brand tokens with light and dark modes.
 // Components use `useTheme()` so theme changes (System / Light / Dark) update live.
 import { useColorScheme } from 'react-native';
-import { useAppStore, type ThemeMode } from '../state/useAppStore';
+import { useAppStore, type BannerColor, type ThemeMode } from '../state/useAppStore';
 
 export type { ThemeMode };
+
+/** Profile banner palette: keeps royal blue (`ocean`) alongside vibrant travel-inspired accents. */
+export const BANNER_THEMES: { id: BannerColor; light: string; dark: string }[] = [
+  { id: 'ocean', light: '#3760F9', dark: '#3760F9' },
+  { id: 'slate', light: '#06B6D4', dark: '#0891B2' },
+  { id: 'indigo', light: '#7C3AED', dark: '#6D28D9' },
+  { id: 'sage', light: '#10B981', dark: '#059669' },
+  { id: 'terracotta', light: '#F97316', dark: '#EA580C' },
+  { id: 'charcoal', light: '#EC4899', dark: '#DB2777' },
+];
+
+export const BANNER_HEX: Record<BannerColor, { light: string; dark: string }> = Object.fromEntries(
+  BANNER_THEMES.map((b) => [b.id, { light: b.light, dark: b.dark }])
+) as Record<BannerColor, { light: string; dark: string }>;
 
 export const lightPalette = {
   royalBlue: '#3760F9',

@@ -201,6 +201,12 @@ export const SEEDED_COMMUNITY_POSTS: CommunityPost[] = [
   },
 ];
 
+export const SEEDED_USER_REPOSTS: Record<string, { postId: string; createdAt: string }[]> = {
+  'aysel.travels': [{ postId: '00000000-0000-4000-8000-000000000102', createdAt: hrsAgo(3) }],
+  'leyla.kyoto': [{ postId: '00000000-0000-4000-8000-000000000101', createdAt: hrsAgo(1) }],
+  emin_nomad: [{ postId: '00000000-0000-4000-8000-000000000103', createdAt: hrsAgo(4) }],
+};
+
 export const SEEDED_POST_COMMENTS: Record<string, PostComment[]> = {
   '00000000-0000-4000-8000-000000000101': [
     {

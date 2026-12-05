@@ -11,6 +11,7 @@ import { GuestProfileGate } from '../../components/GuestAuth';
 import { UsernameField } from '../../components/UsernameField';
 import { Icon } from '../../components/Icon';
 import { ProfileMenuDrawer } from '../../components/ProfileMenuDrawer';
+import { ProfilePostsSection } from '../../components/ProfilePostsSection';
 import { ProfileShareModal } from '../../components/ProfileShareModal';
 import { Card, Chip, CountryFlag, H1, Muted, Screen, Toggle } from '../../components/ui';
 import { TRAVELER_INTERESTS } from '../../data/badges';
@@ -28,17 +29,8 @@ import {
 } from '../../lib/publicProfileSync';
 import { useSession } from '../../lib/session';
 import { answerFollowRequest } from '../../lib/social';
-import { useAppStore, type BannerColor } from '../../state/useAppStore';
-import { useTheme } from '../../theme';
-
-const bannerThemes: { id: BannerColor; light: string; dark: string }[] = [
-  { id: 'ocean', light: '#3760F9', dark: '#3760F9' },
-  { id: 'slate', light: '#17161B', dark: '#0D0D14' },
-  { id: 'indigo', light: '#5A56D6', dark: '#2E2B7A' },
-  { id: 'sage', light: '#2D6A5E', dark: '#173E37' },
-  { id: 'terracotta', light: '#9E4B3B', dark: '#54241C' },
-  { id: 'charcoal', light: '#262834', dark: '#13131B' },
-];
+import { useAppStore } from '../../state/useAppStore';
+import { BANNER_THEMES, useTheme } from '../../theme';
 
 function pickWebAvatar(onSelect: (dataUrl: string) => void, onError: () => void) {
   if (typeof document === 'undefined') return;
@@ -162,7 +154,7 @@ export default function Profile() {
     router.replace('/login');
   }, 'info');
 
-  const activeBanner = bannerThemes.find((b) => b.id === s.bannerColor) ?? bannerThemes[0];
+  const activeBanner = BANNER_THEMES.find((b) => b.id === s.bannerColor) ?? BANNER_THEMES[0];
   const bannerHex = isDark ? activeBanner.dark : activeBanner.light;
 
   const photoFailed = () => showMessage(t('uploadPhoto'), t('photoFailed'), 'info');
@@ -358,7 +350,7 @@ export default function Profile() {
               <View style={[styles.colorBar, { borderTopColor: colors.borderSubtle }]}>
                 <Text style={[styles.label, { color: colors.textMuted }]}>{t('bannerColor')}</Text>
                 <View style={styles.swatchRow}>
-                  {bannerThemes.map((b) => {
+                  {BANNER_THEMES.map((b) => {
                     const hex = isDark ? b.dark : b.light;
                     const active = b.id === s.bannerColor;
                     return (
@@ -420,6 +412,8 @@ export default function Profile() {
             </View>
           </Card>
         )}
+
+        <ProfilePostsSection username={ownerProfile.username} displayName={fullName} />
 
         <Card style={{ gap: 12 }}>
           <View style={styles.sectionHeaderRow}>

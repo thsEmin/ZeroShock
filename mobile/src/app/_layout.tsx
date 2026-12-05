@@ -86,6 +86,7 @@ export default function RootLayout() {
           <Stack.Screen name="guide-profile" />
           <Stack.Screen name="guide-chat" />
           <Stack.Screen name="u" />
+          <Stack.Screen name="user-posts" />
           <Stack.Screen name="badges" />
           <Stack.Screen name="passport" />
           <Stack.Screen name="discover" />

@@ -218,6 +218,15 @@ test('seeded 100 Azerbaijani community profiles have unique first names and vali
 
   const publicRead = await as('anon', null, `select username from public.community_profiles limit 5`);
   assert.equal(publicRead.length, 5);
+
+  const avatarStats = await rows(`
+    select
+      count(*) filter (where avatar_url like 'data:image/jpeg;base64,%')::int as with_avatar,
+      count(*) filter (where avatar_url is null)::int as without_avatar
+    from public.community_profiles
+  `);
+  assert.equal(avatarStats[0].with_avatar >= 75, true);
+  assert.equal(avatarStats[0].without_avatar > 0, true);
 });
 
 test('community posts, interactions, notifications, and DMs enforce RLS and triggers', async () => {

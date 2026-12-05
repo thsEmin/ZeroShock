@@ -70,6 +70,7 @@ interface AppState {
   userPosts: CommunityPost[];
   likedPostIds: string[];
   repostedPostIds: string[];
+  repostTimestamps: Record<string, string>;
   savedPostIds: string[];
   likedCommentIds: string[];
   deletedCommentIds: string[];
@@ -122,7 +123,7 @@ interface AppState {
   markDmThreadRead: (partnerUsername: string) => void;
   pushCommunityNotif: (n: CommunityNotification) => void;
   markAllCommunityNotifsRead: (extraIds?: string[]) => void;
-  setCommunityRemote: (p: Partial<Pick<AppState, 'likedPostIds' | 'repostedPostIds' | 'savedPostIds' | 'likedCommentIds' | 'directMessages' | 'communityNotifs'>>) => void;
+  setCommunityRemote: (p: Partial<Pick<AppState, 'likedPostIds' | 'repostedPostIds' | 'repostTimestamps' | 'savedPostIds' | 'likedCommentIds' | 'directMessages' | 'communityNotifs'>>) => void;
   routeGuideOpen: boolean;
   setRouteGuideOpen: (open: boolean) => void;
 }
@@ -162,6 +163,7 @@ const defaults = {
   userPosts: [] as CommunityPost[],
   likedPostIds: [] as string[],
   repostedPostIds: [] as string[],
+  repostTimestamps: {} as Record<string, string>,
   savedPostIds: [] as string[],
   likedCommentIds: [] as string[],
   deletedCommentIds: [] as string[],
@@ -313,7 +315,13 @@ export const useAppStore = create<AppState>()(
       toggleRepostedPostId: (postId) => {
         const prev = get().repostedPostIds;
         const on = prev.includes(postId);
-        set({ repostedPostIds: on ? prev.filter((id) => id !== postId) : [...prev, postId] });
+        const nextTimestamps = { ...get().repostTimestamps };
+        if (on) delete nextTimestamps[postId];
+        else nextTimestamps[postId] = new Date().toISOString();
+        set({
+          repostedPostIds: on ? prev.filter((id) => id !== postId) : [...prev, postId],
+          repostTimestamps: nextTimestamps,
+        });
         return !on;
       },
       toggleSavedPostId: (postId) => {

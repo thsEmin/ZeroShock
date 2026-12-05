@@ -5,11 +5,13 @@ import {
   extractHashtagsAndMentions,
   SEEDED_COMMUNITY_POSTS,
   SEEDED_POST_COMMENTS,
+  SEEDED_USER_REPOSTS,
   type CommunityNotification,
   type CommunityPost,
   type DirectMessage,
   type PostComment,
 } from '../data/communityPosts';
+import { getSeedAvatarUrl } from '../data/seedAvatars';
 import { useAppStore } from '../state/useAppStore';
 import { fetchPublicProfileByUsername, normalizeUsername } from './publicProfileSync';
 import { supabase } from './supabase';
@@ -104,7 +106,7 @@ async function fetchFeedSnapshot(userId: string | undefined) {
     const [postsRes, likesRes, repostsRes, commentsRes, savesRes, commentLikesRes] = await Promise.all([
       supabase.from('community_posts').select('*').order('created_at', { ascending: false }).limit(80),
       supabase.from('post_likes').select('post_id, user_id').limit(1000),
-      supabase.from('post_reposts').select('post_id, user_id').limit(1000),
+      supabase.from('post_reposts').select('post_id, user_id, username, created_at').limit(1000),
       supabase.from('post_comments').select('*').order('created_at', { ascending: true }).limit(500),
       userId
         ? supabase.from('post_saves').select('post_id').eq('user_id', userId).limit(500)
@@ -125,9 +127,21 @@ async function fetchFeedSnapshot(userId: string | undefined) {
 
     const repostsCountByPost: Record<string, number> = {};
     const myReposts: string[] = [];
-    for (const row of (repostsRes.data ?? []) as { post_id: string; user_id: string }[]) {
-      if (userId && row.user_id === userId) myReposts.push(row.post_id);
-      else repostsCountByPost[row.post_id] = (repostsCountByPost[row.post_id] ?? 0) + 1;
+    const myRepostTimestamps: Record<string, string> = {};
+    const repostsByUsername: Record<string, { postId: string; createdAt: string }[]> = {};
+    for (const row of (repostsRes.data ?? []) as { post_id: string; user_id: string; username?: string; created_at?: string }[]) {
+      if (userId && row.user_id === userId) {
+        myReposts.push(row.post_id);
+        if (row.created_at) myRepostTimestamps[row.post_id] = row.created_at;
+      } else {
+        repostsCountByPost[row.post_id] = (repostsCountByPost[row.post_id] ?? 0) + 1;
+      }
+      const actor = normalizeUsername(row.username ?? '');
+      if (actor) {
+        const arr = repostsByUsername[actor] ?? [];
+        arr.push({ postId: row.post_id, createdAt: row.created_at ?? new Date().toISOString() });
+        repostsByUsername[actor] = arr;
+      }
     }
 
     const commentLikeCounts: Record<string, number> = {};
@@ -163,7 +177,9 @@ async function fetchFeedSnapshot(userId: string | undefined) {
       ...((commentsRes.data ?? []) as DbCommentRow[]).map((c) => c.author_id),
     ]);
     for (const list of Object.values(commentsByPost)) {
-      for (const c of list) c.authorAvatarUrl = avatars.get(c.authorId ?? '') ?? null;
+      for (const c of list) {
+        c.authorAvatarUrl = avatars.get(c.authorId ?? '') ?? getSeedAvatarUrl(c.authorUsername) ?? null;
+      }
     }
 
     const seededById = new Map(SEEDED_COMMUNITY_POSTS.map((p) => [p.id, p]));
@@ -179,7 +195,7 @@ async function fetchFeedSnapshot(userId: string | undefined) {
         authorUsername: row.author_username,
         authorName: row.author_name || row.author_username,
         authorIsPrivate: row.author_is_private === true,
-        authorAvatarUrl: avatars.get(row.author_id ?? '') ?? null,
+        authorAvatarUrl: avatars.get(row.author_id ?? '') ?? getSeedAvatarUrl(row.author_username) ?? null,
         content: row.content,
         imageUrl: localAsset ?? row.image_url,
         hashtags: Array.isArray(row.hashtags) ? row.hashtags : [],
@@ -207,6 +223,8 @@ async function fetchFeedSnapshot(userId: string | undefined) {
       commentLikeCounts,
       myLikes,
       myReposts,
+      myRepostTimestamps,
+      repostsByUsername,
       mySaves,
       myCommentLikes: commentLikesRes.error ? null : myCommentLikes,
     };
@@ -221,6 +239,7 @@ export function useCommunityFeed(session: Session | null) {
   const [remotePosts, setRemotePosts] = useState<CommunityPost[]>([]);
   const [likeDeltas, setLikeDeltas] = useState<Record<string, number>>({});
   const [repostDeltas, setRepostDeltas] = useState<Record<string, number>>({});
+  const [repostsByUser, setRepostsByUser] = useState<Record<string, { postId: string; createdAt: string }[]>>({});
   const [remoteComments, setRemoteComments] = useState<Record<string, PostComment[]>>({});
   const [commentLikeCounts, setCommentLikeCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
@@ -228,6 +247,7 @@ export function useCommunityFeed(session: Session | null) {
   const userPosts = useAppStore((s) => s.userPosts);
   const likedPostIds = useAppStore((s) => (userId ? s.likedPostIds : NONE));
   const repostedPostIds = useAppStore((s) => (userId ? s.repostedPostIds : NONE));
+  const repostTimestamps = useAppStore((s) => s.repostTimestamps);
   const savedPostIds = useAppStore((s) => (userId ? s.savedPostIds : NONE));
   const likedCommentIds = useAppStore((s) => (userId ? s.likedCommentIds : NONE));
   const deletedCommentIds = useAppStore((s) => s.deletedCommentIds);
@@ -241,12 +261,18 @@ export function useCommunityFeed(session: Session | null) {
       setRemotePosts(snap.mappedPosts);
       setLikeDeltas(snap.likesCountByPost);
       setRepostDeltas(snap.repostsCountByPost);
+      setRepostsByUser(snap.repostsByUsername);
       setRemoteComments(snap.commentsByPost);
       setCommentLikeCounts(snap.commentLikeCounts);
       if (snap.mySaves !== null) {
+        const mergedTimestamps = {
+          ...useAppStore.getState().repostTimestamps,
+          ...snap.myRepostTimestamps,
+        };
         useAppStore.getState().setCommunityRemote({
           likedPostIds: snap.myLikes,
           repostedPostIds: snap.myReposts,
+          repostTimestamps: mergedTimestamps,
           savedPostIds: snap.mySaves,
           ...(snap.myCommentLikes ? { likedCommentIds: snap.myCommentLikes } : {}),
         });
@@ -286,7 +312,10 @@ export function useCommunityFeed(session: Session | null) {
           return {
             ...c,
             // Your own photo comes from the app state, so a new one shows at once.
-            authorAvatarUrl: normalizeUsername(c.authorUsername) === normalizeUsername(ownerUsername) ? ownerAvatar : c.authorAvatarUrl,
+            authorAvatarUrl:
+              normalizeUsername(c.authorUsername) === normalizeUsername(ownerUsername)
+                ? ownerAvatar
+                : c.authorAvatarUrl ?? getSeedAvatarUrl(c.authorUsername),
             likesCount: (commentLikeCounts[c.id] ?? c.likesCount ?? 0) + localLiked,
           };
         })
@@ -295,7 +324,7 @@ export function useCommunityFeed(session: Session | null) {
     [remoteComments, userComments, deletedCommentIds, likedCommentIds, commentLikeCounts, ownerUsername, ownerAvatar]
   );
 
-  const posts = useMemo<CommunityPost[]>(() => {
+  const basePosts = useMemo<CommunityPost[]>(() => {
     const byId = new Map<string, CommunityPost>();
     for (const p of SEEDED_COMMUNITY_POSTS) {
       byId.set(p.id, p);
@@ -307,22 +336,27 @@ export function useCommunityFeed(session: Session | null) {
       if (!byId.has(p.id)) byId.set(p.id, p);
     }
 
-    const baseList = [...byId.values()].map((p) => {
+    return [...byId.values()].map((p) => {
       const isRemoteBacked = remotePosts.some((r) => r.id === p.id);
       // Posts loaded from the database already include other people's counts.
       const otherLikes = isRemoteBacked ? 0 : (likeDeltas[p.id] ?? 0);
       const otherReposts = isRemoteBacked ? 0 : (repostDeltas[p.id] ?? 0);
       return {
         ...p,
-        authorAvatarUrl: normalizeUsername(p.authorUsername) === normalizeUsername(ownerUsername) ? ownerAvatar : p.authorAvatarUrl,
+        authorAvatarUrl:
+          normalizeUsername(p.authorUsername) === normalizeUsername(ownerUsername)
+            ? ownerAvatar
+            : p.authorAvatarUrl ?? getSeedAvatarUrl(p.authorUsername),
         likesCount: p.likesCount + otherLikes + (likedPostIds.includes(p.id) ? 1 : 0),
         repostsCount: p.repostsCount + otherReposts + (repostedPostIds.includes(p.id) ? 1 : 0),
         commentsCount: getCommentsForPost(p.id).length,
       };
     });
+  }, [remotePosts, userPosts, likedPostIds, repostedPostIds, likeDeltas, repostDeltas, ownerUsername, ownerAvatar, getCommentsForPost]);
 
+  const posts = useMemo<CommunityPost[]>(() => {
     // Surface reposted posts nicely with an attribution header if the user reposted another post
-    const enriched: CommunityPost[] = baseList.map((p) => {
+    const enriched: CommunityPost[] = basePosts.map((p) => {
       if (repostedPostIds.includes(p.id) && normalizeUsername(p.authorUsername) !== normalizeUsername(ownerUsername)) {
         return { ...p, repostedByUsername: normalizeUsername(ownerUsername), repostedByName: useAppStore.getState().fullName || ownerUsername };
       }
@@ -330,7 +364,56 @@ export function useCommunityFeed(session: Session | null) {
     });
 
     return enriched.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-  }, [remotePosts, userPosts, likedPostIds, repostedPostIds, likeDeltas, repostDeltas, ownerUsername, ownerAvatar, getCommentsForPost]);
+  }, [basePosts, repostedPostIds, ownerUsername]);
+
+  const getPostsForUser = useCallback(
+    (rawUsername: string, displayName?: string): CommunityPost[] => {
+      const target = normalizeUsername(rawUsername);
+      if (!target) return [];
+      const me = normalizeUsername(ownerUsername);
+      const byId = new Map(basePosts.map((p) => [p.id, p]));
+      const items: { post: CommunityPost; sortAt: number }[] = [];
+      const authoredIds = new Set<string>();
+
+      for (const p of basePosts) {
+        if (normalizeUsername(p.authorUsername) === target) {
+          authoredIds.add(p.id);
+          items.push({
+            post: { ...p, repostedByUsername: null, repostedByName: null },
+            sortAt: Date.parse(p.createdAt) || 0,
+          });
+        }
+      }
+
+      const repostEntries =
+        target === me
+          ? repostedPostIds.map((postId) => ({
+              postId,
+              createdAt: repostTimestamps[postId] ?? byId.get(postId)?.createdAt ?? new Date(0).toISOString(),
+            }))
+          : [...(repostsByUser[target] ?? []), ...(SEEDED_USER_REPOSTS[target] ?? [])];
+
+      const seenReposts = new Set<string>();
+      for (const entry of repostEntries) {
+        if (authoredIds.has(entry.postId) || seenReposts.has(entry.postId)) continue;
+        const orig = byId.get(entry.postId);
+        if (!orig) continue;
+        seenReposts.add(entry.postId);
+        items.push({
+          post: {
+            ...orig,
+            repostedByUsername: target,
+            repostedByName: displayName || target,
+          },
+          sortAt: Date.parse(entry.createdAt) || Date.parse(orig.createdAt) || 0,
+        });
+      }
+
+      items.sort((a, b) => b.sortAt - a.sortAt);
+      return items.map((i) => i.post);
+    },
+    [basePosts, ownerUsername, repostedPostIds, repostTimestamps, repostsByUser]
+  );
 
   return {
     posts,
@@ -341,6 +424,7 @@ export function useCommunityFeed(session: Session | null) {
     savedPostIds,
     likedCommentIds,
     getCommentsForPost,
+    getPostsForUser,
   };
 }
 

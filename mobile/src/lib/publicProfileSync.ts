@@ -11,16 +11,20 @@ import {
   SEEDED_FOLLOW_EDGES,
 } from '../data/community';
 import { PRIVATE_SEED_USERNAMES } from '../data/communityPosts';
+import { getSeedAvatarUrl } from '../data/seedAvatars';
 import { earnedCountryBadges } from '../data/countryBadges';
 import { useAppStore, type BannerColor } from '../state/useAppStore';
 import { supabase } from './supabase';
 import { pick } from '../i18n';
 
-const withSeedPrivacy = (t: PublicTravelerProfile): PublicTravelerProfile =>
-  PRIVATE_SEED_USERNAMES.has(t.username) ? { ...t, isPrivate: true } : t;
+const withSeedDefaults = (t: PublicTravelerProfile): PublicTravelerProfile => ({
+  ...t,
+  avatarUrl: t.avatarUrl ?? getSeedAvatarUrl(t.username),
+  ...(PRIVATE_SEED_USERNAMES.has(t.username) ? { isPrivate: true } : {}),
+});
 
 const COMMUNITY_BY_USERNAME = new Map<string, PublicTravelerProfile>(
-  COMMUNITY_TRAVELERS.map((t) => [t.username, withSeedPrivacy(t)])
+  COMMUNITY_TRAVELERS.map((t) => [t.username, withSeedDefaults(t)])
 );
 
 const SEEDED_FOLLOWERS_BY_USER = new Map<string, string[]>();
@@ -358,6 +362,7 @@ export async function fetchPublicProfileByUsername(
         ]);
         return {
           ...mapDbRow({ ...data, id: '' }, followersCount ?? 0, followingCount ?? 0),
+          avatarUrl: data.avatar_url ?? getSeedAvatarUrl(clean),
           id: undefined,
           isPrivate: PRIVATE_SEED_USERNAMES.has(clean) || (data as { is_private?: boolean }).is_private === true,
         };
@@ -386,7 +391,7 @@ export async function searchCommunityTravelers(
       t.fullName.toLowerCase().includes(q) ||
       t.bio.toLowerCase().includes(q)
     ) {
-      matches.set(t.username, withSeedPrivacy(t));
+      matches.set(t.username, withSeedDefaults(t));
     }
   }
 
@@ -528,7 +533,11 @@ export async function fetchFollowList(
           .in('username', usernames);
         if (Array.isArray(profiles)) {
           for (const row of profiles as Omit<DbPublicProfile, 'id'>[]) {
-            results.set(row.username, { ...mapDbRow({ ...row, id: '' }), id: undefined });
+            results.set(row.username, {
+              ...mapDbRow({ ...row, id: '' }),
+              avatarUrl: row.avatar_url ?? getSeedAvatarUrl(row.username),
+              id: undefined,
+            });
           }
         }
       }
