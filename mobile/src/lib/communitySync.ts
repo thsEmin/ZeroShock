@@ -102,26 +102,28 @@ async function fetchFeedSnapshot(userId: string | undefined) {
 
     if (postsRes.error) return null;
 
+    // Counts hold other people's rows only: your own like or repost is added from the app state when the
+    // list is built, so the number follows the button as soon as you tap it.
     const likesCountByPost: Record<string, number> = {};
     const myLikes: string[] = [];
     for (const row of (likesRes.data ?? []) as { post_id: string; user_id: string }[]) {
-      likesCountByPost[row.post_id] = (likesCountByPost[row.post_id] ?? 0) + 1;
       if (userId && row.user_id === userId) myLikes.push(row.post_id);
+      else likesCountByPost[row.post_id] = (likesCountByPost[row.post_id] ?? 0) + 1;
     }
 
     const repostsCountByPost: Record<string, number> = {};
     const myReposts: string[] = [];
     for (const row of (repostsRes.data ?? []) as { post_id: string; user_id: string }[]) {
-      repostsCountByPost[row.post_id] = (repostsCountByPost[row.post_id] ?? 0) + 1;
       if (userId && row.user_id === userId) myReposts.push(row.post_id);
+      else repostsCountByPost[row.post_id] = (repostsCountByPost[row.post_id] ?? 0) + 1;
     }
 
     const commentLikeCounts: Record<string, number> = {};
     const myCommentLikes: string[] = [];
     if (!commentLikesRes.error) {
       for (const row of (commentLikesRes.data ?? []) as { comment_id: string; user_id: string }[]) {
-        commentLikeCounts[row.comment_id] = (commentLikeCounts[row.comment_id] ?? 0) + 1;
         if (userId && row.user_id === userId) myCommentLikes.push(row.comment_id);
+        else commentLikeCounts[row.comment_id] = (commentLikeCounts[row.comment_id] ?? 0) + 1;
       }
     }
 
@@ -256,8 +258,7 @@ export function useCommunityFeed(session: Session | null) {
       return [...merged.values()]
         .filter((c) => !deletedSet.has(c.id) && (!c.parentCommentId || !deletedSet.has(c.parentCommentId)))
         .map((c) => {
-          const isRemote = (remoteComments[postId] ?? []).some((rc) => rc.id === c.id);
-          const localLiked = likedCommentIds.includes(c.id) && !isRemote ? 1 : 0;
+          const localLiked = likedCommentIds.includes(c.id) ? 1 : 0;
           return {
             ...c,
             likesCount: (commentLikeCounts[c.id] ?? c.likesCount ?? 0) + localLiked,
@@ -282,16 +283,13 @@ export function useCommunityFeed(session: Session | null) {
 
     const baseList = [...byId.values()].map((p) => {
       const isRemoteBacked = remotePosts.some((r) => r.id === p.id);
-      const localLiked = likedPostIds.includes(p.id) && !isRemoteBacked ? 1 : 0;
-      const localReposted = repostedPostIds.includes(p.id) && !isRemoteBacked ? 1 : 0;
-      const baseLikes = isRemoteBacked ? p.likesCount : p.likesCount + (likeDeltas[p.id] ?? 0) + localLiked;
-      const baseReposts = isRemoteBacked
-        ? p.repostsCount
-        : p.repostsCount + (repostDeltas[p.id] ?? 0) + localReposted;
+      // Posts loaded from the database already include other people's counts.
+      const otherLikes = isRemoteBacked ? 0 : (likeDeltas[p.id] ?? 0);
+      const otherReposts = isRemoteBacked ? 0 : (repostDeltas[p.id] ?? 0);
       return {
         ...p,
-        likesCount: baseLikes,
-        repostsCount: baseReposts,
+        likesCount: p.likesCount + otherLikes + (likedPostIds.includes(p.id) ? 1 : 0),
+        repostsCount: p.repostsCount + otherReposts + (repostedPostIds.includes(p.id) ? 1 : 0),
         commentsCount: getCommentsForPost(p.id).length,
       };
     });
