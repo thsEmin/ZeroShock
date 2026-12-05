@@ -35,6 +35,8 @@ export default function TabsLayout() {
   // Six tabs share the width, so labels shrink on phones to keep the longest ("Mədəniyyət") whole.
   const { width } = useWindowDimensions();
   const labelSize = Math.min(10.5, width / 40);
+  // Wide screens put each label beside its icon; only labels under the icon get the extra width.
+  const beside = width >= 768;
   const { session, loading } = useSession();
   const hydrated = useAppStore((s) => s.hydrated);
   const guest = useAppStore((s) => s.guest);
@@ -73,7 +75,11 @@ export default function TabsLayout() {
             paddingTop: 6,
             paddingBottom: Math.max(insets.bottom, 6),
           },
-          tabBarLabelStyle: { fontSize: labelSize, lineHeight: 15, fontFamily: fontFamily.semibold, letterSpacing: -0.2, alignSelf: 'stretch', textAlign: 'center', marginHorizontal: -5, maxWidth: '125%' },
+          tabBarLabelPosition: beside ? 'beside-icon' : 'below-icon',
+          tabBarLabelStyle: [
+            { fontSize: labelSize, lineHeight: 15, fontFamily: fontFamily.semibold, letterSpacing: -0.2 },
+            !beside && styles.labelBelow,
+          ],
           tabBarItemStyle: { paddingHorizontal: 0 },
         }}
       >
@@ -90,4 +96,5 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   activePill: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12 },
+  labelBelow: { alignSelf: 'stretch', textAlign: 'center', marginHorizontal: -5, maxWidth: '125%' },
 });
