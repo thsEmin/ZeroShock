@@ -98,3 +98,17 @@ sign-in). Blanking it while hidden, as the stash test expects, would delete real
 - [ ] Decide with Emin: merge this into `main` before or after `dev` → `main` (resolution above is two lines).
 - [ ] After merging, check the Vercel preview: Culture → View as Brochure → Download PNG.
 - [ ] Optional: close #3 (fixed by `72a62a2`).
+
+## Phase 3: Poll posts (spec only, not built)
+
+Not started by anyone (no branch, PR or code). Not built overnight: Community changed every day from Dec 5 to Dec 7
+(Murad on `main`; `communitySync.ts` and `social.ts` also changed on `dev`), so a poll feature would collide
+with active work the night before the demo. Suggested owner: Murad. Branch `feat/community-polls` off `main` **after** `dev` is merged.
+
+1. **Migration** (additive, follows `20261207000000_community_social.sql` patterns):
+   - `alter table community_posts add column if not exists poll jsonb` → `{ "question": text, "options": [text, 2..4], "closes_at": timestamptz|null }`, with a check constraint on `jsonb_array_length(poll->'options') between 2 and 4`.
+   - `create table post_poll_votes (post_id uuid references community_posts on delete cascade, user_id uuid references auth.users on delete cascade, option_index smallint not null, created_at timestamptz default now(), primary key (post_id, user_id))`.
+   - RLS: select for everyone; insert/update/delete only `user_id = auth.uid()`; a trigger rejects `option_index` out of range or a vote after `closes_at`.
+2. **Client:** add `poll?: { question; options; closesAt? }` to the post type; a "Poll" toggle in `CreatePostModal` (2–4 options, 80 characters each); a `PollBlock` in `PostCard` showing percentage bars after voting; guests vote locally (store) like likes do today; strings in AZ/EN/RU.
+3. **Seed:** one poll post in `communityPosts.ts` ("Best first stop in Baku?") so the feature can be shown offline.
+4. **Tests:** pglite tests in `supabase/tests/database.test.js` (one vote per user, out-of-range rejected, others can't vote as you); a pure tally helper with a Node test.
