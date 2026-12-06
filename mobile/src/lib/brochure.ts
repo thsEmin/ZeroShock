@@ -113,13 +113,13 @@ export function buildBrochureData(homeCode: string, destCode: string, lang: Lang
   });
 
   // Culture
-  const groupItems = (key: 'taboos' | 'etiquette' | 'rules'): DiffItem[] => cmp?.groups.find((g) => g.key === key)?.items ?? [];
+  const groupItems = (key: 'taboos' | 'etiquette'): DiffItem[] => cmp?.groups.find((g) => g.key === key)?.items ?? [];
   const note = (it: DiffItem, withDetail: boolean): BrochureNote => ({
     title: it.title[lang], detail: withDetail ? it.detail[lang] : undefined, severity: it.severity,
   });
   const shocks = cmp ? bySeverity(cmp.shocks).slice(0, 3).map((it) => note(it, true)) : [];
   const dos = bySeverity(groupItems('etiquette')).slice(0, 3).map((it) => note(it, false));
-  const donts = bySeverity([...groupItems('taboos'), ...groupItems('rules')]).slice(0, 3).map((it) => note(it, false));
+  const donts = bySeverity(groupItems('taboos')).slice(0, 3).map((it) => note(it, false));
   const phrases = (cmp?.tips.phrases ?? []).slice(0, 2).map((p) => ({ local: p.local, pronunciation: p.pronunciation, meaning: p.meaning[lang] }));
 
   // Food: real places first (those have a neighbourhood), then dish guides.
