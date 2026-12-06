@@ -1,6 +1,6 @@
 import { useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Image, type ImageSource } from 'expo-image';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle, Linking } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle, Linking } from 'react-native';
 import { Text } from './AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
@@ -10,6 +10,7 @@ import { useT } from '../i18n';
 import { countryFlag, countryFlagUrl } from '../data/countries';
 import { priceLabel, type Price } from '../data/money';
 import { Icon, type IconName } from './Icon';
+import { LoadingLogo } from './LoadingLogo';
 
 export function Screen({
   children,
@@ -54,27 +55,29 @@ export function BrandLogo({
 
 /** Full-screen centered spinner matched to current Light/Dark appearance mode. */
 export function LoadingScreen() {
-  const { colors, palette } = useTheme();
+  const { colors } = useTheme();
+  const { t } = useT();
   return (
     <View
       accessibilityRole="progressbar"
+      accessibilityLabel={t('loading')}
       style={[
         styles.loadingScreen,
         { backgroundColor: colors.background },
         Platform.OS === 'web' && ({ minHeight: '100vh', backgroundColor: `var(--zs-bg, ${colors.background})` } as unknown as ViewStyle),
       ]}
     >
-      <ActivityIndicator size="large" color={palette.tealStrong} />
+      <LoadingLogo size={96} />
     </View>
   );
 }
 
-/** Centered in-page loading spinner for sections that fetch catalog or live results. */
+/** Centered in-page loading animation for sections that fetch catalog or live results. */
 export function LoadingBlock() {
-  const { palette } = useTheme();
+  const { t } = useT();
   return (
-    <View accessibilityRole="progressbar" style={styles.loadingBlock}>
-      <ActivityIndicator size="large" color={palette.tealStrong} />
+    <View accessibilityRole="progressbar" accessibilityLabel={t('loading')} style={styles.loadingBlock}>
+      <LoadingLogo size={56} />
     </View>
   );
 }
