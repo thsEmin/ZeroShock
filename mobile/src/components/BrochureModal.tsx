@@ -259,7 +259,7 @@ export function BrochureModal({ visible, onClose, home, dest, lang }: { visible:
 
         {/* Print-only A4 sheet: hidden on screen by the injected stylesheet. */}
         {isWeb && (
-          <View nativeID={PRINT_SHEET_ID} style={styles.printSheet}>
+          <View nativeID={PRINT_SHEET_ID} style={styles.printSheet} pointerEvents="none" aria-hidden>
             <BrochureSpread data={data} panelWidth={374} panelHeight={793} />
           </View>
         )}
@@ -354,5 +354,6 @@ const styles = StyleSheet.create({
   pageCount: { color: INK, fontSize: 12.5, fontWeight: '700', minWidth: 34, textAlign: 'center' },
   toast: { position: 'absolute', alignSelf: 'center', backgroundColor: INK, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999 },
   toastText: { color: brochureColors.ink, fontSize: 13, fontWeight: '700' },
-  printSheet: { display: 'none', position: 'absolute', left: 0, top: 0, width: 1122, height: 793, backgroundColor: brochureColors.paper },
+  // Laid out (so its cover photo loads) but invisible on screen; the print stylesheet reveals it.
+  printSheet: { position: 'absolute', left: 0, top: 0, width: 1122, height: 793, zIndex: -1, opacity: 0, backgroundColor: brochureColors.paper },
 });

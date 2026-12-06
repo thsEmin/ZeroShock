@@ -476,13 +476,13 @@ export function installPrintStyles(): () => void {
   const style = document.createElement('style');
   style.id = PRINT_CSS_ID;
   style.textContent = `
-@media screen { #${PRINT_SHEET_ID} { display: none !important; } }
+@media screen { #${PRINT_SHEET_ID} { visibility: hidden !important; } }
 @media print {
   @page { size: A4 landscape; margin: 0; }
   html, body { background: #F7F2E8 !important; height: auto !important; overflow: visible !important; }
   body * { visibility: hidden !important; }
   #${PRINT_SHEET_ID}, #${PRINT_SHEET_ID} * { visibility: visible !important; }
-  #${PRINT_SHEET_ID} { display: flex !important; position: fixed !important; left: 0 !important; top: 0 !important;
+  #${PRINT_SHEET_ID} { display: flex !important; opacity: 1 !important; position: fixed !important; left: 0 !important; top: 0 !important;
     width: 297mm !important; height: 210mm !important; z-index: 2147483647 !important;
     -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }`;
