@@ -3,6 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, Sc
 import { Image } from 'expo-image';
 import { Text, TextInput } from '../../components/AppText';
 import { router } from 'expo-router';
+import { AvatarCropModal, AvatarEditModal, AvatarLightboxModal } from '../../components/AvatarModals';
 import { BadgesGrid } from '../../components/BadgesGrid';
 import { withCountryCounts } from '../../components/CountryBadges';
 import { CountryPicker } from '../../components/CountryPicker';
@@ -32,7 +33,10 @@ import { answerFollowRequest } from '../../lib/social';
 import { useAppStore } from '../../state/useAppStore';
 import { BANNER_THEMES, useTheme } from '../../theme';
 
-function pickWebAvatar(onSelect: (dataUrl: string) => void, onError: () => void) {
+function pickWebAvatar(
+  onSelect: (picked: { uri: string; width: number; height: number }) => void,
+  onError: () => void
+) {
   if (typeof document === 'undefined') return;
   const input = document.createElement('input');
   input.type = 'file';
@@ -43,19 +47,11 @@ function pickWebAvatar(onSelect: (dataUrl: string) => void, onError: () => void)
     const url = URL.createObjectURL(file);
     const img = new window.Image();
     img.onload = () => {
-      const max = 256;
-      const scale = Math.min(1, max / Math.max(img.width || max, img.height || max));
-      const w = Math.max(1, Math.round(img.width * scale));
-      const h = Math.max(1, Math.round(img.height * scale));
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.drawImage(img, 0, 0, w, h);
-        onSelect(canvas.toDataURL('image/jpeg', 0.85));
-      }
-      URL.revokeObjectURL(url);
+      onSelect({
+        uri: url,
+        width: img.naturalWidth || img.width || 256,
+        height: img.naturalHeight || img.height || 256,
+      });
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -80,6 +76,9 @@ export default function Profile() {
   const [editOpen, setEditOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
+  const [avatarEditOpen, setAvatarEditOpen] = useState(false);
+  const [pendingCrop, setPendingCrop] = useState<{ uri: string; width: number; height: number } | null>(null);
   const [followModal, setFollowModal] = useState<'followers' | 'following' | 'friends' | null>(null);
   const [draftFullName, setDraftFullName] = useState('');
   const [draftUsername, setDraftUsername] = useState('');
@@ -162,9 +161,16 @@ export default function Profile() {
     if (!(await saveOwnerAvatar(uri, session))) photoFailed();
   };
 
+  const closeCrop = () => {
+    if (pendingCrop?.uri?.startsWith('blob:') && typeof URL !== 'undefined') {
+      URL.revokeObjectURL(pendingCrop.uri);
+    }
+    setPendingCrop(null);
+  };
+
   const handleUploadAvatar = () => {
     if (Platform.OS === 'web') {
-      pickWebAvatar((dataUrl) => void changeAvatar(dataUrl), photoFailed);
+      pickWebAvatar((picked) => setPendingCrop(picked), photoFailed);
     } else {
       showMessage(t('uploadPhoto'), t('photoWebOnly'), 'info');
     }
@@ -232,39 +238,44 @@ export default function Profile() {
 
           <View style={styles.headerBody}>
             <View style={styles.avatarRow}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('uploadPhoto')}
-                onPress={handleUploadAvatar}
-                style={({ pressed }) => [styles.avatarWrap, pressed && { opacity: 0.88 }]}
-              >
-                <View style={[styles.avatar, { backgroundColor: colors.surfaceSubtle, borderColor: colors.surface }]}>
-                  {s.avatarUri ? (
-                    <Image source={{ uri: s.avatarUri }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={fullName} />
-                  ) : (
-                    <Text style={[styles.avatarText, { color: colors.text }]}>{initials}</Text>
-                  )}
-                </View>
-                <View style={[styles.cameraBadge, shadow.card, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
-                  <Icon name="camera" size={12} color={colors.text} strokeWidth={1.8} />
-                </View>
-              </Pressable>
+              <View style={styles.avatarWrap}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={s.avatarUri ? fullName : t('uploadPhoto')}
+                  onPress={() => {
+                    if (s.avatarUri) setAvatarPreviewOpen(true);
+                    else handleUploadAvatar();
+                  }}
+                  style={({ pressed }) => [pressed && { opacity: 0.88 }]}
+                >
+                  <View style={[styles.avatar, { backgroundColor: colors.surfaceSubtle, borderColor: colors.surface }]}>
+                    {s.avatarUri ? (
+                      <Image source={{ uri: s.avatarUri }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={fullName} />
+                    ) : (
+                      <Text style={[styles.avatarText, { color: colors.text }]}>{initials}</Text>
+                    )}
+                  </View>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={s.avatarUri ? t('editPhotoTitle') : t('uploadPhoto')}
+                  onPress={() => {
+                    if (s.avatarUri) setAvatarEditOpen(true);
+                    else handleUploadAvatar();
+                  }}
+                  hitSlop={6}
+                  style={({ pressed }) => [
+                    styles.cameraBadge,
+                    shadow.card,
+                    { backgroundColor: colors.surface, borderColor: colors.borderSubtle },
+                    pressed && { opacity: 0.8 },
+                  ]}
+                >
+                  <Icon name={s.avatarUri ? 'edit' : 'cameraPlus'} size={13} color={colors.text} strokeWidth={1.9} />
+                </Pressable>
+              </View>
 
               <View style={styles.headerBadges}>
-                {s.avatarUri && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('removePhoto')}
-                    onPress={() => void changeAvatar(null)}
-                    style={({ pressed }) => [
-                      styles.removePhotoBtn,
-                      { backgroundColor: colors.surfaceSubtle },
-                      pressed && { opacity: 0.78 },
-                    ]}
-                  >
-                    <Text style={[styles.removePhotoText, { color: colors.textMuted }]}>{t('removePhoto')}</Text>
-                  </Pressable>
-                )}
                 <View style={[styles.status, { backgroundColor: palette.lavender }]}>
                   <Text style={[styles.statusText, { color: palette.lavenderInk }]}>{t(s.travelerType)}</Text>
                 </View>
@@ -513,6 +524,38 @@ export default function Profile() {
         onClose={() => setFollowModal(null)}
       />
 
+      <AvatarLightboxModal
+        visible={avatarPreviewOpen}
+        uri={s.avatarUri}
+        name={fullName}
+        onClose={() => setAvatarPreviewOpen(false)}
+      />
+
+      <AvatarEditModal
+        visible={avatarEditOpen}
+        uri={s.avatarUri}
+        name={fullName}
+        onClose={() => setAvatarEditOpen(false)}
+        onChangePhoto={handleUploadAvatar}
+        onDeletePhoto={() => void changeAvatar(null)}
+      />
+
+      <AvatarCropModal
+        key={pendingCrop?.uri ?? 'closed'}
+        visible={Boolean(pendingCrop)}
+        imageUri={pendingCrop?.uri ?? null}
+        naturalSize={pendingCrop ? { width: pendingCrop.width, height: pendingCrop.height } : null}
+        onCancel={closeCrop}
+        onError={() => {
+          closeCrop();
+          photoFailed();
+        }}
+        onConfirm={(dataUrl) => {
+          closeCrop();
+          void changeAvatar(dataUrl);
+        }}
+      />
+
       <Modal visible={editOpen} transparent animationType="fade" onRequestClose={() => { if (!savingPublic) setEditOpen(false); }}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalBackdrop}>
           <ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled">
@@ -654,10 +697,8 @@ const styles = StyleSheet.create({
   avatarWrap: { position: 'relative' },
   avatar: { width: 68, height: 68, borderRadius: 16, borderWidth: 3, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontSize: 22, fontWeight: '800', letterSpacing: 0.3 },
-  cameraBadge: { position: 'absolute', right: -4, bottom: -4, width: 24, height: 24, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  cameraBadge: { position: 'absolute', right: -4, bottom: -4, width: 25, height: 25, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   headerBadges: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  removePhotoBtn: { height: 28, paddingHorizontal: 10, borderRadius: 8, justifyContent: 'center' },
-  removePhotoText: { fontSize: 12, fontWeight: '600' },
   name: { fontSize: 19, fontWeight: '700', letterSpacing: -0.2 },
   routeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   route: { fontSize: 13, fontWeight: '500' },

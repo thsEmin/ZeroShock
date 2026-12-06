@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/AppText';
+import { AvatarLightboxModal } from '../components/AvatarModals';
 import { BadgesGrid, type BadgeItem } from '../components/BadgesGrid';
 import { withCountryCounts } from '../components/CountryBadges';
 import { FollowListModal } from '../components/FollowListModal';
@@ -35,6 +36,7 @@ export default function PublicProfileScreen() {
   const targetUsername = (rawParam ?? ownerProfile.username).trim().replace(/^@+/, '').toLowerCase();
   const [loaded, setLoaded] = useState<{ key: string; profile: PublicTravelerProfile | null } | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
   const [followModal, setFollowModal] = useState<'followers' | 'following' | null>(null);
   const isOwner = targetUsername === ownerProfile.username;
 
@@ -148,13 +150,23 @@ export default function PublicProfileScreen() {
 
         <View style={styles.heroBody}>
           <View style={styles.avatarRow}>
-            <View style={[styles.avatar, { backgroundColor: colors.surfaceSubtle, borderColor: colors.surface }]}>
+            <Pressable
+              accessibilityRole={profile.avatarUrl ? 'button' : undefined}
+              accessibilityLabel={profile.fullName}
+              disabled={!profile.avatarUrl}
+              onPress={() => setAvatarPreviewOpen(true)}
+              style={({ pressed }) => [
+                styles.avatar,
+                { backgroundColor: colors.surfaceSubtle, borderColor: colors.surface },
+                pressed && profile.avatarUrl && { opacity: 0.88 },
+              ]}
+            >
               {profile.avatarUrl ? (
                 <Image source={{ uri: profile.avatarUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
               ) : (
                 <Text style={[styles.avatarText, { color: colors.text }]}>{initials}</Text>
               )}
-            </View>
+            </Pressable>
           </View>
 
           <View style={styles.nameRow}>
@@ -316,6 +328,12 @@ export default function PublicProfileScreen() {
         kind={followModal ?? 'followers'}
         target={profile}
         onClose={() => setFollowModal(null)}
+      />
+      <AvatarLightboxModal
+        visible={avatarPreviewOpen}
+        uri={profile.avatarUrl}
+        name={profile.fullName}
+        onClose={() => setAvatarPreviewOpen(false)}
       />
     </Screen>
   );

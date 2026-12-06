@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Text } from './AppText';
 import { CommentsModal } from './CommentsModal';
+import { CreatePostModal } from './CreatePostModal';
 import { openGuestPrompt } from './GuestAuth';
 import { Icon } from './Icon';
 import { PostCard } from './PostCard';
@@ -12,6 +13,7 @@ import type { CommunityPost } from '../data/communityPosts';
 import { useT } from '../i18n';
 import {
   addPostComment,
+  createCommunityPost,
   deletePostComment,
   sendDirectMessage,
   toggleLikeComment,
@@ -20,7 +22,7 @@ import {
   toggleSavePost,
   useCommunityFeed,
 } from '../lib/communitySync';
-import { useOwnerPublicProfile } from '../lib/publicProfileSync';
+import { normalizeUsername, useOwnerPublicProfile } from '../lib/publicProfileSync';
 import { useSession } from '../lib/session';
 import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
@@ -141,10 +143,11 @@ export function ProfilePostsSection({
   displayName: string;
 }) {
   const { t } = useT();
-  const { colors, shadow } = useTheme();
+  const { colors, palette, shadow } = useTheme();
   const { session } = useSession();
   const isGuest = useAppStore((s) => s.guest && !session);
   const ownerProfile = useOwnerPublicProfile(session);
+  const [composerOpen, setComposerOpen] = useState(false);
   const {
     posts,
     likedPostIds,
@@ -161,16 +164,51 @@ export function ProfilePostsSection({
   );
 
   const postsById = useMemo(() => new Map(posts.map((p) => [p.id, p])), [posts]);
+  const isOwner = normalizeUsername(username) === normalizeUsername(ownerProfile.username);
 
   if (userPosts.length === 0) {
     return (
-      <Card style={{ gap: 8 }}>
-        <View style={styles.headerRow}>
-          <Text style={[styles.secTitle, { color: colors.text }]}>{t('userPostsTitle')}</Text>
-          <Muted>0</Muted>
-        </View>
-        <Muted>{t('noUserPosts')}</Muted>
-      </Card>
+      <>
+        <Card style={{ gap: 12 }}>
+          <View style={styles.headerRow}>
+            <Text style={[styles.secTitle, { color: colors.text }]}>{t('userPostsTitle')}</Text>
+            <Muted>0</Muted>
+          </View>
+          <View style={styles.emptyWrap}>
+            <Text style={[styles.emptyText, { color: colors.textMuted }]}>{t('noUserPosts')}</Text>
+            {isOwner && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('createPostCta')}
+                onPress={() => {
+                  if (isGuest) openGuestPrompt('save');
+                  else setComposerOpen(true);
+                }}
+                style={({ pressed }) => [
+                  styles.ctaBtn,
+                  { backgroundColor: palette.royalBlue },
+                  pressed && { opacity: 0.85 },
+                ]}
+              >
+                <Icon name="plus" size={16} color="#FFFFFF" strokeWidth={2.3} />
+                <Text style={styles.ctaBtnText}>{t('createPostCta')}</Text>
+              </Pressable>
+            )}
+          </View>
+        </Card>
+
+        {isOwner && (
+          <CreatePostModal
+            visible={composerOpen}
+            ownerUsername={ownerProfile.username}
+            ownerFullName={ownerProfile.fullName}
+            onClose={() => setComposerOpen(false)}
+            onPublish={async (payload) => {
+              await createCommunityPost(payload, ownerProfile, session);
+            }}
+          />
+        )}
+      </>
     );
   }
 
@@ -239,4 +277,16 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   moreBtnText: { fontSize: 14, fontWeight: '700' },
+  emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingVertical: 12, gap: 12 },
+  emptyText: { fontSize: 13.5, lineHeight: 19, textAlign: 'center' },
+  ctaBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 999,
+  },
+  ctaBtnText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '700' },
 });
