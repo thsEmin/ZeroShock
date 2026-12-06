@@ -41,7 +41,9 @@ function demoFor(context: GuideContext, question: string): { answer: Record<Lang
  * With Supabase configured this calls the `guide` Edge Function (Claude runs server-side;
  * the API key never ships in the app). Without it, a matching demo answer is "typed out".
  */
-export async function askGuide(history: ChatTurn[], context: GuideContext, onDelta: (textSoFar: string) => void): Promise<GuideAnswer> {
+export async function askGuide(
+  history: ChatTurn[], context: GuideContext, onDelta: (textSoFar: string) => void, onSearching?: () => void,
+): Promise<GuideAnswer> {
   if (supabase && FUNCTION_URL) {
     const { data } = await supabase.auth.getSession();
     const res = await expoFetch(FUNCTION_URL, {
@@ -74,6 +76,7 @@ export async function askGuide(history: ChatTurn[], context: GuideContext, onDel
         if (!line.startsWith('data:')) continue;
         const evt = JSON.parse(line.slice(5));
         if (evt.type === 'delta') { text += evt.text; onDelta(text); }
+        else if (evt.type === 'status' && evt.stage === 'searching') onSearching?.();
         else if (evt.type === 'done') { sources = evt.sources ?? []; if (evt.text) text = evt.text; finished = true; }
         else if (evt.type === 'error') throw evt.error === 'rate_limited' ? new GuideBusyError() : new Error(evt.error);
       }
@@ -82,14 +85,11 @@ export async function askGuide(history: ChatTurn[], context: GuideContext, onDel
     return { text, sources };
   }
 
-  // Demo mode: reveal a matching sample answer word by word.
+  // Demo mode: hand over the matching sample answer; the chat types it out.
   const question = history[history.length - 1]?.content ?? '';
   const hit = context.dest_iso2 === 'JP' ? demoAnswers.find((d) => d.match.test(question)) ?? demoAnswers[0] : demoFor(context, question);
   const full = hit.answer[context.lang];
-  const words = full.split(' ');
-  for (let i = 1; i <= words.length; i++) {
-    await new Promise((r) => setTimeout(r, 35));
-    onDelta(words.slice(0, i).join(' '));
-  }
+  await new Promise((r) => setTimeout(r, 400));
+  onDelta(full);
   return { text: full, sources: hit.sources, demo: true };
 }

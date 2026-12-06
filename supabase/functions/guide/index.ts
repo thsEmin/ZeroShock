@@ -4,7 +4,8 @@
 // internet, not from ZeroShock's own guide. The Anthropic key lives only here
 // (set with `supabase secrets set ANTHROPIC_API_KEY=...`).
 // Request body: { messages, context, stream? }. With stream=true the answer is sent as
-// Server-Sent Events: {type:"delta",text} … then {type:"done",text,sources}.
+// Server-Sent Events: {type:"delta",text} … then {type:"done",text,sources}; {type:"status",stage:"searching"}
+// arrives when a web search starts.
 // Open to guests, so every request is validated and rate-limited before Claude is called.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 import { cors, fail } from '../_shared/http.ts';
@@ -65,24 +66,46 @@ function systemPrompt(context: Context, chunks: Chunk[], web: boolean) {
     `You are ZeroShock's travel and cultural guide. The traveler is from ${countryName(context.home_iso2)}, ` +
     `going to ${context.city}, ${countryName(context.dest_iso2)}, traveler type: ${context.traveler_type}` +
     (context.diets?.length ? `, dietary needs: ${context.diets.join(', ')}` : '') + '.\n' +
-    `Answer in ${LANG_NAME[lang] ?? 'English'}, in 2–5 short sentences, practical and friendly, as plain text without tables. ` +
+    'Use these details only when they change the answer; do not mention them otherwise, and do not assume the traveler has already arrived.\n' +
+    `Answer in ${LANG_NAME[lang] ?? 'English'}, as plain text without tables or headings. ` +
     'When comparing with home (plugs, voltage, prices, customs), compare with the traveler\'s home country. ' +
     (lang === 'az'
       ? 'Write natural, everyday Azerbaijani as spoken in Azerbaijan: no word-for-word translation from English, no Turkish vocabulary. ' +
         'Keep terms people use in English (AI, SIM, eSIM, check-in, Wi-Fi, brand names) in English. '
       : '') + '\n\n';
 
+  // Tone of the popular assistants (ChatGPT, Claude, Gemini): answer what was asked, match its size, sound like a person.
+  const style =
+    'How to talk:\n' +
+    '- Talk like a friendly local friend in a chat app, not like a guidebook. Short, warm, natural.\n' +
+    '- Answer what was asked first. Then, only when the moment is right, add ONE short tip or suggestion, like a friend who knows the place would:\n' +
+    '  • right moment: it is closely tied to what they asked and they would likely want it now (asked about the metro → the transit card ' +
+    'that saves money; asked where to eat → a must-try dish or a dietary catch for them; asked about tipping → the local amount); ' +
+    'or it prevents a real problem (a scam, a fine, an offence, a safety risk) linked to their question.\n' +
+    '  • wrong moment: greetings, thanks and small talk; a tip on a different topic; something obvious; or a tip already given earlier in this chat.\n' +
+    '  • Keep it to one sentence, said naturally ("By the way, …", "Tip: …"), never a list of extra advice. Most answers need no tip at all.\n' +
+    '- When the traveler asks for advice or ideas ("what should I…", "any tips…"), give a few good, specific suggestions.\n' +
+    '- Match the size of the message. A greeting, thanks or small talk gets one short line back, with no travel facts ' +
+    '(for "salam" → just greet back and ask how you can help with the trip). A simple question gets 1–2 sentences, plus a one-line tip if one fits.' +
+    'Only a question that really needs steps or several points gets more, and even then keep it under ~5 sentences; ' +
+    'use a short list only when there are several separate items.\n' +
+    '- Put the answer in the first sentence. No intro like "Great question" or "Welcome to …", and no closing like ' +
+    '"Let me know if you need anything else".\n' +
+    '- Never repeat the same point twice in one answer.\n' +
+    '- If the question is unclear, ask one short clarifying question instead of guessing.\n\n';
+
   const guideRules =
     'How to answer:\n' +
-    '1. First look in the Knowledge below. It is ZeroShock\'s own checked guide for this country. The search that picked these ' +
-    'entries is simple, so some may be unrelated to the question: ignore those. When an entry answers the question, base your ' +
+    '1. First look in the Knowledge below. It is ZeroShock\'s own checked guide for this country, a reference for you, not a script to recite. ' +
+    'The search that picked these entries is simple, so some may be unrelated to the question (a greeting can pull in greeting customs): ' +
+    'ignore those, and use only the part of an entry that answers the question. When an entry answers the question, base your ' +
     'answer on it and cite it with [n]. If an entry links an official page, you may point the traveler to it.\n';
 
   const fallback = web
     ? '2. If the Knowledge does not answer the question, or answers only part of it, use web search for the missing part. ' +
       'Prefer official and reliable sources: government and embassy sites, transport operators, mobile operators, tourism boards. ' +
       `Start that part of the answer with exactly this sentence: "${WEB_LEAD[lang] ?? WEB_LEAD.en}" ` +
-      'Do not use [n] for facts from the web. Mention that prices, rules and opening hours can change, and that it is worth checking before the trip.\n' +
+      'Do not use [n] for facts from the web. If the answer is a price, rule or opening hours, add a few words that it can change.\n' +
       `3. If web search finds nothing reliable either, say: "${NOTHING_FOUND[lang] ?? NOTHING_FOUND.en}" and suggest an official source to check.\n` +
       '4. Do not search the web for small talk or for questions the Knowledge already answers. Search in English or the local language if that gives better results, but answer in the traveler\'s language.\n'
     : '2. If the Knowledge does not cover the question, say so briefly and suggest an official source.\n';
@@ -90,7 +113,7 @@ function systemPrompt(context: Context, chunks: Chunk[], web: boolean) {
   const always =
     'Never invent facts, prices or phone numbers. For medical or legal questions, point to official services and, in an emergency, to the local emergency number.\n\n';
 
-  return intro + guideRules + fallback + always + `Knowledge:\n${knowledge || '(no entries yet for this country)'}`;
+  return intro + style + guideRules + fallback + always + `Knowledge:\n${knowledge || '(no entries yet for this country)'}`;
 }
 
 /** The final answer text. Web-search answers come split into several text blocks around citations, so join without separators. */
@@ -136,6 +159,7 @@ type Turn = { stop_reason: Anthropic.Message['stop_reason']; content: Anthropic.
 async function answer(
   context: Context, chunks: Chunk[], messages: Anthropic.MessageParam[],
   onText?: (text: string) => void, setCurrent?: (s: { abort(): void }) => void,
+  onSearch?: () => void,
 ): Promise<Turn> {
   const web = WEB_SEARCHES > 0;
   const system = systemPrompt(context, chunks, web);
@@ -153,6 +177,10 @@ async function answer(
     });
     setCurrent?.(s);
     if (onText) s.on('text', onText);
+    // A web search takes seconds before any text: tell the app, so the traveler sees why.
+    if (onSearch) s.on('streamEvent', (e) => {
+      if (e.type === 'content_block_start' && e.content_block.type === 'server_tool_use') onSearch();
+    });
     const msg = await s.finalMessage();
     content.push(...msg.content);
     if (msg.stop_reason !== 'pause_turn' || i >= MAX_CONTINUATIONS) return { stop_reason: msg.stop_reason, content };
@@ -212,7 +240,7 @@ Deno.serve(async (req) => {
         const turn = await answer(context, chunks, messages, (text) => send({ type: 'delta', text }), (s) => {
           current = s;
           if (cancelled) s.abort();
-        });
+        }, () => send({ type: 'status', stage: 'searching' }));
         if (turn.stop_reason === 'refusal') {
           send({ type: 'done', text: refusal, sources: [] });
         } else {

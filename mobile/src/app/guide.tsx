@@ -14,8 +14,30 @@ import { pick, useT, type StringKey } from '../i18n';
 import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
 
-type Msg = ChatTurn & { sources?: string[]; demo?: boolean; error?: boolean; streaming?: boolean };
+type Msg = ChatTurn & { sources?: string[]; demo?: boolean; error?: boolean; streaming?: boolean; searching?: boolean };
 const quick: StringKey[] = ['q1', 'q2', 'q3', 'q4'];
+
+/**
+ * Shows streamed text a few characters at a time. The model often sends a whole answer in a
+ * burst, so without this it would pop in at once; with it the answer reads as it is written.
+ * It catches up faster the further behind it is, so it never lags far behind the stream.
+ */
+function typewriter(onShow: (text: string) => void) {
+  let target = '';
+  let shown = 0;
+  let onCaughtUp: (() => void) | null = null;
+  const timer = setInterval(() => {
+    if (shown >= target.length) { onCaughtUp?.(); onCaughtUp = null; return; }
+    shown = Math.min(target.length, shown + Math.max(1, Math.ceil((target.length - shown) / 15)));
+    onShow(target.slice(0, shown));
+  }, 25);
+  return {
+    set(text: string) { target = text; shown = Math.min(shown, text.length); },
+    /** Resolves once the whole text is on screen. */
+    done: () => new Promise<void>((resolve) => { if (shown >= target.length) resolve(); else onCaughtUp = resolve; }),
+    stop: () => clearInterval(timer),
+  };
+}
 const face = require('../../assets/guide-avatar.png');
 
 /** Card linking an AI answer (or directory row) to a real local human guide. */
@@ -129,19 +151,28 @@ export default function Guide() {
     setMessages([...history, { role: 'assistant', content: '', streaming: true }]);
     setInput('');
     setBusy(true);
+    let shownSoFar = '';
+    let searching = false;
+    const showDraft = () => setMessages([...history, { role: 'assistant', content: shownSoFar, streaming: true, searching }]);
+    const typing = typewriter((shown) => {
+      shownSoFar = shown;
+      showDraft();
+      scroll.current?.scrollToEnd({ animated: false });
+    });
     try {
       const answer = await askGuide(
         history.map(({ role, content }) => ({ role, content })),
         { lang, home_iso2: store.homeIso2, dest_iso2: store.destIso2, city: city.name.en, traveler_type: store.travelerType, diets: store.diets },
-        (soFar) => {
-          setMessages([...history, { role: 'assistant', content: soFar, streaming: true }]);
-          scroll.current?.scrollToEnd({ animated: false });
-        }
+        typing.set,
+        () => { searching = true; showDraft(); }
       );
+      typing.set(answer.text);
+      await typing.done();
       setMessages([...history, { role: 'assistant', content: answer.text, sources: answer.sources, demo: answer.demo }]);
     } catch (err) {
       setMessages([...history, { role: 'assistant', content: t(err instanceof GuideBusyError ? 'guideBusy' : 'guideError'), error: true }]);
     } finally {
+      typing.stop();
       setBusy(false);
       setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
     }
@@ -234,7 +265,7 @@ export default function Guide() {
                           {m.content ? <Text style={[styles.body, { color: colors.text }]}>{m.content}</Text> : (
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                               <ActivityIndicator color={palette.tealStrong} />
-                              <Text style={[styles.sub, { color: colors.textMuted }]}>{t('thinking')}</Text>
+                              <Text style={[styles.sub, { color: colors.textMuted }]}>{t(m.searching ? 'guideSearching' : 'thinking')}</Text>
                             </View>
                           )}
                           {m.error && (
