@@ -179,7 +179,7 @@ const rules: Rule[] = [
     id: 'hopping',
     triggers: ['hopping'],
     priority: 100,
-    cooldownH: 2,
+    cooldownH: 0.5,
     text: {
       az: 'Nəsə axtarırsınız? Deyin, birbaşa ora aparım.',
       en: 'Looking for something? Tell me and I’ll take you there.',
@@ -192,7 +192,7 @@ const rules: Rule[] = [
     id: 'aimless',
     triggers: ['aimless'],
     priority: 100,
-    cooldownH: 2,
+    cooldownH: 0.5,
     text: {
       az: 'Tapa bilmirsiniz? Nə lazımdırsa yazın, saniyələr içində tapım.',
       en: 'Can’t find it? Tell me what you need — I’ll find it in seconds.',
@@ -205,7 +205,7 @@ const rules: Rule[] = [
     id: 'welcome-back',
     triggers: ['return'],
     priority: 100,
-    cooldownH: 6,
+    cooldownH: 2,
     when: (c) => ({ vars: { city: pick(findCity(c.destIso2).name, c.lang) } }),
     text: {
       az: 'Yenidən xoş gəldiniz! {city} səfəri ilə bağlı sualınız var?',
@@ -222,7 +222,7 @@ const rules: Rule[] = [
     triggers: ['idle'],
     screens: ['home', 'profile'],
     priority: 70,
-    cooldownH: 7 * 24,
+    cooldownH: 48,
     when: (c) => {
       const t = tripPhase(c);
       return t.phase === 'before' && t.toStart > 30 ? { vars: { days: t.toStart, country: pick(findCountry(c.destIso2).name, c.lang) } } : null;
@@ -244,7 +244,7 @@ const rules: Rule[] = [
     triggers: ['idle'],
     screens: ['home', 'profile', 'route'],
     priority: 85,
-    cooldownH: 48,
+    cooldownH: 12,
     when: (c) => {
       const t = tripPhase(c);
       if (t.phase !== 'before' || t.toStart < 2 || t.toStart > 7) return null;
@@ -288,7 +288,7 @@ const rules: Rule[] = [
     id: 'trip-tomorrow',
     triggers: ['idle', 'return'],
     priority: 95,
-    cooldownH: 20,
+    cooldownH: 10,
     when: (c) => (tripPhase(c).toStart === 1 ? { vars: { city: pick(findCity(c.destIso2).name, c.lang) } } : null),
     text: {
       az: 'Sabah yola düşürsünüz! İlk gün üçün qısa plan verim: SIM, nəqliyyat, pul?',
@@ -306,7 +306,7 @@ const rules: Rule[] = [
     id: 'trip-arrival',
     triggers: ['idle', 'return'],
     priority: 95,
-    cooldownH: 20,
+    cooldownH: 10,
     when: (c) => {
       if (tripPhase(c).toStart !== 0) return null;
       const city = findCity(c.destIso2);
@@ -329,7 +329,7 @@ const rules: Rule[] = [
     triggers: ['idle', 'return'],
     screens: ['home', 'route', 'explore'],
     priority: 80,
-    cooldownH: 16,
+    cooldownH: 8,
     when: (c) => (tripPhase(c).phase === 'during' && c.now.getHours() >= 6 && c.now.getHours() < 11 ? {} : null),
     text: {
       az: 'Sabahınız xeyir! Bugünkü marşrutu birlikdə quraq?',
@@ -343,7 +343,7 @@ const rules: Rule[] = [
     id: 'trip-dinner',
     triggers: ['idle', 'return'],
     priority: 80,
-    cooldownH: 16,
+    cooldownH: 8,
     when: (c) => {
       const h = c.now.getHours();
       if (tripPhase(c).phase !== 'during' || h < 17 || h >= 22) return null;
@@ -373,7 +373,7 @@ const rules: Rule[] = [
     id: 'trip-night-safety',
     triggers: ['idle', 'return'],
     priority: 85,
-    cooldownH: 24,
+    cooldownH: 6,
     when: (c) => {
       const h = c.now.getHours();
       if (tripPhase(c).phase !== 'during' || (h >= 5 && h < 23)) return null;
@@ -396,7 +396,7 @@ const rules: Rule[] = [
     id: 'trip-last-day',
     triggers: ['idle', 'return'],
     priority: 85,
-    cooldownH: 20,
+    cooldownH: 10,
     when: (c) => {
       const t = tripPhase(c);
       return t.phase === 'during' && t.toEnd === 0 && t.toStart < 0 ? { vars: { city: pick(findCity(c.destIso2).name, c.lang) } } : null;
@@ -480,7 +480,7 @@ const rules: Rule[] = [
     triggers: ['idle'],
     screens: ['home', 'explore'],
     priority: 55,
-    cooldownH: 72,
+    cooldownH: 24,
     when: (c) => {
       const d = c.now.getDay();
       return d === 5 || d === 6 || d === 0 ? { vars: { city: pick(findCity(c.destIso2).name, c.lang) } } : null;
@@ -515,7 +515,7 @@ const rules: Rule[] = [
     triggers: ['idle'],
     screens: ['culture'],
     priority: 65,
-    cooldownH: 72,
+    cooldownH: 24,
     when: (c) => ({ vars: { country: pick(findCountry(c.destIso2).name, c.lang) } }),
     text: {
       az: '{countryLoc} nə ayıb sayılır? Turistlərin ən çox etdiyi 5 səhvi deyim?',
@@ -553,7 +553,7 @@ const rules: Rule[] = [
     triggers: ['idle'],
     screens: ['culture', 'home'],
     priority: 50,
-    cooldownH: 7 * 24,
+    cooldownH: 48,
     when: (c) => (c.homeIso2 === c.destIso2 ? null : { vars: { country: pick(findCountry(c.destIso2).name, c.lang) } }),
     text: {
       az: 'Yerli dildə 5 lazımlı ifadə öyrənmək istəyirsiniz? Salam, sağ ol, neçəyədir…',
@@ -591,7 +591,7 @@ const rules: Rule[] = [
     triggers: ['idle'],
     screens: ['explore'],
     priority: 72,
-    cooldownH: 48,
+    cooldownH: 12,
     when: (c) => {
       if (c.exploreTab && c.exploreTab !== 'food') return null;
       const diet = c.diets[0];
@@ -633,7 +633,7 @@ const rules: Rule[] = [
     triggers: ['idle'],
     screens: ['explore'],
     priority: 68,
-    cooldownH: 72,
+    cooldownH: 24,
     when: (c) => (c.exploreTab === 'events' ? { vars: { city: pick(findCity(c.destIso2).name, c.lang) } } : null),
     text: {
       az: 'Çox seçim var? Səfər tarixlərinizə uyğun ən maraqlı tədbirləri seçim.',
@@ -672,7 +672,7 @@ const rules: Rule[] = [
     triggers: ['idle'],
     screens: ['route', 'saved', 'home'],
     priority: 78,
-    cooldownH: 48,
+    cooldownH: 12,
     when: (c) => {
       const n = c.saved.restaurants.length + c.saved.events.length;
       return n >= 2 ? { vars: { n } } : null;
@@ -690,7 +690,7 @@ const rules: Rule[] = [
     triggers: ['idle'],
     screens: ['saved'],
     priority: 70,
-    cooldownH: 72,
+    cooldownH: 24,
     when: (c) =>
       c.saved.restaurants.length + c.saved.events.length + c.saved.routes.length === 0
         ? { vars: { city: pick(findCity(c.destIso2).name, c.lang) } }
@@ -712,7 +712,7 @@ const rules: Rule[] = [
     triggers: ['idle'],
     screens: ['community'],
     priority: 55,
-    cooldownH: 72,
+    cooldownH: 24,
     text: {
       az: 'Sualınız var? Əvvəl mənə yazın, cavab tapmasaq İcmada soruşarıq.',
       en: 'Got a question? Ask me first — if I can’t help, the Community can.',
@@ -726,7 +726,7 @@ const rules: Rule[] = [
     triggers: ['idle'],
     screens: ['discover'],
     priority: 65,
-    cooldownH: 72,
+    cooldownH: 24,
     when: (c) => ({ vars: { city: pick(findCity(c.destIso2).name, c.lang) } }),
     text: {
       az: 'Turistlərin çoxunun bilmədiyi bir yer deyim?',
@@ -745,7 +745,7 @@ const rules: Rule[] = [
     triggers: ['idle'],
     screens: ['profile'],
     priority: 72,
-    cooldownH: 7 * 24,
+    cooldownH: 48,
     when: (c) => (c.interests.length === 0 ? {} : null),
     text: {
       az: 'Maraqlarınızı əlavə edin, məsləhətlərimi sizə uyğunlaşdırım.',
@@ -760,7 +760,7 @@ const rules: Rule[] = [
     triggers: ['idle'],
     screens: ['profile', 'passport'],
     priority: 45,
-    cooldownH: 7 * 24,
+    cooldownH: 48,
     text: {
       az: 'Gəzdiyiniz ölkələr üçün badge toplaya bilərsiniz. Baxmaq istəyirsiniz?',
       en: 'You can collect badges for the countries you visit. Take a look?',
@@ -834,7 +834,7 @@ const rules: Rule[] = [
     id: 'try-me',
     triggers: ['idle'],
     priority: 40,
-    cooldownH: 24,
+    cooldownH: 6,
     when: (c) => (c.guideOpens < 2 ? { vars: { city: pick(findCity(c.destIso2).name, c.lang) } } : null),
     text: {
       az: 'Məni yoxlayın: «{cityLoc} metro biletini necə alım?»',
@@ -852,7 +852,7 @@ const rules: Rule[] = [
     id: 'long-session',
     triggers: ['idle'],
     priority: 50,
-    cooldownH: 24,
+    cooldownH: 6,
     when: (c) => (c.sessionMinutes >= 8 && c.guideOpens < 3 ? {} : null),
     text: {
       az: 'Xeyli vaxtdır baxırsınız. Qısa yol istəyirsiniz? Sadəcə soruşun.',
@@ -866,7 +866,7 @@ const rules: Rule[] = [
     id: 'hello',
     triggers: ['idle'],
     priority: 10,
-    cooldownH: 4,
+    cooldownH: 1,
     text: {
       az: 'Salam! Nəsə lazımdır? Kömək edə bilərəm.',
       en: 'Hey! Can I help you with anything?',
@@ -879,7 +879,7 @@ const rules: Rule[] = [
     id: 'hello-2',
     triggers: ['idle'],
     priority: 10,
-    cooldownH: 4,
+    cooldownH: 1,
     text: {
       az: 'Fikirləşirsiniz? Sualınızı yazın, bir neçə saniyəyə cavab verim.',
       en: 'Thinking it over? Ask me — I answer in seconds.',
@@ -943,13 +943,13 @@ export function idleSecondsFor(screen: Screen) {
     case 'home':
     case 'saved':
     case 'profile':
-      return 25;
+      return 15;
     case 'culture':
     case 'community':
     case 'discover':
-      return 45; // people read here: don't interrupt too soon
+      return 30; // people read here: don't interrupt too soon
     default:
-      return 30;
+      return 20;
   }
 }
 

@@ -1,9 +1,9 @@
 // Decides when the floating guide speaks up. Checks once a second whether a moment happened
 // (see guideActivity.ts), then asks guideNudges.ts which tip fits. Limits keep it helpful, not pushy:
 //  - at most MAX_PER_SESSION tips per app launch, at least MIN_GAP_MS apart;
-//  - one idle tip per quiet stretch: the next one needs a tap first;
+//  - while the person stays idle, another tip can follow once the idle time passes again;
 //  - a tip hides by itself after AUTO_HIDE_MS, or when the screen changes;
-//  - closing two tips with × silences the guide until the next launch; closing three in a row
+//  - closing three tips with × silences the guide until the next launch; closing three in a row
 //    (across launches) silences it for a day (see useNudgeStore).
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
@@ -13,17 +13,18 @@ import { idleSecondsFor, pickNudge, screenOf, type Nudge, type Trigger } from '.
 import { useAppStore } from '../state/useAppStore';
 import { useNudgeStore } from '../state/useNudgeStore';
 
-const MAX_PER_SESSION = 5;
-const MIN_GAP_MS = 2 * 60 * 1000;
-const AUTO_HIDE_MS = 12 * 1000;
-const RETURN_AFTER_MS = 3 * 60 * 60 * 1000; // "welcome back" after 3+ hours away
+const MAX_PER_SESSION = 12;
+const MIN_GAP_MS = 45 * 1000;
+const AUTO_HIDE_MS = 15 * 1000;
+const RETURN_AFTER_MS = 60 * 60 * 1000; // "welcome back" after 1+ hour away
 const HOP_WINDOW_MS = 20 * 1000;
-const HOPS_TO_TRIGGER = 4;
-const AIMLESS_SCROLLS = 6;
-const AIMLESS_MS = 20 * 1000;
+const HOPS_TO_TRIGGER = 3;
+const AIMLESS_SCROLLS = 4;
+const AIMLESS_MS = 12 * 1000;
+const SESSION_DISMISS_LIMIT = 3;
 
 // Per app launch (not saved).
-const session = { shown: 0, lastShownAt: 0, dismissed: 0, idleFiredForTap: -1, pendingReturn: false };
+const session = { shown: 0, lastShownAt: 0, dismissed: 0, pendingReturn: false };
 
 export type ShownNudge = Nudge & { shownAt: number };
 
@@ -74,7 +75,7 @@ export function useGuideNudge(enabled: boolean, path: string) {
       const app = useAppStore.getState();
       if (!on || !tipsOn || !app.hydrated || !useNudgeStore.persist.hasHydrated()) return;
       if (activity.keyboardOpen || now < store.quietUntil) return;
-      if (session.dismissed >= 2 || session.shown >= MAX_PER_SESSION) return;
+      if (session.dismissed >= SESSION_DISMISS_LIMIT || session.shown >= MAX_PER_SESSION) return;
       if (session.lastShownAt && now - session.lastShownAt < MIN_GAP_MS) return;
 
       let trigger: Trigger | null = null;
@@ -89,9 +90,9 @@ export function useGuideNudge(enabled: boolean, path: string) {
       } else if (activity.scrollsSinceTap >= AIMLESS_SCROLLS && sinceTap >= AIMLESS_MS && now - activity.screenEnteredAt >= AIMLESS_MS) {
         trigger = 'aimless';
         activity.scrollsSinceTap = 0;
-      } else if (now - activity.lastActivity >= idleSecondsFor(scr) * 1000 && session.idleFiredForTap !== activity.tapSeq) {
+      } else if (now - Math.max(activity.lastActivity, session.lastShownAt) >= idleSecondsFor(scr) * 1000) {
+        // Idle since the last touch, or since the last tip if the person is still sitting there.
         trigger = 'idle';
-        session.idleFiredForTap = activity.tapSeq;
       }
       if (!trigger) return;
 
