@@ -97,6 +97,7 @@ type Props = {
   onSave: () => void;
   onShare: () => void;
   onPressHashtag?: (tag: string) => void;
+  profileRepostStyle?: boolean;
 };
 
 /** LinkedIn-style Community feed card with optional image, #tags, @mentions, conditional Follow, and actions. */
@@ -111,6 +112,7 @@ export function PostCard({
   onSave,
   onShare,
   onPressHashtag,
+  profileRepostStyle = false,
 }: Props) {
   const { t, lang } = useT();
   const { colors, palette } = useTheme();
@@ -150,11 +152,28 @@ export function PostCard({
   return (
     <Card style={styles.card}>
       {!!post.repostedByUsername && (
-        <View style={styles.repostBanner}>
+        <View
+          style={[
+            styles.repostBanner,
+            profileRepostStyle && {
+              paddingBottom: 10,
+              borderBottomWidth: StyleSheet.hairlineWidth,
+              borderBottomColor: colors.borderSubtle,
+              marginBottom: 0,
+            },
+          ]}
+        >
           <Icon name="repeat" size={13} color={colors.textMuted} strokeWidth={2} />
-          <Text style={[styles.repostText, { color: colors.textMuted }]} numberOfLines={1}>
-            @{post.repostedByUsername} {t('repostedByPrefix')}
-          </Text>
+          {profileRepostStyle ? (
+            <Text style={[styles.repostText, { color: colors.textMuted }]} numberOfLines={1}>
+              <Text style={{ color: colors.text, fontWeight: '700' }}>@{post.repostedByUsername}</Text>
+              {' '}{t('repostedByPrefix')}
+            </Text>
+          ) : (
+            <Text style={[styles.repostText, { color: colors.textMuted }]} numberOfLines={1}>
+              @{post.repostedByUsername} {t('repostedByPrefix')}
+            </Text>
+          )}
         </View>
       )}
 
@@ -186,7 +205,7 @@ export function PostCard({
           </View>
         </Pressable>
 
-        {showFollowBtn && <FollowButton target={authorTarget} size="sm" />}
+        {showFollowBtn && <FollowButton target={authorTarget} size="sm" showUserPlus />}
       </View>
 
       <RichPostText text={post.content} onPressHashtag={onPressHashtag} />

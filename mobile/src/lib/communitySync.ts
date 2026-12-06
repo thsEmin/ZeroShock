@@ -290,6 +290,16 @@ export function useCommunityFeed(session: Session | null) {
   const userComments = useAppStore((s) => s.userComments);
   const ownerUsername = useAppStore((s) => s.username);
   const ownerAvatar = useAppStore((s) => s.avatarUri);
+  const blockedUsernames = useAppStore((s) => s.blockedUsernames);
+  const restrictedUsernames = useAppStore((s) => s.restrictedUsernames);
+  const blockedCommentAuthors = useMemo(
+    () => new Set(blockedUsernames.map(normalizeUsername)),
+    [blockedUsernames],
+  );
+  const restrictedCommentAuthors = useMemo(
+    () => new Set(restrictedUsernames.map(normalizeUsername)),
+    [restrictedUsernames],
+  );
 
   const applySnapshot = useCallback(
     (snap: FeedSnapshot | null) => {
@@ -342,11 +352,20 @@ export function useCommunityFeed(session: Session | null) {
     (postId: string): PostComment[] => {
       const deletedSet = new Set(deletedCommentIds);
       const merged = new Map<string, PostComment>();
+      const post = userPosts.find((item) => item.id === postId)
+        ?? remotePosts.find((item) => item.id === postId)
+        ?? SEEDED_COMMUNITY_POSTS.find((item) => item.id === postId);
+      const viewingOwnPost = normalizeUsername(post?.authorUsername ?? '') === normalizeUsername(ownerUsername);
       for (const c of SEEDED_POST_COMMENTS[postId] ?? []) merged.set(c.id, c);
       for (const c of remoteComments[postId] ?? []) merged.set(c.id, c);
       for (const c of userComments[postId] ?? []) merged.set(c.id, c);
       return [...merged.values()]
-        .filter((c) => !deletedSet.has(c.id) && (!c.parentCommentId || !deletedSet.has(c.parentCommentId)))
+        .filter((c) =>
+          !deletedSet.has(c.id)
+          && (!c.parentCommentId || !deletedSet.has(c.parentCommentId))
+          && !blockedCommentAuthors.has(normalizeUsername(c.authorUsername))
+          && !(viewingOwnPost && restrictedCommentAuthors.has(normalizeUsername(c.authorUsername)))
+        )
         .map((c) => {
           const localLiked = likedCommentIds.includes(c.id) ? 1 : 0;
           return {
@@ -361,7 +380,19 @@ export function useCommunityFeed(session: Session | null) {
         })
         .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
     },
-    [remoteComments, userComments, deletedCommentIds, likedCommentIds, commentLikeCounts, ownerUsername, ownerAvatar]
+    [
+      remoteComments,
+      userComments,
+      deletedCommentIds,
+      likedCommentIds,
+      commentLikeCounts,
+      ownerUsername,
+      ownerAvatar,
+      userPosts,
+      remotePosts,
+      blockedCommentAuthors,
+      restrictedCommentAuthors,
+    ]
   );
 
   const basePosts = useMemo<CommunityPost[]>(() => {
@@ -403,13 +434,15 @@ export function useCommunityFeed(session: Session | null) {
       return p;
     });
 
-    return enriched.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-  }, [basePosts, repostedPostIds, ownerUsername]);
+    return enriched
+      .filter((post) => !blockedUsernames.includes(normalizeUsername(post.authorUsername)))
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  }, [basePosts, repostedPostIds, ownerUsername, blockedUsernames]);
 
   const getPostsForUser = useCallback(
     (rawUsername: string, displayName?: string): CommunityPost[] => {
       const target = normalizeUsername(rawUsername);
-      if (!target) return [];
+      if (!target || blockedUsernames.includes(target)) return [];
       const me = normalizeUsername(ownerUsername);
       const byId = new Map(basePosts.map((p) => [p.id, p]));
       const items: { post: CommunityPost; sortAt: number }[] = [];
@@ -438,6 +471,7 @@ export function useCommunityFeed(session: Session | null) {
         if (authoredIds.has(entry.postId) || seenReposts.has(entry.postId)) continue;
         const orig = byId.get(entry.postId);
         if (!orig) continue;
+        if (blockedUsernames.includes(normalizeUsername(orig.authorUsername))) continue;
         seenReposts.add(entry.postId);
         items.push({
           post: {
@@ -452,7 +486,7 @@ export function useCommunityFeed(session: Session | null) {
       items.sort((a, b) => b.sortAt - a.sortAt);
       return items.map((i) => i.post);
     },
-    [basePosts, ownerUsername, repostedPostIds, repostTimestamps, repostsByUser]
+    [basePosts, ownerUsername, repostedPostIds, repostTimestamps, repostsByUser, blockedUsernames]
   );
 
   return {
@@ -711,6 +745,8 @@ export function useDirectMessages(session: Session | null) {
   const userId = session?.user.id;
   const localMessages = useAppStore((s) => (userId ? s.directMessages : NONE));
   const ownerUsername = useAppStore((s) => normalizeUsername(s.username));
+  const blockedUsernames = useAppStore((s) => s.blockedUsernames);
+  const restrictedUsernames = useAppStore((s) => s.restrictedUsernames);
   const [remoteMessages, setRemoteMessages] = useState<DirectMessage[]>([]);
 
   const refresh = useCallback(async () => {
@@ -734,8 +770,17 @@ export function useDirectMessages(session: Session | null) {
     for (const m of localMessages) {
       if (!map.has(m.id)) map.set(m.id, m);
     }
-    return [...map.values()].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
-  }, [userId, remoteMessages, localMessages]);
+    return [...map.values()]
+      .filter((message) =>
+        !blockedUsernames.includes(normalizeUsername(message.senderUsername))
+        && !blockedUsernames.includes(normalizeUsername(message.recipientUsername))
+        && (
+          normalizeUsername(message.recipientUsername) !== ownerUsername
+          || !restrictedUsernames.includes(normalizeUsername(message.senderUsername))
+        )
+      )
+      .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  }, [userId, remoteMessages, localMessages, ownerUsername, blockedUsernames, restrictedUsernames]);
 
   const unreadCount = useMemo(
     () =>
@@ -755,6 +800,7 @@ export async function sendDirectMessage(
 ): Promise<DirectMessage | null> {
   const clean = payload.content.trim();
   if (!clean && !payload.sharedPost) return null;
+  if (useAppStore.getState().blockedUsernames.includes(normalizeUsername(payload.recipient.username))) return null;
 
   const id = makeLocalId('dm');
   const msg: DirectMessage = {

@@ -3,7 +3,7 @@ import { Linking, Modal, Pressable, ScrollView, Share, StyleSheet, View } from '
 import * as Clipboard from 'expo-clipboard';
 import { Text, TextInput } from './AppText';
 import { Icon, type IconName } from './Icon';
-import { Muted } from './ui';
+import { ModalCloseButton, Muted } from './ui';
 import type { PublicTravelerProfile } from '../data/badges';
 import type { CommunityPost } from '../data/communityPosts';
 import { useT } from '../i18n';
@@ -143,14 +143,7 @@ export function SharePostModal({ visible, post, ownerUsername, onClose, onSendIn
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
           <View style={styles.header}>
             <Text style={[styles.title, { color: colors.text }]}>{t('sharePostTitle')}</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('close')}
-              onPress={onClose}
-              style={[styles.closeBtn, { backgroundColor: colors.surfaceSubtle }]}
-            >
-              <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.2} />
-            </Pressable>
+            <ModalCloseButton onPress={onClose} style={styles.closeBtn} />
           </View>
 
           <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>{t('shareInApp')}</Text>
@@ -248,7 +241,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: 24, padding: 18, borderWidth: StyleSheet.hairlineWidth, gap: 10, width: '100%', maxWidth: 440, maxHeight: '85%', alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontSize: 17, fontWeight: '800' },
-  closeBtn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  closeBtn: {},
   sectionLabel: { fontSize: 12, fontWeight: '700' },
   searchBox: { height: 38, borderRadius: 11, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchInput: { flex: 1, fontSize: 13.5, height: '100%' },

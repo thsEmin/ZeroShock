@@ -51,12 +51,13 @@ export async function refreshSocial(userId: string): Promise<void> {
   if (!supabase) return;
   const db = supabase;
   const photoBefore = useAppStore.getState().avatarUri;
-  const [me, following, followers, outgoing, incoming] = await Promise.all([
+  const [me, following, followers, outgoing, incoming, actions] = await Promise.all([
     db.from('public_profiles').select('username, is_private, username_chosen, avatar_url').eq('id', userId).maybeSingle(),
     db.from('user_follows').select('following_id').eq('follower_id', userId).limit(1000),
     db.from('user_follows').select('follower_id').eq('following_id', userId).limit(1000),
     db.from('follow_requests').select('target_id').eq('requester_id', userId).limit(500),
     db.from('follow_requests').select('requester_id, created_at').eq('target_id', userId).order('created_at', { ascending: false }).limit(200),
+    db.from('profile_actions').select('target_username, action_kind').eq('actor_id', userId),
   ]);
   const failed = [me, following, followers, outgoing, incoming].find((r) => r.error);
   if (failed?.error) throw failed.error;
@@ -79,6 +80,14 @@ export async function refreshSocial(userId: string): Promise<void> {
     followingUsernames: [...new Set([...localCommunity, ...followingP.map((p) => p.username)])],
     followerUsernames: followersP.map((p) => p.username),
     requestedUsernames: outgoingP.map((p) => p.username),
+    ...(actions.error ? {} : {
+      blockedUsernames: ((actions.data ?? []) as { target_username: string; action_kind: string }[])
+        .filter((a) => a.action_kind === 'block')
+        .map((a) => a.target_username),
+      restrictedUsernames: ((actions.data ?? []) as { target_username: string; action_kind: string }[])
+        .filter((a) => a.action_kind === 'restrict')
+        .map((a) => a.target_username),
+    }),
     incomingRequests: incomingOrder
       .map((id) => incomingP.find((p) => p.id === id))
       .filter((p): p is ProfileRow => !!p)
@@ -104,7 +113,14 @@ export function useSocialSync(session: Session | null) {
   const userId = session?.user.id;
   useEffect(() => {
     if (!userId) {
-      useAppStore.getState().setSocial({ usernameChosen: null, followerUsernames: [], requestedUsernames: [], incomingRequests: [] });
+      useAppStore.getState().setSocial({
+        usernameChosen: null,
+        followerUsernames: [],
+        requestedUsernames: [],
+        incomingRequests: [],
+        blockedUsernames: [],
+        restrictedUsernames: [],
+      });
       return;
     }
     const load = () => refreshSocial(userId).catch((e) => console.warn('Follows not loaded:', e?.message ?? e));
@@ -114,7 +130,86 @@ export function useSocialSync(session: Session | null) {
   }, [userId]);
 }
 
+/** Persists a block/restrict action and updates the local view immediately. */
+export async function setProfileAction(
+  target: PublicTravelerProfile,
+  kind: ProfileActionKind,
+  enabled: boolean,
+  session: Session | null,
+): Promise<boolean> {
+  const userId = session?.user.id;
+  const username = normalizeUsername(target.username);
+  if (!userId || !supabase || !username || username === normalizeUsername(useAppStore.getState().username)) return false;
+
+  const store = useAppStore.getState();
+  const field = kind === 'block' ? 'blockedUsernames' : 'restrictedUsernames';
+  const before = store[field];
+  const next = enabled
+    ? [...new Set([...before, username])]
+    : before.filter((name) => name !== username);
+  store.setSocial({ [field]: next });
+
+  try {
+    if (enabled) {
+      const { error } = await supabase.from('profile_actions').insert(
+        { actor_id: userId, target_username: username, action_kind: kind },
+      );
+      if (error && error.code !== '23505') throw error;
+    } else {
+      const { error } = await supabase
+        .from('profile_actions')
+        .delete()
+        .eq('actor_id', userId)
+        .eq('target_username', username)
+        .eq('action_kind', kind);
+      if (error) throw error;
+    }
+  } catch {
+    store.setSocial({ [field]: before });
+    return false;
+  }
+
+  if (kind === 'block' && enabled) {
+    store.setSocial({
+      followingUsernames: store.followingUsernames.filter((name) => name !== username),
+      requestedUsernames: store.requestedUsernames.filter((name) => name !== username),
+    });
+    if (target.id) {
+      await Promise.all([
+        supabase.from('user_follows').delete().eq('follower_id', userId).eq('following_id', target.id),
+        supabase.from('user_follows').delete().eq('follower_id', target.id).eq('following_id', userId),
+        supabase.from('follow_requests').delete().eq('requester_id', userId).eq('target_id', target.id),
+        supabase.from('follow_requests').delete().eq('requester_id', target.id).eq('target_id', userId),
+      ]);
+    }
+    void refreshSocial(userId).catch(() => {});
+  }
+
+  return true;
+}
+
+/** Sends a private moderation report with the selected reason. */
+export async function reportProfile(
+  target: PublicTravelerProfile,
+  reason: 'spam' | 'harassment' | 'impersonation' | 'inappropriate' | 'other',
+  session: Session | null,
+): Promise<boolean> {
+  const userId = session?.user.id;
+  if (!supabase || !userId || !target.username) return false;
+  try {
+    const { error } = await supabase.from('profile_reports').insert({
+      reporter_id: userId,
+      target_username: normalizeUsername(target.username),
+      reason,
+    });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
 export type Relationship = 'self' | 'follow' | 'followBack' | 'requested' | 'following' | 'friends';
+export type ProfileActionKind = 'block' | 'restrict';
 
 /** How the signed-in person relates to `username`. */
 export function relationshipFrom(
@@ -138,7 +233,7 @@ export function relationshipFrom(
 export async function toggleFollowTraveler(target: PublicTravelerProfile, session: Session | null): Promise<void> {
   const store = useAppStore.getState();
   const u = normalizeUsername(target.username);
-  if (!u || u === normalizeUsername(store.username)) return;
+  if (!u || u === normalizeUsername(store.username) || store.blockedUsernames.includes(u)) return;
   const iFollow = store.followingUsernames.includes(u);
   const requested = store.requestedUsernames.includes(u);
   const real = !!target.id;

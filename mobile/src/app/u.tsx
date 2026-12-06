@@ -10,6 +10,7 @@ import { FollowListModal } from '../components/FollowListModal';
 import { FollowButton } from '../components/FollowButton';
 import { Icon } from '../components/Icon';
 import { ProfilePostsSection } from '../components/ProfilePostsSection';
+import { ProfileActionsMenu } from '../components/ProfileActionsMenu';
 import { ProfileShareModal } from '../components/ProfileShareModal';
 import { Card, CountryFlag, EmptyState, H2, LoadingScreen, Muted, RatesCredit, Screen } from '../components/ui';
 import { BADGE_DEFS, TRAVELER_INTERESTS, type PublicTravelerProfile } from '../data/badges';
@@ -26,12 +27,13 @@ import { BANNER_HEX, useTheme } from '../theme';
 
 export default function PublicProfileScreen() {
   const { username: rawParam } = useLocalSearchParams<{ username?: string }>();
-  const { t, tf, lang } = useT();
+  const { t, lang } = useT();
   const { colors, palette, isDark } = useTheme();
   const { session } = useSession();
   const ownerProfile = useOwnerPublicProfile(session);
   const ownerBadges = useOwnerBadges();
   const followingUsernames = useAppStore((s) => s.followingUsernames);
+  const blockedUsernames = useAppStore((s) => s.blockedUsernames);
 
   const targetUsername = (rawParam ?? ownerProfile.username).trim().replace(/^@+/, '').toLowerCase();
   const [loaded, setLoaded] = useState<{ key: string; profile: PublicTravelerProfile | null } | null>(null);
@@ -101,12 +103,14 @@ export default function PublicProfileScreen() {
   }
 
   const isFollowing = followingUsernames.includes(profile.username);
+  const isBlocked = blockedUsernames.includes(profile.username);
   const effectiveFollowers = profile.isOwner
     ? profile.followersCount
     : profile.followersCount + (isFollowing ? 1 : 0);
   // Private accounts show their lists, stamps and badges to followers only (as on TikTok).
   const locked = !profile.isOwner && profile.isPrivate === true && !isFollowing;
   const earnedCount = badgeItems.filter((b) => b.progress.unlocked).length;
+  const badgeCount = withCountryCounts(profile.unlockedBadges, earnedCount, badgeItems.length);
   const bannerPair = BANNER_HEX[profile.bannerColor] ?? BANNER_HEX.ocean;
   const bannerHex = isDark ? bannerPair.dark : bannerPair.light;
   const initials =
@@ -132,6 +136,7 @@ export default function PublicProfileScreen() {
           <H2>@{profile.username}</H2>
           <Muted>{t('publicProfileTitle')}</Muted>
         </View>
+        {!profile.isOwner && <ProfileActionsMenu target={profile} />}
       </View>
 
       <Card style={styles.heroCard}>
@@ -176,8 +181,8 @@ export default function PublicProfileScreen() {
             </View>
             {!profile.isOwner ? (
               <View style={styles.publicActionsRow}>
-                <FollowButton target={profile} />
-                <Pressable
+                {!isBlocked && <FollowButton target={profile} />}
+                {!isBlocked && <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('sendMessageBtn')}
                   onPress={() => router.push(`/dm?username=${encodeURIComponent(profile.username)}`)}
@@ -188,7 +193,7 @@ export default function PublicProfileScreen() {
                   ]}
                 >
                   <Icon name="chat" size={16} color={colors.text} strokeWidth={2} />
-                </Pressable>
+                </Pressable>}
               </View>
             ) : (
               <Pressable
@@ -255,13 +260,17 @@ export default function PublicProfileScreen() {
         </View>
       </Card>
 
-      {locked ? (
+      {locked || isBlocked ? (
         <Card style={styles.lockedCard}>
           <View style={[styles.lockedIcon, { backgroundColor: colors.surfaceSubtle }]}>
             <Icon name="lock" size={22} color={colors.text} strokeWidth={1.9} />
           </View>
-          <Text style={[styles.secTitle, { color: colors.text }]}>{t('privateProfileTitle')}</Text>
-          <Muted style={{ textAlign: 'center' }}>{t('privateProfileBody')}</Muted>
+          <Text style={[styles.secTitle, { color: colors.text }]}>
+            {isBlocked ? t('profileBlockedTitle') : t('privateProfileTitle')}
+          </Text>
+          <Muted style={{ textAlign: 'center' }}>
+            {isBlocked ? t('profileBlockedBody') : t('privateProfileBody')}
+          </Muted>
         </Card>
       ) : (
         <>
@@ -299,19 +308,23 @@ export default function PublicProfileScreen() {
 
       <Card style={{ gap: 12 }}>
         <View style={styles.cardHeader}>
-          <View>
-            <Text style={[styles.secTitle, { color: colors.text }]}>{t('badgesTitle')}</Text>
-            <Muted>{tf('badgesEarnedCount', withCountryCounts(profile.unlockedBadges, earnedCount, badgeItems.length))}</Muted>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push(`/badges?username=${encodeURIComponent(profile.username)}`)}
-            style={({ pressed }) => [styles.moreBtn, pressed && { opacity: 0.72 }]}
-          >
-            <Text style={[styles.moreBtnText, { color: colors.link }]}>{t('viewMoreBadges')}</Text>
-          </Pressable>
+          <Text style={[styles.secTitle, { color: colors.text }]}>{t('badgesTitle')}</Text>
+          <Muted>{badgeCount.n} / {badgeCount.total}</Muted>
         </View>
-        <BadgesGrid items={badgeItems} limit={6} />
+        <BadgesGrid items={badgeItems} limit={8} columns={4} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('viewMoreBadges')}
+          onPress={() => router.push(`/badges?username=${encodeURIComponent(profile.username)}`)}
+          style={({ pressed }) => [
+            styles.badgesMoreBtn,
+            { backgroundColor: colors.surface, borderColor: colors.borderSubtle },
+            pressed && { opacity: 0.78 },
+          ]}
+        >
+          <Text style={[styles.badgesMoreBtnText, { color: colors.link }]}>{t('seeMorePosts')}</Text>
+          <Icon name="arrowRight" size={16} color={colors.link} strokeWidth={2.2} />
+        </Pressable>
       </Card>
         </>
       )}
@@ -368,8 +381,17 @@ const styles = StyleSheet.create({
   statDivider: { width: 1, height: 26 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   secTitle: { fontSize: 16, fontWeight: '700' },
-  moreBtn: { paddingHorizontal: 8, paddingVertical: 4 },
-  moreBtnText: { fontSize: 13, fontWeight: '700' },
+  badgesMoreBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  badgesMoreBtnText: { fontSize: 14, fontWeight: '700' },
   hiddenBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth },
   hiddenText: { flex: 1, fontSize: 13, lineHeight: 18 },
   stampsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

@@ -4,6 +4,7 @@ import { router, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './AppText';
 import { Icon, type IconName } from './Icon';
+import { ModalCloseButton } from './ui';
 import { languages, useT } from '../i18n';
 import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
@@ -192,18 +193,7 @@ export function ProfileMenuDrawer({ visible, onClose, onSignOut, guest = false }
         >
           <View style={[styles.header, { borderBottomColor: colors.borderSubtle }]}>
             <Text style={[styles.headerTitle, { color: colors.text }]}>{t('menuTitle')}</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('close')}
-              onPress={closeAnimated}
-              style={({ pressed }) => [
-                styles.closeBtn,
-                { backgroundColor: colors.surfaceSubtle },
-                pressed && { opacity: 0.75 },
-              ]}
-            >
-              <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.2} />
-            </Pressable>
+            <ModalCloseButton onPress={closeAnimated} style={styles.closeBtn} />
           </View>
 
           <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -347,7 +337,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   headerTitle: { fontSize: 19, fontWeight: '800' },
-  closeBtn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  closeBtn: {},
   scrollContent: { padding: 16, gap: 16, paddingBottom: 32 },
   group: { gap: 4 },
   groupTitle: { fontSize: 12.5, fontWeight: '700', paddingHorizontal: 4, marginBottom: 4 },

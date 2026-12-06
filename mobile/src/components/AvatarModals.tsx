@@ -9,7 +9,7 @@ import {
 import { Image } from 'expo-image';
 import { Text } from './AppText';
 import { Icon } from './Icon';
-import { Muted } from './ui';
+import { ModalCloseButton, Muted } from './ui';
 import { useT } from '../i18n';
 import { useTheme } from '../theme';
 
@@ -52,18 +52,7 @@ export function AvatarLightboxModal({
           accessibilityRole="button"
           accessibilityLabel={t('close')}
         />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('close')}
-          onPress={onClose}
-          style={({ pressed }) => [
-            styles.lightboxClose,
-            { backgroundColor: 'rgba(23, 22, 27, 0.65)' },
-            pressed && { opacity: 0.78 },
-          ]}
-        >
-          <Icon name="close" size={20} color="#FFFFFF" strokeWidth={2.2} />
-        </Pressable>
+        <ModalCloseButton onPress={onClose} style={styles.lightboxClose} />
         <View style={[styles.lightboxFrame, { borderColor: colors.surface }]}>
           <Image
             source={{ uri }}
@@ -103,15 +92,7 @@ export function AvatarEditModal({
         <View style={[styles.actionCard, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
           <View style={styles.editHeaderRow}>
             <Text style={[styles.modalTitle, { color: colors.text }]}>{t('editPhotoTitle')}</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('close')}
-              onPress={onClose}
-              hitSlop={8}
-              style={({ pressed }) => [styles.editCloseBtn, pressed && { opacity: 0.7 }]}
-            >
-              <Icon name="close" size={19} color={colors.textMuted} strokeWidth={2.2} />
-            </Pressable>
+            <ModalCloseButton onPress={onClose} style={styles.editCloseBtn} />
           </View>
 
           {!!uri && (
@@ -384,16 +365,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 24,
   },
-  lightboxClose: {
+lightboxClose: {
     position: 'absolute',
     top: 24,
     right: 20,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 2,
+    zIndex: 3,
   },
   lightboxFrame: {
     width: 280,
@@ -444,9 +420,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  editCloseBtn: {
-    padding: 4,
-  },
+  editCloseBtn: {},
   editPreviewWrap: {
     width: 148,
     height: 148,

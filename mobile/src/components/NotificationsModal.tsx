@@ -3,7 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Text } from './AppText';
 import { Icon, type IconName } from './Icon';
-import { EmptyState } from './ui';
+import { EmptyState, ModalCloseButton } from './ui';
 import { pick, useT } from '../i18n';
 import { useCountryCatalog } from '../lib/catalog';
 import { useSession } from '../lib/session';
@@ -145,9 +145,7 @@ export function NotificationsModal({
                   <Text style={[styles.markAll, { color: colors.link }]}>{t('markAllRead')}</Text>
                 </Pressable>
               )}
-              <Pressable accessibilityRole="button" accessibilityLabel={t('close')} onPress={onClose} hitSlop={10}>
-                <Icon name="close" size={18} color={colors.textMuted} />
-              </Pressable>
+              <ModalCloseButton onPress={onClose} />
             </View>
           </View>
 

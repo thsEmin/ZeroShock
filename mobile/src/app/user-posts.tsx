@@ -25,6 +25,7 @@ export default function UserPostsScreen() {
   const { session } = useSession();
   const isGuest = useAppStore((s) => s.guest && !session);
   const followingUsernames = useAppStore((s) => s.followingUsernames);
+  const blockedUsernames = useAppStore((s) => s.blockedUsernames);
   const ownerProfile = useOwnerPublicProfile(session);
   const {
     posts,
@@ -68,6 +69,7 @@ export default function UserPostsScreen() {
   if (loading) return <LoadingScreen />;
 
   const isFollowing = followingUsernames.includes(targetUsername);
+  const isBlocked = blockedUsernames.includes(targetUsername);
   const locked = !isOwner && profile?.isPrivate === true && !isFollowing;
 
   return (
@@ -93,12 +95,14 @@ export default function UserPostsScreen() {
         </View>
       </View>
 
-      {locked ? (
+      {locked || isBlocked ? (
         <Card style={styles.lockedCard}>
           <View style={[styles.lockedIcon, { backgroundColor: colors.surfaceSubtle }]}>
             <Icon name="lock" size={22} color={colors.text} strokeWidth={1.9} />
           </View>
-          <Muted style={{ textAlign: 'center' }}>{t('privateProfileBody')}</Muted>
+          <Muted style={{ textAlign: 'center' }}>
+            {isBlocked ? t('profileBlockedBody') : t('privateProfileBody')}
+          </Muted>
         </Card>
       ) : userPosts.length === 0 ? (
         <EmptyState

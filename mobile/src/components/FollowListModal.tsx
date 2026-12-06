@@ -4,8 +4,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Text } from './AppText';
 import { FollowButton } from './FollowButton';
-import { Icon } from './Icon';
-import { Muted } from './ui';
+import { ModalCloseButton, Muted } from './ui';
 import type { PublicTravelerProfile } from '../data/badges';
 import { useT } from '../i18n';
 import { fetchFollowList, useOwnerPublicProfile } from '../lib/publicProfileSync';
@@ -59,14 +58,7 @@ export function FollowListModal({ visible, kind, target, onClose }: Props) {
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
           <View style={styles.header}>
             <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('close')}
-              onPress={onClose}
-              style={({ pressed }) => [styles.closeBtn, { backgroundColor: colors.surfaceSubtle }, pressed && { opacity: 0.75 }]}
-            >
-              <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.2} />
-            </Pressable>
+            <ModalCloseButton onPress={onClose} style={styles.closeBtn} />
           </View>
 
           {loading ? (
@@ -149,13 +141,7 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '800',
   },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  closeBtn: {},
   centerState: {
     paddingVertical: 38,
     alignItems: 'center',

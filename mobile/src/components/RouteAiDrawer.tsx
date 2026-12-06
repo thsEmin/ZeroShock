@@ -13,6 +13,7 @@ import { router } from 'expo-router';
 import { Text, TextInput } from './AppText';
 import { GuideBotLogo } from './GuideBotLogo';
 import { Icon } from './Icon';
+import { ModalCloseButton } from './ui';
 import { tierOfPlace, type City } from '../data/cities';
 import type { Attraction } from '../data/tokyo';
 import { pick, useT } from '../i18n';
@@ -325,18 +326,7 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
               {pick(city.name, lang)} · {t('routeAiSub')}
             </Text>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('close')}
-            onPress={onClose}
-            style={({ pressed }) => [
-              styles.closeBtn,
-              { backgroundColor: colors.surfaceSubtle },
-              pressed && { opacity: 0.72 },
-            ]}
-          >
-            <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.2} />
-          </Pressable>
+          <ModalCloseButton onPress={onClose} style={styles.closeBtn} />
         </View>
 
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -502,13 +492,7 @@ const styles = StyleSheet.create({
   headerSub: {
     fontSize: 11.5,
   },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  closeBtn: {},
   thread: {
     padding: 12,
     gap: 10,

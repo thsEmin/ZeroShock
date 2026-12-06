@@ -14,7 +14,7 @@ import { Icon } from '../../components/Icon';
 import { ProfileMenuDrawer } from '../../components/ProfileMenuDrawer';
 import { ProfilePostsSection } from '../../components/ProfilePostsSection';
 import { ProfileShareModal } from '../../components/ProfileShareModal';
-import { Card, Chip, CountryFlag, H1, Muted, Screen, Toggle } from '../../components/ui';
+import { Card, Chip, CountryFlag, H1, ModalCloseButton, Muted, Screen, Toggle } from '../../components/ui';
 import { TRAVELER_INTERESTS } from '../../data/badges';
 import { findCountry } from '../../data/countries';
 import { useCountry } from '../../lib/catalog';
@@ -96,6 +96,7 @@ export default function Profile() {
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('') || 'U';
   const earnedBadges = ownerBadges.filter((b) => b.progress.unlocked);
+  const badgeCount = withCountryCounts(ownerProfile.unlockedBadges, earnedBadges.length, ownerBadges.length);
   // Friends: people who follow each other.
   const friendsCount = s.followingUsernames.filter((u) => s.followerUsernames.includes(u)).length;
 
@@ -428,19 +429,23 @@ export default function Profile() {
 
         <Card style={{ gap: 12 }}>
           <View style={styles.sectionHeaderRow}>
-            <View>
-              <Text style={[styles.cardTitle, { color: colors.text }]}>{t('badgesTitle')}</Text>
-              <Muted>{tf('badgesEarnedCount', withCountryCounts(ownerProfile.unlockedBadges, earnedBadges.length, ownerBadges.length))}</Muted>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push(`/badges?username=${encodeURIComponent(ownerProfile.username)}`)}
-              style={({ pressed }) => [styles.smallPillBtn, pressed && { opacity: 0.72 }]}
-            >
-              <Text style={[styles.link, { color: colors.link }]}>{t('viewMoreBadges')}</Text>
-            </Pressable>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>{t('badgesTitle')}</Text>
+            <Muted>{badgeCount.n} / {badgeCount.total}</Muted>
           </View>
-          <BadgesGrid items={ownerBadges} limit={6} />
+          <BadgesGrid items={ownerBadges} limit={8} columns={4} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('viewMoreBadges')}
+            onPress={() => router.push(`/badges?username=${encodeURIComponent(ownerProfile.username)}`)}
+            style={({ pressed }) => [
+              styles.badgesMoreBtn,
+              { backgroundColor: colors.surface, borderColor: colors.borderSubtle },
+              pressed && { opacity: 0.78 },
+            ]}
+          >
+            <Text style={[styles.badgesMoreBtnText, { color: colors.link }]}>{t('seeMorePosts')}</Text>
+            <Icon name="arrowRight" size={16} color={colors.link} strokeWidth={2.2} />
+          </Pressable>
         </Card>
 
         <Card style={{ gap: 12 }}>
@@ -562,14 +567,7 @@ export default function Profile() {
             <View style={[styles.modalCard, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
               <View style={styles.sectionHeaderRow}>
                 <Text style={[styles.cardTitle, { color: colors.text }]}>{t('editPublicProfile')}</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('close')}
-                  onPress={() => !savingPublic && setEditOpen(false)}
-                  style={[styles.closeCircle, { backgroundColor: colors.surfaceSubtle }]}
-                >
-                  <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.2} />
-                </Pressable>
+                <ModalCloseButton onPress={() => !savingPublic && setEditOpen(false)} />
               </View>
 
               <View style={{ gap: 6 }}>
@@ -720,6 +718,17 @@ const styles = StyleSheet.create({
   socialIconActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   socialIconBtn: { width: 36, height: 36, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  badgesMoreBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  badgesMoreBtnText: { fontSize: 14, fontWeight: '700' },
   smallPillBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
   stampsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stampChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth },
@@ -728,7 +737,6 @@ const styles = StyleSheet.create({
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(10, 12, 20, 0.58)' },
   modalScroll: { flexGrow: 1, justifyContent: 'center', padding: 20 },
   modalCard: { borderRadius: 24, padding: 20, borderWidth: StyleSheet.hairlineWidth, gap: 14, width: '100%', maxWidth: 440, alignSelf: 'center' },
-  closeCircle: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   modalInput: { height: 46, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 14, fontSize: 14.5 },
   modalTextarea: { minHeight: 84, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, padding: 12, fontSize: 14, textAlignVertical: 'top' },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

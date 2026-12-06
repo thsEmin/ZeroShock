@@ -34,6 +34,7 @@ export default function DirectMessageScreen() {
   const { session } = useSession();
   const isGuest = useAppStore((s) => s.guest && !session);
   const followingUsernames = useAppStore((s) => s.followingUsernames);
+  const blockedUsernames = useAppStore((s) => s.blockedUsernames);
   const ownerProfile = useOwnerPublicProfile(session);
   const { messages } = useDirectMessages(session);
   const { posts } = useCommunityFeed(session);
@@ -59,6 +60,7 @@ export default function DirectMessageScreen() {
   }, [targetUsername, session, messages.length]);
 
   const partner = loaded?.key === targetUsername ? loaded.profile : null;
+  const isBlocked = blockedUsernames.includes(targetUsername);
   const loading = Boolean(targetUsername) && loaded?.key !== targetUsername;
 
   const thread = useMemo(() => {
@@ -122,7 +124,11 @@ export default function DirectMessageScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={[styles.root, { backgroundColor: colors.background }]}
     >
-      <View
+      {isBlocked ? (
+        <View style={[styles.composerBar, { justifyContent: 'center', paddingBottom: Math.max(insets.bottom + 8, 12), backgroundColor: colors.surface, borderTopColor: colors.borderSubtle }]}>
+          <Muted>{t('profileBlockedBody')}</Muted>
+        </View>
+      ) : <View
         style={[
           styles.header,
           {
@@ -162,7 +168,7 @@ export default function DirectMessageScreen() {
             </Text>
           </View>
         </Pressable>
-      </View>
+      </View>}
 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <Pressable

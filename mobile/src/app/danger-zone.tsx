@@ -3,7 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, St
 import { router } from 'expo-router';
 import { Text, TextInput } from '../components/AppText';
 import { Icon } from '../components/Icon';
-import { Card, H1, Muted, Screen } from '../components/ui';
+import { Card, H1, ModalCloseButton, Muted, Screen } from '../components/ui';
 import { useT } from '../i18n';
 import { deleteAccount, freezeAccount, hasPasswordIdentity, resetAccountData, verifySensitiveAction } from '../lib/auth';
 import { showMessage } from '../lib/confirm';
@@ -229,9 +229,7 @@ export default function DangerZone() {
                   {modalMeta.title}
                 </Text>
               </View>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('close')} onPress={closeConfirm} hitSlop={10}>
-                <Icon name="close" size={18} color={colors.textMuted} />
-              </Pressable>
+              <ModalCloseButton onPress={closeConfirm} />
             </View>
 
             <View style={[styles.warnBox, { backgroundColor: isDark ? '#14141A' : colors.surfaceSubtle, borderColor: colors.borderSubtle }]}>

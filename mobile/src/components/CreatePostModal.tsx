@@ -12,7 +12,7 @@ import {
 import { Image } from 'expo-image';
 import { Text, TextInput } from './AppText';
 import { Icon } from './Icon';
-import { Chip } from './ui';
+import { Chip, ModalCloseButton } from './ui';
 import { TRAVELER_INTERESTS, type PublicTravelerProfile } from '../data/badges';
 import { pick, useT } from '../i18n';
 import { showMessage } from '../lib/confirm';
@@ -130,14 +130,7 @@ export function CreatePostModal({ visible, ownerUsername, ownerFullName, onClose
                   {ownerFullName} · @{ownerUsername}
                 </Text>
               </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('close')}
-                onPress={() => !busy && onClose()}
-                style={[styles.closeBtn, { backgroundColor: colors.surfaceSubtle }]}
-              >
-                <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.2} />
-              </Pressable>
+              <ModalCloseButton onPress={() => !busy && onClose()} style={styles.closeBtn} />
             </View>
 
             <TextInput
@@ -259,7 +252,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   title: { fontSize: 17.5, fontWeight: '800' },
   sub: { fontSize: 12.5, fontWeight: '600' },
-  closeBtn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  closeBtn: {},
   textarea: { minHeight: 118, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 12, fontSize: 14.5, textAlignVertical: 'top' },
   mentionBox: { borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   mentionItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 9 },
