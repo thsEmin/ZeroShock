@@ -99,7 +99,12 @@ test('Azerbaijan → Japan uses real Tokyo data', () => {
   assert.equal(b.facts.find((f) => f.key === 'emergency').value, '110');
   assert.match(b.facts.find((f) => f.key === 'currency').note, /^1 AZN ≈ [\d ,]+ JPY$/);
   assert.equal(b.hero?.kind, 'landmark');
-  for (const c of countries) assert.ok(buildBrochureData('AZ', c.code, 'en').hero, `${c.code} has a cover photo`);
+  assert.match(b.hero.photo.uri, /^https:\/\/thumb\.wikimedia\.org\//, 'CORS-enabled thumbnail, not the redirecting Commons link');
+  for (const c of countries) {
+    const uri = buildBrochureData('AZ', c.code, 'en').hero?.photo?.uri;
+    if (uri) assert.doesNotMatch(uri, /commons\.wikimedia\.org/, `${c.code} cover must not use the redirect link`);
+  }
+  assert.equal(countries.filter((c) => buildBrochureData('AZ', c.code, 'en').hero).length, 29);
   assert.ok(b.familiarSpots.some((s) => s.name === 'Bosphorus Hasan' && s.area === 'Shinjuku'));
   assert.ok(b.localSpots.every((s) => s.area), 'real Tokyo places come with a neighbourhood');
 });
@@ -115,7 +120,8 @@ test('sparse pairs fall back cleanly: no comparison, no landmark photo, no famil
   assert.ok(noCmp.localSpots.length >= 1);
 
   const samoa = buildBrochureData('AZ', 'WS', 'ru');
-  assert.equal(samoa.hero?.kind, 'event', 'no landmark → festival photo (the view draws a typographic cover if it fails to load)');
+  assert.equal(samoa.hero, null, 'no landmark and a dead festival photo → typographic cover');
+  assert.equal(buildBrochureData('AZ', 'FJ', 'en').hero?.kind, 'event', 'no landmark → festival photo');
   assert.equal(samoa.familiarSpots.length, 0);
   assert.equal(samoa.localSpots.length, 4, 'an empty familiar section gives its room to local picks');
 

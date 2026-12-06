@@ -5,6 +5,7 @@ import { findComparison, type DiffItem, type Severity } from '../data/comparison
 import { findCity, restaurantsFor } from '../data/cities';
 import { findCountry } from '../data/countries';
 import { formatAmount, SAMPLE_RATES_PER_USD } from '../data/money';
+import { corsHeroUrls } from '../data/brochureHeroes';
 import { attractionPhotos, eventPhotos } from '../data/photos';
 import type { Diet, PhotoSource } from '../data/tokyo';
 import { bt } from '../i18n/brochure';
@@ -57,8 +58,20 @@ const bySeverity = <T extends { severity?: Severity }>(items: T[]) =>
 /** First photo whose key belongs to the country (`JP-senso`, `JP-p1`, …). */
 const photoFor = (table: Record<string, PhotoSource>, code: string): PhotoSource | undefined => {
   const key = Object.keys(table).find((k) => k.startsWith(`${code}-`));
-  return key ? table[key] : undefined;
+  return key ? coverPhoto(table[key]) : undefined;
 };
+
+/**
+ * Commons links redirect without CORS headers, so the PNG export could not draw them; swap in the
+ * pre-resolved thumbnail (./data/brochureHeroes). A Commons link with no resolved thumbnail is
+ * dead (404 at build time) and is dropped, so the cover falls back to its typographic design.
+ */
+function coverPhoto(photo: PhotoSource): PhotoSource | undefined {
+  const uri = typeof photo === 'object' && photo && 'uri' in photo ? photo.uri : undefined;
+  if (typeof uri !== 'string' || !uri.includes('commons.wikimedia.org/wiki/Special:FilePath/')) return photo;
+  const resolved = corsHeroUrls[uri];
+  return resolved ? { uri: resolved } : undefined;
+}
 
 /** Rounds a converted rate to something readable: 93.8, 0.62, 1 600. */
 function niceRate(v: number): string {
