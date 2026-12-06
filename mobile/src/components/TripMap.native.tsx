@@ -41,10 +41,12 @@ export function TripMap({ places, picked, onToggle, topInset, covered, center, f
     return () => cancelAnimationFrame(raf);
   }, [animateRouteKey, routeOrder]);
 
+  // Names only appear once the user zooms in past the opening view (about half a zoom level).
+  const showLabels = region.latitudeDelta < initial.latitudeDelta / 1.4;
   const pins = layoutPins(places, picked, lang, (lat, lng) => ({
     x: ((lng - region.longitude) / region.longitudeDelta + 0.5) * size.w,
     y: (0.5 - (lat - region.latitude) / region.latitudeDelta) * size.h,
-  }));
+  }), showLabels);
 
   const chosenPin = selected ? pins.find((p) => p.place.id === selected) : undefined;
 

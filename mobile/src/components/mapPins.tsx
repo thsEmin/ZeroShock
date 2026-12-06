@@ -19,8 +19,9 @@ const overlaps = (a: number[], b: number[]) => a[0] < b[2] && b[0] < a[2] && a[1
 /**
  * Decides which pins show their name at the current zoom: chosen places first, then must-see,
  * recommended and the rest, as long as the name does not cover another name or any other pin's dot. (x, y) is the place itself.
+ * With showLabels off (the opening view, before the user zooms in) every pin is a bare dot.
  */
-export function layoutPins(places: Attraction[], picked: string[], lang: Language, toScreen: (lat: number, lng: number) => { x: number; y: number }): Pin[] {
+export function layoutPins(places: Attraction[], picked: string[], lang: Language, toScreen: (lat: number, lng: number) => { x: number; y: number }, showLabels = true): Pin[] {
   const pins: Pin[] = places.map((place) => {
     const tier = tierOfPlace(place);
     const order = picked.indexOf(place.id);
@@ -35,7 +36,7 @@ export function layoutPins(places: Attraction[], picked: string[], lang: Languag
   for (const p of pins) {
     const box = [p.x - p.dot / 2 - 4, p.y - PIN_HEIGHT / 2, p.x - p.dot / 2 - 4 + p.width, p.y + PIN_HEIGHT / 2];
     const hidesDot = () => pins.some((o) => o !== p && overlaps(box, dotBox(o)));
-    p.labelled = !taken.some((b) => overlaps(box, b)) && !hidesDot();
+    p.labelled = showLabels && !taken.some((b) => overlaps(box, b)) && !hidesDot();
     if (p.labelled) taken.push(box);
   }
   // Least important first, so that chosen and must-see pins are drawn on top.

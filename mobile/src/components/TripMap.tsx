@@ -33,6 +33,7 @@ const TILE = 256;
 const PAD = { top: 24, right: 90, bottom: 56, left: 24 }; // room for pin labels and the legend
 const [MIN_ZOOM, MAX_ZOOM] = [5, 18];
 const SLOP = 5; // px of movement before a tap becomes a drag
+const LABEL_ZOOM = 0.5; // zoom levels past the opening view before pin names show
 
 /** Web Mercator: world pixel position at zoom 0. */
 function project(lat: number, lng: number) {
@@ -90,7 +91,10 @@ export function TripMap({ places, picked, onToggle, topInset, bottomInset, cover
     const scale = 2 ** zoom;
     return { zoom, x: (minX + maxX) / 2 - (PAD.left + availW / 2) / scale, y: (minY + maxY) / 2 - (topInset + PAD.top + availH / 2) / scale };
   };
-  const cam = moved ?? fitted();
+  const opening = fitted();
+  const cam = moved ?? opening;
+  // Names only appear once the user zooms in past the opening view.
+  const showLabels = cam.zoom >= opening.zoom + LABEL_ZOOM;
   const update = (f: (c: Camera) => Camera) => setMoved((m) => f(m ?? cam));
 
   // Tiles come from the whole zoom level below and are scaled up.
@@ -113,7 +117,7 @@ export function TripMap({ places, picked, onToggle, topInset, bottomInset, cover
   const pins = layoutPins(places, picked, lang, (lat, lng) => {
     const p = project(lat, lng);
     return { x: p.x * scale - ox, y: p.y * scale - oy };
-  });
+  }, showLabels);
 
   const chosenPin = selected ? pins.find((p) => p.place.id === selected) : undefined;
   const focus = hover ?? selected; // the pin the mouse is on, or the one with its card open; the others fade
