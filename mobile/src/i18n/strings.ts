@@ -131,7 +131,7 @@ const az = {
   noUserPosts: 'Hələ paylaşım və ya repost yoxdur.',
   createPostCta: 'Paylaşım et',
   confirmBtn: 'Təsdiqlə',
-  changePhotoBtn: 'Dəyişdir',
+  changePhotoBtn: 'Əlavə et',
   editPhotoTitle: 'Profil şəkli',
   cropPhotoTitle: 'Şəkli tənzimlə',
   zoomLabel: 'Yaxınlaşdır',

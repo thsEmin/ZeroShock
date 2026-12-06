@@ -77,14 +77,18 @@ export function AvatarLightboxModal({
   );
 }
 
-/** Edit modal shown when modifying an existing profile photo: Change, Delete, Cancel. */
+/** Edit modal shown when modifying an existing profile photo: preview, top-right close, and side-by-side Delete / Add. */
 export function AvatarEditModal({
   visible,
+  uri,
+  name,
   onClose,
   onChangePhoto,
   onDeletePhoto,
 }: {
   visible: boolean;
+  uri: string | null | undefined;
+  name: string;
   onClose: () => void;
   onChangePhoto: () => void;
   onDeletePhoto: () => void;
@@ -97,25 +101,31 @@ export function AvatarEditModal({
       <View style={styles.modalBackdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={[styles.actionCard, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
-          <Text style={[styles.modalTitle, { color: colors.text }]}>{t('editPhotoTitle')}</Text>
-
-          <View style={styles.actionStack}>
+          <View style={styles.editHeaderRow}>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>{t('editPhotoTitle')}</Text>
             <Pressable
               accessibilityRole="button"
-              onPress={() => {
-                onClose();
-                onChangePhoto();
-              }}
-              style={({ pressed }) => [
-                styles.actionBtn,
-                { backgroundColor: palette.royalBlue },
-                pressed && { opacity: 0.85 },
-              ]}
+              accessibilityLabel={t('close')}
+              onPress={onClose}
+              hitSlop={8}
+              style={({ pressed }) => [styles.editCloseBtn, pressed && { opacity: 0.7 }]}
             >
-              <Icon name="camera" size={17} color="#FFFFFF" strokeWidth={2} />
-              <Text style={[styles.actionBtnText, { color: '#FFFFFF' }]}>{t('changePhotoBtn')}</Text>
+              <Icon name="close" size={19} color={colors.textMuted} strokeWidth={2.2} />
             </Pressable>
+          </View>
 
+          {!!uri && (
+            <View style={[styles.editPreviewWrap, { borderColor: colors.borderSubtle, backgroundColor: colors.surfaceSubtle }]}>
+              <Image
+                source={{ uri }}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+                accessibilityLabel={name}
+              />
+            </View>
+          )}
+
+          <View style={styles.editActionsRow}>
             <Pressable
               accessibilityRole="button"
               onPress={() => {
@@ -123,25 +133,29 @@ export function AvatarEditModal({
                 onDeletePhoto();
               }}
               style={({ pressed }) => [
-                styles.actionBtn,
+                styles.editActionBtn,
                 { backgroundColor: colors.surfaceSubtle, borderWidth: 1, borderColor: 'rgba(231,0,0,0.35)' },
                 pressed && { opacity: 0.82 },
               ]}
             >
-              <Icon name="trash" size={17} color="#E70000" strokeWidth={2} />
+              <Icon name="trash" size={16} color="#E70000" strokeWidth={2} />
               <Text style={[styles.actionBtnText, { color: '#E70000' }]}>{t('removePhoto')}</Text>
             </Pressable>
 
             <Pressable
               accessibilityRole="button"
-              onPress={onClose}
+              onPress={() => {
+                onClose();
+                onChangePhoto();
+              }}
               style={({ pressed }) => [
-                styles.actionBtn,
-                { backgroundColor: colors.surfaceSubtle },
-                pressed && { opacity: 0.8 },
+                styles.editActionBtn,
+                { backgroundColor: palette.royalBlue },
+                pressed && { opacity: 0.85 },
               ]}
             >
-              <Text style={[styles.actionBtnText, { color: colors.text }]}>{t('cancel')}</Text>
+              <Icon name="cameraPlus" size={16} color="#FFFFFF" strokeWidth={2} />
+              <Text style={[styles.actionBtnText, { color: '#FFFFFF' }]}>{t('changePhotoBtn')}</Text>
             </Pressable>
           </View>
         </View>
@@ -425,15 +439,33 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
   },
-  actionStack: {
+  editHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  editCloseBtn: {
+    padding: 4,
+  },
+  editPreviewWrap: {
+    width: 148,
+    height: 148,
+    borderRadius: 24,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+    alignSelf: 'center',
+  },
+  editActionsRow: {
+    flexDirection: 'row',
     gap: 10,
   },
-  actionBtn: {
+  editActionBtn: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 13,
+    gap: 6,
+    paddingVertical: 12,
     borderRadius: 14,
   },
   actionBtnText: {

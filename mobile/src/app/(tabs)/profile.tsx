@@ -533,6 +533,8 @@ export default function Profile() {
 
       <AvatarEditModal
         visible={avatarEditOpen}
+        uri={s.avatarUri}
+        name={fullName}
         onClose={() => setAvatarEditOpen(false)}
         onChangePhoto={handleUploadAvatar}
         onDeletePhoto={() => void changeAvatar(null)}
