@@ -12,6 +12,7 @@ import { showMessage } from '../lib/confirm';
 import { useSession } from '../lib/session';
 import { setAccountPrivate } from '../lib/social';
 import { useAppStore, type ThemeMode, type TravelerType } from '../state/useAppStore';
+import { useNudgeStore } from '../state/useNudgeStore';
 import { useTheme } from '../theme';
 
 const dietKeys: { id: Diet; key: StringKey }[] = [
@@ -39,6 +40,8 @@ export default function PreferencesScreen() {
   const s = useAppStore();
   const [langOpen, setLangOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
+  const tipsEnabled = useNudgeStore((n) => n.tipsEnabled);
+  const setTipsEnabled = useNudgeStore((n) => n.setTipsEnabled);
 
   const home = useCountry(s.homeIso2);
   const dest = useCountry(s.destIso2);
@@ -212,6 +215,17 @@ export default function PreferencesScreen() {
             ))}
           </View>
           <Muted>{t('dietHint')}</Muted>
+        </View>
+      </Card>
+
+      <Card>
+        <View style={styles.toggleRow}>
+          <Icon name="sparkle" size={18} color={colors.text} strokeWidth={1.9} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[styles.toggleLabel, { color: colors.text }]}>{t('guideTipsLabel')}</Text>
+            <Muted>{t('guideTipsHint')}</Muted>
+          </View>
+          <Toggle value={tipsEnabled} label={t('guideTipsLabel')} onChange={setTipsEnabled} />
         </View>
       </Card>
 

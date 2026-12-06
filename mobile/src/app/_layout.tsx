@@ -15,6 +15,7 @@ import { AppDialogHost } from '../components/AppDialog';
 import { FloatingGuide } from '../components/FloatingGuide';
 import { GuestPromptHost } from '../components/GuestAuth';
 import { LoadingScreen } from '../components/ui';
+import { activityTouchHandlers } from '../lib/guideActivity';
 import { useVisitTracker } from '../lib/visits';
 import { useTheme } from '../theme';
 import { useAppStore } from '../state/useAppStore';
@@ -61,7 +62,8 @@ export default function RootLayout() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    // Touches bubble up to here, so the floating guide can tell when someone is stuck (see guideActivity.ts).
+    <View style={{ flex: 1, backgroundColor: colors.background }} {...activityTouchHandlers}>
       <SafeAreaProvider style={{ flex: 1, backgroundColor: colors.background }}>
         <StatusBar style={isDark ? 'light' : 'dark'} />
         <Stack

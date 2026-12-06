@@ -1,8 +1,8 @@
-import { useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../components/AppText';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GuideBotLogo } from '../components/GuideBotLogo';
 import { Icon } from '../components/Icon';
@@ -143,6 +143,9 @@ export default function Guide() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  // A floating-guide tip opens this screen with a ready question (?q=…): ask it straight away.
+  const { q: tipQuestion } = useLocalSearchParams<{ q?: string }>();
+  const askedTip = useRef<string | null>(null);
 
   async function send(text: string, base?: Msg[]) {
     const q = text.trim();
@@ -177,6 +180,15 @@ export default function Guide() {
       setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
     }
   }
+
+  useEffect(() => {
+    if (typeof tipQuestion !== 'string' || !tipQuestion.trim() || askedTip.current === tipQuestion) return;
+    askedTip.current = tipQuestion;
+    setTab('ai');
+    send(tipQuestion);
+    router.setParams({ q: undefined });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per new question
+  }, [tipQuestion]);
 
   /** Re-ask the last question after an error. */
   function retry() {
