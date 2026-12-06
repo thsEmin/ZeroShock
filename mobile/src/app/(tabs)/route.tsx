@@ -49,7 +49,6 @@ const coreOf = (city: City) => {
   return near.filter((a, i) => i < count || (tierOfPlace(a) === 1 && km(city.center, a) < 12));
 };
 /** A first suggestion: the top places that are not a day trip away. */
-const startPicks = (city: City) => city.attractions.filter((a) => km(city.center, a) < 12).slice(0, 4).map((a) => a.id);
 
 export default function RoutePicker() {
   const { lang } = useT();
@@ -71,10 +70,10 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
   const attractions = city.attractions;
   const start = useStartPoint(city);
   const presets = useMemo(() => tripPresets(city, start), [city, start]);
-  // Start on the first ready-made trip, so the map and the highlighted card agree.
-  const [picked, setPicked] = useState<string[]>(() => (presets[0] ? presets[0].stops.map((a) => a.id) : startPicks(city)));
+  // Nothing is chosen when the map opens; places are added when the traveller decides.
+  const [picked, setPicked] = useState<string[]>([]);
   // Walk every leg between places (no bus or metro); chosen with a walking trip or the switch in the Selected tab.
-  const [walkOnly, setWalkOnly] = useState(Boolean(presets[0]?.walk));
+  const [walkOnly, setWalkOnly] = useState(false);
   const [tripFilter, setTripFilter] = useState<TripFilter>('all');
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
@@ -132,6 +131,12 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
     setTab(id);
   };
   const choosePreset = (p: TripPreset) => {
+    // Tapping the trip that is already chosen cancels it and returns the map to how it opened (nothing chosen).
+    if (isPresetPicked(p, picked, walkOnly)) {
+      setPicked([]);
+      setWalkOnly(false);
+      return;
+    }
     setPicked(p.stops.map((a) => a.id));
     setWalkOnly(p.walk);
     setFilter('all');
@@ -342,7 +347,7 @@ function PresetCard({ preset, on, onPress }: { preset: TripPreset; on: boolean; 
         pressed && { opacity: 0.85 },
       ]}>
       <View style={styles.presetHead}>
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: 1 }}>
           {preset.walk && (
             <View style={[styles.walkBadge, { backgroundColor: palette.lime }]}>
               <Icon name="walk" size={13} color="#17161B" strokeWidth={2} />
@@ -350,7 +355,7 @@ function PresetCard({ preset, on, onPress }: { preset: TripPreset; on: boolean; 
             </View>
           )}
           <Text style={[styles.presetTitle, { color: colors.text }]}>{title}</Text>
-          <Text style={[styles.muted, { color: colors.textMuted }]}>{sub}</Text>
+          <Text style={[styles.presetSub, { color: colors.textMuted }]} numberOfLines={1}>{sub}</Text>
         </View>
         <View style={[styles.radio, { borderColor: colors.borderSubtle }, on && { backgroundColor: palette.royalBlue, borderColor: palette.royalBlue }]}>
           {on && <Icon name="check" size={14} color="#FFFFFF" strokeWidth={2.5} />}
@@ -424,20 +429,21 @@ const styles = StyleSheet.create({
   muted: { fontSize: 13 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   itemName: { fontSize: 14, fontWeight: '600' },
-  preset: { borderRadius: 16, borderWidth: 1, padding: 14, gap: 10 },
-  presetHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  presetTitle: { fontSize: 15.5, fontWeight: '700' },
-  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  presetMeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  metaText: { fontSize: 13, fontWeight: '600' },
-  presetStops: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  presetStop: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%' },
-  stopNum: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  stopNumText: { fontSize: 11, fontWeight: '700' },
+  preset: { borderRadius: 12, borderWidth: 1, padding: 10, gap: 6 },
+  presetHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  presetTitle: { fontSize: 14, fontWeight: '700' },
+  presetSub: { fontSize: 12 },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  presetMeta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  metaText: { fontSize: 12, fontWeight: '600' },
+  presetStops: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 2, rowGap: 3 },
+  presetStop: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' },
+  stopNum: { width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  stopNumText: { fontSize: 9.5, fontWeight: '700' },
   startDot: { width: 16, height: 16, borderRadius: 8, borderWidth: 3 },
   miniChip: { height: 32, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 5 },
   walkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, marginTop: 6 },
-  walkBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, marginBottom: 4 },
+  walkBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 9, paddingHorizontal: 7, paddingVertical: 1, marginBottom: 2 },
   walkBadgeText: { fontSize: 11.5, fontWeight: '700', color: '#17161B' },
-  stopName: { fontSize: 13, flexShrink: 1, marginRight: 6 },
+  stopName: { fontSize: 12, flexShrink: 1, marginRight: 5 },
 });

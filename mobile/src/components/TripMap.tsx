@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent, type ViewProps, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Text } from './AppText';
-import { layoutPins, PIN_HEIGHT, PinBody } from './mapPins';
+import { layoutPins, NameTip, PIN_HEIGHT, PinBody, PlaceCard } from './mapPins';
 import type { Attraction } from '../data/tokyo';
 import { pick, useT } from '../i18n';
 import { useTheme } from '../theme';
@@ -60,6 +60,8 @@ export function TripMap({ places, picked, onToggle, topInset, bottomInset, cover
   const start = useRef({ x: 0, y: 0 });
   const last = useRef<{ x: number; y: number; dist: number; fingers: number } | null>(null);
   const [animState, setAnimState] = useState<{ key: number; progress: number }>({ key: 0, progress: 1 });
+  const [selected, setSelected] = useState<string | null>(null); // pin whose "add to the route?" card is open
+  const [hover, setHover] = useState<string | null>(null); // pin under the mouse
 
   useEffect(() => {
     if (!animateRouteKey || !routeOrder || routeOrder.length < 2) return;
@@ -113,6 +115,10 @@ export function TripMap({ places, picked, onToggle, topInset, bottomInset, cover
     return { x: p.x * scale - ox, y: p.y * scale - oy };
   });
 
+  const chosenPin = selected ? pins.find((p) => p.place.id === selected) : undefined;
+  const focus = hover ?? selected; // the pin the mouse is on, or the one with its card open; the others fade
+  const hovered = hover ? pins.find((p) => p.place.id === hover) : undefined;
+
   const fingersOf = (e: GestureResponderEvent) => {
     const ts = e.nativeEvent.touches ?? [];
     const [a, b] = ts;
@@ -145,7 +151,11 @@ export function TripMap({ places, picked, onToggle, topInset, bottomInset, cover
       onMoveShouldSetResponder={(e) => Math.hypot(e.nativeEvent.pageX - start.current.x, e.nativeEvent.pageY - start.current.y) > SLOP}
       onResponderGrant={(e) => { last.current = fingersOf(e); }}
       onResponderMove={onMove}
-      onResponderRelease={() => { last.current = null; }}
+      onResponderRelease={(e) => {
+        last.current = null;
+        // A tap on the bare map (not a drag) closes the card.
+        if (Math.hypot(e.nativeEvent.pageX - start.current.x, e.nativeEvent.pageY - start.current.y) <= SLOP) setSelected(null);
+      }}
       onResponderTerminate={() => { last.current = null; }}>
       {tiles.map((tile) => (
         <Image key={tile.key} source={{ uri: tile.uri }} style={[styles.tile, { left: tile.x, top: tile.y, width: tilePx + 0.5, height: tilePx + 0.5 }]} accessible={false} />
@@ -196,13 +206,19 @@ export function TripMap({ places, picked, onToggle, topInset, bottomInset, cover
       })()}
       {size.w > 0 && pins.map((pin) => (
         <Pressable key={pin.place.id} accessibilityRole="button" accessibilityState={{ selected: pin.order >= 0 }} accessibilityLabel={pick(pin.place.name, lang)}
-          hitSlop={6} onPress={() => onToggle(pin.place.id)}
-          style={[styles.pin, pin.labelled
+          hitSlop={6} onPress={() => setSelected((s) => (s === pin.place.id ? null : pin.place.id))}
+          onHoverIn={() => setHover(pin.place.id)} onHoverOut={() => setHover((h) => (h === pin.place.id ? null : h))}
+          style={[styles.pin, focus && focus !== pin.place.id && styles.faded, pin.labelled
             ? { left: pin.x - pin.dot / 2 - 4, top: pin.y - PIN_HEIGHT / 2, borderRadius: PIN_HEIGHT / 2 }
             : { left: pin.x - pin.dot / 2, top: pin.y - pin.dot / 2, borderRadius: pin.dot / 2 }]}>
           <PinBody pin={pin} />
         </Pressable>
       ))}
+      {size.w > 0 && hovered && hovered.place.id !== selected && <NameTip pin={hovered} boxH={size.h} />}
+      {size.w > 0 && chosenPin && (
+        <PlaceCard pin={chosenPin} box={size} limits={{ top: topInset + 6, bottom: size.h - covered - 52 }}
+          onConfirm={() => { onToggle(chosenPin.place.id); setSelected(null); }} onClose={() => setSelected(null)} />
+      )}
       <View style={[styles.zoom, { top: topInset + 8 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('zoomIn')} onPress={() => zoomBy(1)} style={[styles.zoomBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}><Text style={[styles.zoomText, { color: colors.text }]}>+</Text></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={t('zoomOut')} onPress={() => zoomBy(-1)} style={[styles.zoomBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}><Text style={[styles.zoomText, { color: colors.text }]}>−</Text></Pressable>
@@ -219,6 +235,7 @@ const styles = StyleSheet.create({
   base: { overflow: 'hidden' },
   tile: { position: 'absolute' },
   pin: { position: 'absolute', shadowColor: '#000000', shadowOpacity: 0.18, shadowRadius: 8, elevation: 3 },
+  faded: { opacity: 0.3 },
   zoom: { position: 'absolute', right: 12, gap: 8 },
   zoomBtn: { width: 40, height: 40, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   zoomText: { fontSize: 20, fontWeight: '700', lineHeight: 24 },
