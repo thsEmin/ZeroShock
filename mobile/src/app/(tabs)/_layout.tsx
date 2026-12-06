@@ -6,6 +6,7 @@ import { Icon, type IconName } from '../../components/Icon';
 import { OfflineBanner } from '../../components/OfflineBanner';
 import { UsernameGate } from '../../components/UsernameGate';
 import { LoadingScreen } from '../../components/ui';
+import { prefetchCommunityFeed } from '../../lib/communitySync';
 import { useProfileSync } from '../../lib/profileSync';
 import { registerForPush, usePushTaps } from '../../lib/push';
 import { useT } from '../../i18n';
@@ -45,6 +46,13 @@ export default function TabsLayout() {
   useSocialSync(session);
   useVisitSync(session);
   useEffect(() => { void refreshRates(); }, []);
+  // Loads the Community feed after the first screen is up, so that tab opens with posts already there.
+  const feedUserId = session?.user.id;
+  useEffect(() => {
+    if (loading) return;
+    const timer = setTimeout(() => prefetchCommunityFeed(feedUserId), 1500);
+    return () => clearTimeout(timer);
+  }, [loading, feedUserId]);
   // Alerts are sent to signed-in people only, so that is when permission is asked.
   const userId = session?.user.id;
   useEffect(() => { if (userId && onboarded) void registerForPush(); }, [userId, onboarded]);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { PublicTravelerProfile } from '../data/badges';
 import {
@@ -233,15 +233,51 @@ async function fetchFeedSnapshot(userId: string | undefined) {
   }
 }
 
+type FeedSnapshot = NonNullable<Awaited<ReturnType<typeof fetchFeedSnapshot>>>;
+
+// The last feed loaded, kept while the app is open, so the Community tab and profiles show it at once
+// and refresh it quietly. It belongs to one account: another account (or a guest) loads its own.
+const FRESH_MS = 30_000;
+let cachedFeed: { userId: string | undefined; snap: FeedSnapshot; at: number } | null = null;
+let loadingFeed: { userId: string | undefined; promise: Promise<FeedSnapshot | null> } | null = null;
+
+function cachedSnapshot(userId: string | undefined): FeedSnapshot | null {
+  return cachedFeed && cachedFeed.userId === userId ? cachedFeed.snap : null;
+}
+
+/** Loads the feed once even when several screens ask at the same time. */
+function loadSnapshot(userId: string | undefined): Promise<FeedSnapshot | null> {
+  if (loadingFeed && loadingFeed.userId === userId) return loadingFeed.promise;
+  const promise = fetchFeedSnapshot(userId)
+    .then((snap) => {
+      if (snap) cachedFeed = { userId, snap, at: Date.now() };
+      return snap;
+    })
+    .finally(() => {
+      if (loadingFeed?.promise === promise) loadingFeed = null;
+    });
+  loadingFeed = { userId, promise };
+  return promise;
+}
+
+/** Starts loading the feed in the background, so the Community tab has it before it is opened. */
+export function prefetchCommunityFeed(userId: string | undefined) {
+  if (cachedFeed && cachedFeed.userId === userId && Date.now() - cachedFeed.at < FRESH_MS) return;
+  void loadSnapshot(userId);
+}
+
 /** Loads posts, likes, comments, reposts, and saves from Supabase and merges with local/seeded state cleanly. */
 export function useCommunityFeed(session: Session | null) {
   const userId = session?.user.id;
-  const [remotePosts, setRemotePosts] = useState<CommunityPost[]>([]);
-  const [likeDeltas, setLikeDeltas] = useState<Record<string, number>>({});
-  const [repostDeltas, setRepostDeltas] = useState<Record<string, number>>({});
-  const [repostsByUser, setRepostsByUser] = useState<Record<string, { postId: string; createdAt: string }[]>>({});
-  const [remoteComments, setRemoteComments] = useState<Record<string, PostComment[]>>({});
-  const [commentLikeCounts, setCommentLikeCounts] = useState<Record<string, number>>({});
+  const firstUserId = useRef(userId);
+  const [remotePosts, setRemotePosts] = useState<CommunityPost[]>(() => cachedSnapshot(userId)?.mappedPosts ?? []);
+  const [likeDeltas, setLikeDeltas] = useState<Record<string, number>>(() => cachedSnapshot(userId)?.likesCountByPost ?? {});
+  const [repostDeltas, setRepostDeltas] = useState<Record<string, number>>(() => cachedSnapshot(userId)?.repostsCountByPost ?? {});
+  const [repostsByUser, setRepostsByUser] = useState<Record<string, { postId: string; createdAt: string }[]>>(
+    () => cachedSnapshot(userId)?.repostsByUsername ?? {}
+  );
+  const [remoteComments, setRemoteComments] = useState<Record<string, PostComment[]>>(() => cachedSnapshot(userId)?.commentsByPost ?? {});
+  const [commentLikeCounts, setCommentLikeCounts] = useState<Record<string, number>>(() => cachedSnapshot(userId)?.commentLikeCounts ?? {});
   const [loading, setLoading] = useState(false);
 
   const userPosts = useAppStore((s) => s.userPosts);
@@ -256,7 +292,7 @@ export function useCommunityFeed(session: Session | null) {
   const ownerAvatar = useAppStore((s) => s.avatarUri);
 
   const applySnapshot = useCallback(
-    (snap: Awaited<ReturnType<typeof fetchFeedSnapshot>>) => {
+    (snap: FeedSnapshot | null) => {
       if (!snap) return;
       setRemotePosts(snap.mappedPosts);
       setLikeDeltas(snap.likesCountByPost);
@@ -283,14 +319,18 @@ export function useCommunityFeed(session: Session | null) {
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    const snap = await fetchFeedSnapshot(userId);
+    const snap = await loadSnapshot(userId);
     applySnapshot(snap);
     setLoading(false);
   }, [userId, applySnapshot]);
 
   useEffect(() => {
     let cancelled = false;
-    void fetchFeedSnapshot(userId).then((snap) => {
+    // The screen starts from the kept copy (see the useState calls above); load a fresh one unless that
+    // copy is for this account and was loaded moments ago.
+    const kept = cachedFeed && cachedFeed.userId === userId ? cachedFeed : null;
+    if (kept && userId === firstUserId.current && Date.now() - kept.at < FRESH_MS) return;
+    void loadSnapshot(userId).then((snap) => {
       if (!cancelled) applySnapshot(snap);
     });
     return () => {
