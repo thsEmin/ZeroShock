@@ -4,6 +4,7 @@ import { Text, TextInput } from '../components/AppText';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { GuideBotLogo } from '../components/GuideBotLogo';
 import { Icon } from '../components/Icon';
 import { Card, EmptyState, PricePill, Segmented, VerifiedIcon } from '../components/ui';
 import { askGuide, GuideBusyError, type ChatTurn } from '../lib/guide';
@@ -16,16 +17,6 @@ import { useTheme } from '../theme';
 type Msg = ChatTurn & { sources?: string[]; demo?: boolean; error?: boolean; streaming?: boolean };
 const quick: StringKey[] = ['q1', 'q2', 'q3', 'q4'];
 const face = require('../../assets/guide-avatar.png');
-
-/** The guide's face on a baby blue circle. */
-function GuideAvatar({ size }: { size: number }) {
-  const { palette } = useTheme();
-  return (
-    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: palette.oceanTeal }]}>
-      <Image source={face} style={{ width: size * 0.84, height: size * 0.84 }} contentFit="contain" accessible={false} />
-    </View>
-  );
-}
 
 /** Card linking an AI answer (or directory row) to a real local human guide. */
 function LocalGuideCard({
@@ -182,7 +173,7 @@ export default function Guide() {
             <Icon name="chevronLeft" size={20} color={colors.text} />
           </Pressable>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-            <GuideAvatar size={44} />
+            <GuideBotLogo size={44} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">{t('guideTitle')}</Text>
               <Text style={[styles.sub, { color: colors.textMuted }]} numberOfLines={1}>{tf('guideSub', { city: cityName })}</Text>
@@ -217,7 +208,7 @@ export default function Guide() {
               <View style={styles.inner}>
                 {messages.length === 0 && (
                   <View style={styles.aiRow}>
-                    <GuideAvatar size={34} />
+                    <GuideBotLogo size={34} />
                     <View style={[styles.aiBubble, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
                       <Text style={[styles.body, { color: colors.text }]}>{tf('guideWelcome', { city: cityName })}</Text>
                     </View>
@@ -238,7 +229,7 @@ export default function Guide() {
                   return (
                     <View key={i} style={{ gap: 6 }}>
                       <View style={styles.aiRow}>
-                        <GuideAvatar size={34} />
+                        <GuideBotLogo size={34} />
                         <View style={[styles.aiBubble, { backgroundColor: colors.surface, borderColor: m.error ? palette.coralTintBorder : colors.border }]}>
                           {m.content ? <Text style={[styles.body, { color: colors.text }]}>{m.content}</Text> : (
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -331,7 +322,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8, width: '100%', maxWidth: 600, alignSelf: 'center' },
   backBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   segWrap: { paddingHorizontal: 16, paddingBottom: 8, width: '100%', maxWidth: 600, alignSelf: 'center' },
-  avatar: { alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 21, fontWeight: '800', letterSpacing: -0.3 },
   sub: { fontSize: 12.5 },
   thread: { padding: 20, paddingTop: 8, flexGrow: 1 },

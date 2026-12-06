@@ -1,14 +1,13 @@
-import { Image } from 'expo-image';
 import { router, usePathname } from 'expo-router';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './AppText';
+import { GuideBotLogo } from './GuideBotLogo';
 import { useT } from '../i18n';
 import { useSession } from '../lib/session';
 import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
 
-const GUIDE_AVATAR = require('../../assets/guide-avatar.png');
 const TAB_ROUTES = new Set(['/', '/index', '/culture', '/explore', '/route', '/community', '/profile']);
 const HIDDEN_PREFIXES = [
   '/guide',
@@ -75,13 +74,7 @@ export function FloatingGuide() {
         ]}
       >
         <View style={styles.avatarWrap}>
-          <View style={[styles.avatarCircle, { backgroundColor: palette.royalBlue }]}>
-            <Image
-              source={GUIDE_AVATAR}
-              style={styles.avatar}
-              contentFit="contain"
-            />
-          </View>
+          <GuideBotLogo size={34} />
           <View style={[styles.liveDot, { backgroundColor: isDark ? palette.lime : '#22C55E', borderColor: bg }]} />
         </View>
         <Text style={[styles.label, { color: labelColor }]}>{t('guideTitle')}</Text>
@@ -112,17 +105,6 @@ const styles = StyleSheet.create({
   },
   avatarWrap: {
     position: 'relative',
-  },
-  avatarCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatar: {
-    width: 26,
-    height: 26,
   },
   liveDot: {
     position: 'absolute',

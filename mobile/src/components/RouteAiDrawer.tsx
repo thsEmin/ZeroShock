@@ -9,9 +9,9 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Text, TextInput } from './AppText';
+import { GuideBotLogo } from './GuideBotLogo';
 import { Icon } from './Icon';
 import { tierOfPlace, type City } from '../data/cities';
 import type { Attraction } from '../data/tokyo';
@@ -19,8 +19,6 @@ import { pick, useT } from '../i18n';
 import { useStartPoint } from '../lib/location';
 import { km, optimize } from '../lib/optimizer';
 import { useTheme } from '../theme';
-
-const GUIDE_AVATAR = require('../../assets/guide-avatar.png');
 
 /** Words of 4+ letters, lower-case and without accents, so "senso" finds "Sensō-ji" and "Skytree-ni" finds "Skytree". */
 const words = (text: string) =>
@@ -320,9 +318,7 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
         ]}
       >
         <View style={[styles.header, { borderBottomColor: colors.borderSubtle }]}>
-          <View style={[styles.avatarCircle, { backgroundColor: palette.royalBlue }]}>
-            <Image source={GUIDE_AVATAR} style={styles.avatarImg} contentFit="contain" />
-          </View>
+          <GuideBotLogo size={36} />
           <View style={{ flex: 1 }}>
             <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>{t('routeAiTitle')}</Text>
             <Text style={[styles.headerSub, { color: colors.textMuted }]} numberOfLines={1}>
@@ -498,17 +494,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 11,
     borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  avatarCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarImg: {
-    width: 26,
-    height: 26,
   },
   headerTitle: {
     fontSize: 14.5,
