@@ -13,6 +13,7 @@ import {
 } from '@expo-google-fonts/montserrat';
 import { AppDialogHost } from '../components/AppDialog';
 import { FloatingGuide } from '../components/FloatingGuide';
+import { GuideDrawer } from '../components/GuideDrawer';
 import { GuestPromptHost } from '../components/GuestAuth';
 import { LoadingScreen } from '../components/ui';
 import { activityTouchHandlers } from '../lib/guideActivity';
@@ -100,6 +101,7 @@ export default function RootLayout() {
           <Stack.Screen name="community-notifications" />
         </Stack>
         <FloatingGuide />
+        <GuideDrawer />
         <AppDialogHost />
         <GuestPromptHost />
       </SafeAreaProvider>

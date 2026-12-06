@@ -1,21 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import {
-  Animated,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Text, TextInput } from './AppText';
-import { GuideBotLogo } from './GuideBotLogo';
+import { GuidePanelShell, LocalGuidesPane, panelStyles, type GuidePanelTab } from './GuidePanel';
 import { Icon } from './Icon';
 import { tierOfPlace, type City } from '../data/cities';
 import type { Attraction } from '../data/tokyo';
 import { pick, useT } from '../i18n';
+import { useCountryCatalog } from '../lib/catalog';
+import { useAppStore } from '../state/useAppStore';
 import { useStartPoint } from '../lib/location';
 import { km, optimize } from '../lib/optimizer';
 import { useTheme } from '../theme';
@@ -86,8 +79,15 @@ function formatDuration(totalMins: number, lang: 'az' | 'en' | 'ru'): string {
 export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayDraw, onClose }: Props) {
   const { t, tf, lang } = useT();
   const { colors, palette, isDark } = useTheme();
-  const { width: winW } = useWindowDimensions();
-  const [slideAnim] = useState(() => new Animated.Value(0));
+  const [tab, setTab] = useState<GuidePanelTab>('ai');
+  const destIso2 = useAppStore((s) => s.destIso2);
+  const homeIso2 = useAppStore((s) => s.homeIso2);
+  const { guides: allGuides } = useCountryCatalog(destIso2, homeIso2, lang);
+  // Guides in the route's city first.
+  const guides = useMemo(
+    () => [...allGuides].sort((a, b) => Number(b.cityName.en === city.name.en) - Number(a.cityName.en === city.name.en)),
+    [allGuides, city.name.en]
+  );
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<DrawerMsg[]>([]);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -144,17 +144,6 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
 
   useEffect(() => {
     if (!visible) return;
-    slideAnim.setValue(0);
-    Animated.spring(slideAnim, {
-      toValue: 1,
-      friction: 8,
-      tension: 82,
-      useNativeDriver: Platform.OS !== 'web',
-    }).start();
-  }, [visible, slideAnim]);
-
-  useEffect(() => {
-    if (!visible) return;
     const raf = requestAnimationFrame(() => {
       if (picked.length < 2) onChangePicked(pickStandardBestIds(city));
       onReplayDraw();
@@ -175,9 +164,6 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
   }, [allMessages.length]);
 
   if (!visible) return null;
-
-  const drawerWidth = Math.min(348, Math.max(278, Math.round(winW * 0.78)));
-  const translateX = slideAnim.interpolate({ inputRange: [0, 1], outputRange: [drawerWidth + 24, 0] });
 
   const applyPrompt = (rawText: string) => {
     const q = rawText.trim();
@@ -299,56 +285,29 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
   const orderedIds = plan ? plan.stops.map((st) => st.attraction.id) : picked;
 
   return (
-    <View style={styles.overlay} pointerEvents="box-none">
-      <Pressable
-        style={styles.scrim}
-        onPress={onClose}
-        accessibilityRole="button"
-        accessibilityLabel={t('close')}
-      />
-      <Animated.View
-        style={[
-          styles.drawer,
-          {
-            width: drawerWidth,
-            backgroundColor: colors.surface,
-            borderColor: colors.borderSubtle,
-            transform: [{ translateX }],
-          },
-        ]}
-      >
-        <View style={[styles.header, { borderBottomColor: colors.borderSubtle }]}>
-          <GuideBotLogo size={36} />
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>{t('routeAiTitle')}</Text>
-            <Text style={[styles.headerSub, { color: colors.textMuted }]} numberOfLines={1}>
-              {pick(city.name, lang)} · {t('routeAiSub')}
-            </Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('close')}
-            onPress={onClose}
-            style={({ pressed }) => [
-              styles.closeBtn,
-              { backgroundColor: colors.surfaceSubtle },
-              pressed && { opacity: 0.72 },
-            ]}
-          >
-            <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.2} />
-          </Pressable>
-        </View>
-
+    <GuidePanelShell
+      visible={visible}
+      title={t('routeAiTitle')}
+      subtitle={`${pick(city.name, lang)} · ${t('routeAiSub')}`}
+      onClose={onClose}
+      tab={tab}
+      onTab={setTab}
+      aiLabel={t('aiGuideTab')}
+      guidesCount={guides.length}
+    >
+      {tab === 'guides' ? (
+        <LocalGuidesPane guides={guides} onNavigate={onClose} />
+      ) : (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled">
+          <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={panelStyles.thread} keyboardShouldPersistTaps="handled">
             {allMessages.map((m) =>
               m.role === 'user' ? (
-                <View key={m.id} style={[styles.userBubble, { backgroundColor: palette.royalBlue }]}>
-                  <Text style={styles.userText}>{m.text}</Text>
+                <View key={m.id} style={[panelStyles.userBubble, { backgroundColor: palette.royalBlue }]}>
+                  <Text style={panelStyles.userText}>{m.text}</Text>
                 </View>
               ) : (
-                <View key={m.id} style={[styles.aiBubble, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle }]}>
-                  <Text style={[styles.aiText, { color: colors.text }]}>{m.text}</Text>
+                <View key={m.id} style={[panelStyles.aiBubble, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle }]}>
+                  <Text style={[panelStyles.aiText, { color: colors.text }]}>{m.text}</Text>
                   {m.summary && (
                     <View style={[styles.summaryCard, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
                       <View style={styles.summaryBadges}>
@@ -407,25 +366,25 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
               )
             )}
 
-            <View style={styles.chipsWrap}>
+            <View style={panelStyles.chipsWrap}>
               {chips.map((c) => (
                 <Pressable
                   key={c}
                   accessibilityRole="button"
                   onPress={() => applyPrompt(c)}
                   style={({ pressed }) => [
-                    styles.quickChip,
+                    panelStyles.quickChip,
                     { backgroundColor: colors.surface, borderColor: colors.border },
                     pressed && { opacity: 0.75 },
                   ]}
                 >
-                  <Text style={[styles.quickChipText, { color: colors.text }]}>{c}</Text>
+                  <Text style={[panelStyles.quickChipText, { color: colors.text }]}>{c}</Text>
                 </Pressable>
               ))}
             </View>
           </ScrollView>
 
-          <View style={[styles.composer, { borderTopColor: colors.borderSubtle, backgroundColor: colors.surface }]}>
+          <View style={[panelStyles.composer, { borderTopColor: colors.borderSubtle, backgroundColor: colors.surface }]}>
             <TextInput
               value={input}
               onChangeText={setInput}
@@ -433,7 +392,7 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
               placeholderTextColor={colors.textMuted}
               onSubmitEditing={() => applyPrompt(input)}
               returnKeyType="send"
-              style={[styles.input, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border, color: colors.text }]}
+              style={[panelStyles.input, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border, color: colors.text }]}
             />
             <Pressable
               accessibilityRole="button"
@@ -441,7 +400,7 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
               disabled={!input.trim()}
               onPress={() => applyPrompt(input)}
               style={({ pressed }) => [
-                styles.sendBtn,
+                panelStyles.sendBtn,
                 { backgroundColor: isDark ? '#0D0D12' : '#17161B' },
                 !input.trim() && { opacity: 0.36 },
                 pressed && { opacity: 0.82 },
@@ -451,93 +410,12 @@ export function RouteAiDrawer({ visible, city, picked, onChangePicked, onReplayD
             </Pressable>
           </View>
         </KeyboardAvoidingView>
-      </Animated.View>
-    </View>
+      )}
+    </GuidePanelShell>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 85,
-  },
-  scrim: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(10, 12, 20, 0.14)',
-  },
-  drawer: {
-    position: 'absolute',
-    top: 8,
-    bottom: 8,
-    right: 8,
-    borderRadius: 22,
-    borderWidth: 1,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOpacity: 0.22,
-    shadowRadius: 18,
-    shadowOffset: { width: -4, height: 6 },
-    elevation: 12,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  headerTitle: {
-    fontSize: 14.5,
-    fontWeight: '800',
-  },
-  headerSub: {
-    fontSize: 11.5,
-  },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  thread: {
-    padding: 12,
-    gap: 10,
-    flexGrow: 1,
-  },
-  userBubble: {
-    alignSelf: 'flex-end',
-    maxWidth: '85%',
-    borderRadius: 16,
-    borderBottomRightRadius: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-  },
-  userText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    lineHeight: 18,
-  },
-  aiBubble: {
-    borderRadius: 16,
-    borderTopLeftRadius: 4,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: 12,
-    gap: 10,
-  },
-  aiText: {
-    fontSize: 13.5,
-    lineHeight: 19,
-  },
   summaryCard: {
     borderRadius: 14,
     borderWidth: StyleSheet.hairlineWidth,
@@ -615,43 +493,5 @@ const styles = StyleSheet.create({
     color: '#17161B',
     fontSize: 11,
     fontWeight: '800',
-  },
-  chipsWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginTop: 2,
-  },
-  quickChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  quickChipText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  composer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    padding: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  input: {
-    flex: 1,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: 12,
-    fontSize: 13.5,
-  },
-  sendBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

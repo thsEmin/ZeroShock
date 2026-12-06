@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { router, usePathname } from 'expo-router';
+import { usePathname } from 'expo-router';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './AppText';
@@ -40,6 +40,8 @@ export function FloatingGuide() {
   const onboarded = useAppStore((s) => s.onboarded);
   const routeGuideOpen = useAppStore((s) => s.routeGuideOpen);
   const setRouteGuideOpen = useAppStore((s) => s.setRouteGuideOpen);
+  const guideDrawerOpen = useAppStore((s) => s.guideDrawerOpen);
+  const openGuideDrawer = useAppStore((s) => s.openGuideDrawer);
   const { colors, palette, isDark } = useTheme();
   const { t } = useT();
   const [islandWidth, setIslandWidth] = useState(0);
@@ -50,6 +52,7 @@ export function FloatingGuide() {
     (!!session || guest) &&
     onboarded &&
     !(normalized === '/route' && routeGuideOpen) &&
+    !guideDrawerOpen &&
     !HIDDEN_PREFIXES.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`));
 
   const { nudge, accept, dismiss, clear } = useGuideNudge(visible, normalized);
@@ -102,7 +105,7 @@ export function FloatingGuide() {
         onPress={() => {
           clear();
           if (normalized === '/route') setRouteGuideOpen(true);
-          else router.push('/guide');
+          else openGuideDrawer();
         }}
         style={({ pressed }) => [
           styles.island,

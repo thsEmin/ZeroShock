@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../components/AppText';
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GuideBotLogo } from '../components/GuideBotLogo';
 import { Icon } from '../components/Icon';
-import { Card, EmptyState, PricePill, Segmented, VerifiedIcon } from '../components/ui';
+import { EmptyState, Segmented } from '../components/ui';
+import { LocalGuideCard } from '../components/LocalGuideCard';
+import { typewriter } from '../lib/typewriter';
 import { askGuide, GuideBusyError, type ChatTurn } from '../lib/guide';
-import { useCountryCatalog, type CatalogLocalGuide } from '../lib/catalog';
+import { useCountryCatalog } from '../lib/catalog';
 import { matchLocalGuideForQuestion } from '../lib/guideChat';
 import { pick, useT, type StringKey } from '../i18n';
 import { useAppStore } from '../state/useAppStore';
@@ -16,121 +17,6 @@ import { useTheme } from '../theme';
 
 type Msg = ChatTurn & { sources?: string[]; demo?: boolean; error?: boolean; streaming?: boolean; searching?: boolean };
 const quick: StringKey[] = ['q1', 'q2', 'q3', 'q4'];
-
-/**
- * Shows streamed text a few characters at a time. The model often sends a whole answer in a
- * burst, so without this it would pop in at once; with it the answer reads as it is written.
- * It catches up faster the further behind it is, so it never lags far behind the stream.
- */
-function typewriter(onShow: (text: string) => void) {
-  let target = '';
-  let shown = 0;
-  let onCaughtUp: (() => void) | null = null;
-  const timer = setInterval(() => {
-    if (shown >= target.length) { onCaughtUp?.(); onCaughtUp = null; return; }
-    shown = Math.min(target.length, shown + Math.max(1, Math.ceil((target.length - shown) / 15)));
-    onShow(target.slice(0, shown));
-  }, 25);
-  return {
-    set(text: string) { target = text; shown = Math.min(shown, text.length); },
-    /** Resolves once the whole text is on screen. */
-    done: () => new Promise<void>((resolve) => { if (shown >= target.length) resolve(); else onCaughtUp = resolve; }),
-    stop: () => clearInterval(timer),
-  };
-}
-const face = require('../../assets/guide-avatar.png');
-
-/** Card linking an AI answer (or directory row) to a real local human guide. */
-function LocalGuideCard({
-  guide,
-  compact = false,
-}: {
-  guide: CatalogLocalGuide;
-  compact?: boolean;
-}) {
-  const { t, tf, lang } = useT();
-  const { colors, palette, isDark } = useTheme();
-  return (
-    <Card
-      style={[
-        styles.guideCard,
-        compact && { marginTop: 10, padding: 12, borderWidth: 1, borderColor: isDark ? palette.tealTintBorder : palette.lavender },
-      ]}
-    >
-      {compact && (
-        <View style={{ gap: 2 }}>
-          <Text style={[styles.guideBannerTitle, { color: palette.tealStrong }]}>{t('askLiveGuide')}</Text>
-          <Text style={[styles.guideBannerHint, { color: colors.textMuted }]}>{t('askLiveGuideHint')}</Text>
-        </View>
-      )}
-      <View style={styles.guideTop}>
-        <View style={{ position: 'relative' }}>
-          <Image
-            source={guide.avatarUrl ? { uri: guide.avatarUrl } : face}
-            style={[styles.guideAvatar, { backgroundColor: colors.surfaceSubtle }]}
-            contentFit="cover"
-          />
-          {guide.online && <View style={[styles.onlineDot, { backgroundColor: '#16A34A', borderColor: colors.surface }]} />}
-        </View>
-        <View style={{ flex: 1, gap: 3 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <Text style={[styles.guideName, { color: colors.text }]}>{guide.name}</Text>
-            {guide.verified && <VerifiedIcon label={t('verifiedGuide')} />}
-          </View>
-          <Text style={[styles.guideMeta, { color: colors.textMuted }]}>
-            {pick(guide.role, lang)} · {pick(guide.cityName, lang)}
-          </Text>
-          <Text style={[styles.guideMeta, { color: colors.text }]}>
-            ★ {guide.rating.toFixed(1)} ({guide.reviewsCount}) · {tf('experienceYears', { n: guide.experienceYears })}
-          </Text>
-        </View>
-      </View>
-
-      {!compact && (
-        <>
-          <Text style={[styles.guideBio, { color: colors.text }]} numberOfLines={3}>{pick(guide.bio, lang)}</Text>
-          <View style={styles.langRow}>
-            {guide.languages.map((l) => (
-              <View key={l} style={[styles.langTag, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
-                <Text style={[styles.langTagText, { color: colors.text }]}>{l}</Text>
-              </View>
-            ))}
-          </View>
-          <View style={styles.priceMeta}>
-            <PricePill price={guide.price} />
-            <Text style={[styles.guideMeta, { color: colors.textMuted }]}>{t('perHour')} · {pick(guide.responseTime, lang)}</Text>
-          </View>
-        </>
-      )}
-
-      <View style={styles.guideActions}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push(`/guide-profile?id=${encodeURIComponent(guide.id)}`)}
-          style={({ pressed }) => [
-            styles.guideSecondaryBtn,
-            { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-            pressed && { opacity: 0.78 },
-          ]}
-        >
-          <Text style={[styles.guideSecondaryText, { color: colors.text }]}>{t('viewProfile')}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push(`/guide-chat?id=${encodeURIComponent(guide.id)}`)}
-          style={({ pressed }) => [
-            styles.guidePrimaryBtn,
-            { backgroundColor: palette.accentFill },
-            pressed && { opacity: 0.85 },
-          ]}
-        >
-          <Icon name="chat" size={14} color={palette.onAccent} strokeWidth={2} />
-          <Text style={[styles.guidePrimaryText, { color: palette.onAccent }]}>{t('messageGuide')}</Text>
-        </Pressable>
-      </View>
-    </Card>
-  );
-}
 
 export default function Guide() {
   const { t, tf, lang } = useT();
@@ -374,24 +260,6 @@ const styles = StyleSheet.create({
   aiRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', maxWidth: '94%' },
   aiBubble: { flexShrink: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, borderTopLeftRadius: 4, padding: 14, gap: 10 },
   matchedWrap: { paddingLeft: 42 },
-  guideCard: { gap: 10 },
-  guideBannerTitle: { fontSize: 12.5, fontWeight: '700' },
-  guideBannerHint: { fontSize: 12 },
-  guideTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  guideAvatar: { width: 52, height: 52, borderRadius: 18 },
-  onlineDot: { position: 'absolute', right: -1, bottom: -1, width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
-  guideName: { fontSize: 15.5, fontWeight: '700' },
-  guideMeta: { fontSize: 12.5 },
-  guideBio: { fontSize: 13.5, lineHeight: 19 },
-  langRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  langTag: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth },
-  langTagText: { fontSize: 11.5, fontWeight: '600' },
-  priceMeta: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  guideActions: { flexDirection: 'row', gap: 8, marginTop: 2 },
-  guideSecondaryBtn: { flex: 1, height: 38, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
-  guideSecondaryText: { fontSize: 13, fontWeight: '600' },
-  guidePrimaryBtn: { flex: 1, height: 38, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 10 },
-  guidePrimaryText: { fontSize: 13, fontWeight: '700' },
   body: { fontSize: 15, lineHeight: 22 },
   sources: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10, gap: 4 },
   sourcesTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },

@@ -126,6 +126,11 @@ interface AppState {
   setCommunityRemote: (p: Partial<Pick<AppState, 'likedPostIds' | 'repostedPostIds' | 'repostTimestamps' | 'savedPostIds' | 'likedCommentIds' | 'directMessages' | 'communityNotifs'>>) => void;
   routeGuideOpen: boolean;
   setRouteGuideOpen: (open: boolean) => void;
+  /** The floating guide's chat panel, opened from any screen; `guideAsk` is a question to send on open. */
+  guideDrawerOpen: boolean;
+  guideAsk: { text: string; at: number } | null;
+  openGuideDrawer: (question?: string) => void;
+  closeGuideDrawer: () => void;
 }
 
 const defaults = {
@@ -193,6 +198,8 @@ export const useAppStore = create<AppState>()(
     (set, get) => ({
       hydrated: false,
       routeGuideOpen: false,
+      guideDrawerOpen: false,
+      guideAsk: null,
       language: 'az',
       themeMode: readInitialThemeMode(),
       ...defaults,
@@ -300,6 +307,9 @@ export const useAppStore = create<AppState>()(
         for (const [code, at] of Object.entries(remote.countries)) get().addTravelStamp(code, at.slice(0, 4));
       },
       setRouteGuideOpen: (routeGuideOpen) => set({ routeGuideOpen }),
+      openGuideDrawer: (question) =>
+        set({ guideDrawerOpen: true, ...(question?.trim() ? { guideAsk: { text: question.trim(), at: Date.now() } } : {}) }),
+      closeGuideDrawer: () => set({ guideDrawerOpen: false }),
       setSocial: (p) => set(p),
       addUserPost: (post) => {
         const prev = get().userPosts;
@@ -396,7 +406,7 @@ export const useAppStore = create<AppState>()(
           ? { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} }
           : AsyncStorage
       ),
-      partialize: ({ hydrated, routeGuideOpen: _rg, incomingRequests: _ir, ...rest }) => rest,
+      partialize: ({ hydrated, routeGuideOpen: _rg, guideDrawerOpen: _gd, guideAsk: _ga, incomingRequests: _ir, ...rest }) => rest,
       onRehydrateStorage: () => () => useAppStore.setState({ hydrated: true }),
     }
   )

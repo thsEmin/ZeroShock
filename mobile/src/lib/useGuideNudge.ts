@@ -132,10 +132,10 @@ export function useGuideNudge(enabled: boolean, path: string) {
     session.dismissed = 0;
     useNudgeStore.getState().markAccepted();
     const a = current.action;
-    if (a.type === 'ask') router.push({ pathname: '/guide', params: { q: a.prompt } });
+    if (a.type === 'ask') useAppStore.getState().openGuideDrawer(a.prompt);
     else if (a.type === 'go') router.push(a.href as never);
     else if (path === '/route') useAppStore.getState().setRouteGuideOpen(true);
-    else router.push('/guide');
+    else useAppStore.getState().openGuideDrawer();
   };
 
   /** Closed with ×. */
