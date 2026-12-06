@@ -14,8 +14,8 @@ import { useTheme } from '../../theme';
 const mark = require('../../../assets/zeroshock-mark.png');
 
 const features: { icon: IconName; title: StringKey; desc: StringKey; href: Href }[] = [
-  { icon: 'globe', title: 'f1t', desc: 'f1d', href: '/culture' },
-  { icon: 'food', title: 'f2t', desc: 'f2d', href: '/explore' },
+  { icon: 'globe', title: 'f1t', desc: 'f1d', href: '/explore?view=culture' },
+  { icon: 'food', title: 'f2t', desc: 'f2d', href: '/explore?view=explore' },
   { icon: 'calendar', title: 'f3t', desc: 'f3d', href: '/explore?tab=events' },
   { icon: 'chat', title: 'f4t', desc: 'f4d', href: '/guide' },
   { icon: 'route', title: 'f5t', desc: 'f5d', href: '/route' },
@@ -109,7 +109,7 @@ export default function Home() {
             <View style={[styles.line, { backgroundColor: colors.borderSubtle }]} />
           </View>
           <CountryPicker label={t('toQ')} value={dest} exclude={home} onChange={(c) => setPair(home, c)} />
-          <PrimaryButton label={t('compareStart')} icon="arrowRight" onPress={() => router.navigate('/culture')} />
+          <PrimaryButton label={t('compareStart')} icon="arrowRight" onPress={() => router.navigate('/explore?view=culture')} />
           <Muted style={{ textAlign: 'center', fontSize: 12.5 }}>{t('savedEverywhere')}</Muted>
         </Card>
       </View>

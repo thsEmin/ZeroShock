@@ -33,7 +33,7 @@ export default function TabsLayout() {
   const { t } = useT();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  // Six tabs share the width, so labels shrink on phones to keep the longest ("Mədəniyyət") whole.
+  // Five tabs share the width, so labels shrink on phones to keep the longest whole.
   const { width } = useWindowDimensions();
   const labelSize = Math.min(10.5, width / 40);
   // Wide screens put each label beside its icon; only labels under the icon get the extra width.
@@ -92,7 +92,6 @@ export default function TabsLayout() {
         }}
       >
         <Tabs.Screen name="index" options={{ title: t('tabHome'), tabBarIcon: tab('home') }} />
-        <Tabs.Screen name="culture" options={{ title: t('tabCulture'), tabBarIcon: tab('globe') }} />
         <Tabs.Screen name="explore" options={{ title: t('tabExplore'), tabBarIcon: tab('compass') }} />
         <Tabs.Screen name="route" options={{ title: t('tabRoute'), tabBarIcon: tab('route') }} />
         <Tabs.Screen name="community" options={{ title: t('tabCommunity'), tabBarIcon: tab('users') }} />

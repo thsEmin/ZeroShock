@@ -1,22 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useToggleSaved } from '../../lib/saved';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useToggleSaved } from '../lib/saved';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
-import { Text } from '../../components/AppText';
-import { confirmOpenUrl } from '../../lib/confirm';
-import { useOpenSite } from '../../lib/useOpenSite';
+import { Text } from './AppText';
+import { confirmOpenUrl } from '../lib/confirm';
+import { useOpenSite } from '../lib/useOpenSite';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
-import { DropdownSelect, type DropdownOption } from '../../components/DropdownSelect';
-import { Icon } from '../../components/Icon';
-import { Card, Chip, EmptyState, H1, LoadingBlock, Muted, PricePill, RatesCredit, Screen, Segmented, TopRatedIcon } from '../../components/ui';
-import { useCountryCatalog } from '../../lib/catalog';
-import { liveFeatures, searchPlaces, useLiveEvents } from '../../lib/live';
-import { km } from '../../lib/optimizer';
-import { overlapsTrip, type Diet, type Restaurant } from '../../data/tokyo';
-import type { ClothingCategory, MusicCategory } from '../../data/discoverExtra';
-import { pick, useT, type StringKey } from '../../i18n';
-import { useAppStore } from '../../state/useAppStore';
-import { useTheme } from '../../theme';
+import { DropdownSelect, type DropdownOption } from './DropdownSelect';
+import { Icon } from './Icon';
+import { Card, Chip, EmptyState, H1, LoadingBlock, Muted, PricePill, RatesCredit, Screen, Segmented, TopRatedIcon } from './ui';
+import { useCountryCatalog } from '../lib/catalog';
+import { liveFeatures, searchPlaces, useLiveEvents } from '../lib/live';
+import { km } from '../lib/optimizer';
+import { overlapsTrip, type Diet, type Restaurant } from '../data/tokyo';
+import type { ClothingCategory, MusicCategory } from '../data/discoverExtra';
+import { pick, useT, type StringKey } from '../i18n';
+import { useAppStore } from '../state/useAppStore';
+import { useTheme } from '../theme';
 
 type SortMode = 'recommended' | 'nearest' | 'popular' | 'affordable' | 'topRated';
 type ExploreSection = 'food' | 'events' | 'clothing' | 'music';
@@ -40,7 +40,7 @@ const dietLabels: { id: Diet; key: StringKey }[] = [
   { id: 'gluten_free', key: 'glutenFree' },
 ];
 
-export default function Explore() {
+export function ExploreView({ switcher }: { switcher?: ReactNode }) {
   const { t, tf, lang } = useT();
   const { colors, palette, isDark } = useTheme();
   const openSite = useOpenSite();
@@ -188,6 +188,7 @@ export default function Explore() {
 
   return (
     <Screen>
+      {switcher}
       <H1>{t('exploreTitle')}</H1>
       <View style={[styles.tabs, { backgroundColor: colors.segmentBg }]} accessibilityRole="tablist">
         {(['food', 'events', 'clothing', 'music'] as const).map((s) => {
@@ -209,7 +210,7 @@ export default function Explore() {
               ]}
             >
               <Text numberOfLines={1} style={[styles.tabText, { color: colors.textMuted, fontSize: 12.5 }, on && { color: '#FFFFFF', fontWeight: '700' }]}>
-                {t(s)}
+                {t(s === 'food' ? 'restaurants' : s)}
               </Text>
             </Pressable>
           );
@@ -546,7 +547,7 @@ const styles = StyleSheet.create({
   },
   switchLabel: { fontSize: 12.5, fontWeight: '600' },
   switchControl: { transform: [{ scaleX: 0.82 }, { scaleY: 0.82 }] },
-  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   thumb: { width: 76, height: 76, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   banner: { width: '100%', aspectRatio: 16 / 9, borderRadius: 14 },
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },

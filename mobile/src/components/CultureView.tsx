@@ -1,13 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '../../components/AppText';
-import { Icon } from '../../components/Icon';
-import { Card, CountryFlag, EmptyState, H1, Muted, PrimaryButton, Screen, Segmented } from '../../components/ui';
-import { findComparison, type Entry, type Severity } from '../../data/comparisons';
-import { useCountry, useCountryCatalog } from '../../lib/catalog';
-import { pick, useT } from '../../i18n';
-import { useAppStore } from '../../state/useAppStore';
-import { useTheme } from '../../theme';
+import { Text } from './AppText';
+import { Icon } from './Icon';
+import { Card, CountryFlag, EmptyState, H1, Muted, PrimaryButton, Screen, Segmented } from './ui';
+import { findComparison, type Entry, type Severity } from '../data/comparisons';
+import { useCountry, useCountryCatalog } from '../lib/catalog';
+import { pick, useT } from '../i18n';
+import { useAppStore } from '../state/useAppStore';
+import { useTheme } from '../theme';
 
 /** Azerbaijani ablative ("-dan/-dən") by vowel harmony: Azərbaycan → Azərbaycandan, Türkiyə → Türkiyədən. */
 function ablativeAz(name: string) {
@@ -18,7 +18,7 @@ function ablativeAz(name: string) {
   return name + (name.endsWith('Respublikası') ? 'n' : '') + suffix;
 }
 
-export default function Culture() {
+export function CultureView({ switcher }: { switcher?: ReactNode }) {
   const { t, lang } = useT();
   const { colors, palette } = useTheme();
   const home = useAppStore((s) => s.homeIso2);
@@ -48,6 +48,7 @@ export default function Culture() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Screen>
+        {switcher}
         <H1>{t('cultureTitle')}</H1>
         <Card style={[styles.bannerCard, { backgroundColor: palette.royalBlue, borderWidth: 0 }]}>
           <View style={styles.bannerOrb1} pointerEvents="none" />

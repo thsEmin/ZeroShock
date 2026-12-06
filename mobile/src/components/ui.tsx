@@ -237,11 +237,14 @@ export function PrimaryButton({ label, onPress, icon, disabled, tone = 'action' 
 }
 
 /** Two- or three-way segmented control; the active option is a crisp elevated pill. */
-export function Segmented<T extends string>({ options, value, onChange, tall, compact }: {
+export function Segmented<T extends string>({ options, value, onChange, tall, compact, tone }: {
   options: { value: T; label: string; sub?: string }[]; value: T; onChange: (v: T) => void; tall?: boolean;
   compact?: boolean; // smaller text, for four options on a phone
+  tone?: 'lime'; // the selected option in the tab bar's lime, for switchers between whole pages
 }) {
-  const { colors, shadow } = useTheme();
+  const { colors, palette, shadow } = useTheme();
+  const activeBg = tone === 'lime' ? palette.lime : colors.segmentActive;
+  const activeText = tone === 'lime' ? '#17161B' : colors.segmentActiveText;
   return (
     <View style={[styles.segment, { backgroundColor: colors.segmentBg }]} accessibilityRole="tablist">
       {options.map((o) => {
@@ -255,11 +258,11 @@ export function Segmented<T extends string>({ options, value, onChange, tall, co
             style={({ pressed }) => [
               styles.segmentItem,
               (tall || compact) && { height: 50 },
-              on && [{ backgroundColor: colors.segmentActive }, shadow.card],
+              on && [{ backgroundColor: activeBg }, shadow.card],
               !on && pressed && { opacity: 0.72 },
             ]}
           >
-            <Text numberOfLines={1} style={[styles.segmentText, { color: colors.textMuted }, compact && { fontSize: 12.5 }, on && { color: colors.segmentActiveText, fontWeight: '700' }]}>
+            <Text numberOfLines={1} style={[styles.segmentText, { color: colors.textMuted }, compact && { fontSize: 12.5 }, on && { color: activeText, fontWeight: '700' }]}>
               {o.label}
             </Text>
             {o.sub ? (

@@ -74,7 +74,7 @@ export function useAppNotifications() {
       icon: 'globe',
       title: tf('notifCultureTitle', { pair: `${home} → ${dest}` }),
       body: t('notifCultureBody'),
-      href: '/culture',
+      href: '/explore?view=culture',
     });
 
     list.push({

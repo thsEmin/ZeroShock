@@ -46,7 +46,11 @@ export function usePushTaps(): void {
     if (!available) return;
     let cancelled = false;
     let remove: (() => void) | undefined;
-    const open = (url: unknown) => { if (url === '/culture' || url === '/profile') router.navigate(url); };
+    // '/culture' was a tab of its own; it now lives in the Explore tab.
+    const open = (url: unknown) => {
+      if (url === '/culture') router.navigate('/explore?view=culture');
+      else if (url === '/profile') router.navigate(url);
+    };
     load().then(async (N) => {
       if (cancelled) return;
       const sub = N.addNotificationResponseReceivedListener((r) => open(r.notification.request.content.data?.url));

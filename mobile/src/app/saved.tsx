@@ -86,7 +86,7 @@ export default function Saved() {
           icon={kind === 'restaurants' ? 'food' : kind === 'events' ? 'calendar' : 'route'}
           message={t('savedEmpty')}
           actionLabel={t(kind === 'routes' ? 'tabRoute' : 'exploreTitle')}
-          onAction={() => router.navigate(kind === 'routes' ? '/route' : kind === 'events' ? '/explore?tab=events' : '/explore')}
+          onAction={() => router.navigate(kind === 'routes' ? '/route' : kind === 'events' ? '/explore?tab=events' : '/explore?view=explore')}
         />
       )}
 
