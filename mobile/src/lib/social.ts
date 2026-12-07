@@ -238,6 +238,7 @@ export async function toggleFollowTraveler(target: PublicTravelerProfile, sessio
   const requested = store.requestedUsernames.includes(u);
   const real = !!target.id;
   const userId = session?.user.id;
+  if (!userId) return; // guests must sign in to follow
 
   // Private account, not followed yet: send/cancel follow request instead of direct follow.
   if (target.isPrivate && !iFollow) {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { Text } from './AppText';
+import { openGuestPrompt } from './GuestAuth';
 import { Icon, type IconName } from './Icon';
 import type { PublicTravelerProfile } from '../data/badges';
 import { useT, type StringKey } from '../i18n';
@@ -43,6 +44,11 @@ export function FollowButton({
       accessibilityState={{ busy }}
       disabled={busy}
       onPress={async () => {
+        // Following is an account feature: guests sign in first.
+        if (!session) {
+          openGuestPrompt('save');
+          return;
+        }
         setBusy(true);
         await toggleFollowTraveler(target, session);
         setBusy(false);
