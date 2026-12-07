@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, TextInput } from '../components/AppText';
 import { openGuestPrompt } from '../components/GuestAuth';
 import { Icon } from '../components/Icon';
+import { ReportSheet } from '../components/ReportSheet';
 import { LoadingScreen, Muted } from '../components/ui';
 import { TRAVELER_INTERESTS, type PublicTravelerProfile } from '../data/badges';
 import { pick, useT } from '../i18n';
@@ -22,6 +23,7 @@ import {
   useOwnerPublicProfile,
 } from '../lib/publicProfileSync';
 import { useSession } from '../lib/session';
+import { isReportable } from '../lib/moderation';
 import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
 
@@ -38,6 +40,7 @@ export default function DirectMessageScreen() {
   const ownerProfile = useOwnerPublicProfile(session);
   const { messages } = useDirectMessages(session);
   const { posts } = useCommunityFeed(session);
+  const [reporting, setReporting] = useState<{ type: 'dm'; id: string } | null>(null);
 
   const targetUsername = normalizeUsername(rawParam ?? '');
   const [loaded, setLoaded] = useState<{ key: string; profile: PublicTravelerProfile | null } | null>(null);
@@ -262,9 +265,21 @@ export default function DirectMessageScreen() {
                       {m.content}
                     </Text>
                   )}
-                  <Text style={[styles.msgTime, { color: mine ? 'rgba(255,255,255,0.72)' : colors.textMuted }]}>
-                    {formatRelativeTime(m.createdAt, lang)}
-                  </Text>
+                  <View style={styles.msgMeta}>
+                    <Text style={[styles.msgTime, { color: mine ? 'rgba(255,255,255,0.72)' : colors.textMuted }]}>
+                      {formatRelativeTime(m.createdAt, lang)}
+                    </Text>
+                    {!mine && isReportable(m.id) && (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={t('reportMessage')}
+                        onPress={() => setReporting({ type: 'dm', id: m.id })}
+                        hitSlop={8}
+                      >
+                        <Icon name="warning" size={12} color={colors.textMuted} strokeWidth={1.9} />
+                      </Pressable>
+                    )}
+                  </View>
                 </View>
               </View>
             );
@@ -303,6 +318,7 @@ export default function DirectMessageScreen() {
           <Icon name="send" size={17} color="#FFFFFF" strokeWidth={2.2} />
         </Pressable>
       </View>
+      <ReportSheet target={reporting} onClose={() => setReporting(null)} />
     </KeyboardAvoidingView>
   );
 }
@@ -342,6 +358,7 @@ const styles = StyleSheet.create({
   sharedCard: { borderRadius: 11, padding: 8, gap: 3 },
   msgText: { fontSize: 14, lineHeight: 19.5 },
   msgTime: { fontSize: 10.5, alignSelf: 'flex-end' },
+  msgMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 },
   composerBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
   input: { flex: 1, height: 42, borderRadius: 13, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, fontSize: 14 },
   sendBtn: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },

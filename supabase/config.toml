@@ -15,6 +15,9 @@ additional_redirect_urls = [
   "http://localhost:8081/login",
   "http://localhost:8081/reset",
   "http://localhost:8081/confirm",
+  # Admin panel (admin/): Google sign-in returns to its start page.
+  "https://zeroshock-admin.vercel.app",
+  "http://localhost:5180",
 ]
 
 [auth.email]
@@ -44,4 +47,7 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.transit]
+verify_jwt = false
+
+[functions.admin]
 verify_jwt = false

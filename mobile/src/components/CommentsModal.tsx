@@ -17,10 +17,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, TextInput } from './AppText';
 import { Icon } from './Icon';
 import { RichPostText } from './PostCard';
+import { ReportSheet } from './ReportSheet';
 import { ModalCloseButton, Muted } from './ui';
 import type { CommunityPost, PostComment } from '../data/communityPosts';
 import { useT } from '../i18n';
 import { formatRelativeTime } from '../lib/communitySync';
+import { isReportable } from '../lib/moderation';
 import { normalizeUsername } from '../lib/publicProfileSync';
 import { useTheme } from '../theme';
 
@@ -136,6 +138,7 @@ export function CommentsModal({
 
   const me = normalizeUsername(ownerUsername);
   const isPostOwner = post ? normalizeUsername(post.authorUsername) === me : false;
+  const [reporting, setReporting] = useState<{ type: 'comment'; id: string } | null>(null);
 
   const { topLevel, repliesByParent } = useMemo(() => {
     const top: PostComment[] = [];
@@ -197,6 +200,17 @@ export function CommentsModal({
             </Text>
           </Pressable>
 
+          {normalizeUsername(c.authorUsername) !== me && isReportable(c.id) && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('reportComment')}
+              onPress={() => setReporting({ type: 'comment', id: c.id })}
+              hitSlop={6}
+              style={({ pressed }) => [styles.iconMiniBtn, pressed && { opacity: 0.7 }]}
+            >
+              <Icon name="warning" size={13.5} color={colors.textMuted} strokeWidth={1.9} />
+            </Pressable>
+          )}
           {canDelete && (
             <Pressable
               accessibilityRole="button"
@@ -337,6 +351,7 @@ export function CommentsModal({
           </View>
         </Animated.View>
       </KeyboardAvoidingView>
+      <ReportSheet target={reporting} onClose={() => setReporting(null)} />
     </Modal>
   );
 }

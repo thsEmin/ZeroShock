@@ -5,6 +5,7 @@ import { sameSecret } from '../functions/_shared/http.ts';
 import { alertText } from '../functions/_shared/alertText.ts';
 import { pickRates } from '../functions/fx/rates.ts';
 import { parseRequest } from '../functions/guide/validate.ts';
+import { parseAdminAction } from '../functions/admin/validate.ts';
 import { checkFlights, readEmail, toInstant, tripFrom, worthRetrying } from '../functions/inbound-email/flights.ts';
 import { parsePlaces, readPlaces, googleBody } from '../functions/places/places.ts';
 import { parseEvents, readEvents } from '../functions/events/events.ts';
@@ -164,4 +165,13 @@ test('essentials: every country, topic and language once, with no gaps', () => {
   assert.equal(new Set(rows.map((r) => r.source_key)).size, rows.length);
   for (const r of rows) assert.ok(r.title && r.text.length > 20 && !/undefined|\{cur\}/.test(r.title + r.text), r.source_key);
   for (const r of rows.filter((x) => x.topic === 'emergency')) assert.ok(/\d{3}/.test(r.text) && r.source_url?.startsWith('https://www.gov.uk/'), r.source_key);
+});
+
+test('admin: only known actions on a real id, and bans need a reason', () => {
+  const id = '0f8fad5b-d9cb-469f-a165-70867728950e';
+  assert.deepEqual(parseAdminAction({ action: 'ban', user_id: id, reason: ' scam ' }), { action: 'ban', userId: id, reason: 'scam' });
+  assert.deepEqual(parseAdminAction({ action: 'unban', user_id: id }), { action: 'unban', userId: id, reason: '' });
+  for (const bad of [null, {}, { action: 'ban', user_id: id }, { action: 'ban', user_id: 'x', reason: 'r' }, { action: 'drop', user_id: id, reason: 'r' }, { action: 'delete_account', user_id: id, reason: 5 }]) {
+    assert.equal(parseAdminAction(bad), null, JSON.stringify(bad));
+  }
 });

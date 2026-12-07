@@ -14,6 +14,12 @@
       "port": 8082
     },
     {
+      "name": "zeroshock-admin",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "admin", "run", "dev"],
+      "port": 5180
+    },
+    {
       "name": "zeroshock-dist",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["--yes", "serve", "mobile/dist", "-l", "8090"],

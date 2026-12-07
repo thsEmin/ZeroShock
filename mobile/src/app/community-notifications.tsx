@@ -18,6 +18,7 @@ const KIND_META: Record<CommunityNotificationKind, { icon: IconName; label: Stri
   post_repost: { icon: 'repeat', label: 'notifPostRepost' },
   post_mention: { icon: 'users', label: 'notifPostMention' },
   post_share: { icon: 'share', label: 'notifPostShare' },
+  moderation: { icon: 'shield', label: 'notifModeration' },
 };
 
 /** Community notifications screen combining private-account follow requests and post activity. */
@@ -132,6 +133,7 @@ export default function CommunityNotificationsScreen() {
                 key={n.id}
                 accessibilityRole="button"
                 onPress={() => {
+                  if (n.kind === 'moderation') return;
                   if (n.postId) router.push('/community');
                   else router.push(`/u?username=${encodeURIComponent(n.actorUsername)}`);
                 }}

@@ -29,7 +29,7 @@ before(async () => {
   await db.exec(`
     create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; grant usage on schema auth to anon, authenticated, service_role;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb default '{}'::jsonb);
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb default '{}'::jsonb, email text, created_at timestamptz default now(), last_sign_in_at timestamptz);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
     alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`);
@@ -303,4 +303,139 @@ test('profile photo: only the owner can set it, everyone can see it', async () =
   assert.equal((await set(D)).length, 0);
   assert.equal((await set(C)).length, 1);
   assert.equal((await as('anon', null, `select avatar_url from public_profiles where id = '${C}'`))[0].avatar_url, 'data:image/jpeg;base64,AA');
+});
+
+test('moderation: reports, auto-hide, blocking, limits and staff-only actions', async () => {
+  const [M, N, O, P, Q, S] = ['a2', 'b2', 'c2', 'd2', 'e2', 'f2'].map((x) => `${x}000000-0000-0000-0000-000000000000`);
+  await db.exec(`insert into auth.users (id, email) values ('${M}', 'mod@x.az'), ('${N}', 'n@x.az'), ('${O}', 'o@x.az'), ('${P}', 'p@x.az'), ('${Q}', 'q@x.az'), ('${S}', 'admin@x.az');
+    insert into staff_members (user_id, role) values ('${M}', 'moderator'), ('${S}', 'admin');`);
+  const user = (u, sql) => as('authenticated', u, sql);
+  const post = async (u, text) => (await user(u, `insert into community_posts (author_id, author_username, author_name, content) values ('${u}', 'x', 'X', '${text}') returning id`))[0].id;
+  const report = (u, type, id, reason = 'spam') => user(u, `select submit_report('${type}', '${id}', '${reason}', 'details') as r`).then((r) => r[0].r);
+  const visible = async (u, id) => (await user(u, `select 1 from community_posts where id = '${id}'`)).length === 1;
+
+  // Staff tables and actions stay closed to everyone else.
+  await assert.rejects(user(N, 'select * from staff_members'), /permission denied/);
+  assert.equal((await user(N, 'select * from reports')).length, 0);
+  assert.equal((await user(N, 'select my_staff_role() as r'))[0].r, null);
+  assert.equal((await user(M, 'select my_staff_role() as r'))[0].r, 'moderator');
+  await assert.rejects(user(N, 'select * from mod_queue()'), /not_allowed/);
+  await assert.rejects(user(N, `select mod_warn('${O}', 'x')`), /not_allowed/);
+  await assert.rejects(as('anon', null, `select submit_report('post', '${M}', 'spam')`), /permission denied/);
+  await assert.rejects(user(N, `select mod_apply_ban('${N}', '${O}', true, 'x')`), /permission denied/);
+
+  // Reports: one per person per item, not on your own content, and 3 people hide a post.
+  const spam = await post(N, 'Buy followers now');
+  await assert.rejects(report(N, 'post', spam), /own_content/);
+  assert.equal(await report(O, 'post', spam), 'ok');
+  assert.equal(await report(O, 'post', spam), 'duplicate');
+  assert.equal(await report(P, 'post', spam), 'ok');
+  assert.equal(await visible(Q, spam), true);
+  assert.equal(await report(Q, 'post', spam, 'scam'), 'ok');
+  assert.equal(await visible(Q, spam), false, 'auto-hidden after 3 reports');
+  assert.equal(await visible(N, spam), true, 'the author still sees it');
+  assert.equal(await visible(M, spam), true, 'staff still see it');
+  await assert.rejects(user(Q, `insert into post_likes (post_id, user_id, username) values ('${spam}', '${Q}', 'q')`));
+  assert.equal((await user(N, `update community_posts set hidden_at = null where id = '${spam}' returning id`)).length, 0, 'authors cannot un-hide');
+
+  const [item] = await user(M, 'select * from mod_queue()');
+  assert.equal(item.target_id, spam);
+  assert.equal(item.report_count, 3);
+  assert.equal(item.is_hidden, true);
+  assert.deepEqual([...item.reasons].sort(), ['scam', 'spam']);
+  assert.equal(item.snapshot.content, 'Buy followers now');
+  // Dismissing brings an auto-hidden post back; it is all in the audit log.
+  assert.equal((await user(M, `select mod_resolve_target('post', '${spam}', 'dismissed', 'fine') as n`))[0].n, 3);
+  assert.equal(await visible(Q, spam), true);
+  assert.equal((await user(M, 'select * from mod_queue()')).length, 0);
+  assert.deepEqual((await user(M, 'select action from admin_audit_log order by id')).map((r) => r.action), ['auto_hide', 'resolve_dismissed']);
+  assert.equal((await user(N, 'select * from admin_audit_log')).length, 0);
+
+  // Hiding by hand; only admins delete, and the text stays in the log.
+  await user(M, `select mod_set_hidden('post', '${spam}', true, 'spam')`);
+  assert.equal(await visible(O, spam), false);
+  await assert.rejects(user(M, `select mod_delete_content('post', '${spam}', 'spam')`), /not_allowed/);
+  await user(S, `select mod_delete_content('post', '${spam}', 'spam')`);
+  assert.equal((await rows(`select 1 from community_posts where id = '${spam}'`)).length, 0);
+  assert.equal((await rows(`select details->>'content' as c from admin_audit_log where action = 'delete'`))[0].c, 'Buy followers now');
+
+  // DMs: only a message you received, with the chat around it.
+  await user(N, `insert into direct_messages (sender_id, sender_username, recipient_id, recipient_username, content) values ('${N}', 'n', '${O}', 'o', 'first'), ('${N}', 'n', '${O}', 'o', 'rude')`);
+  const [dm] = await rows(`select id from direct_messages where content = 'rude'`);
+  await assert.rejects(report(P, 'dm', dm.id), /not_found/);
+  assert.equal(await report(O, 'dm', dm.id, 'harassment'), 'ok');
+  assert.equal((await rows(`select jsonb_array_length(snapshot->'context') as n from reports where target_type = 'dm'`))[0].n, 2);
+
+  // Blocking (profile_actions): the blocker stops seeing them; they can no longer message, follow or comment.
+  const hello = await post(O, 'Hello from O');
+  const pPost = await post(P, 'Hello from P');
+  const [{ username: pName }] = await rows(`select username from public_profiles where id = '${P}'`);
+  await user(O, `insert into profile_actions (actor_id, target_username, action_kind) values ('${O}', '${pName}', 'block')`);
+  assert.equal(await visible(O, pPost), false);
+  await assert.rejects(user(P, `insert into direct_messages (sender_id, sender_username, recipient_id, recipient_username, content) values ('${P}', 'p', '${O}', 'o', 'hi')`));
+  await assert.rejects(user(P, `insert into user_follows (follower_id, following_id) values ('${P}', '${O}')`));
+  await assert.rejects(user(P, `insert into post_comments (post_id, author_id, author_username, author_name, content) values ('${hello}', '${P}', 'p', 'P', 'hey')`));
+  await assert.rejects(user(P, `insert into post_likes (post_id, user_id, username) values ('${hello}', '${P}', 'p')`));
+  await user(O, `delete from profile_actions where actor_id = '${O}'`);
+  await user(P, `insert into post_likes (post_id, user_id, username) values ('${hello}', '${P}', 'p')`);
+
+  // Profile reports from the app land in the same queue.
+  await user(O, `insert into profile_reports (reporter_id, target_username, reason) values ('${O}', '${pName}', 'impersonation')`);
+  assert.equal((await rows(`select target_id from reports where target_type = 'user'`))[0].target_id, P);
+
+  // Limits: limited may like but not post; suspended may do neither; it ends on its own.
+  await user(M, `select mod_set_status('${Q}', 'limited', now() + interval '1 day', 'cool down')`);
+  assert.equal((await user(Q, 'select status from my_account_status()'))[0].status, 'limited');
+  await assert.rejects(post(Q, 'still here'));
+  await user(Q, `insert into post_likes (post_id, user_id, username) values ('${hello}', '${Q}', 'q')`);
+  await user(M, `select mod_set_status('${Q}', 'suspended', now() + interval '1 day', 'again')`);
+  await assert.rejects(user(Q, `insert into post_reposts (post_id, user_id, username) values ('${hello}', '${Q}', 'q')`));
+  await rows(`update account_status set until = now() - interval '1 minute' where user_id = '${Q}'`);
+  assert.equal((await user(Q, 'select status from my_account_status()'))[0].status, 'active');
+  assert.ok(await post(Q, 'back again'));
+  await assert.rejects(user(M, `select mod_set_status('${S}', 'suspended', null, 'x')`), /not_allowed/, 'moderators cannot limit staff');
+  await assert.rejects(user(M, `select mod_set_status('${Q}', 'banned', null, 'x')`), /bad_status/);
+  assert.equal((await user(Q, `select kind from user_notifications where kind = 'moderation'`)).length, 2);
+  await assert.rejects(user(N, `insert into user_notifications (recipient_id, actor_id, actor_username, actor_name, kind) values ('${O}', '${N}', 'n', 'N', 'moderation')`));
+
+  // Ban (from the edge function) hides everything and unban brings it back.
+  await as('service_role', null, `select mod_apply_ban('${S}', '${Q}', true, 'scam')`);
+  assert.equal((await user(O, `select 1 from community_posts where author_id = '${Q}'`)).length, 0);
+  await assert.rejects(user(M, `select mod_set_status('${Q}', 'active', null, 'x')`), /is_banned/);
+  await as('service_role', null, `select mod_apply_ban('${S}', '${Q}', false, 'appeal')`);
+  assert.equal((await user(O, `select 1 from community_posts where author_id = '${Q}'`)).length, 1);
+
+  // Username reset does not count toward the change limit and follows into posts.
+  await rows(`update public_profiles set username_chosen = true where id = '${O}'`);
+  const [{ name }] = await user(M, `select mod_reset_username('${O}', 'offensive') as name`);
+  assert.equal((await rows(`select username from public_profiles where id = '${O}'`))[0].username, name);
+  assert.equal((await rows(`select author_username from community_posts where id = '${hello}'`))[0].author_username, name);
+
+  // Staff screens.
+  const users = await user(M, `select * from mod_users('o@x.az')`);
+  assert.equal(users.length, 1);
+  assert.equal(users[0].id, O);
+  assert.equal((await user(M, `select * from mod_users('', 'staff')`)).length, 2);
+  const stats = (await user(M, 'select mod_stats() as s'))[0].s;
+  assert.equal(stats.open_reports, 2);
+  await assert.rejects(user(N, 'select mod_stats()'), /not_allowed/);
+});
+
+test('moderation privacy: nobody can look up other people\'s limits or blocks, or who hid a post', async () => {
+  const [X, Y, Z] = ['a3', 'b3', 'c3'].map((x) => `${x}000000-0000-0000-0000-000000000000`);
+  await db.exec(`insert into auth.users (id) values ('${X}'), ('${Y}'), ('${Z}');
+    insert into account_status (user_id, status, until) values ('${Y}', 'suspended', now() + interval '1 day');`);
+  const [{ username: zName }] = await rows(`select username from public_profiles where id = '${Z}'`);
+  await as('authenticated', Y, `insert into profile_actions (actor_id, target_username, action_kind) values ('${Y}', '${zName}', 'block')`);
+
+  await assert.rejects(as('anon', null, `select can_post('${Y}')`), /permission denied/);
+  assert.equal((await as('authenticated', X, `select can_post('${Y}') as r`))[0].r, false, 'only answers about yourself');
+  assert.equal((await as('authenticated', Y, `select can_post('${Y}') as r`))[0].r, false);
+  assert.equal((await as('authenticated', X, `select can_post('${X}') as r`))[0].r, true);
+
+  assert.equal((await as('authenticated', X, `select blocked_between('${Y}', '${Z}') as r`))[0].r, false, 'not about other people');
+  assert.equal((await as('authenticated', Z, `select blocked_between('${Z}', '${Y}') as r`))[0].r, true);
+  await assert.rejects(as('authenticated', X, `select blocked_by('${Y}', '${Z}')`), /permission denied/);
+
+  assert.equal((await rows(`select 1 from information_schema.columns where table_name in ('community_posts', 'post_comments') and column_name = 'hidden_by'`)).length, 0);
 });

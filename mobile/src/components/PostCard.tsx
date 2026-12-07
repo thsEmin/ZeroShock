@@ -1,15 +1,21 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Text } from './AppText';
 import { FollowButton } from './FollowButton';
+import { ReportSheet } from './ReportSheet';
+import { openGuestPrompt } from './GuestAuth';
 import { Icon } from './Icon';
 import { Card } from './ui';
 import type { PublicTravelerProfile } from '../data/badges';
 import type { CommunityPost } from '../data/communityPosts';
 import { useT } from '../i18n';
 import { formatRelativeTime } from '../lib/communitySync';
-import { relationshipFrom } from '../lib/social';
+import { relationshipFrom, setProfileAction } from '../lib/social';
+import { isReportable } from '../lib/moderation';
+import { useSession } from '../lib/session';
+import { showDialog } from '../lib/confirm';
 import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
 
@@ -114,9 +120,13 @@ export function PostCard({
   onPressHashtag,
   profileRepostStyle = false,
 }: Props) {
-  const { t, lang } = useT();
+  const { t, tf, lang } = useT();
   const { colors, palette } = useTheme();
+  const { session } = useSession();
   const relation = useAppStore((s) => relationshipFrom(s, post.authorUsername));
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [reporting, setReporting] = useState<{ type: 'post'; id: string } | null>(null);
+  const canReport = relation !== 'self' && isReportable(post.id);
 
   const showFollowBtn =
     relation !== 'self' && relation !== 'following' && relation !== 'friends';
@@ -147,6 +157,30 @@ export function PostCard({
 
   const openAuthor = () => {
     router.push(`/u?username=${encodeURIComponent(post.authorUsername)}`);
+  };
+
+  const blockAuthor = () => {
+    setMenuOpen(false);
+    if (!session) {
+      openGuestPrompt('save');
+      return;
+    }
+    showDialog({
+      tone: 'danger',
+      title: t('profileActionConfirmTitle'),
+      message: tf('profileActionConfirmBody', { name: t('blockProfile'), username: post.authorUsername }),
+      cancelLabel: t('cancel'),
+      confirmLabel: t('confirmBtn'),
+      dismissible: true,
+      onConfirm: async () => {
+        const ok = await setProfileAction(authorTarget, 'block', true, session);
+        showDialog({
+          tone: ok ? 'success' : 'danger',
+          title: t(ok ? 'profileActionSuccessTitle' : 'profileActionFailedTitle'),
+          message: t(ok ? 'profileBlockedFeedback' : 'profileActionFailedBody'),
+        });
+      },
+    });
   };
 
   return (
@@ -206,7 +240,25 @@ export function PostCard({
         </Pressable>
 
         {showFollowBtn && <FollowButton target={authorTarget} size="sm" showUserPlus />}
+        {canReport && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('postActions')}
+            onPress={() => setMenuOpen(true)}
+            hitSlop={8}
+            style={({ pressed }) => [styles.moreBtn, pressed && { opacity: 0.6 }]}
+          >
+            <Icon name="moreVertical" size={17} color={colors.textMuted} strokeWidth={2} />
+          </Pressable>
+        )}
       </View>
+
+      {post.isHidden && (
+        <View style={[styles.hiddenNotice, { backgroundColor: colors.surfaceSubtle }]}>
+          <Icon name="eyeOff" size={14} color={colors.textMuted} strokeWidth={2} />
+          <Text style={[styles.hiddenText, { color: colors.textMuted }]}>{t('postHiddenNotice')}</Text>
+        </View>
+      )}
 
       <RichPostText text={post.content} onPressHashtag={onPressHashtag} />
 
@@ -292,6 +344,36 @@ export function PostCard({
           <Icon name="share" size={16.5} color={colors.textMuted} strokeWidth={1.85} />
         </Pressable>
       </View>
+
+      {canReport && (
+        <Modal visible={menuOpen} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setMenuOpen(false)}>
+          <View style={styles.menuOverlay}>
+            <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)} accessibilityRole="button" accessibilityLabel={t('close')} />
+            <View style={[styles.menu, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setMenuOpen(false);
+                  setReporting({ type: 'post', id: post.id });
+                }}
+                style={({ pressed }) => [styles.menuItem, { borderBottomColor: colors.border }, pressed && { opacity: 0.65 }]}
+              >
+                <Icon name="warning" size={17} color={colors.text} strokeWidth={1.9} />
+                <Text style={[styles.menuLabel, { color: colors.text }]}>{t('reportPost')}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={blockAuthor}
+                style={({ pressed }) => [styles.menuItem, { borderBottomWidth: 0 }, pressed && { opacity: 0.65 }]}
+              >
+                <Icon name="user" size={17} color="#E70000" strokeWidth={1.9} />
+                <Text style={[styles.menuLabel, { color: '#E70000' }]}>{tf('blockAuthor', { username: post.authorUsername })}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </Modal>
+      )}
+      <ReportSheet target={reporting} onClose={() => setReporting(null)} />
     </Card>
   );
 }
@@ -312,4 +394,11 @@ const styles = StyleSheet.create({
   actionsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 4, paddingHorizontal: 6 },
   actionCount: { fontSize: 12.5, fontWeight: '700' },
+  moreBtn: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginRight: -6 },
+  hiddenNotice: { flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7 },
+  hiddenText: { flex: 1, fontSize: 12, fontWeight: '600' },
+  menuOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 28, backgroundColor: 'rgba(0,0,0,0.35)' },
+  menu: { width: '100%', maxWidth: 320, borderWidth: 1, borderRadius: 16, overflow: 'hidden' },
+  menuItem: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth },
+  menuLabel: { flex: 1, fontSize: 14, fontWeight: '600' },
 });

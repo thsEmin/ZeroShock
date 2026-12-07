@@ -36,6 +36,7 @@ type DbPostRow = {
   initial_likes: number | null;
   initial_reposts: number | null;
   created_at: string;
+  hidden_at?: string | null;
 };
 
 type DbCommentRow = {
@@ -206,6 +207,7 @@ async function fetchFeedSnapshot(userId: string | undefined) {
         commentsCount: seedComments + dbComments,
         repostsCount: (row.initial_reposts ?? 0) + dbReposts,
         createdAt: row.created_at,
+        isHidden: !!row.hidden_at,
       };
     });
 

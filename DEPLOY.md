@@ -126,6 +126,30 @@ npm run kb           # uploads the same facts to the AI guide (needs Supabase)
 | AI guide | Demo answers without Supabase; **real Claude** with it. Emergency numbers checked against GOV.UK; most SIM, transit and payment facts are unreviewed | A person's review of `essentials.mjs` |
 | Flight detection, push | Built; off until set up (2b). Calendar sync is still only a switch | Calendar access |
 
+## 6b. Admin panel (moderation)
+
+A separate website in `admin/` for reports, users, hidden content and the audit log. It uses the same
+public Supabase URL and anon key as the app (it reads `mobile/.env`), and every action is checked by the
+database or the `admin` function, so the panel itself holds no secret.
+
+1. Push the database changes and deploy the function: `supabase db push`, then `supabase functions deploy admin`.
+2. Make yourself an admin. Sign up in the app first, then in the Supabase SQL editor:
+   ```sql
+   insert into public.staff_members (user_id, role)
+   select id, 'admin' from auth.users where email = 'you@example.com';
+   ```
+   Use `'moderator'` for helpers: they can handle reports, hide content, warn, limit and suspend.
+   Only admins can delete content, ban and delete accounts.
+3. Run it: `cd admin && npm install && npm run dev` (http://localhost:5180).
+4. Online it is the Vercel project `zeroshock-admin` (https://zeroshock-admin.vercel.app); `cd admin && npx vercel deploy --prod`
+   publishes a new version. To set it up from scratch: a second Vercel project with **Root Directory** `admin`, and the environment variables
+   `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Add its address to Supabase sign-in redirect URLs
+   if you sign in with Google. Turn on two-step sign-in (MFA) for staff accounts.
+
+What staff can see: reports with a copy of the reported content, posts and comments (also hidden ones),
+account emails and sign-in dates. Direct messages are visible **only** when someone reports one (that
+message and the 10 before it). Mention this in the privacy policy.
+
 ## 7. Tests
 
 ```bash
@@ -133,4 +157,4 @@ cd supabase/tests
 npm install
 npm test             # functions' input checks, and the migrations in an in-process Postgres
 ```
-GitHub Actions runs these, the app's typecheck and lint, and a Deno check of the functions on every pull request.
+GitHub Actions runs these, the app's typecheck and lint, the admin panel's build, and a Deno check of the functions on every pull request.

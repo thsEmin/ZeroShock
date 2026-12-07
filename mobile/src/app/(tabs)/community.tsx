@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Text, TextInput } from '../../components/AppText';
+import { AccountStatusBanner } from '../../components/AccountStatusBanner';
 import { CommentsModal } from '../../components/CommentsModal';
 import { CreatePostModal } from '../../components/CreatePostModal';
 import { openGuestPrompt } from '../../components/GuestAuth';
@@ -193,6 +194,8 @@ export default function CommunityScreen() {
             )}
           </Pressable>
         </View>
+
+        <AccountStatusBanner />
 
         {/* Compose prompt bar */}
         <Card style={styles.composeCard}>

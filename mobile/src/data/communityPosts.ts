@@ -36,6 +36,8 @@ export type CommunityPost = {
   commentsCount: number;
   repostsCount: number;
   createdAt: string;
+  /** Hidden by moderation; only the author (and staff) still get it from the server. */
+  isHidden?: boolean;
 };
 
 export type CommunityNotificationKind =
@@ -45,7 +47,8 @@ export type CommunityNotificationKind =
   | 'post_comment'
   | 'post_repost'
   | 'post_mention'
-  | 'post_share';
+  | 'post_share'
+  | 'moderation';
 
 export type CommunityNotification = {
   id: string;
