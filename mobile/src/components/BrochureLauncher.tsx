@@ -13,7 +13,7 @@ import { useTheme } from '../theme';
 
 export function BrochureLauncher() {
   const { lang } = useT();
-  const { colors } = useTheme();
+  const { colors, palette } = useTheme();
   const home = useAppStore((s) => s.homeIso2);
   const dest = useAppStore((s) => s.destIso2);
   const [open, setOpen] = useState(false);
@@ -28,22 +28,34 @@ export function BrochureLauncher() {
         onPress={() => setOpen(true)}
         style={({ pressed }) => [
           styles.pill,
-          { borderColor: colors.border, backgroundColor: colors.surface },
-          pressed && { opacity: 0.8, transform: [{ scale: 0.98 }] },
+          { borderColor: palette.tealTintBorder, backgroundColor: palette.lavenderSoft },
+          pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] },
         ]}
       >
-        <TriFoldGlyph color={colors.text} />
+        <View style={[styles.badge, { backgroundColor: palette.royalBlue }]}>
+          <TriFoldGlyph color="#FFFFFF" />
+        </View>
         <Text style={[styles.label, { color: colors.text }]} numberOfLines={1}>{label}</Text>
+        <Chevron color={palette.tealStrong} />
       </Pressable>
       {open && <BrochureModal visible={open} onClose={() => setOpen(false)} home={home} dest={dest} lang={lang} />}
     </View>
   );
 }
 
+/** Small "opens something" arrow at the end of the pill. */
+function Chevron({ color }: { color: string }) {
+  return (
+    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
+      <Path d="M9 6l6 6-6 6" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
 /** A folded three-panel leaflet. */
 function TriFoldGlyph({ color }: { color: string }) {
   return (
-    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+    <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
       <Path d="M3 5.5l6-2 6 2 6-2v15l-6 2-6-2-6 2v-15zM9 3.5v15M15 5.5v15" stroke={color} strokeWidth={1.8} strokeLinejoin="round" />
     </Svg>
   );
@@ -51,6 +63,7 @@ function TriFoldGlyph({ color }: { color: string }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'flex-end' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 5, paddingRight: 12, paddingVertical: 5, borderRadius: 999, borderWidth: 1 },
+  badge: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 13, fontWeight: '700' },
 });
