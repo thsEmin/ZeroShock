@@ -1,8 +1,9 @@
-// "View as Brochure" entry point for the Culture screen: a compact pill that opens the tri-fold
-// brochure viewer for the selected origin → destination pair. Sits in the scroll content, so it
-// never overlaps the floating guide or the tab bar.
+// "View as Brochure" entry point for the Culture screen: a see-through pill floating at the
+// bottom-left, mirroring the floating guide on the right. It opens the tri-fold brochure viewer for
+// the selected origin → destination pair. Anchored to the Culture screen itself (not the window), so
+// it only shows there, even while other tabs are preloaded.
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from './AppText';
 import { BrochureModal } from './BrochureModal';
@@ -13,13 +14,13 @@ import { useTheme } from '../theme';
 
 export function BrochureLauncher() {
   const { lang } = useT();
-  const { colors, palette } = useTheme();
+  const { colors, palette, isDark } = useTheme();
   const home = useAppStore((s) => s.homeIso2);
   const dest = useAppStore((s) => s.destIso2);
   const [open, setOpen] = useState(false);
   const label = bt(lang, 'launch');
   return (
-    <View style={styles.row}>
+    <View pointerEvents="box-none" style={styles.anchor}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
@@ -28,7 +29,12 @@ export function BrochureLauncher() {
         onPress={() => setOpen(true)}
         style={({ pressed }) => [
           styles.pill,
-          { borderColor: palette.tealTintBorder, backgroundColor: palette.lavenderSoft },
+          {
+            borderColor: isDark ? 'rgba(45,43,89,0.8)' : 'rgba(197,195,247,0.8)',
+            backgroundColor: isDark ? 'rgba(23,22,48,0.62)' : 'rgba(239,239,253,0.62)',
+            shadowOpacity: isDark ? 0.24 : 0.08,
+          },
+          Platform.OS === 'web' && ({ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' } as object),
           pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] },
         ]}
       >
@@ -62,8 +68,22 @@ function TriFoldGlyph({ color }: { color: string }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'flex-end' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 5, paddingRight: 12, paddingVertical: 5, borderRadius: 999, borderWidth: 1 },
+  // Same height above the tab bar as the floating guide on the right.
+  anchor: { position: 'absolute', left: 16, bottom: 8, zIndex: 80 },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingLeft: 7,
+    paddingRight: 13,
+    paddingVertical: 10,
+    borderRadius: 999,
+    borderWidth: 1,
+    shadowColor: '#000',
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
+  },
   badge: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 13, fontWeight: '700' },
 });

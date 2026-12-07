@@ -99,7 +99,6 @@ export function CultureView({ switcher }: { switcher?: ReactNode }) {
             </Text>
           </View>
         </Card>
-        <BrochureLauncher />
 
         {!cmp ? (
           // Every pair involving Azerbaijan exists, so offer the two closest ones.
@@ -179,6 +178,7 @@ export function CultureView({ switcher }: { switcher?: ReactNode }) {
         )}
         <View style={{ height: 64 }} />
       </Screen>
+      <BrochureLauncher />
     </View>
   );
 }
