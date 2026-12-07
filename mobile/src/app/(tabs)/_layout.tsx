@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View, type ColorValue } from 'react-native';
-import { Redirect, Tabs } from 'expo-router';
+import { Redirect, router, Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../../components/Icon';
 import { OfflineBanner } from '../../components/OfflineBanner';
@@ -16,6 +16,11 @@ import { useSocialSync } from '../../lib/social';
 import { useVisitSync } from '../../lib/visitSync';
 import { useAppStore } from '../../state/useAppStore';
 import { fontFamily, useTheme } from '../../theme';
+
+/** Tabs built in the background, busiest first: Route waits on map images, Community on feed photos. */
+const PRELOAD_TABS = ['/route', '/community', '/explore', '/profile'] as const;
+const PRELOAD_START_MS = 1200;
+const PRELOAD_GAP_MS = 400;
 
 const tab = (icon: IconName) => {
   function TabIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
@@ -53,6 +58,18 @@ export default function TabsLayout() {
     const timer = setTimeout(() => prefetchCommunityFeed(feedUserId), 1500);
     return () => clearTimeout(timer);
   }, [loading, feedUserId]);
+  // Builds the other tabs in the background after the first screen is up, one at a time,
+  // so the first tap on each opens at once instead of downloading and building it then.
+  const ready = !loading && hydrated && (!!session || guest) && onboarded;
+  useEffect(() => {
+    if (!ready) return;
+    const timers = PRELOAD_TABS.map((href, i) =>
+      setTimeout(() => {
+        try { router.prefetch(href); } catch { /* the tab still loads on tap */ }
+      }, PRELOAD_START_MS + i * PRELOAD_GAP_MS),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [ready]);
   // Alerts are sent to signed-in people only, so that is when permission is asked.
   const userId = session?.user.id;
   useEffect(() => { if (userId && onboarded) void registerForPush(); }, [userId, onboarded]);
