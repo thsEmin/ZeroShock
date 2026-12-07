@@ -104,6 +104,35 @@ export function Muted({ children, style }: { children: ReactNode; style?: object
   return <Text style={[styles.muted, { color: colors.textMuted }, style]}>{children}</Text>;
 }
 
+/** Shared round close control for modal headers, styled for the active appearance mode. */
+export function ModalCloseButton({
+  onPress,
+  style,
+  size = 40,
+}: {
+  onPress: () => void;
+  style?: object;
+  size?: number;
+}) {
+  const { t } = useT();
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('close')}
+      onPress={onPress}
+      hitSlop={8}
+      style={({ pressed }) => [
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+        style,
+        pressed && { opacity: 0.72 },
+      ]}
+    >
+      <Icon name="close" size={Math.round(size * 0.45)} color={colors.text} strokeWidth={2.2} />
+    </Pressable>
+  );
+}
+
 /** Centered empty state with a topic-matching muted icon, centered text, and optional lime action button. */
 export function EmptyState({
   icon,

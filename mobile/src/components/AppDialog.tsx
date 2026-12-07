@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './AppText';
 import { Icon, type IconName } from './Icon';
+import { ModalCloseButton } from './ui';
 import { useT } from '../i18n';
 import { useDialogStore, type DialogTone } from '../state/useDialogStore';
 import { radius, useTheme } from '../theme';
@@ -100,15 +101,7 @@ export function AppDialogHost() {
               <Icon name={meta.icon} size={22} color={meta.fg} strokeWidth={2.2} />
             </View>
             {dismissible && !busy && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('close')}
-                onPress={handleCancel}
-                hitSlop={8}
-                style={[styles.closeBtn, { backgroundColor: palette.pricePillBg }]}
-              >
-                <Icon name="close" size={18} color={colors.textMuted} strokeWidth={2.2} />
-              </Pressable>
+              <ModalCloseButton onPress={handleCancel} />
             )}
           </View>
 
@@ -166,7 +159,6 @@ const styles = StyleSheet.create({
   card: { width: '100%', maxWidth: 400, borderRadius: 20, borderWidth: 1, padding: 20, gap: 14 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   badge: { width: 46, height: 46, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  closeBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   body: { gap: 6 },
   title: { fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
   message: { fontSize: 14.5, lineHeight: 21 },

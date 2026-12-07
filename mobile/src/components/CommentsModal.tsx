@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, TextInput } from './AppText';
 import { Icon } from './Icon';
 import { RichPostText } from './PostCard';
-import { Muted } from './ui';
+import { ModalCloseButton, Muted } from './ui';
 import type { CommunityPost, PostComment } from '../data/communityPosts';
 import { useT } from '../i18n';
 import { formatRelativeTime } from '../lib/communitySync';
@@ -288,14 +288,7 @@ export function CommentsModal({
               <Text style={[styles.title, { color: colors.text }]}>
                 {t('commentsTitle')} ({comments.length})
               </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('close')}
-                onPress={closeSheet}
-                style={[styles.closeBtn, { backgroundColor: colors.surfaceSubtle }]}
-              >
-                <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.2} />
-              </Pressable>
+              <ModalCloseButton onPress={closeSheet} style={styles.closeBtn} />
             </View>
           </View>
 
@@ -375,7 +368,7 @@ const styles = StyleSheet.create({
   grabHandle: { width: 42, height: 4, borderRadius: 2, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontSize: 17, fontWeight: '800' },
-  closeBtn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  closeBtn: {},
   emptyBox: { paddingVertical: 36, alignItems: 'center' },
   scroll: { maxHeight: 370 },
   commentRow: { gap: 6 },

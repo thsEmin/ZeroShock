@@ -71,6 +71,7 @@ export function InteractivePostList({
           <PostCard
             key={`${post.id}:${post.repostedByUsername ?? 'authored'}`}
             post={post}
+            profileRepostStyle={Boolean(post.repostedByUsername)}
             liked={likedPostIds.includes(post.id)}
             reposted={repostedPostIds.includes(post.id)}
             saved={savedPostIds.includes(post.id)}
@@ -190,8 +191,10 @@ export function ProfilePostsSection({
                   pressed && { opacity: 0.85 },
                 ]}
               >
-                <Icon name="plus" size={16} color="#FFFFFF" strokeWidth={2.3} />
                 <Text style={styles.ctaBtnText}>{t('createPostCta')}</Text>
+                <View style={[styles.ctaArrow, { backgroundColor: colors.surface }]}>
+                  <Icon name="plus" size={20} color={palette.royalBlue} strokeWidth={2.4} />
+                </View>
               </Pressable>
             )}
           </View>
@@ -283,10 +286,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
+    alignSelf: 'center',
+    gap: 16,
+    height: 54,
+    paddingLeft: 20,
+    paddingRight: 6,
     borderRadius: 999,
   },
-  ctaBtnText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '700' },
+  ctaArrow: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  ctaBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
 });

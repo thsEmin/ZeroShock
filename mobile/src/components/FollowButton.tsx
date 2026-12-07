@@ -18,13 +18,22 @@ const LOOK: Record<Exclude<Relationship, 'self'>, { label: StringKey; icon: Icon
 };
 
 /** Follow / Follow back / Requested / Following / Friends, for any traveler. Nothing for yourself. */
-export function FollowButton({ target, size = 'md' }: { target: PublicTravelerProfile; size?: 'sm' | 'md' }) {
+export function FollowButton({
+  target,
+  size = 'md',
+  showUserPlus = false,
+}: {
+  target: PublicTravelerProfile;
+  size?: 'sm' | 'md';
+  showUserPlus?: boolean;
+}) {
   const { t } = useT();
   const { colors, palette } = useTheme();
   const { session } = useSession();
   const relation = useAppStore((s) => relationshipFrom(s, target.username));
+  const blocked = useAppStore((s) => s.blockedUsernames.includes(target.username));
   const [busy, setBusy] = useState(false);
-  if (relation === 'self') return null;
+  if (relation === 'self' || blocked) return null;
   const look = LOOK[relation];
   const fg = look.filled ? '#FFFFFF' : colors.text;
 
@@ -48,7 +57,9 @@ export function FollowButton({ target, size = 'md' }: { target: PublicTravelerPr
         (pressed || busy) && { opacity: 0.82 },
       ]}
     >
-      {size === 'md' && <Icon name={look.icon} size={15} color={fg} strokeWidth={2} />}
+      {(size === 'md' || (showUserPlus && (relation === 'follow' || relation === 'followBack'))) && (
+        <Icon name={look.icon} size={size === 'md' ? 15 : 13} color={fg} strokeWidth={2} />
+      )}
       <Text style={[size === 'md' ? styles.mdText : styles.smText, { color: fg }]} numberOfLines={1}>
         {t(look.label)}
       </Text>
@@ -59,6 +70,6 @@ export function FollowButton({ target, size = 'md' }: { target: PublicTravelerPr
 const styles = StyleSheet.create({
   md: { height: 38, paddingHorizontal: 16, borderRadius: 19, flexDirection: 'row', alignItems: 'center', gap: 7 },
   mdText: { fontSize: 13.5, fontWeight: '700' },
-  sm: { height: 32, paddingHorizontal: 14, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  sm: { height: 32, paddingHorizontal: 12, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   smText: { fontSize: 12.5, fontWeight: '700' },
 });

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from './AppText';
 import { Icon, type IconName } from './Icon';
-import { EmptyState } from './ui';
+import { EmptyState, ModalCloseButton } from './ui';
 import { useTheme } from '../theme';
 import { useT } from '../i18n';
 
@@ -88,9 +88,7 @@ export function DropdownSelect<T extends string>({
           <View style={[styles.sheet, shadow.card, { backgroundColor: isDark ? '#0A0A0D' : colors.surface, borderColor: colors.borderSubtle }]}>
             <View style={[styles.header, { borderBottomColor: colors.borderSubtle }]}>
               <Text style={[styles.title, { color: colors.text }]}>{title ?? selected?.label ?? ''}</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('close')} onPress={close} hitSlop={10}>
-                <Icon name="close" size={18} color={colors.textMuted} />
-              </Pressable>
+              <ModalCloseButton onPress={close} />
             </View>
 
             {searchable && (

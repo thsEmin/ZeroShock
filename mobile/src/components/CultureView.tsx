@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './AppText';
+import { BrochureLauncher } from './BrochureLauncher';
 import { Icon } from './Icon';
 import { Card, CountryFlag, EmptyState, H1, Muted, PrimaryButton, Screen, Segmented } from './ui';
 import { findComparison, type Entry, type Severity } from '../data/comparisons';
@@ -98,6 +99,7 @@ export function CultureView({ switcher }: { switcher?: ReactNode }) {
             </Text>
           </View>
         </Card>
+        <BrochureLauncher />
 
         {!cmp ? (
           // Every pair involving Azerbaijan exists, so offer the two closest ones.

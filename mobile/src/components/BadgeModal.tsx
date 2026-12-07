@@ -3,6 +3,7 @@ import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, View } from '
 import { Text } from './AppText';
 import { BadgeEmblem } from './BadgeEmblem';
 import { Icon } from './Icon';
+import { ModalCloseButton } from './ui';
 import { TIER_STYLE, type BadgeDef, type BadgeProgress } from '../data/badges';
 import { pick, useT } from '../i18n';
 import { useTheme } from '../theme';
@@ -78,18 +79,7 @@ export function BadgeModal({ badge, progress, onClose }: Props) {
               },
             ]}
           >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('close')}
-              onPress={onClose}
-              style={({ pressed }) => [
-                styles.closeBtn,
-                { backgroundColor: colors.surfaceSubtle },
-                pressed && { opacity: 0.75 },
-              ]}
-            >
-              <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.2} />
-            </Pressable>
+            <ModalCloseButton onPress={onClose} style={styles.closeBtn} />
 
             <Animated.View
               style={[
@@ -175,11 +165,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 14,
     right: 14,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
     zIndex: 4,
   },
   halo: {

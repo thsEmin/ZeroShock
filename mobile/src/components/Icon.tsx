@@ -6,7 +6,7 @@ export type IconName =
   | 'swap' | 'arrowRight' | 'warning' | 'check' | 'bookmark' | 'food' | 'calendar' | 'plane' | 'walk'
   | 'play' | 'phone' | 'eye' | 'eyeOff' | 'copy' | 'sparkle' | 'send' | 'close' | 'external' | 'logout'
   | 'mail' | 'info' | 'shield' | 'sun' | 'moon' | 'monitor' | 'camera' | 'cameraPlus' | 'mapPin' | 'sliders' | 'bell' | 'music' | 'shirt' | 'award' | 'share' | 'edit' | 'palette' | 'lock' | 'menu'
-  | 'users' | 'heart' | 'repeat' | 'image' | 'plus' | 'messageCircle' | 'trash' | 'whatsapp' | 'telegram' | 'xBrand' | 'instagram';
+  | 'users' | 'heart' | 'repeat' | 'image' | 'plus' | 'messageCircle' | 'trash' | 'moreVertical' | 'whatsapp' | 'telegram' | 'xBrand' | 'instagram';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number; fill?: string };
 
@@ -64,6 +64,7 @@ export function Icon({ name, size = 22, color, strokeWidth = 1.65, fill = 'none'
       {name === 'palette' && (<><Path {...p} d="M12 3.5a8.5 8.5 0 0 0 0 17 1.8 1.8 0 0 0 1.8-1.8c0-.5-.2-.9-.5-1.2-.3-.3-.4-.7-.4-1.2 0-1 .8-1.8 1.8-1.8H16a4.5 4.5 0 0 0 4.5-4.5C20.5 6.4 16.7 3.5 12 3.5z" /><Circle cx={8} cy={10} r={1.1} fill={strokeColor} /><Circle cx={11} cy={7.2} r={1.1} fill={strokeColor} /><Circle cx={15} cy={8.5} r={1.1} fill={strokeColor} /><Circle cx={8.8} cy={14.2} r={1.1} fill={strokeColor} /></>)}
       {name === 'lock' && (<><Rect {...p} x={5.5} y={11} width={13} height={9} rx={2.5} /><Path {...p} d="M8.5 11V7.8a3.5 3.5 0 0 1 7 0V11" /></>)}
       {name === 'menu' && <Path {...p} d="M4.5 7h15M4.5 12h15M4.5 17h15" />}
+      {name === 'moreVertical' && (<><Circle cx={12} cy={5} r={1.3} fill={strokeColor} /><Circle cx={12} cy={12} r={1.3} fill={strokeColor} /><Circle cx={12} cy={19} r={1.3} fill={strokeColor} /></>)}
       {name === 'users' && (<><Circle {...p} cx={9} cy={8.5} r={3} /><Path {...p} d="M3.5 19c1.2-2.8 3.2-4 5.5-4s4.3 1.2 5.5 4" /><Circle {...p} cx={16.5} cy={9.5} r={2.3} /><Path {...p} d="M16.5 14.8c1.8.2 3.3 1.3 4.2 3.4" /></>)}
       {name === 'heart' && <Path {...p} d="M12 20s-7-4.5-7-9.8A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.2C19 15.5 12 20 12 20z" />}
       {name === 'repeat' && <Path {...p} d="M17 4l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 20l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4" />}

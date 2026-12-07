@@ -69,10 +69,12 @@ export type DirectMessage = {
   createdAt: string;
 };
 
-/** Subset of seeded Azerbaijani travelers marked as private accounts so follow-request UX works immediately. */
+/**
+ * Subset of seeded Azerbaijani travelers marked as private accounts so follow-request UX works
+ * immediately. Feed authors (narmin.art, murad_routes) stay out: a private profile with a post
+ * visible in the public feed is contradictory, so they are public.
+ */
 export const PRIVATE_SEED_USERNAMES = new Set<string>([
-  'narmin.art',
-  'murad_routes',
   'nergiz.bedelo',
   'ayten.babaye',
   'resad.sadiqo',
@@ -155,7 +157,7 @@ export const SEEDED_COMMUNITY_POSTS: CommunityPost[] = [
     id: '00000000-0000-4000-8000-000000000104',
     authorUsername: 'narmin.art',
     authorName: 'Nərmin Məmmədova',
-    authorIsPrivate: true,
+    authorIsPrivate: false,
     content:
       'Parisdə Orsay muzeyi cümə axşamları saat 21:45-ə qədər açıq olur və axşam saatlarında növbə yarıya düşür. İncəsənət sevənlər qeyd etsin 🎨 #paris #fransa #muzey #incəsənət',
     imageUrl: require('../../assets/photos/restaurants/FR-1.jpg'),
@@ -171,7 +173,7 @@ export const SEEDED_COMMUNITY_POSTS: CommunityPost[] = [
     id: '00000000-0000-4000-8000-000000000105',
     authorUsername: 'murad_routes',
     authorName: 'Murad Quliyev',
-    authorIsPrivate: true,
+    authorIsPrivate: false,
     content:
       'ZeroShock marşrut planlayıcısı ilə 1 gündə 5 nöqtəni piyada gəzdim — vaxt itkisi sıfır oldu. Kimdəsə Seul üçün gizli kafe tövsiyəsi varsa paylaşsın ☕ #seul #koreya #marşrut #kafe',
     imageUrl: null,

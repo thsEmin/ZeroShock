@@ -52,6 +52,8 @@ interface AppState {
   showTravelHistory: boolean;
   travelHistory: TravelStamp[];
   followingUsernames: string[];
+  blockedUsernames: string[];
+  restrictedUsernames: string[];
   /** Private accounts this person asked to follow and that haven't answered yet. */
   requestedUsernames: string[];
   /** Accounts that follow this person (signed-in only; loaded from the server). */
@@ -105,7 +107,7 @@ interface AppState {
   removeTravelStamp: (iso2: string) => void;
   toggleFollowUsername: (username: string) => void;
   /** Follow state loaded from or confirmed by the server. */
-  setSocial: (p: Partial<Pick<AppState, 'username' | 'followingUsernames' | 'requestedUsernames' | 'followerUsernames' | 'incomingRequests' | 'isPrivate' | 'usernameChosen' | 'avatarUri' | 'avatarSynced'>>) => void;
+  setSocial: (p: Partial<Pick<AppState, 'username' | 'followingUsernames' | 'blockedUsernames' | 'restrictedUsernames' | 'requestedUsernames' | 'followerUsernames' | 'incomingRequests' | 'isPrivate' | 'usernameChosen' | 'avatarUri' | 'avatarSynced'>>) => void;
   markActivity: (flag: 'exploredCulture' | 'exploredDiscoverExtra') => void;
   setVisitTracking: (on: boolean) => void;
   /** Records a detected country and places; true when any of them is new. */
@@ -157,6 +159,8 @@ const defaults = {
   showTravelHistory: true,
   travelHistory: [{ iso2: 'JP', year: '2026' }] as TravelStamp[],
   followingUsernames: [] as string[], // new accounts follow nobody
+  blockedUsernames: [] as string[],
+  restrictedUsernames: [] as string[],
   requestedUsernames: [] as string[],
   followerUsernames: [] as string[],
   incomingRequests: [] as PublicTravelerProfile[],

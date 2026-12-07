@@ -4,6 +4,7 @@ import * as Clipboard from 'expo-clipboard';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from './AppText';
 import { Icon } from './Icon';
+import { ModalCloseButton } from './ui';
 import { useT } from '../i18n';
 import { generateQrMatrix } from '../lib/qr';
 import { useTheme } from '../theme';
@@ -68,26 +69,19 @@ export function ProfileShareModal({ visible, username, fullName, onClose }: Prop
           accessibilityLabel={t('close')}
         />
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.borderSubtle }]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('close')}
-            onPress={handleClose}
-            style={({ pressed }) => [
-              styles.closeBtn,
-              { backgroundColor: colors.surfaceSubtle },
-              pressed && { opacity: 0.75 },
-            ]}
-          >
-            <Icon name="close" size={16} color={colors.textMuted} strokeWidth={2.2} />
-          </Pressable>
+          <ModalCloseButton onPress={handleClose} style={styles.closeBtn} />
 
           <Text style={[styles.title, { color: colors.text }]}>{t('shareProfile')}</Text>
           <Text style={[styles.sub, { color: colors.textMuted }]}>{t('shareProfileSub')}</Text>
 
           <View style={styles.qrBox}>
             <Svg width={196} height={196} viewBox="0 0 180 180">
-              <Path d={qrPathData} fill="#17161B" />
+              <Path d={qrPathData} fill={palette.royalBlue} />
             </Svg>
+            <View style={styles.brandStamp}>
+              <Icon name="globe" size={13} color={palette.royalBlue} strokeWidth={2} />
+              <Text style={[styles.brandText, { color: palette.royalBlue }]}>ZeroShock</Text>
+            </View>
           </View>
 
           <View style={styles.identity}>
@@ -139,11 +133,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 14,
     right: 14,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
     zIndex: 4,
   },
   title: {
@@ -165,6 +154,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E5E7F4',
     marginTop: 4,
+    alignItems: 'center',
+  },
+  brandStamp: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    paddingTop: 7,
+  },
+  brandText: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.3,
   },
   identity: {
     alignItems: 'center',
