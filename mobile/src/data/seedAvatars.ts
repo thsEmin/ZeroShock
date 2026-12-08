@@ -154,3 +154,11 @@ export function getSeedAvatarUrl(username?: string | null): string | null {
   const key = USER_AVATAR_KEY[username.trim().toLowerCase()];
   return key ? assetUri(SEED_AVATAR_POOL[key]) : null;
 }
+
+/** Gender-matched, stable travel photo for a seeded local guide keyed by its guide id. */
+export function getGuideAvatarUrl(seedKey: string, gender: 'f' | 'm'): string {
+  let sum = 0;
+  for (const ch of seedKey) sum += ch.charCodeAt(0);
+  const id = `${gender}${String((sum % 27) + 1).padStart(2, '0')}` as SeedAvatarId;
+  return assetUri(SEED_AVATAR_POOL[id]) ?? '';
+}

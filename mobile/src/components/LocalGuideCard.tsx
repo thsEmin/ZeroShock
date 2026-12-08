@@ -3,8 +3,9 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Text } from './AppText';
 import { Icon } from './Icon';
-import { Card, PricePill, VerifiedIcon } from './ui';
+import { Card, VerifiedIcon } from './ui';
 import type { CatalogLocalGuide } from '../lib/catalog';
+import { getGuideAvatarUrl } from '../data/seedAvatars';
 import { pick, useT } from '../i18n';
 import { useTheme } from '../theme';
 
@@ -23,6 +24,8 @@ export function LocalGuideCard({
 }) {
   const { t, tf, lang } = useT();
   const { colors, palette, isDark } = useTheme();
+  const fallbackUri = getGuideAvatarUrl(guide.id, guide.gender);
+  const photo = guide.avatarUrl ? { uri: guide.avatarUrl } : fallbackUri ? { uri: fallbackUri } : face;
   return (
     <Card
       style={[
@@ -36,10 +39,15 @@ export function LocalGuideCard({
           <Text style={[styles.guideBannerHint, { color: colors.textMuted }]}>{t('askLiveGuideHint')}</Text>
         </View>
       )}
-      <View style={styles.guideTop}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('viewProfile')}
+        onPress={() => { onNavigate?.(); router.push(`/guide-profile?id=${encodeURIComponent(guide.id)}`); }}
+        style={({ pressed }) => [styles.guideTop, pressed && { opacity: 0.8 }]}
+      >
         <View style={{ position: 'relative' }}>
           <Image
-            source={guide.avatarUrl ? { uri: guide.avatarUrl } : face}
+            source={photo}
             style={[styles.guideAvatar, { backgroundColor: colors.surfaceSubtle }]}
             contentFit="cover"
           />
@@ -50,18 +58,19 @@ export function LocalGuideCard({
             <Text style={[styles.guideName, { color: colors.text }]}>{guide.name}</Text>
             {guide.verified && <VerifiedIcon label={t('verifiedGuide')} />}
           </View>
-          <Text style={[styles.guideMeta, { color: colors.textMuted }]}>
-            {pick(guide.role, lang)} · {pick(guide.cityName, lang)}
-          </Text>
           <Text style={[styles.guideMeta, { color: colors.text }]}>
             ★ {guide.rating.toFixed(1)} ({guide.reviewsCount}) · {tf('experienceYears', { n: guide.experienceYears })}
           </Text>
         </View>
-      </View>
+      </Pressable>
+
+      <Text style={[styles.guideMeta, { color: colors.textMuted }]}>
+        {pick(guide.role, lang)} · {pick(guide.cityName, lang)}
+      </Text>
 
       {!compact && (
         <>
-          <Text style={[styles.guideBio, { color: colors.text }]} numberOfLines={3}>{pick(guide.bio, lang)}</Text>
+          <Text style={[styles.guideBio, { color: colors.text }]} numberOfLines={2}>{pick(guide.bio, lang)}</Text>
           <View style={styles.langRow}>
             {guide.languages.map((l) => (
               <View key={l} style={[styles.langTag, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
@@ -69,36 +78,33 @@ export function LocalGuideCard({
               </View>
             ))}
           </View>
-          <View style={styles.priceMeta}>
-            <PricePill price={guide.price} />
-            <Text style={[styles.guideMeta, { color: colors.textMuted }]}>{t('perHour')} · {pick(guide.responseTime, lang)}</Text>
-          </View>
         </>
       )}
 
       <View style={styles.guideActions}>
         <Pressable
           accessibilityRole="button"
-          onPress={() => { onNavigate?.(); router.push(`/guide-profile?id=${encodeURIComponent(guide.id)}`); }}
-          style={({ pressed }) => [
-            styles.guideSecondaryBtn,
-            { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-            pressed && { opacity: 0.78 },
-          ]}
-        >
-          <Text style={[styles.guideSecondaryText, { color: colors.text }]}>{t('viewProfile')}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
           onPress={() => { onNavigate?.(); router.push(`/guide-chat?id=${encodeURIComponent(guide.id)}`); }}
           style={({ pressed }) => [
-            styles.guidePrimaryBtn,
+            styles.messageBtn,
             { backgroundColor: palette.accentFill },
             pressed && { opacity: 0.85 },
           ]}
         >
           <Icon name="chat" size={14} color={palette.onAccent} strokeWidth={2} />
           <Text style={[styles.guidePrimaryText, { color: palette.onAccent }]}>{t('messageGuide')}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('viewProfile')}
+          onPress={() => { onNavigate?.(); router.push(`/guide-profile?id=${encodeURIComponent(guide.id)}`); }}
+          style={({ pressed }) => [
+            styles.profileIconBtn,
+            { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+            pressed && { opacity: 0.78 },
+          ]}
+        >
+          <Icon name="external" size={18} color={colors.text} strokeWidth={2} />
         </Pressable>
       </View>
     </Card>
@@ -113,15 +119,13 @@ const styles = StyleSheet.create({
   guideAvatar: { width: 52, height: 52, borderRadius: 18 },
   onlineDot: { position: 'absolute', right: -1, bottom: -1, width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
   guideName: { fontSize: 15.5, fontWeight: '700' },
-  guideMeta: { fontSize: 12.5 },
-  guideBio: { fontSize: 13.5, lineHeight: 19 },
+  guideMeta: { fontSize: 13 },
+  guideBio: { fontSize: 12, lineHeight: 16 },
   langRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   langTag: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth },
   langTagText: { fontSize: 11.5, fontWeight: '600' },
-  priceMeta: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   guideActions: { flexDirection: 'row', gap: 8, marginTop: 2 },
-  guideSecondaryBtn: { flex: 1, height: 38, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
-  guideSecondaryText: { fontSize: 13, fontWeight: '600' },
-  guidePrimaryBtn: { flex: 1, height: 38, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 10 },
+  messageBtn: { flex: 1, height: 40, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 14 },
+  profileIconBtn: { width: 42, height: 40, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   guidePrimaryText: { fontSize: 13, fontWeight: '700' },
 });

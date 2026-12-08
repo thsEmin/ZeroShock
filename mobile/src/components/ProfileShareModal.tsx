@@ -25,9 +25,10 @@ export function ProfileShareModal({ visible, username, fullName, onClose }: Prop
   const profileUrl = useMemo(() => {
     const clean = encodeURIComponent(username);
     if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location?.origin) {
-      return `${window.location.origin}/u?username=${clean}`;
+      return `${window.location.origin}/u/${clean}`;
     }
-    return `https://zeroshock.app/u?username=${clean}`;
+    const siteUrl = process.env.EXPO_PUBLIC_SITE_URL ?? 'https://zeroshock.vercel.app';
+    return `${siteUrl.replace(/\/$/, '')}/u/${clean}`;
   }, [username]);
 
   const qrPathData = useMemo(() => {
@@ -79,7 +80,6 @@ export function ProfileShareModal({ visible, username, fullName, onClose }: Prop
               <Path d={qrPathData} fill={palette.royalBlue} />
             </Svg>
             <View style={styles.brandStamp}>
-              <Icon name="globe" size={13} color={palette.royalBlue} strokeWidth={2} />
               <Text style={[styles.brandText, { color: palette.royalBlue }]}>ZeroShock</Text>
             </View>
           </View>

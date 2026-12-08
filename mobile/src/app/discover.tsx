@@ -121,7 +121,7 @@ export default function DiscoverTravelersScreen() {
                 >
                   <Pressable
                     accessibilityRole="button"
-                    onPress={() => router.push(`/u?username=${encodeURIComponent(tr.username)}`)}
+                    onPress={() => router.push(`/u/${encodeURIComponent(tr.username)}`)}
                     style={({ pressed }) => [styles.travelerMain, pressed && { opacity: 0.78 }]}
                   >
                     <View style={[styles.travelerAvatar, { backgroundColor: colors.surfaceSubtle }]}>

@@ -236,6 +236,17 @@ export function TopRatedIcon({ label }: { label: string }) {
   );
 }
 
+/** Distinct royal-blue pill that marks a verified ZeroShock local guide. */
+export function GuideDistinctionBadge({ label, style }: { label: string; style?: StyleProp<ViewStyle> }) {
+  const { palette } = useTheme();
+  return (
+    <View style={[styles.guideBadge, { backgroundColor: palette.royalBlue }, style]}>
+      <Icon name="check" size={12} color="#FFFFFF" strokeWidth={2.8} />
+      <Text style={styles.guideBadgeText}>{label}</Text>
+    </View>
+  );
+}
+
 export function PrimaryButton({ label, onPress, icon, disabled, tone = 'action' }: {
   label: string; onPress: () => void; icon?: IconName; disabled?: boolean; tone?: 'action' | 'brand' | 'dark';
 }) {
@@ -399,6 +410,8 @@ const styles = StyleSheet.create({
   pillText: { fontWeight: '600', fontSize: 12.5 },
   badge: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'flex-start' },
   badgeText: { fontSize: 11, fontWeight: '700' },
+  guideBadge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  guideBadgeText: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '700' },
   primary: { height: 54, borderRadius: 27, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 18, position: 'relative' },
   primaryIconBadge: { position: 'absolute', right: 9, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   primaryText: { fontSize: 15, fontWeight: '600' },

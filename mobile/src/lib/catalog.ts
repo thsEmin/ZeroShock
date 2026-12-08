@@ -15,6 +15,7 @@ import {
   discoverForCountry,
   findLocalGuide,
   guidesForCountry,
+  localGuideUsername,
   type ClothingCategory,
   type DiscoverKind,
   type GuideSpecialty,
@@ -53,6 +54,7 @@ export type CatalogDiscoverItem = {
 };
 export type CatalogLocalGuide = {
   id: string;
+  username: string;
   countryIso2: string;
   citySlug: string;
   cityName: L;
@@ -70,6 +72,7 @@ export type CatalogLocalGuide = {
   responseTime: L;
   verified: boolean;
   online: boolean;
+  gender: 'f' | 'm';
   avatarUrl?: string;
 };
 
@@ -617,6 +620,7 @@ export function useCountryCatalog(dest: string, home: string, lang: Language) {
       destSnap && Array.isArray(destSnap.guides) && destSnap.guides.length > 0
         ? destSnap.guides.map((g): CatalogLocalGuide => ({
             id: g.id,
+            username: localGuideUsername(g.name),
             countryIso2: g.country_iso2,
             citySlug: g.city_slug,
             cityName: g.city_name,
@@ -634,10 +638,12 @@ export function useCountryCatalog(dest: string, home: string, lang: Language) {
             responseTime: g.response_time,
             verified: g.verified,
             online: g.online,
+            gender: findLocalGuide(g.id)?.gender ?? 'f',
             avatarUrl: g.avatar_url ?? undefined,
           }))
         : guidesForCountry(dest).map((g): CatalogLocalGuide => ({
             ...g,
+            username: localGuideUsername(g.name),
             price: nicePrice(g.hourlyUsd, currency),
           }));
 
@@ -664,6 +670,7 @@ export function useLocalGuide(guideId: string | undefined) {
     if (row) {
       return {
         id: row.id,
+        username: localGuideUsername(row.name),
         countryIso2: row.country_iso2,
         citySlug: row.city_slug,
         cityName: row.city_name,
@@ -681,11 +688,14 @@ export function useLocalGuide(guideId: string | undefined) {
         responseTime: row.response_time,
         verified: row.verified,
         online: row.online,
+        gender: findLocalGuide(row.id)?.gender ?? 'f',
         avatarUrl: row.avatar_url ?? undefined,
       } satisfies CatalogLocalGuide;
     }
     const seed = findLocalGuide(guideId);
-    return seed ? { ...seed, price: nicePrice(seed.hourlyUsd, currency) } : undefined;
+    return seed
+      ? { ...seed, username: localGuideUsername(seed.name), price: nicePrice(seed.hourlyUsd, currency) }
+      : undefined;
   }, [guideId, countryCode, byCountry, countriesList]);
 }
 

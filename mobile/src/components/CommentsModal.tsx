@@ -181,7 +181,7 @@ export function CommentsModal({
             accessibilityRole="button"
             onPress={() => {
               closeSheet();
-              router.push(`/u?username=${encodeURIComponent(c.authorUsername)}`);
+              router.push(`/u/${encodeURIComponent(c.authorUsername)}`);
             }}
             style={({ pressed }) => [styles.authorBtn, pressed && { opacity: 0.75 }]}
           >

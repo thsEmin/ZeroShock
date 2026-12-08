@@ -86,7 +86,7 @@ export function FollowListModal({ visible, kind, target, onClose }: Props) {
                       accessibilityRole="button"
                       onPress={() => {
                         onClose();
-                        router.push(`/u?username=${encodeURIComponent(u.username)}`);
+                        router.push(`/u/${encodeURIComponent(u.username)}`);
                       }}
                       style={({ pressed }) => [styles.rowMain, pressed && { opacity: 0.78 }]}
                     >

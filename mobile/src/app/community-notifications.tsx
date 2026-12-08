@@ -84,7 +84,7 @@ export default function CommunityNotificationsScreen() {
             >
               <Pressable
                 accessibilityRole="button"
-                onPress={() => router.push(`/u?username=${encodeURIComponent(r.username)}`)}
+                onPress={() => router.push(`/u/${encodeURIComponent(r.username)}`)}
                 style={({ pressed }) => [{ flex: 1, gap: 2 }, pressed && { opacity: 0.72 }]}
               >
                 <Text style={[styles.actorName, { color: colors.text }]} numberOfLines={1}>
@@ -135,7 +135,7 @@ export default function CommunityNotificationsScreen() {
                 onPress={() => {
                   if (n.kind === 'moderation') return;
                   if (n.postId) router.push('/community');
-                  else router.push(`/u?username=${encodeURIComponent(n.actorUsername)}`);
+                  else router.push(`/u/${encodeURIComponent(n.actorUsername)}`);
                 }}
                 style={({ pressed }) => [
                   styles.notifRow,

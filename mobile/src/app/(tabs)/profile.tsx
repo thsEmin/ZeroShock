@@ -334,7 +334,7 @@ export default function Profile() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('viewPublicProfile')}
-                  onPress={() => router.push(`/u?username=${encodeURIComponent(ownerProfile.username)}`)}
+                  onPress={() => router.push(`/u/${encodeURIComponent(ownerProfile.username)}`)}
                   style={({ pressed }) => [
                     styles.socialIconBtn,
                     { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
@@ -399,7 +399,7 @@ export default function Profile() {
                 <View key={r.username} style={styles.requestRow}>
                   <Pressable
                     accessibilityRole="button"
-                    onPress={() => router.push(`/u?username=${encodeURIComponent(r.username)}`)}
+                    onPress={() => router.push(`/u/${encodeURIComponent(r.username)}`)}
                     style={({ pressed }) => [{ flex: 1, gap: 1 }, pressed && { opacity: 0.72 }]}
                   >
                     <Text style={[styles.toggleLabel, { color: colors.text }]} numberOfLines={1}>{r.fullName}</Text>

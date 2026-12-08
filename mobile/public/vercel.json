@@ -1,3 +1,7 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/u/:username", "destination": "/u?username=:username" },
+    { "source": "/g/:username", "destination": "/guide-profile?username=:username" }
+  ]
 }

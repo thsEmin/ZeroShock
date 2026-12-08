@@ -64,7 +64,7 @@ export default function UserPostsScreen() {
 
   const goBack = () => {
     if (router.canGoBack()) router.back();
-    else router.replace(isOwner ? '/profile' : `/u?username=${encodeURIComponent(targetUsername)}`);
+    else router.replace(isOwner ? '/profile' : `/u/${encodeURIComponent(targetUsername)}`);
   };
 
   if (loading) return <LoadingScreen />;

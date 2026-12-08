@@ -61,7 +61,7 @@ export default function AllBadgesScreen() {
 
   const goBack = () => {
     if (router.canGoBack()) router.back();
-    else router.replace(isOwner ? '/profile' : `/u?username=${encodeURIComponent(targetUsername)}`);
+    else router.replace(isOwner ? '/profile' : `/u/${encodeURIComponent(targetUsername)}`);
   };
 
   // Unknown username: say so instead of showing the viewer's own badges under that name.

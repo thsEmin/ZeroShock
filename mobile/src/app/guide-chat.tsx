@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '../components/AppText';
 import { Icon } from '../components/Icon';
 import { EmptyState } from '../components/ui';
+import { getGuideAvatarUrl } from '../data/seedAvatars';
 import { pick, useT } from '../i18n';
 import { useCountryCatalog, useLocalGuide } from '../lib/catalog';
 import { sendMessageToGuide, useSyncGuideMessages } from '../lib/guideChat';
@@ -13,7 +14,6 @@ import { useSession } from '../lib/session';
 import { useAppStore, type StoredGuideMsg } from '../state/useAppStore';
 import { useTheme } from '../theme';
 
-const GUIDE_AVATAR = require('../../assets/guide-avatar.png');
 const EMPTY_MSGS: StoredGuideMsg[] = [];
 
 export default function GuideChatScreen() {
@@ -73,6 +73,9 @@ export default function GuideChatScreen() {
   }
 
   const starters = [t('guideQuick1'), t('guideQuick2'), t('guideQuick3')];
+  const guidePhoto = guide.avatarUrl
+    ? { uri: guide.avatarUrl }
+    : { uri: getGuideAvatarUrl(guide.id, guide.gender) };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top', 'bottom']}>
@@ -93,7 +96,7 @@ export default function GuideChatScreen() {
         >
           <View style={styles.avatarWrap}>
             <Image
-              source={guide.avatarUrl ? { uri: guide.avatarUrl } : GUIDE_AVATAR}
+              source={guidePhoto}
               style={[styles.avatar, { backgroundColor: colors.surfaceSubtle }]}
               contentFit="cover"
             />
@@ -125,7 +128,7 @@ export default function GuideChatScreen() {
           <View style={styles.inner}>
             <View style={styles.guideRow}>
               <Image
-                source={guide.avatarUrl ? { uri: guide.avatarUrl } : GUIDE_AVATAR}
+                source={guidePhoto}
                 style={[styles.smallAvatar, { backgroundColor: colors.surfaceSubtle }]}
                 contentFit="cover"
               />
@@ -163,7 +166,7 @@ export default function GuideChatScreen() {
               ) : (
                 <View key={m.id} style={styles.guideRow}>
                   <Image
-                    source={guide.avatarUrl ? { uri: guide.avatarUrl } : GUIDE_AVATAR}
+                    source={guidePhoto}
                     style={[styles.smallAvatar, { backgroundColor: colors.surfaceSubtle }]}
                     contentFit="cover"
                   />

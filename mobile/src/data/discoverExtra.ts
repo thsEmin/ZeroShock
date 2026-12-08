@@ -48,6 +48,7 @@ export type LocalGuideSeed = {
   responseTime: L;
   verified: boolean;
   online: boolean;
+  gender: 'f' | 'm';
 };
 
 type RawDiscover = [
@@ -225,7 +226,7 @@ export const discoverSeedItems: DiscoverSeedItem[] = RAW_DISCOVER.map((r, idx) =
   openNow: idx % 5 !== 0,
 }));
 
-// Detailed Local Human Guides across ALL 30 countries (2 distinct guides per country = 60 total)
+// Detailed Local Human Guides across ALL 30 countries (4 distinct guides per country = 120 total)
 const FIRST_GUIDES: Record<string, { citySlug: string; city: L; name: string; langs: string[]; exp: number; rate: number; rating: number; reviews: number }> = {
   AZ: { citySlug: 'baku', city: l('Bakı', 'Baku', 'Баку'), name: 'Kamran Əliyev', langs: ['Azərbaycan', 'English', 'Русский'], exp: 6, rate: 18, rating: 4.9, reviews: 184 },
   TR: { citySlug: 'istanbul', city: l('İstanbul', 'Istanbul', 'Стамбул'), name: 'Aysel Dəmir', langs: ['Türkçe', 'Azərbaycan', 'English'], exp: 7, rate: 22, rating: 4.9, reviews: 215 },
@@ -292,9 +293,112 @@ const SECOND_GUIDES: Record<string, { citySlug: string; city: L; name: string; l
   WS: { citySlug: 'apia', city: l('Apia', 'Apia', 'Апиа'), name: 'Sina Fale', langs: ['English', 'Samoan'], exp: 4, rate: 15, rating: 4.9, reviews: 49 },
 };
 
+// Third & fourth local guide per country (adds nightlife and shopping/budget specialists).
+const THIRD_GUIDES: Record<string, { citySlug: string; city: L; name: string; langs: string[]; exp: number; rate: number; rating: number; reviews: number }> = {
+  AZ: { citySlug: 'baku', city: l('Bakı', 'Baku', 'Баку'), name: 'Rəşid Əliyev', langs: ['Azərbaycan', 'English', 'Русский'], exp: 6, rate: 20, rating: 4.9, reviews: 96 },
+  TR: { citySlug: 'istanbul', city: l('İstanbul', 'Istanbul', 'Стамбул'), name: 'Elif Yıldız', langs: ['Türkçe', 'English'], exp: 5, rate: 20, rating: 4.8, reviews: 118 },
+  JP: { citySlug: 'tokyo', city: l('Tokio', 'Tokyo', 'Токио'), name: 'Kenji Tanaka', langs: ['日本語', 'English', 'Azərbaycan'], exp: 6, rate: 30, rating: 4.9, reviews: 121 },
+  FR: { citySlug: 'paris', city: l('Paris', 'Paris', 'Париж'), name: 'Julien Petit', langs: ['Français', 'English', 'Español'], exp: 5, rate: 28, rating: 4.8, reviews: 86 },
+  ES: { citySlug: 'madrid', city: l('Madrid', 'Madrid', 'Мадрид'), name: 'Lucía Fernández', langs: ['Español', 'English'], exp: 6, rate: 22, rating: 4.9, reviews: 127 },
+  IT: { citySlug: 'rome', city: l('Roma', 'Rome', 'Рим'), name: 'Alessandro Ricci', langs: ['Italiano', 'English', 'Français'], exp: 5, rate: 24, rating: 4.8, reviews: 112 },
+  GB: { citySlug: 'london', city: l('London', 'London', 'Лондон'), name: 'Sophie Bennett', langs: ['English', 'Русский'], exp: 6, rate: 34, rating: 4.9, reviews: 141 },
+  CN: { citySlug: 'shanghai', city: l('Şanxay', 'Shanghai', 'Шанхай'), name: 'Liu Wei', langs: ['中文', 'English'], exp: 5, rate: 26, rating: 4.9, reviews: 103 },
+  TH: { citySlug: 'bangkok', city: l('Banqkok', 'Bangkok', 'Бангкок'), name: 'Siriporn Chai', langs: ['ไทย', 'English'], exp: 4, rate: 17, rating: 4.8, reviews: 84 },
+  AE: { citySlug: 'dubai', city: l('Dubay', 'Dubai', 'Дубай'), name: 'Aisha Al Farsi', langs: ['العربية', 'English', 'Русский'], exp: 6, rate: 30, rating: 4.9, reviews: 129 },
+  EG: { citySlug: 'cairo', city: l('Qahirə', 'Cairo', 'Каир'), name: 'Mona Farouk', langs: ['العربية', 'English'], exp: 7, rate: 17, rating: 4.9, reviews: 121 },
+  MA: { citySlug: 'marrakesh', city: l('Mərrakeş', 'Marrakesh', 'Марракеш'), name: 'Youssef El Amrani', langs: ['العربية', 'Français', 'English'], exp: 5, rate: 19, rating: 4.8, reviews: 93 },
+  ZA: { citySlug: 'cape-town', city: l('Keyptaun', 'Cape Town', 'Кейптаун'), name: 'Nomsa Dlamini', langs: ['English', 'Zulu'], exp: 5, rate: 21, rating: 4.8, reviews: 78 },
+  TN: { citySlug: 'tunis', city: l('Tunis', 'Tunis', 'Тунис'), name: 'Ines Trabelsi', langs: ['العربية', 'Français', 'English'], exp: 4, rate: 15, rating: 4.8, reviews: 61 },
+  KE: { citySlug: 'nairobi', city: l('Nayrobi', 'Nairobi', 'Найроби'), name: 'Amina Yusuf', langs: ['Swahili', 'English'], exp: 5, rate: 17, rating: 4.9, reviews: 91 },
+  US: { citySlug: 'new-york', city: l('Nyu-York', 'New York', 'Нью-Йорк'), name: 'Ashley Turner', langs: ['English', 'Español'], exp: 6, rate: 36, rating: 4.8, reviews: 158 },
+  CA: { citySlug: 'toronto', city: l('Toronto', 'Toronto', 'Торонто'), name: 'Chloe Martin', langs: ['English', 'Français'], exp: 5, rate: 29, rating: 4.9, reviews: 117 },
+  MX: { citySlug: 'mexico-city', city: l('Mexiko', 'Mexico City', 'Мехико'), name: 'Alejandro Ramírez', langs: ['Español', 'English'], exp: 6, rate: 19, rating: 4.9, reviews: 121 },
+  CU: { citySlug: 'havana', city: l('Havana', 'Havana', 'Гавана'), name: 'Isabel Morejón', langs: ['Español', 'English'], exp: 5, rate: 17, rating: 4.8, reviews: 83 },
+  DO: { citySlug: 'santo-domingo', city: l('Santo-Dominqo', 'Santo Domingo', 'Санто-Доминго'), name: 'Mariela Santos', langs: ['Español', 'English'], exp: 4, rate: 17, rating: 4.8, reviews: 71 },
+  BR: { citySlug: 'rio-de-janeiro', city: l('Rio-de-Janeyro', 'Rio de Janeiro', 'Рио-де-Жанейро'), name: 'Camila Almeida', langs: ['Português', 'English', 'Español'], exp: 6, rate: 23, rating: 4.9, reviews: 138 },
+  AR: { citySlug: 'buenos-aires', city: l('Buenos-Ayres', 'Buenos Aires', 'Буэнос-Айрес'), name: 'Martina López', langs: ['Español', 'English'], exp: 5, rate: 19, rating: 4.9, reviews: 102 },
+  PE: { citySlug: 'lima', city: l('Lima', 'Lima', 'Лима'), name: 'Diego Salazar', langs: ['Español', 'English', 'Quechua'], exp: 6, rate: 17, rating: 4.9, reviews: 118 },
+  CO: { citySlug: 'bogota', city: l('Boqota', 'Bogotá', 'Богота'), name: 'Laura Restrepo', langs: ['Español', 'English'], exp: 5, rate: 17, rating: 4.8, reviews: 89 },
+  CL: { citySlug: 'santiago', city: l('Santyaqo', 'Santiago', 'Сантьяго'), name: 'Ignacio Rojas', langs: ['Español', 'English'], exp: 5, rate: 21, rating: 4.8, reviews: 81 },
+  AU: { citySlug: 'sydney', city: l('Sidney', 'Sydney', 'Сидней'), name: 'Hannah Wilson', langs: ['English'], exp: 6, rate: 31, rating: 4.9, reviews: 122 },
+  NZ: { citySlug: 'auckland', city: l('Oklend', 'Auckland', 'Окленд'), name: 'Maia Ngata', langs: ['English', 'Māori'], exp: 5, rate: 27, rating: 4.9, reviews: 86 },
+  FJ: { citySlug: 'suva', city: l('Suva', 'Suva', 'Сува'), name: 'Sera Tuilagi', langs: ['English', 'Fijian'], exp: 4, rate: 16, rating: 4.8, reviews: 58 },
+  PG: { citySlug: 'port-moresby', city: l('Port Moresbi', 'Port Moresby', 'Порт-Морсби'), name: 'Dika Namaliu', langs: ['English', 'Tok Pisin'], exp: 4, rate: 19, rating: 4.8, reviews: 47 },
+  WS: { citySlug: 'apia', city: l('Apia', 'Apia', 'Апиа'), name: 'Luisa Tuiasosopo', langs: ['English', 'Samoan'], exp: 4, rate: 16, rating: 4.9, reviews: 55 },
+};
+
+const FOURTH_GUIDES: Record<string, { citySlug: string; city: L; name: string; langs: string[]; exp: number; rate: number; rating: number; reviews: number }> = {
+  AZ: { citySlug: 'sheki', city: l('Şəki', 'Sheki', 'Шеки'), name: 'Nərmin Vəliyeva', langs: ['Azərbaycan', 'English'], exp: 5, rate: 16, rating: 4.9, reviews: 88 },
+  TR: { citySlug: 'izmir', city: l('İzmir', 'İzmir', 'Измир'), name: 'Burak Şahin', langs: ['Türkçe', 'English'], exp: 6, rate: 19, rating: 4.8, reviews: 124 },
+  JP: { citySlug: 'kyoto', city: l('Kioto', 'Kyoto', 'Киото'), name: 'Yuki Nakamura', langs: ['日本語', 'English'], exp: 5, rate: 27, rating: 4.9, reviews: 109 },
+  FR: { citySlug: 'lyon', city: l('Lion', 'Lyon', 'Лион'), name: 'Chloé Dubois', langs: ['Français', 'English'], exp: 4, rate: 26, rating: 4.8, reviews: 77 },
+  ES: { citySlug: 'barcelona', city: l('Barselona', 'Barcelona', 'Барселона'), name: 'Javier Ortega', langs: ['Español', 'English'], exp: 5, rate: 23, rating: 4.9, reviews: 131 },
+  IT: { citySlug: 'milan', city: l('Milan', 'Milan', 'Милан'), name: 'Francesca Gallo', langs: ['Italiano', 'English'], exp: 4, rate: 25, rating: 4.8, reviews: 96 },
+  GB: { citySlug: 'edinburgh', city: l('Edinburq', 'Edinburgh', 'Эдинбург'), name: 'James Whitfield', langs: ['English'], exp: 5, rate: 26, rating: 4.9, reviews: 114 },
+  CN: { citySlug: 'beijing', city: l('Pekin', 'Beijing', 'Пекин'), name: 'Wang Mei', langs: ['中文', 'English'], exp: 6, rate: 23, rating: 4.9, reviews: 107 },
+  TH: { citySlug: 'chiang-mai', city: l('Çianq May', 'Chiang Mai', 'Чиангмай'), name: 'Anan Wongchai', langs: ['ไทย', 'English'], exp: 5, rate: 16, rating: 4.8, reviews: 93 },
+  AE: { citySlug: 'abu-dhabi', city: l('Əbu-Dabi', 'Abu Dhabi', 'Абу-Даби'), name: 'Khalid Al Zaabi', langs: ['العربية', 'English'], exp: 4, rate: 27, rating: 4.9, reviews: 88 },
+  EG: { citySlug: 'alexandria', city: l('İsgəndəriyyə', 'Alexandria', 'Александрия'), name: 'Sherif Adel', langs: ['العربية', 'English'], exp: 5, rate: 16, rating: 4.8, reviews: 82 },
+  MA: { citySlug: 'casablanca', city: l('Kasablanka', 'Casablanca', 'Касабланка'), name: 'Hanane Chraibi', langs: ['العربية', 'Français', 'English'], exp: 6, rate: 18, rating: 4.8, reviews: 91 },
+  ZA: { citySlug: 'johannesburg', city: l('Yohannesburq', 'Johannesburg', 'Йоханнесбург'), name: 'Sipho Nkosi', langs: ['English', 'Zulu'], exp: 5, rate: 19, rating: 4.8, reviews: 72 },
+  TN: { citySlug: 'sousse', city: l('Sus', 'Sousse', 'Сус'), name: 'Skander Bouazizi', langs: ['العربية', 'Français', 'English'], exp: 5, rate: 15, rating: 4.8, reviews: 66 },
+  KE: { citySlug: 'mombasa', city: l('Mombasa', 'Mombasa', 'Момбаса'), name: 'Brian Otieno', langs: ['Swahili', 'English'], exp: 6, rate: 17, rating: 4.9, reviews: 79 },
+  US: { citySlug: 'los-angeles', city: l('Los-Anceles', 'Los Angeles', 'Лос-Анджелес'), name: 'Marcus Reed', langs: ['English', 'Español'], exp: 5, rate: 33, rating: 4.8, reviews: 137 },
+  CA: { citySlug: 'vancouver', city: l('Vankuver', 'Vancouver', 'Ванкувер'), name: 'Ethan Roy', langs: ['English', 'Français'], exp: 6, rate: 27, rating: 4.9, reviews: 111 },
+  MX: { citySlug: 'oaxaca', city: l('Oaxaka', 'Oaxaca', 'Оахака'), name: 'Gabriela Núñez', langs: ['Español', 'English'], exp: 5, rate: 19, rating: 4.9, reviews: 108 },
+  CU: { citySlug: 'varadero', city: l('Varadero', 'Varadero', 'Варадеро'), name: 'Yasmany Pérez', langs: ['Español', 'English'], exp: 4, rate: 17, rating: 4.8, reviews: 74 },
+  DO: { citySlug: 'punta-cana', city: l('Punta-Kana', 'Punta Cana', 'Пунта-Кана'), name: 'José Ramírez', langs: ['Español', 'English'], exp: 5, rate: 18, rating: 4.8, reviews: 85 },
+  BR: { citySlug: 'sao-paulo', city: l('San-Paulu', 'São Paulo', 'Сан-Паулу'), name: 'Thiago Nascimento', langs: ['Português', 'English'], exp: 5, rate: 21, rating: 4.9, reviews: 121 },
+  AR: { citySlug: 'mendoza', city: l('Mendosa', 'Mendoza', 'Мендоса'), name: 'Santiago Alvarez', langs: ['Español', 'English'], exp: 4, rate: 19, rating: 4.9, reviews: 81 },
+  PE: { citySlug: 'cusco', city: l('Kusko', 'Cusco', 'Куско'), name: 'Ana Quispe', langs: ['Español', 'Quechua', 'English'], exp: 7, rate: 17, rating: 4.9, reviews: 129 },
+  CO: { citySlug: 'medellin', city: l('Medellin', 'Medellín', 'Медельин'), name: 'Felipe Cardona', langs: ['Español', 'English'], exp: 5, rate: 18, rating: 4.9, reviews: 114 },
+  CL: { citySlug: 'valparaiso', city: l('Valparaiso', 'Valparaíso', 'Вальпараисо'), name: 'Constanza Vega', langs: ['Español', 'English'], exp: 4, rate: 20, rating: 4.8, reviews: 73 },
+  AU: { citySlug: 'melbourne', city: l('Melburn', 'Melbourne', 'Мельбурн'), name: 'Jack Thompson', langs: ['English'], exp: 4, rate: 29, rating: 4.9, reviews: 101 },
+  NZ: { citySlug: 'wellington', city: l('Vellinqton', 'Wellington', 'Веллингтон'), name: 'Tom Ashby', langs: ['English'], exp: 5, rate: 25, rating: 4.8, reviews: 76 },
+  FJ: { citySlug: 'nadi', city: l('Nadi', 'Nadi', 'Нади'), name: 'Jone Rabuka', langs: ['English', 'Fijian'], exp: 5, rate: 16, rating: 4.8, reviews: 62 },
+  PG: { citySlug: 'port-moresby', city: l('Port Moresbi', 'Port Moresby', 'Порт-Морсби'), name: 'Pita Saonu', langs: ['English', 'Tok Pisin'], exp: 5, rate: 19, rating: 4.8, reviews: 53 },
+  WS: { citySlug: 'apia', city: l('Apia', 'Apia', 'Апиа'), name: 'Mika Ah Ching', langs: ['English', 'Samoan'], exp: 4, rate: 15, rating: 4.9, reviews: 58 },
+};
+
+// Gender per guide id, so each profile photo matches the guide's name & gender.
+const GUIDE_GENDER: Record<string, 'f' | 'm'> = {
+  'AZ-guide-1': 'm', 'AZ-guide-2': 'f', 'AZ-guide-3': 'm', 'AZ-guide-4': 'f',
+  'TR-guide-1': 'f', 'TR-guide-2': 'm', 'TR-guide-3': 'f', 'TR-guide-4': 'm',
+  'JP-guide-1': 'm', 'JP-guide-2': 'f', 'JP-guide-3': 'm', 'JP-guide-4': 'f',
+  'FR-guide-1': 'f', 'FR-guide-2': 'f', 'FR-guide-3': 'm', 'FR-guide-4': 'f',
+  'ES-guide-1': 'm', 'ES-guide-2': 'm', 'ES-guide-3': 'f', 'ES-guide-4': 'm',
+  'IT-guide-1': 'f', 'IT-guide-2': 'm', 'IT-guide-3': 'm', 'IT-guide-4': 'f',
+  'GB-guide-1': 'f', 'GB-guide-2': 'm', 'GB-guide-3': 'f', 'GB-guide-4': 'm',
+  'CN-guide-1': 'm', 'CN-guide-2': 'f', 'CN-guide-3': 'm', 'CN-guide-4': 'f',
+  'TH-guide-1': 'm', 'TH-guide-2': 'f', 'TH-guide-3': 'f', 'TH-guide-4': 'm',
+  'AE-guide-1': 'm', 'AE-guide-2': 'm', 'AE-guide-3': 'f', 'AE-guide-4': 'm',
+  'EG-guide-1': 'm', 'EG-guide-2': 'm', 'EG-guide-3': 'f', 'EG-guide-4': 'm',
+  'MA-guide-1': 'f', 'MA-guide-2': 'm', 'MA-guide-3': 'm', 'MA-guide-4': 'f',
+  'ZA-guide-1': 'm', 'ZA-guide-2': 'f', 'ZA-guide-3': 'f', 'ZA-guide-4': 'm',
+  'TN-guide-1': 'f', 'TN-guide-2': 'm', 'TN-guide-3': 'f', 'TN-guide-4': 'm',
+  'KE-guide-1': 'f', 'KE-guide-2': 'm', 'KE-guide-3': 'f', 'KE-guide-4': 'm',
+  'US-guide-1': 'm', 'US-guide-2': 'f', 'US-guide-3': 'f', 'US-guide-4': 'm',
+  'CA-guide-1': 'f', 'CA-guide-2': 'm', 'CA-guide-3': 'f', 'CA-guide-4': 'm',
+  'MX-guide-1': 'f', 'MX-guide-2': 'f', 'MX-guide-3': 'm', 'MX-guide-4': 'f',
+  'CU-guide-1': 'm', 'CU-guide-2': 'f', 'CU-guide-3': 'f', 'CU-guide-4': 'm',
+  'DO-guide-1': 'f', 'DO-guide-2': 'm', 'DO-guide-3': 'f', 'DO-guide-4': 'm',
+  'BR-guide-1': 'm', 'BR-guide-2': 'f', 'BR-guide-3': 'f', 'BR-guide-4': 'm',
+  'AR-guide-1': 'f', 'AR-guide-2': 'm', 'AR-guide-3': 'f', 'AR-guide-4': 'm',
+  'PE-guide-1': 'm', 'PE-guide-2': 'f', 'PE-guide-3': 'm', 'PE-guide-4': 'f',
+  'CO-guide-1': 'm', 'CO-guide-2': 'f', 'CO-guide-3': 'f', 'CO-guide-4': 'm',
+  'CL-guide-1': 'f', 'CL-guide-2': 'm', 'CL-guide-3': 'm', 'CL-guide-4': 'f',
+  'AU-guide-1': 'm', 'AU-guide-2': 'm', 'AU-guide-3': 'f', 'AU-guide-4': 'm',
+  'NZ-guide-1': 'f', 'NZ-guide-2': 'm', 'NZ-guide-3': 'f', 'NZ-guide-4': 'm',
+  'FJ-guide-1': 'm', 'FJ-guide-2': 'f', 'FJ-guide-3': 'f', 'FJ-guide-4': 'm',
+  'PG-guide-1': 'm', 'PG-guide-2': 'm', 'PG-guide-3': 'f', 'PG-guide-4': 'm',
+  'WS-guide-1': 'm', 'WS-guide-2': 'f', 'WS-guide-3': 'f', 'WS-guide-4': 'm',
+};
+
 export const localGuideSeeds: LocalGuideSeed[] = Object.keys(FIRST_GUIDES).flatMap((code) => {
   const g1 = FIRST_GUIDES[code];
   const g2 = SECOND_GUIDES[code];
+  const g3 = THIRD_GUIDES[code];
+  const g4 = FOURTH_GUIDES[code];
   return [
     {
       id: `${code}-guide-1`,
@@ -302,6 +406,7 @@ export const localGuideSeeds: LocalGuideSeed[] = Object.keys(FIRST_GUIDES).flatM
       citySlug: g1.citySlug,
       cityName: g1.city,
       name: g1.name,
+      gender: GUIDE_GENDER[`${code}-guide-1`] ?? 'm',
       role: l('Mədəniyyət və qidalanma bələdçisi', 'Culture & food specialist', 'Гид по культуре и кухне'),
       bio: l(
         `${g1.exp} ildir ${g1.city.az} şəhərində yaşayır. İlk gələn səyahətçilər və köçənlər üçün etiket, halal/yerli mətbəx, SIM kart, ictimai nəqliyyat və təhlükəsiz məhəllə seçimlərində fərdi kömək edir.`,
@@ -329,6 +434,7 @@ export const localGuideSeeds: LocalGuideSeed[] = Object.keys(FIRST_GUIDES).flatM
       citySlug: g2.citySlug,
       cityName: g2.city,
       name: g2.name,
+      gender: GUIDE_GENDER[`${code}-guide-2`] ?? 'f',
       role: l('Şəhər, tələbə və expat məsləhətçisi', 'City, student & expat advisor', 'Консультант по переезду и маршрутам'),
       bio: l(
         `${g2.city.az} üzrə ${g2.exp} illik təcrübəyə malik yerli bələdçi. Kirayə mənzil, tələbə yataqxanası, bank hesabı, geyim/alış-veriş məhəllələri və gizli mədəni məkanlar üzrə bələdçilik edir.`,
@@ -350,6 +456,62 @@ export const localGuideSeeds: LocalGuideSeed[] = Object.keys(FIRST_GUIDES).flatM
       verified: true,
       online: g2.exp >= 5,
     },
+    {
+      id: `${code}-guide-3`,
+      countryIso2: code,
+      citySlug: g3.citySlug,
+      cityName: g3.city,
+      name: g3.name,
+      gender: GUIDE_GENDER[`${code}-guide-3`] ?? 'f',
+      role: l('Mədəniyyət və gecə həyatı bələdçisi', 'Culture & nightlife guide', 'Гид по культуре и ночной жизни'),
+      bio: l(
+        `${g3.city.az} gecə həyatı və mədəni səhnəsini yaxşı tanıyan yerli bələdçi (${g3.exp} il). Konsertlər, canlı musiqi məkanları, gecə bazarları və güclü yerli dadlar üzrə kömək edir.`,
+        `Local guide who knows ${g3.city.en}'s nightlife and culture scene (${g3.exp} yrs). Helps with concerts, live-music venues, night markets and standout local bites.`,
+        `Местный гид по ночной жизни и культуре ${g3.city.ru} (${g3.exp} лет). Помогает с концертами, живой музыкой, ночными рынками и локальной кухней.`
+      ),
+      highlights: {
+        az: ['Canlı musiqi və gecə məkanları', 'Gizli kafelər və yerli dadlar', 'Axşam üçün fərdi şəhər turu'],
+        en: ['Live music & nightlife spots', 'Hidden cafés & local flavours', 'Custom evening city route'],
+        ru: ['Живая музыка и ночные места', 'Скрытые кафе и местная кухня', 'Индивидуальный вечерний маршрут'],
+      },
+      languages: g3.langs,
+      specialties: ['culture', 'food', 'routes'],
+      experienceYears: g3.exp,
+      rating: g3.rating,
+      reviewsCount: g3.reviews,
+      hourlyUsd: g3.rate,
+      responseTime: l('~15 dəq ərzində', 'Within ~15 min', 'Около ~15 мин'),
+      verified: true,
+      online: g3.exp >= 5,
+    },
+    {
+      id: `${code}-guide-4`,
+      countryIso2: code,
+      citySlug: g4.citySlug,
+      cityName: g4.city,
+      name: g4.name,
+      gender: GUIDE_GENDER[`${code}-guide-4`] ?? 'm',
+      role: l('Alış-veriş və gündəlik büdcə bələdçisi', 'Shopping & daily-budget guide', 'Гид по шопингу и бюджету'),
+      bio: l(
+        `${g4.city.az} üzrə alış-veriş və gündəlik büdcə bələdçisi (${g4.exp} il). Bazar, butiklər, kirayə, bank hesabı və gündəlik xərclərin optimallaşdırılmasında kömək edir.`,
+        `Shopping & daily-budget guide in ${g4.city.en} (${g4.exp} yrs). Helps with markets, boutiques, rent, bank setup and smarter daily spending.`,
+        `Гид по шопингу и бюджету в городе ${g4.city.ru} (${g4.exp} лет). Помогает с рынками, бутиками, арендой, банком и оптимизацией расходов.`
+      ),
+      highlights: {
+        az: ['Bazar və alış-veriş küçələri', 'Büdcə və kirayə strategiyası', 'Gündəlik məişət və bank işləri'],
+        en: ['Markets & shopping streets', 'Budget & rent strategy', 'Daily errands & banking help'],
+        ru: ['Рынки и торговые улицы', 'Стратегия бюджета и аренды', 'Бытовые и банковские вопросы'],
+      },
+      languages: g4.langs,
+      specialties: ['shopping', 'housing', 'student'],
+      experienceYears: g4.exp,
+      rating: g4.rating,
+      reviewsCount: g4.reviews,
+      hourlyUsd: g4.rate,
+      responseTime: l('~20 dəq ərzində', 'Within ~20 min', 'Около ~20 мин'),
+      verified: true,
+      online: g4.exp >= 5,
+    },
   ];
 });
 
@@ -363,4 +525,23 @@ export function guidesForCountry(countryIso2: string): LocalGuideSeed[] {
 
 export function findLocalGuide(id: string): LocalGuideSeed | undefined {
   return localGuideSeeds.find((x) => x.id === id);
+}
+
+const GUIDE_HANDLE_TRANSLITERATION: Record<string, string> = {
+  ə: 'a', ı: 'i', ö: 'o', ü: 'u', ç: 'c', ş: 's', ğ: 'g',
+};
+
+export function localGuideUsername(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[əıöüçşğ]/g, (ch) => GUIDE_HANDLE_TRANSLITERATION[ch] ?? ch)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '');
+}
+
+export function findLocalGuideByUsername(username: string): LocalGuideSeed | undefined {
+  const clean = username.trim().replace(/^@+/, '').toLowerCase();
+  return localGuideSeeds.find((guide) => localGuideUsername(guide.name) === clean);
 }

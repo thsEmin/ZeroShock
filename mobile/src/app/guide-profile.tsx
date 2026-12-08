@@ -1,20 +1,26 @@
+import { useState } from 'react';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/AppText';
+import { GuideShareModal } from '../components/GuideShareModal';
 import { Icon } from '../components/Icon';
 import { Badge, Card, EmptyState, H2, Muted, PricePill, RatesCredit, Screen, VerifiedIcon } from '../components/ui';
+import { getGuideAvatarUrl } from '../data/seedAvatars';
+import { findLocalGuideByUsername } from '../data/discoverExtra';
 import { pick, useT } from '../i18n';
 import { useLocalGuide } from '../lib/catalog';
-import { useTheme } from '../theme';
+import { BANNER_HEX, useTheme } from '../theme';
 
 const GUIDE_AVATAR = require('../../assets/guide-avatar.png');
 
 export default function GuideProfileScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
-  const { t, tf, lang } = useT();
+  const { id, username } = useLocalSearchParams<{ id?: string; username?: string }>();
+  const { t, lang } = useT();
   const { colors, palette, isDark } = useTheme();
-  const guide = useLocalGuide(id);
+  const guideId = id ?? (username ? findLocalGuideByUsername(username)?.id : undefined);
+  const guide = useLocalGuide(guideId);
+  const [shareOpen, setShareOpen] = useState(false);
   // Opened by direct link or after a web refresh there is no history to go back to.
   const goBack = () => (router.canGoBack() ? router.back() : router.navigate('/guide'));
 
@@ -42,6 +48,11 @@ export default function GuideProfileScreen() {
     );
   }
 
+  const bannerPair = BANNER_HEX.ocean;
+  const bannerHex = isDark ? bannerPair.dark : bannerPair.light;
+  const fallbackUri = getGuideAvatarUrl(guide.id, guide.gender);
+  const photo = guide.avatarUrl ? { uri: guide.avatarUrl } : fallbackUri ? { uri: fallbackUri } : GUIDE_AVATAR;
+
   return (
     <Screen>
       <View style={styles.topBar}>
@@ -55,61 +66,77 @@ export default function GuideProfileScreen() {
         </Pressable>
         <View style={{ flex: 1 }}>
           <H2>{guide.name}</H2>
-          <Muted>{pick(guide.cityName, lang)}</Muted>
+          <Muted>{t('guideProfileTitle')}</Muted>
         </View>
-        {guide.online && (
-          <View style={[styles.onlinePill, { backgroundColor: isDark ? palette.tealTint : '#E9FCEB' }]}>
-            <View style={[styles.onlineDot, { backgroundColor: '#16A34A' }]} />
-            <Text style={[styles.onlineText, { color: isDark ? palette.lime : '#15803D' }]}>{t('onlineNow')}</Text>
-          </View>
-        )}
       </View>
 
-      <Card style={{ gap: 14 }}>
-        <View style={styles.heroRow}>
-          <Image
-            source={guide.avatarUrl ? { uri: guide.avatarUrl } : GUIDE_AVATAR}
-            style={[styles.avatar, { backgroundColor: colors.surfaceSubtle }]}
-            contentFit="cover"
-          />
-          <View style={{ flex: 1, gap: 6 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
-              <Text style={[styles.name, { color: colors.text }]}>{guide.name}</Text>
-              {guide.verified && <VerifiedIcon label={t('verifiedGuide')} />}
-            </View>
-            <View style={styles.badgeRow}>
-              <Badge
-                label={tf('experienceYears', { n: guide.experienceYears })}
-                bg={colors.surfaceSubtle}
-                fg={colors.text}
-              />
-            </View>
-            <Text style={[styles.role, { color: colors.textMuted }]}>{pick(guide.role, lang)}</Text>
-            <View style={styles.metaRow}>
-              <Text style={[styles.rating, { color: colors.text }]}>★ {guide.rating.toFixed(1)}</Text>
-              <Muted>({guide.reviewsCount})</Muted>
-              <Muted>· {pick(guide.responseTime, lang)}</Muted>
-            </View>
-          </View>
-        </View>
-
-        <View style={[styles.priceRow, { borderTopColor: colors.borderSubtle }]}>
-          <View style={styles.priceInner}>
-            <PricePill price={guide.price} />
-            <Muted>{t('perHour')}</Muted>
-          </View>
+      <Card style={styles.heroCard}>
+        <View style={[styles.banner, { backgroundColor: bannerHex }]}>
+          <View style={styles.orb1} pointerEvents="none" />
+          <View style={styles.orb2} pointerEvents="none" />
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push(`/guide-chat?id=${encodeURIComponent(guide.id)}`)}
-            style={({ pressed }) => [
-              styles.msgBtn,
-              { backgroundColor: palette.accentFill },
-              pressed && { opacity: 0.86 },
-            ]}
+            accessibilityLabel={t('shareProfile')}
+            onPress={() => setShareOpen(true)}
+            style={({ pressed }) => [styles.bannerIconBtn, pressed && { opacity: 0.82 }]}
           >
-            <Icon name="chat" size={16} color={palette.onAccent} strokeWidth={2} />
-            <Text style={[styles.msgBtnText, { color: palette.onAccent }]}>{t('messageGuide')}</Text>
+            <Icon name="share" size={16} color="#FFFFFF" strokeWidth={2.1} />
           </Pressable>
+        </View>
+
+        <View style={styles.heroBody}>
+          <View style={styles.avatarRow}>
+            <View style={[styles.avatar, { backgroundColor: colors.surfaceSubtle, borderColor: colors.surface }]}>
+              <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" />
+              {guide.online && <View style={[styles.onlineBadge, { borderColor: colors.surface }]} />}
+            </View>
+          </View>
+
+          <View style={styles.nameRow}>
+            <View style={{ flex: 1, gap: 3 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
+                <Text style={[styles.name, { color: colors.text }]}>{guide.name}</Text>
+                {guide.verified && <VerifiedIcon label={t('verifiedGuide')} />}
+              </View>
+              <Text style={[styles.username, { color: palette.royalBlue }]}>@{guide.username}</Text>
+              <Text style={[styles.role, { color: colors.textMuted }]}>
+                {pick(guide.role, lang)} · {pick(guide.cityName, lang)}
+              </Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push(`/guide-chat?id=${encodeURIComponent(guide.id)}`)}
+              style={({ pressed }) => [styles.msgBtn, { backgroundColor: palette.accentFill }, pressed && { opacity: 0.86 }]}
+            >
+              <Icon name="chat" size={16} color={palette.onAccent} strokeWidth={2} />
+              <Text style={[styles.msgBtnText, { color: palette.onAccent }]}>{t('messageGuide')}</Text>
+            </Pressable>
+          </View>
+
+
+          <View style={[styles.statsRow, { borderTopColor: colors.borderSubtle }]}>
+            <View style={styles.statCell}>
+              <Text style={[styles.statVal, { color: colors.text }]}>★ {guide.rating.toFixed(1)}</Text>
+              <Muted>{t('guideRateShort')}</Muted>
+            </View>
+            <View style={[styles.statDivider, { backgroundColor: colors.borderSubtle }]} />
+            <View style={styles.statCell}>
+              <Text style={[styles.statVal, { color: colors.text }]}>{guide.reviewsCount}</Text>
+              <Muted>{t('guideReviewsShort')}</Muted>
+            </View>
+            <View style={[styles.statDivider, { backgroundColor: colors.borderSubtle }]} />
+            <View style={styles.statCell}>
+              <Text style={[styles.statVal, { color: colors.text }]}>{guide.experienceYears}</Text>
+              <Muted>{t('guideYearsShort')}</Muted>
+            </View>
+          </View>
+
+          <View style={[styles.priceRow, { borderTopColor: colors.borderSubtle }]}>
+            <View style={styles.priceInner}>
+              <PricePill price={guide.price} />
+              <Muted>{t('perHour')} · {pick(guide.responseTime, lang)}</Muted>
+            </View>
+          </View>
         </View>
       </Card>
 
@@ -152,20 +179,15 @@ export default function GuideProfileScreen() {
         ))}
       </Card>
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push(`/guide-chat?id=${encodeURIComponent(guide.id)}`)}
-        style={({ pressed }) => [
-          styles.primaryCta,
-          { backgroundColor: colors.text },
-          pressed && { opacity: 0.88 },
-        ]}
-      >
-        <Icon name="chat" size={18} color={palette.lime} strokeWidth={2} />
-        <Text style={[styles.primaryCtaText, { color: isDark ? '#17161B' : '#FFFFFF' }]}>{t('messageGuide')}</Text>
-      </Pressable>
-
       <RatesCredit />
+      <GuideShareModal
+        visible={shareOpen}
+        username={guide.username}
+        name={guide.name}
+        role={pick(guide.role, lang)}
+        city={pick(guide.cityName, lang)}
+        onClose={() => setShareOpen(false)}
+      />
     </Screen>
   );
 }
@@ -173,18 +195,25 @@ export default function GuideProfileScreen() {
 const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   backBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  onlinePill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
-  onlineDot: { width: 7, height: 7, borderRadius: 4 },
-  onlineText: { fontSize: 12, fontWeight: '700' },
-  heroRow: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
-  avatar: { width: 78, height: 78, borderRadius: 24 },
-  badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  name: { fontSize: 19, fontWeight: '800', letterSpacing: -0.3 },
+  heroCard: { padding: 0, overflow: 'hidden', gap: 0 },
+  banner: { height: 96, padding: 12, alignItems: 'flex-start', justifyContent: 'flex-start', position: 'relative', overflow: 'hidden' },
+  bannerIconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end', zIndex: 2, backgroundColor: 'rgba(23, 22, 27, 0.28)' },
+  orb1: { position: 'absolute', right: -24, bottom: -36, width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.12)' },
+  orb2: { position: 'absolute', left: -20, top: -28, width: 88, height: 88, borderRadius: 44, backgroundColor: 'rgba(255,255,255,0.08)' },
+  heroBody: { paddingHorizontal: 16, paddingBottom: 16, gap: 10 },
+  avatarRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'flex-start', marginTop: -34 },
+  avatar: { width: 68, height: 68, borderRadius: 16, borderWidth: 3, overflow: 'hidden' },
+  onlineBadge: { position: 'absolute', right: 3, bottom: 3, width: 14, height: 14, borderRadius: 7, backgroundColor: '#16A34A', borderWidth: 2 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 2 },
+  name: { fontSize: 19, fontWeight: '700', letterSpacing: -0.2 },
+  username: { fontSize: 13, fontWeight: '600' },
   role: { fontSize: 13.5, fontWeight: '500' },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' },
-  rating: { fontSize: 13.5, fontWeight: '700' },
+  statsRow: { flexDirection: 'row', alignItems: 'center', paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, marginTop: 2 },
+  statCell: { flex: 1, alignItems: 'center', gap: 2 },
+  statVal: { fontSize: 17, fontWeight: '800' },
+  statDivider: { width: 1, height: 26 },
   priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
-  priceInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  priceInner: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   msgBtn: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 16, height: 40, borderRadius: 20 },
   msgBtnText: { fontSize: 13.5, fontWeight: '700' },
   secTitle: { fontSize: 15, fontWeight: '700' },
@@ -195,6 +224,4 @@ const styles = StyleSheet.create({
   highlightRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   checkWrap: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   highlightText: { flex: 1, fontSize: 14, lineHeight: 20 },
-  primaryCta: { height: 50, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  primaryCtaText: { fontSize: 15, fontWeight: '700' },
 });

@@ -79,7 +79,7 @@ export function RichPostText({
           return (
             <Text
               key={`${idx}-${tok.value}`}
-              onPress={() => router.push(`/u?username=${encodeURIComponent(cleanUser)}`)}
+              onPress={() => router.push(`/u/${encodeURIComponent(cleanUser)}`)}
               style={{ color: tagColor, fontWeight: '700' }}
             >
               {tok.value}
@@ -161,7 +161,7 @@ export function PostCard({
       .join('') || 'U';
 
   const openAuthor = () => {
-    router.push(`/u?username=${encodeURIComponent(post.authorUsername)}`);
+    router.push(`/u/${encodeURIComponent(post.authorUsername)}`);
   };
 
   const blockAuthor = () => {

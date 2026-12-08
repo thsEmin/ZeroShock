@@ -152,7 +152,7 @@ export default function DirectMessageScreen() {
 
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push(`/u?username=${encodeURIComponent(recipientTarget.username)}`)}
+          onPress={() => router.push(`/u/${encodeURIComponent(recipientTarget.username)}`)}
           style={({ pressed }) => [styles.partnerBtn, pressed && { opacity: 0.78 }]}
         >
           <View style={[styles.avatar, { backgroundColor: colors.surfaceSubtle }]}>
@@ -176,7 +176,7 @@ export default function DirectMessageScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push(`/u?username=${encodeURIComponent(recipientTarget.username)}`)}
+          onPress={() => router.push(`/u/${encodeURIComponent(recipientTarget.username)}`)}
           style={({ pressed }) => [
             styles.dmProfileHero,
             { borderBottomColor: colors.borderSubtle },
