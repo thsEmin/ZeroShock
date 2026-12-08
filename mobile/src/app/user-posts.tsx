@@ -33,6 +33,7 @@ export default function UserPostsScreen() {
     repostedPostIds,
     savedPostIds,
     likedCommentIds,
+    userPollVotes,
     getCommentsForPost,
     getPostsForUser,
   } = useCommunityFeed(session);
@@ -119,6 +120,7 @@ export default function UserPostsScreen() {
           repostedPostIds={repostedPostIds}
           savedPostIds={savedPostIds}
           likedCommentIds={likedCommentIds}
+          userPollVotes={userPollVotes}
           getCommentsForPost={getCommentsForPost}
           ownerProfile={ownerProfile}
           session={session}

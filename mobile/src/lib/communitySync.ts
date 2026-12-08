@@ -9,6 +9,7 @@ import {
   type CommunityNotification,
   type CommunityPost,
   type DirectMessage,
+  type PollOption,
   type PostComment,
 } from '../data/communityPosts';
 import { getSeedAvatarUrl } from '../data/seedAvatars';
@@ -29,6 +30,7 @@ type DbPostRow = {
   author_is_private: boolean;
   content: string;
   image_url: string | null;
+  poll_options: { id?: string; text?: string }[] | null;
   hashtags: string[] | null;
   mentions: string[] | null;
   interests: string[] | null;
@@ -38,6 +40,8 @@ type DbPostRow = {
   created_at: string;
   hidden_at?: string | null;
 };
+
+type DbPollVoteRow = { post_id: string; option_id: string; user_id: string };
 
 type DbCommentRow = {
   id: string;
@@ -101,10 +105,25 @@ async function fetchAvatars(ids: (string | null)[]): Promise<Map<string, string>
   return new Map(rows.flatMap((r) => (r.avatar_url ? [[r.id, r.avatar_url] as const] : [])));
 }
 
+/** Turns the stored poll choices into UI options, filling in the running vote counts. */
+function mapPollOptions(
+  raw: { id?: string; text?: string }[] | null | undefined,
+  counts: Record<string, number> | undefined
+): PollOption[] | null {
+  if (!Array.isArray(raw)) return null;
+  const options: PollOption[] = raw
+    .filter((o) => o && typeof o.text === 'string')
+    .map((o, idx) => {
+      const id = o.id || `o${idx + 1}`;
+      return { id, text: o.text as string, votes: counts?.[id] ?? 0 };
+    });
+  return options.length >= 2 ? options : null;
+}
+
 async function fetchFeedSnapshot(userId: string | undefined) {
   if (!supabase) return null;
   try {
-    const [postsRes, likesRes, repostsRes, commentsRes, savesRes, commentLikesRes] = await Promise.all([
+    const [postsRes, likesRes, repostsRes, commentsRes, savesRes, commentLikesRes, pollVotesRes] = await Promise.all([
       supabase.from('community_posts').select('*').order('created_at', { ascending: false }).limit(80),
       supabase.from('post_likes').select('post_id, user_id').limit(1000),
       supabase.from('post_reposts').select('post_id, user_id, username, created_at').limit(1000),
@@ -113,6 +132,7 @@ async function fetchFeedSnapshot(userId: string | undefined) {
         ? supabase.from('post_saves').select('post_id').eq('user_id', userId).limit(500)
         : Promise.resolve({ data: null, error: null }),
       supabase.from('comment_likes').select('comment_id, user_id').limit(1000),
+      supabase.from('post_poll_votes').select('post_id, option_id, user_id').limit(2000),
     ]);
 
     if (postsRes.error) return null;
@@ -151,6 +171,20 @@ async function fetchFeedSnapshot(userId: string | undefined) {
       for (const row of (commentLikesRes.data ?? []) as { comment_id: string; user_id: string }[]) {
         if (userId && row.user_id === userId) myCommentLikes.push(row.comment_id);
         else commentLikeCounts[row.comment_id] = (commentLikeCounts[row.comment_id] ?? 0) + 1;
+      }
+    }
+
+    // Poll votes behave like likes: other people's votes are counted here, your own comes from app state.
+    const pollCountsByPost: Record<string, Record<string, number>> = {};
+    const myPollVotes: Record<string, string> = {};
+    if (!pollVotesRes.error) {
+      for (const row of (pollVotesRes.data ?? []) as DbPollVoteRow[]) {
+        if (userId && row.user_id === userId) {
+          myPollVotes[row.post_id] = row.option_id;
+        } else {
+          const perOption = pollCountsByPost[row.post_id] ?? (pollCountsByPost[row.post_id] = {});
+          perOption[row.option_id] = (perOption[row.option_id] ?? 0) + 1;
+        }
       }
     }
 
@@ -199,6 +233,9 @@ async function fetchFeedSnapshot(userId: string | undefined) {
         authorAvatarUrl: avatars.get(row.author_id ?? '') ?? getSeedAvatarUrl(row.author_username) ?? null,
         content: row.content,
         imageUrl: localAsset ?? row.image_url,
+        pollOptions:
+          mapPollOptions(row.poll_options, pollCountsByPost[row.id])
+          ?? mapPollOptions(seededById.get(row.id)?.pollOptions ?? null, pollCountsByPost[row.id]),
         hashtags: Array.isArray(row.hashtags) ? row.hashtags : [],
         mentions: Array.isArray(row.mentions) ? row.mentions : [],
         interests: Array.isArray(row.interests) ? row.interests : [],
@@ -229,6 +266,8 @@ async function fetchFeedSnapshot(userId: string | undefined) {
       repostsByUsername,
       mySaves,
       myCommentLikes: commentLikesRes.error ? null : myCommentLikes,
+      pollCountsByPost,
+      myPollVotes: pollVotesRes.error ? null : myPollVotes,
     };
   } catch {
     return null;
@@ -280,9 +319,13 @@ export function useCommunityFeed(session: Session | null) {
   );
   const [remoteComments, setRemoteComments] = useState<Record<string, PostComment[]>>(() => cachedSnapshot(userId)?.commentsByPost ?? {});
   const [commentLikeCounts, setCommentLikeCounts] = useState<Record<string, number>>(() => cachedSnapshot(userId)?.commentLikeCounts ?? {});
+  const [pollDeltas, setPollDeltas] = useState<Record<string, Record<string, number>>>(
+    () => cachedSnapshot(userId)?.pollCountsByPost ?? {}
+  );
   const [loading, setLoading] = useState(false);
 
   const userPosts = useAppStore((s) => s.userPosts);
+  const userPollVotes = useAppStore((s) => s.userPollVotes);
   const likedPostIds = useAppStore((s) => (userId ? s.likedPostIds : NONE));
   const repostedPostIds = useAppStore((s) => (userId ? s.repostedPostIds : NONE));
   const repostTimestamps = useAppStore((s) => s.repostTimestamps);
@@ -312,6 +355,10 @@ export function useCommunityFeed(session: Session | null) {
       setRepostsByUser(snap.repostsByUsername);
       setRemoteComments(snap.commentsByPost);
       setCommentLikeCounts(snap.commentLikeCounts);
+      setPollDeltas(snap.pollCountsByPost);
+      if (snap.myPollVotes) {
+        useAppStore.getState().setCommunityRemote({ userPollVotes: snap.myPollVotes });
+      }
       if (snap.mySaves !== null) {
         const mergedTimestamps = {
           ...useAppStore.getState().repostTimestamps,
@@ -414,8 +461,18 @@ export function useCommunityFeed(session: Session | null) {
       // Posts loaded from the database already include other people's counts.
       const otherLikes = isRemoteBacked ? 0 : (likeDeltas[p.id] ?? 0);
       const otherReposts = isRemoteBacked ? 0 : (repostDeltas[p.id] ?? 0);
+      const pollOptions = p.pollOptions
+        ? p.pollOptions.map((opt) => ({
+            ...opt,
+            votes:
+              opt.votes
+              + (isRemoteBacked ? 0 : (pollDeltas[p.id]?.[opt.id] ?? 0))
+              + (userPollVotes[p.id] === opt.id ? 1 : 0),
+          }))
+        : p.pollOptions;
       return {
         ...p,
+        pollOptions,
         authorAvatarUrl:
           normalizeUsername(p.authorUsername) === normalizeUsername(ownerUsername)
             ? ownerAvatar
@@ -425,7 +482,7 @@ export function useCommunityFeed(session: Session | null) {
         commentsCount: getCommentsForPost(p.id).length,
       };
     });
-  }, [remotePosts, userPosts, likedPostIds, repostedPostIds, likeDeltas, repostDeltas, ownerUsername, ownerAvatar, getCommentsForPost]);
+  }, [remotePosts, userPosts, likedPostIds, repostedPostIds, likeDeltas, repostDeltas, userPollVotes, pollDeltas, ownerUsername, ownerAvatar, getCommentsForPost]);
 
   const posts = useMemo<CommunityPost[]>(() => {
     // Surface reposted posts nicely with an attribution header if the user reposted another post
@@ -499,19 +556,27 @@ export function useCommunityFeed(session: Session | null) {
     repostedPostIds,
     savedPostIds,
     likedCommentIds,
+    userPollVotes,
     getCommentsForPost,
     getPostsForUser,
   };
 }
 
-/** Publishes a new post (image optional) with automatic #hashtag & @mention extraction + DB persistence. */
+/** Publishes a new post or poll (image optional) with automatic #hashtag & @mention extraction + DB persistence. */
 export async function createCommunityPost(
-  payload: { content: string; imageUrl?: string | null; interests?: string[] },
+  payload: { content: string; imageUrl?: string | null; interests?: string[]; pollOptions?: string[] },
   ownerProfile: PublicTravelerProfile,
   session: Session | null
 ): Promise<CommunityPost | null> {
   const cleanContent = payload.content.trim();
   if (!cleanContent) return null;
+
+  // A poll needs at least two non-empty choices; anything less is published as a plain post.
+  const pollTexts = (payload.pollOptions ?? []).map((text) => text.trim()).filter(Boolean);
+  const pollOptions: PollOption[] | null =
+    pollTexts.length >= 2
+      ? pollTexts.map((text, idx) => ({ id: `o${idx + 1}`, text, votes: 0 }))
+      : null;
 
   const { hashtags, mentions } = extractHashtagsAndMentions(cleanContent);
   const id = makeLocalId('post');
@@ -527,6 +592,7 @@ export async function createCommunityPost(
     authorAvatarUrl: ownerProfile.avatarUrl,
     content: cleanContent,
     imageUrl: payload.imageUrl || null,
+    pollOptions,
     hashtags,
     mentions,
     interests: payload.interests ?? [],
@@ -548,6 +614,7 @@ export async function createCommunityPost(
         author_is_private: store.isPrivate,
         content: cleanContent,
         image_url: payload.imageUrl || null,
+        poll_options: pollOptions?.map((o) => ({ id: o.id, text: o.text })) ?? null,
         hashtags,
         mentions,
         interests: payload.interests ?? [],
@@ -595,6 +662,31 @@ export async function toggleLikePost(post: CommunityPost, session: Session | nul
     }
   }
   return next;
+}
+
+/** Locks in the chosen poll answer (one vote) and stores it on the server when possible. */
+export async function voteOnPoll(
+  post: CommunityPost,
+  optionId: string,
+  session: Session | null
+): Promise<void> {
+  const store = useAppStore.getState();
+  if (store.userPollVotes[post.id]) return; // already voted
+  const options = post.pollOptions ?? [];
+  if (!options.some((o) => o.id === optionId)) return;
+
+  store.setPollVote(post.id, optionId);
+
+  if (supabase && session?.user.id && UUID_RE.test(post.id)) {
+    try {
+      await supabase.from('post_poll_votes').upsert(
+        { post_id: post.id, option_id: optionId, user_id: session.user.id, username: store.username },
+        { onConflict: 'post_id,user_id' }
+      );
+    } catch {
+      // keep the optimistic vote
+    }
+  }
 }
 
 export async function toggleRepostPost(post: CommunityPost, session: Session | null): Promise<boolean> {

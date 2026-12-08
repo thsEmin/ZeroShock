@@ -74,6 +74,8 @@ interface AppState {
   repostedPostIds: string[];
   repostTimestamps: Record<string, string>;
   savedPostIds: string[];
+  /** The poll choice this person picked, keyed by post id (one vote per poll). */
+  userPollVotes: Record<string, string>;
   likedCommentIds: string[];
   deletedCommentIds: string[];
   userComments: Record<string, PostComment[]>;
@@ -118,6 +120,8 @@ interface AppState {
   toggleLikedPostId: (postId: string) => boolean;
   toggleRepostedPostId: (postId: string) => boolean;
   toggleSavedPostId: (postId: string) => boolean;
+  /** Locks in this person's choice for a poll; a second choice is ignored. */
+  setPollVote: (postId: string, optionId: string) => void;
   toggleLikedCommentId: (commentId: string) => boolean;
   appendPostComment: (postId: string, comment: PostComment) => void;
   deletePostCommentLocal: (postId: string, commentId: string) => void;
@@ -125,7 +129,7 @@ interface AppState {
   markDmThreadRead: (partnerUsername: string) => void;
   pushCommunityNotif: (n: CommunityNotification) => void;
   markAllCommunityNotifsRead: (extraIds?: string[]) => void;
-  setCommunityRemote: (p: Partial<Pick<AppState, 'likedPostIds' | 'repostedPostIds' | 'repostTimestamps' | 'savedPostIds' | 'likedCommentIds' | 'directMessages' | 'communityNotifs'>>) => void;
+  setCommunityRemote: (p: Partial<Pick<AppState, 'likedPostIds' | 'repostedPostIds' | 'repostTimestamps' | 'savedPostIds' | 'userPollVotes' | 'likedCommentIds' | 'directMessages' | 'communityNotifs'>>) => void;
   routeGuideOpen: boolean;
   setRouteGuideOpen: (open: boolean) => void;
   /** The floating guide's chat panel, opened from any screen; `guideAsk` is a question to send on open. */
@@ -174,6 +178,7 @@ const defaults = {
   repostedPostIds: [] as string[],
   repostTimestamps: {} as Record<string, string>,
   savedPostIds: [] as string[],
+  userPollVotes: {} as Record<string, string>,
   likedCommentIds: [] as string[],
   deletedCommentIds: [] as string[],
   userComments: {} as Record<string, PostComment[]>,
@@ -343,6 +348,11 @@ export const useAppStore = create<AppState>()(
         const on = prev.includes(postId);
         set({ savedPostIds: on ? prev.filter((id) => id !== postId) : [...prev, postId] });
         return !on;
+      },
+      setPollVote: (postId, optionId) => {
+        const prev = get().userPollVotes;
+        if (prev[postId]) return; // one vote per poll
+        set({ userPollVotes: { ...prev, [postId]: optionId } });
       },
       toggleLikedCommentId: (commentId) => {
         const prev = get().likedCommentIds;

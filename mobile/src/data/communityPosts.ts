@@ -16,6 +16,13 @@ export type PostComment = {
   createdAt: string;
 };
 
+/** A single poll choice with its running vote count. */
+export type PollOption = {
+  id: string;
+  text: string;
+  votes: number;
+};
+
 export type CommunityPost = {
   id: string;
   authorId?: string;
@@ -26,6 +33,8 @@ export type CommunityPost = {
   content: string;
   /** Either a bundled asset source (`require(...)`) or an HTTPS/data URL string. */
   imageUrl?: string | PhotoSource | null;
+  /** Present (2+ choices) when this post is a poll instead of a plain post. */
+  pollOptions?: PollOption[] | null;
   hashtags: string[];
   mentions: string[];
   interests: string[];
@@ -203,6 +212,26 @@ export const SEEDED_COMMUNITY_POSTS: CommunityPost[] = [
     commentsCount: 0,
     repostsCount: 6,
     createdAt: hrsAgo(48),
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000107',
+    authorUsername: 'emin_nomad',
+    authorName: 'Emin Rzayev',
+    authorIsPrivate: false,
+    content: 'Sizcə hansı Avropa ölkəsi səyahət üçün daha cibə uyğundur? #avropa #büdcə #səyahət',
+    imageUrl: null,
+    pollOptions: [
+      { id: 'o1', text: 'Portuqaliya', votes: 42 },
+      { id: 'o2', text: 'Polşa', votes: 27 },
+      { id: 'o3', text: 'Macarıstan', votes: 18 },
+    ],
+    hashtags: ['avropa', 'büdcə', 'səyahət'],
+    mentions: [],
+    interests: ['routes', 'culture'],
+    likesCount: 12,
+    commentsCount: 0,
+    repostsCount: 1,
+    createdAt: hrsAgo(7),
   },
 ];
 

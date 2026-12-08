@@ -57,7 +57,12 @@ type Props = {
   ownerUsername: string;
   ownerFullName: string;
   onClose: () => void;
-  onPublish: (payload: { content: string; imageUrl: string | null; interests: string[] }) => Promise<void>;
+  onPublish: (payload: {
+    content: string;
+    imageUrl: string | null;
+    interests: string[];
+    pollOptions?: string[];
+  }) => Promise<void>;
 };
 
 /** Modal composer for publishing LinkedIn-style travel posts with optional photo, #hashtags, and @mentions. */
@@ -67,6 +72,8 @@ export function CreatePostModal({ visible, ownerUsername, ownerFullName, onClose
   const [content, setContent] = useState('');
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [interests, setInterests] = useState<string[]>([]);
+  const [mode, setMode] = useState<'post' | 'poll'>('post');
+  const [pollOptions, setPollOptions] = useState<string[]>(['', '']);
   const [busy, setBusy] = useState(false);
   const [mentionMatches, setMentionMatches] = useState<PublicTravelerProfile[]>([]);
   const mentionQuery = visible ? (content.match(/@([a-zA-Z0-9_.]*)$/)?.[1].toLowerCase() ?? null) : null;
@@ -96,6 +103,22 @@ export function CreatePostModal({ visible, ownerUsername, ownerFullName, onClose
     setInterests((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
+  const updatePollOption = (index: number, text: string) => {
+    setPollOptions((prev) => prev.map((val, i) => (i === index ? text : val)));
+  };
+
+  const addPollOption = () => {
+    setPollOptions((prev) => (prev.length >= 6 ? prev : [...prev, '']));
+  };
+
+  const removePollOption = (index: number) => {
+    setPollOptions((prev) => (prev.length <= 2 ? prev : prev.filter((_, i) => i !== index)));
+  };
+
+  const isPoll = mode === 'poll';
+  const filledPollOptions = pollOptions.map((o) => o.trim()).filter(Boolean);
+  const canPublish = !!content.trim() && (!isPoll || filledPollOptions.length >= 2);
+
   const handlePickPhoto = () => {
     if (Platform.OS === 'web') {
       pickWebPostImage((uri) => setImageUrl(uri));
@@ -105,13 +128,20 @@ export function CreatePostModal({ visible, ownerUsername, ownerFullName, onClose
   };
 
   const handlePublish = async () => {
-    if (!content.trim() || busy) return;
+    if (!canPublish || busy) return;
     setBusy(true);
     try {
-      await onPublish({ content: content.trim(), imageUrl, interests });
+      await onPublish({
+        content: content.trim(),
+        imageUrl: isPoll ? null : imageUrl,
+        interests,
+        pollOptions: isPoll ? filledPollOptions : undefined,
+      });
       setContent('');
       setImageUrl(null);
       setInterests([]);
+      setMode('post');
+      setPollOptions(['', '']);
       onClose();
     } finally {
       setBusy(false);
@@ -133,10 +163,29 @@ export function CreatePostModal({ visible, ownerUsername, ownerFullName, onClose
               <ModalCloseButton onPress={() => !busy && onClose()} style={styles.closeBtn} />
             </View>
 
+            <View style={[styles.segment, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderSubtle }]}>
+              {(['post', 'poll'] as const).map((value) => {
+                const active = mode === value;
+                return (
+                  <Pressable
+                    key={value}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => setMode(value)}
+                    style={[styles.segmentBtn, active && { backgroundColor: palette.royalBlue }]}
+                  >
+                    <Text style={[styles.segmentText, { color: active ? '#FFFFFF' : colors.textMuted }]}>
+                      {value === 'post' ? t('postTypePost') : t('postTypePoll')}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
             <TextInput
               value={content}
               onChangeText={setContent}
-              placeholder={t('postPlaceholder')}
+              placeholder={isPoll ? t('pollQuestionPlaceholder') : t('postPlaceholder')}
               placeholderTextColor={colors.textMuted}
               multiline
               maxLength={2000}
@@ -162,7 +211,55 @@ export function CreatePostModal({ visible, ownerUsername, ownerFullName, onClose
               </View>
             )}
 
-            {!!imageUrl && (
+            {isPoll && (
+              <View style={{ gap: 8 }}>
+                <Text style={[styles.label, { color: colors.textMuted }]}>{t('pollOptionsLabel')}</Text>
+                {pollOptions.map((option, index) => (
+                  <View key={index} style={styles.pollRow}>
+                    <TextInput
+                      value={option}
+                      onChangeText={(text) => updatePollOption(index, text)}
+                      placeholder={`${t('pollOptionPlaceholder')} ${index + 1}`}
+                      placeholderTextColor={colors.textMuted}
+                      maxLength={120}
+                      style={[
+                        styles.pollInput,
+                        { backgroundColor: colors.surfaceSubtle, borderColor: colors.border, color: colors.text },
+                      ]}
+                    />
+                    {pollOptions.length > 2 && (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={t('removePollOption')}
+                        onPress={() => removePollOption(index)}
+                        style={({ pressed }) => [
+                          styles.pollRemoveBtn,
+                          { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                          pressed && { opacity: 0.78 },
+                        ]}
+                      >
+                        <Icon name="trash" size={15} color={colors.textMuted} strokeWidth={1.85} />
+                      </Pressable>
+                    )}
+                  </View>
+                ))}
+                {pollOptions.length < 6 && (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={addPollOption}
+                    style={({ pressed }) => [styles.pollAddBtn, pressed && { opacity: 0.78 }]}
+                  >
+                    <Icon name="plus" size={15} color={palette.royalBlue} strokeWidth={2.2} />
+                    <Text style={[styles.pollAddText, { color: palette.royalBlue }]}>{t('addPollOption')}</Text>
+                  </Pressable>
+                )}
+                {filledPollOptions.length < 2 && (
+                  <Text style={[styles.pollHint, { color: colors.textMuted }]}>{t('pollMinOptionsHint')}</Text>
+                )}
+              </View>
+            )}
+
+            {!isPoll && !!imageUrl && (
               <View style={styles.previewWrap}>
                 <Image source={{ uri: imageUrl }} style={styles.previewImg} contentFit="cover" />
                 <Pressable
@@ -206,28 +303,30 @@ export function CreatePostModal({ visible, ownerUsername, ownerFullName, onClose
             </View>
 
             <View style={styles.footer}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={handlePickPhoto}
-                style={({ pressed }) => [
-                  styles.photoBtn,
-                  { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
-                  pressed && { opacity: 0.78 },
-                ]}
-              >
-                <Icon name="image" size={17} color={colors.text} strokeWidth={1.85} />
-                <Text style={[styles.photoBtnText, { color: colors.text }]}>{t('addPhoto')}</Text>
-              </Pressable>
+              {!isPoll && (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={handlePickPhoto}
+                  style={({ pressed }) => [
+                    styles.photoBtn,
+                    { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+                    pressed && { opacity: 0.78 },
+                  ]}
+                >
+                  <Icon name="image" size={17} color={colors.text} strokeWidth={1.85} />
+                  <Text style={[styles.photoBtnText, { color: colors.text }]}>{t('addPhoto')}</Text>
+                </Pressable>
+              )}
 
               <Pressable
                 accessibilityRole="button"
-                disabled={!content.trim() || busy}
+                disabled={!canPublish || busy}
                 onPress={() => void handlePublish()}
                 style={({ pressed }) => [
                   styles.publishBtn,
                   {
                     backgroundColor: palette.royalBlue,
-                    opacity: !content.trim() || busy ? 0.5 : pressed ? 0.85 : 1,
+                    opacity: !canPublish || busy ? 0.5 : pressed ? 0.85 : 1,
                   },
                 ]}
               >
@@ -253,11 +352,20 @@ const styles = StyleSheet.create({
   title: { fontSize: 17.5, fontWeight: '800' },
   sub: { fontSize: 12.5, fontWeight: '600' },
   closeBtn: {},
+  segment: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth },
+  segmentBtn: { flex: 1, paddingVertical: 8, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  segmentText: { fontSize: 13, fontWeight: '700' },
   textarea: { minHeight: 118, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 12, fontSize: 14.5, textAlignVertical: 'top' },
   mentionBox: { borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   mentionItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 9 },
   mentionName: { fontSize: 13.5, fontWeight: '700' },
   mentionHandle: { fontSize: 12.5, fontWeight: '700' },
+  pollRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  pollInput: { flex: 1, height: 44, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, fontSize: 14 },
+  pollRemoveBtn: { width: 44, height: 44, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  pollAddBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 6 },
+  pollAddText: { fontSize: 13.5, fontWeight: '700' },
+  pollHint: { fontSize: 12, fontWeight: '500' },
   previewWrap: { width: '100%', height: 170, borderRadius: 14, overflow: 'hidden', position: 'relative' },
   previewImg: { width: '100%', height: '100%' },
   removeImgBtn: { position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(10,12,20,0.72)', alignItems: 'center', justifyContent: 'center' },

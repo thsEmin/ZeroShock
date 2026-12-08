@@ -26,6 +26,7 @@ import {
   useCommunityFeed,
   useCommunityNotifications,
   useDirectMessages,
+  voteOnPoll,
 } from '../../lib/communitySync';
 import { useOwnerPublicProfile } from '../../lib/publicProfileSync';
 import { useSession } from '../../lib/session';
@@ -51,6 +52,7 @@ export default function CommunityScreen() {
     repostedPostIds,
     savedPostIds,
     likedCommentIds,
+    userPollVotes,
     getCommentsForPost,
   } = useCommunityFeed(session);
   const { unreadCount: unreadNotifs } = useCommunityNotifications(session);
@@ -283,6 +285,10 @@ export default function CommunityScreen() {
                 }}
                 onShare={() => setSharePost(post)}
                 onPressHashtag={filterTag}
+                pollVote={userPollVotes[post.id] ?? null}
+                onPollVote={(optionId) => {
+                  if (requireSignedIn()) void voteOnPoll(post, optionId, session);
+                }}
               />
             ))}
           </View>

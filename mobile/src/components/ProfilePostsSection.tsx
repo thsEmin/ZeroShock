@@ -21,6 +21,7 @@ import {
   toggleRepostPost,
   toggleSavePost,
   useCommunityFeed,
+  voteOnPoll,
 } from '../lib/communitySync';
 import { normalizeUsername, useOwnerPublicProfile } from '../lib/publicProfileSync';
 import { useSession } from '../lib/session';
@@ -35,6 +36,7 @@ export function InteractivePostList({
   repostedPostIds,
   savedPostIds,
   likedCommentIds,
+  userPollVotes,
   getCommentsForPost,
   ownerProfile,
   session,
@@ -46,6 +48,7 @@ export function InteractivePostList({
   repostedPostIds: string[];
   savedPostIds: string[];
   likedCommentIds: string[];
+  userPollVotes: Record<string, string>;
   getCommentsForPost: ReturnType<typeof useCommunityFeed>['getCommentsForPost'];
   ownerProfile: ReturnType<typeof useOwnerPublicProfile>;
   session: ReturnType<typeof useSession>['session'];
@@ -89,6 +92,10 @@ export function InteractivePostList({
               if (requireSignedIn()) setSharePost(post);
             }}
             onPressHashtag={() => router.push('/community')}
+            pollVote={userPollVotes[post.id] ?? null}
+            onPollVote={(optionId) => {
+              if (requireSignedIn()) void voteOnPoll(post, optionId, session);
+            }}
           />
         ))}
       </View>
@@ -155,6 +162,7 @@ export function ProfilePostsSection({
     repostedPostIds,
     savedPostIds,
     likedCommentIds,
+    userPollVotes,
     getCommentsForPost,
     getPostsForUser,
   } = useCommunityFeed(session);
@@ -229,6 +237,7 @@ export function ProfilePostsSection({
         repostedPostIds={repostedPostIds}
         savedPostIds={savedPostIds}
         likedCommentIds={likedCommentIds}
+        userPollVotes={userPollVotes}
         getCommentsForPost={getCommentsForPost}
         ownerProfile={ownerProfile}
         session={session}

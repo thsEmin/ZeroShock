@@ -104,6 +104,9 @@ type Props = {
   onShare: () => void;
   onPressHashtag?: (tag: string) => void;
   profileRepostStyle?: boolean;
+  /** The poll choice this person already picked (locks the poll into results view). */
+  pollVote?: string | null;
+  onPollVote?: (optionId: string) => void;
 };
 
 /** LinkedIn-style Community feed card with optional image, #tags, @mentions, conditional Follow, and actions. */
@@ -119,6 +122,8 @@ export function PostCard({
   onShare,
   onPressHashtag,
   profileRepostStyle = false,
+  pollVote = null,
+  onPollVote,
 }: Props) {
   const { t, tf, lang } = useT();
   const { colors, palette } = useTheme();
@@ -182,6 +187,11 @@ export function PostCard({
       },
     });
   };
+
+  // Poll posts show choice buttons until this person answers, then the vote split.
+  const poll = post.pollOptions && post.pollOptions.length >= 2 ? post.pollOptions : null;
+  const pollTotal = poll ? poll.reduce((sum, o) => sum + o.votes, 0) : 0;
+  const pollLocked = !!pollVote;
 
   return (
     <Card style={styles.card}>
@@ -269,6 +279,59 @@ export function PostCard({
             style={styles.postImage}
             contentFit="cover"
           />
+        </View>
+      )}
+
+      {!!poll && (
+        <View style={styles.pollWrap}>
+          {poll.map((opt) => {
+            const chosen = pollVote === opt.id;
+            const pct = pollTotal > 0 ? Math.round((opt.votes / pollTotal) * 100) : 0;
+            if (!pollLocked) {
+              return (
+                <Pressable
+                  key={opt.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={opt.text}
+                  onPress={() => onPollVote?.(opt.id)}
+                  style={({ pressed }) => [
+                    styles.pollOptionBtn,
+                    { borderColor: colors.border, backgroundColor: colors.surfaceSubtle },
+                    pressed && { opacity: 0.8 },
+                  ]}
+                >
+                  <Text style={[styles.pollOptionText, { color: colors.text }]} numberOfLines={2}>
+                    {opt.text}
+                  </Text>
+                </Pressable>
+              );
+            }
+            return (
+              <View
+                key={opt.id}
+                style={[
+                  styles.pollResultRow,
+                  { borderColor: chosen ? palette.royalBlue : colors.borderSubtle },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.pollResultBar,
+                    { width: `${pct}%`, backgroundColor: chosen ? palette.royalBlue : colors.surfaceSubtle },
+                  ]}
+                />
+                <View style={styles.pollResultContent}>
+                  <Text style={[styles.pollOptionText, { color: chosen ? '#FFFFFF' : colors.text }]} numberOfLines={2}>
+                    {opt.text}
+                  </Text>
+                  <Text style={[styles.pollPct, { color: chosen ? '#FFFFFF' : colors.textMuted }]}>{pct}%</Text>
+                </View>
+              </View>
+            );
+          })}
+          <Text style={[styles.pollTotal, { color: colors.textMuted }]}>
+            {tf('pollVotesCount', { count: pollTotal })}
+          </Text>
         </View>
       )}
 
@@ -391,6 +454,27 @@ const styles = StyleSheet.create({
   meta: { fontSize: 12, fontWeight: '500' },
   imageWrap: { width: '100%', height: 210, borderRadius: 14, overflow: 'hidden' },
   postImage: { width: '100%', height: '100%' },
+  pollWrap: { gap: 8 },
+  pollOptionBtn: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14 },
+  pollOptionText: { fontSize: 14, fontWeight: '600' },
+  pollResultRow: {
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+    justifyContent: 'center',
+    minHeight: 44,
+  },
+  pollResultBar: { position: 'absolute', left: 0, top: 0, bottom: 0 },
+  pollResultContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+  },
+  pollPct: { fontSize: 13.5, fontWeight: '800' },
+  pollTotal: { fontSize: 12.5, fontWeight: '600', marginTop: 2 },
   actionsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 4, paddingHorizontal: 6 },
   actionCount: { fontSize: 12.5, fontWeight: '700' },
