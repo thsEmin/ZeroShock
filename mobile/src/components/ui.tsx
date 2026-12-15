@@ -1,4 +1,4 @@
-import { useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
+import { Children, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Image, type ImageSource } from 'expo-image';
 import { Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle, Linking } from 'react-native';
 import { Text } from './AppText';
@@ -11,30 +11,52 @@ import { countryFlag, countryFlagUrl } from '../data/countries';
 import { priceLabel, type Price } from '../data/money';
 import { Icon, type IconName } from './Icon';
 import { LoadingLogo } from './LoadingLogo';
+import { FEED_CONTENT_MAX, NARROW_CONTENT_MAX, WIDE_CONTENT_MAX, useWide } from '../lib/layout';
 
 export function Screen({
   children,
   scroll = true,
   padded = true,
   scrollRef,
+  width = 'narrow',
 }: {
   children: ReactNode;
   scroll?: boolean;
   padded?: boolean;
   scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
+  /** On wide screens: 'wide' fills the desktop width, 'feed' is a wider single column, 'narrow' keeps the phone column. */
+  width?: 'narrow' | 'feed' | 'wide';
 }) {
   const { colors } = useTheme();
-  const inner = padded ? styles.padded : undefined;
+  const wide = useWide();
+  const inner = padded ? [styles.padded, wide && styles.paddedWide] : undefined;
+  const maxWidth = !wide || width === 'narrow' ? NARROW_CONTENT_MAX : width === 'wide' ? WIDE_CONTENT_MAX : FEED_CONTENT_MAX;
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]} edges={['top']}>
       {scroll ? (
         <ScrollView ref={scrollRef} contentContainerStyle={[inner, styles.scrollContent]} keyboardShouldPersistTaps="handled">
-          <View style={styles.maxWidth}>{children}</View>
+          <View style={[styles.maxWidth, { maxWidth }]}>{children}</View>
         </ScrollView>
       ) : (
         <View style={[{ flex: 1 }, inner]}>{children}</View>
       )}
     </SafeAreaView>
+  );
+}
+
+/**
+ * A list that stays one column on phones and becomes `columns` columns on wide screens.
+ * Items keep their own height, so an opened card does not stretch its neighbour.
+ */
+export function Grid({ children, columns = 2, gap = 16 }: { children: ReactNode; columns?: 2 | 3; gap?: number }) {
+  const wide = useWide();
+  const items = Children.toArray(children);
+  if (!wide) return <View style={{ gap }}>{items}</View>;
+  const width = columns === 3 ? '32.2%' : '49.2%';
+  return (
+    <View style={[styles.grid, { rowGap: gap }]}>
+      {items.map((item, i) => <View key={i} style={{ width }}>{item}</View>)}
+    </View>
   );
 }
 
@@ -398,6 +420,8 @@ const styles = StyleSheet.create({
   loadingScreen: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' },
   loadingBlock: { width: '100%', paddingVertical: 56, alignItems: 'center', justifyContent: 'center' },
   padded: { paddingHorizontal: 20, paddingTop: 12 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start' },
+  paddedWide: { paddingHorizontal: 32, paddingTop: 24 },
   scrollContent: { paddingBottom: 32, flexGrow: 1 },
   maxWidth: { width: '100%', maxWidth: 560, alignSelf: 'center', gap: 16 },
   card: { borderRadius: 22, padding: 18, gap: 12 },

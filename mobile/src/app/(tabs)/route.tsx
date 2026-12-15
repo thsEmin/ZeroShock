@@ -4,13 +4,14 @@ import { Text, TextInput } from '../../components/AppText';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DropdownSelect } from '../../components/DropdownSelect';
-import { DraggableSheet, type Snap } from '../../components/DraggableSheet';
+import { DraggableSheet, SIDE_PANEL_WIDTH, type Snap } from '../../components/DraggableSheet';
 import { Icon } from '../../components/Icon';
 import { RouteAiDrawer } from '../../components/RouteAiDrawer';
 import { TripMap } from '../../components/TripMap';
 import { EmptyState, PricePill, RatesCredit, PrimaryButton } from '../../components/ui';
 import { tierOfPlace, type City } from '../../data/cities';
 import { useCountryCatalog } from '../../lib/catalog';
+import { useWide } from '../../lib/layout';
 import type { Attraction, Tier } from '../../data/tokyo';
 import { startParam, useFollowHere, useStartPoint } from '../../lib/location';
 import { km, orderedStops, WALK_FROM_START_KM } from '../../lib/optimizer';
@@ -124,6 +125,9 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
   const half = Math.max(headerH, Math.round(Math.min(Math.max(areaH * 0.45, 320), areaH - 80)));
   const heights = { peek: headerH, half, full: Math.max(half, areaH) };
   const covered = effectiveSnap === 'peek' ? heights.peek : heights.half; // map height hidden behind the list
+  // Desktop: the list is a panel beside the map, so none of the map is hidden behind it.
+  const wide = useWide();
+  const mapCovered = wide ? 0 : covered;
   // Tapping the open tab lowers the list; tapping a tab while it is down raises it.
   const pickTab = (id: SheetTab) => {
     if (snap === 'peek') setSnap('half');
@@ -157,7 +161,8 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.mapBg }} edges={['top']}>
       <View style={{ flex: 1 }} onLayout={(e) => setAreaH(Math.round(e.nativeEvent.layout.height))}>
-        {areaH > 0 && <TripMap places={visible} picked={orderedIds} onToggle={toggle} topInset={topInset} bottomInset={heights.half} covered={covered}
+        <View style={wide ? styles.mapWide : StyleSheet.absoluteFill}>
+        {areaH > 0 && <TripMap places={visible} picked={orderedIds} onToggle={toggle} topInset={topInset} bottomInset={wide ? 0 : heights.half} covered={mapCovered}
           center={city.center} fitPlaces={core} routeOrder={ordered} routeStart={start} animateRouteKey={drawKey} />}
         <View style={styles.top} pointerEvents="box-none">
           <View style={styles.searchRow}>
@@ -199,12 +204,13 @@ function CityRoute({ city, cities, onCity }: { city: City; cities: City[]; onCit
             ))}
           </ScrollView>
         </View>
-        {areaH > 0 && <View style={[styles.legend, { bottom: covered + 8, backgroundColor: colors.mapOverlay, borderColor: colors.borderSubtle }]} pointerEvents="none">
+        {areaH > 0 && <View style={[styles.legend, { bottom: mapCovered + 8, backgroundColor: colors.mapOverlay, borderColor: colors.borderSubtle }]} pointerEvents="none">
           {tiers.map((x) => (
             <View key={x.id} style={styles.legendItem}><TierDot tier={x.id} /><Text style={[styles.legendText, { color: colors.text }]}>{t(x.label)}</Text></View>
           ))}
         </View>}
-        {areaH > 0 && <DraggableSheet snap={effectiveSnap} onSnap={setSnap} heights={heights} handleLabel={t('placeList')} onHeaderHeight={setHeaderH} listKey={tab}
+        </View>
+        {areaH > 0 && <DraggableSheet side={wide} snap={effectiveSnap} onSnap={setSnap} heights={heights} handleLabel={t('placeList')} onHeaderHeight={setHeaderH} listKey={tab}
           header={<>
             <View style={styles.tabs}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 8 }}>
@@ -409,6 +415,7 @@ function PlaceRow({ place, on, num, onPress }: { place: Attraction; on: boolean;
 
 const styles = StyleSheet.create({
   top: { position: 'absolute', left: 16, right: 16, top: 8, gap: 10 },
+  mapWide: { position: 'absolute', top: 0, left: 0, bottom: 0, right: SIDE_PANEL_WIDTH },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   search: { height: 48, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 },
   chip: { height: 38, paddingHorizontal: 14, borderRadius: 11, justifyContent: 'center' },

@@ -120,7 +120,7 @@ export default function CommunityScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Screen>
+      <Screen width="feed">
         {/* Top bar: Left user+, Center search, Right notifications + chat */}
         <View style={styles.topHeader}>
           <Pressable

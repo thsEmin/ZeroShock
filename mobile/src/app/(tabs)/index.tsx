@@ -8,6 +8,7 @@ import { Icon, type IconName } from '../../components/Icon';
 import { NotificationsModal, useAppNotifications } from '../../components/NotificationsModal';
 import { BrandLogo, Card, H2, Muted, PrimaryButton, Screen } from '../../components/ui';
 import { useT, type StringKey } from '../../i18n';
+import { useWide } from '../../lib/layout';
 import { useAppStore } from '../../state/useAppStore';
 import { useTheme } from '../../theme';
 
@@ -35,13 +36,15 @@ export default function Home() {
   const scrollRef = useRef<ComponentRef<typeof ScrollView> | null>(null);
   const planY = useRef(0);
   const [heroFeature, leftTile, rightTile, ...listFeatures] = features;
+  // Desktop: intro beside the planner, the feature tiles in one row and the list as columns.
+  const wide = useWide();
 
   const scrollToPlan = () => {
     scrollRef.current?.scrollTo({ y: Math.max(0, planY.current - 12), animated: true });
   };
 
   return (
-    <Screen scrollRef={scrollRef}>
+    <Screen scrollRef={scrollRef} width="wide">
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <BrandLogo source={mark} width={50} height={52} />
@@ -86,10 +89,13 @@ export default function Home() {
         </View>
       </View>
 
-      <HeroIntro onStart={scrollToPlan} />
+      <View style={wide ? styles.wideRow : styles.stack}>
+      <View style={wide && styles.heroCol}>
+        <HeroIntro onStart={scrollToPlan} />
+      </View>
 
-      <View onLayout={(e) => { planY.current = e.nativeEvent.layout.y; }}>
-        <Card>
+      <View style={wide && styles.col} onLayout={(e) => { planY.current = e.nativeEvent.layout.y; }}>
+        <Card style={wide && styles.col}>
           <H2>{t('planTrip')}</H2>
           <CountryPicker label={t('fromQ')} value={home} exclude={dest} onChange={(c) => setPair(c, dest)} dark />
           <View style={styles.swapRow}>
@@ -113,14 +119,17 @@ export default function Home() {
           <Muted style={{ textAlign: 'center', fontSize: 12.5 }}>{t('savedEverywhere')}</Muted>
         </Card>
       </View>
+      </View>
 
       <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('whatWeDo')}</Text>
 
+      <View style={wide ? styles.wideRow : styles.stack}>
       <Pressable
         accessibilityRole="link"
         onPress={() => router.navigate(heroFeature.href)}
         style={({ pressed }) => [
           styles.bentoHero,
+          wide && styles.col,
           shadow.card,
           { backgroundColor: palette.royalBlue },
           pressed && { opacity: 0.9 },
@@ -138,7 +147,7 @@ export default function Home() {
         <Text style={styles.bentoHeroDesc}>{t(heroFeature.desc)}</Text>
       </Pressable>
 
-      <View style={styles.bentoRow}>
+      <View style={[styles.bentoRow, wide && styles.col]}>
         <Pressable
           accessibilityRole="link"
           onPress={() => router.navigate(leftTile.href)}
@@ -182,7 +191,9 @@ export default function Home() {
         </Pressable>
       </View>
 
-      <Card style={styles.featureCard}>
+      </View>
+
+      <Card style={[styles.featureCard, wide && styles.featureCardWide]}>
         {listFeatures.map((f, i) => (
           <Pressable
             key={f.title}
@@ -190,7 +201,10 @@ export default function Home() {
             onPress={() => router.navigate(f.href)}
             style={({ pressed }) => [
               styles.featureRow,
-              i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle },
+              wide && styles.col,
+              i > 0 && (wide
+                ? { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.borderSubtle }
+                : { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle }),
               pressed && { opacity: 0.74 },
             ]}
           >
@@ -244,5 +258,10 @@ const styles = StyleSheet.create({
   featureRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   featureTitle: { fontSize: 14.5, fontWeight: '600' },
   featureDesc: { fontSize: 12.5, lineHeight: 18 },
+  stack: { gap: 16 },
+  wideRow: { flexDirection: 'row', gap: 16, alignItems: 'stretch' },
+  heroCol: { flex: 1.15 },
+  col: { flex: 1 },
+  featureCardWide: { flexDirection: 'row' },
   listPill: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
 });

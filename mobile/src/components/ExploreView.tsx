@@ -8,7 +8,7 @@ import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { DropdownSelect, type DropdownOption } from './DropdownSelect';
 import { Icon } from './Icon';
-import { Card, Chip, EmptyState, H1, LoadingBlock, Muted, PricePill, RatesCredit, Screen, Segmented, TopRatedIcon } from './ui';
+import { Card, Chip, EmptyState, Grid, H1, LoadingBlock, Muted, PricePill, RatesCredit, Screen, Segmented, TopRatedIcon } from './ui';
 import { useCountryCatalog } from '../lib/catalog';
 import { liveFeatures, searchPlaces, useLiveEvents } from '../lib/live';
 import { km } from '../lib/optimizer';
@@ -187,7 +187,7 @@ export function ExploreView({ switcher }: { switcher?: ReactNode }) {
   const fmtDist = (m: number) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 
   return (
-    <Screen>
+    <Screen width="wide">
       {switcher}
       <H1>{t('exploreTitle')}</H1>
       <View style={[styles.tabs, { backgroundColor: colors.segmentBg }]} accessibilityRole="tablist">
@@ -289,7 +289,7 @@ export function ExploreView({ switcher }: { switcher?: ReactNode }) {
               }}
             />
           )}
-          {list.map((r) => {
+          <Grid>{list.map((r) => {
             const isSaved = saved.restaurants.includes(r.id);
             return (
               <Pressable key={r.id} accessibilityRole="link" accessibilityLabel={r.name} onPress={() => openSite(r.name, r.website)}>
@@ -324,7 +324,7 @@ export function ExploreView({ switcher }: { switcher?: ReactNode }) {
               </Card>
               </Pressable>
             );
-          })}
+          })}</Grid>
         </>
       ) : section === 'events' ? (
         <>
@@ -352,7 +352,7 @@ export function ExploreView({ switcher }: { switcher?: ReactNode }) {
             }}
           />
         )}
-        {shownEvents.map((e) => {
+        <Grid>{shownEvents.map((e) => {
           const isSaved = saved.events.includes(e.id);
           return (
             <Pressable key={e.id} accessibilityRole="link" accessibilityLabel={pick(e.title, lang)} onPress={() => openSite(pick(e.title, lang), e.website ?? e.ticketUrl)}>
@@ -393,7 +393,7 @@ export function ExploreView({ switcher }: { switcher?: ReactNode }) {
             </Card>
             </Pressable>
           );
-        })}
+        })}</Grid>
         </>
       ) : (
         <>
@@ -467,7 +467,7 @@ export function ExploreView({ switcher }: { switcher?: ReactNode }) {
             />
           )}
 
-          {shownDiscover.map((item) => {
+          <Grid>{shownDiscover.map((item) => {
             const title = pick(item.title, lang);
             return (
               <Pressable key={item.id} accessibilityRole="link" accessibilityLabel={title} onPress={() => openSite(title, item.website)}>
@@ -522,7 +522,7 @@ export function ExploreView({ switcher }: { switcher?: ReactNode }) {
                 </Card>
               </Pressable>
             );
-          })}
+          })}</Grid>
         </>
       )}
       <RatesCredit />
