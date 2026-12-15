@@ -10,6 +10,7 @@ import { useSession } from '../lib/session';
 import { useGuideNudge, type ShownNudge } from '../lib/useGuideNudge';
 import { useAppStore } from '../state/useAppStore';
 import { useTheme } from '../theme';
+import { useWide } from '../lib/layout';
 
 const TAB_ROUTES = new Set(['/', '/index', '/explore', '/route', '/community', '/profile']);
 const HIDDEN_PREFIXES = [
@@ -47,6 +48,7 @@ export function FloatingGuide() {
   const [islandWidth, setIslandWidth] = useState(0);
 
   const normalized = pathname || '/';
+  const wide = useWide();
   const visible =
     hydrated &&
     (!!session || guest) &&
@@ -74,7 +76,8 @@ export function FloatingGuide() {
   if (!visible) return null;
 
   const isTabRoute = TAB_ROUTES.has(normalized);
-  const bottom = (isTabRoute ? 76 : 22) + insets.bottom;
+  // Desktop has a side rail instead of the bottom tab bar, so only the Route panel's button needs clearing.
+  const bottom = (wide ? (normalized === '/route' ? 104 : 22) : isTabRoute ? 76 : 22) + insets.bottom;
   const bg = isDark ? '#171630' : colors.surface;
   const borderColor = isDark ? palette.tealTintBorder : colors.border;
   const labelColor = isDark ? '#FFFFFF' : colors.text;

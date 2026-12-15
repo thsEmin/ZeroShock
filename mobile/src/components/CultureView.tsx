@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './AppText';
 import { BrochureLauncher } from './BrochureLauncher';
 import { Icon } from './Icon';
-import { Card, CountryFlag, EmptyState, H1, Muted, PrimaryButton, Screen, Segmented } from './ui';
+import { Card, CountryFlag, EmptyState, Grid, H1, Muted, PrimaryButton, Screen, Segmented } from './ui';
+import { useWide } from '../lib/layout';
 import { findComparison, type Entry, type Severity } from '../data/comparisons';
 import { useCountry, useCountryCatalog } from '../lib/catalog';
 import { pick, useT } from '../i18n';
@@ -31,6 +32,7 @@ export function CultureView({ switcher }: { switcher?: ReactNode }) {
     markActivity('exploredCulture');
   }, [markActivity]);
   const [tab, setTab] = useState<'diff' | 'shock' | 'sim' | 'tips'>('diff');
+  const wide = useWide();
   const [openMap, setOpenMap] = useState<Record<string, boolean>>({});
   const isSectionOpen = (key: string, defaultOpen = false) => openMap[key] ?? defaultOpen;
   const toggleSection = (key: string, defaultOpen = false) =>
@@ -48,7 +50,7 @@ export function CultureView({ switcher }: { switcher?: ReactNode }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Screen>
+      <Screen width="wide">
         {switcher}
         <H1>{t('cultureTitle')}</H1>
         <Card style={[styles.bannerCard, { backgroundColor: palette.royalBlue, borderWidth: 0 }]}>
@@ -121,7 +123,7 @@ export function CultureView({ switcher }: { switcher?: ReactNode }) {
               ]}
             />
             {tab === 'diff' && (
-              <View style={{ gap: 10 }}>
+              <Grid gap={10}>
                 {cmp.groups.map((g, idx) => {
                   const secKey = `diff:${home}:${dest}:${g.key}`;
                   const defaultOpen = idx === 0;
@@ -137,15 +139,20 @@ export function CultureView({ switcher }: { switcher?: ReactNode }) {
                     </AccordionCard>
                   );
                 })}
-              </View>
+              </Grid>
             )}
             {(tab === 'shock' || tab === 'sim') && (
-              <Card style={styles.list}>
-                <EntryRows items={tab === 'shock' ? cmp.shocks : cmp.similarities} />
-              </Card>
+              // Desktop splits the list over two cards side by side, so lines stay short enough to read.
+              <Grid gap={10}>
+                {splitInHalf(tab === 'shock' ? cmp.shocks : cmp.similarities, wide).map((items, i) => (
+                  <Card key={i} style={styles.list}>
+                    <EntryRows items={items} />
+                  </Card>
+                ))}
+              </Grid>
             )}
             {tab === 'tips' && (
-              <View style={{ gap: 10 }}>
+              <Grid gap={10}>
                 <AccordionCard title={t('greetingTip')}>
                   <Muted style={styles.tipBody}>{pick(cmp.tips.greeting, lang)}</Muted>
                 </AccordionCard>
@@ -172,7 +179,7 @@ export function CultureView({ switcher }: { switcher?: ReactNode }) {
                     ))}
                   </View>
                 </AccordionCard>
-              </View>
+              </Grid>
             )}
           </>
         )}
@@ -181,6 +188,12 @@ export function CultureView({ switcher }: { switcher?: ReactNode }) {
       <BrochureLauncher />
     </View>
   );
+}
+
+function splitInHalf<T>(items: T[], split: boolean): T[][] {
+  if (!split || items.length < 2) return [items];
+  const mid = Math.ceil(items.length / 2);
+  return [items.slice(0, mid), items.slice(mid)];
 }
 
 const severityOrder: Record<Severity, number> = { high: 0, medium: 1, low: 2 };

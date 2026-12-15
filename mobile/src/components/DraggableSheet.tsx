@@ -20,7 +20,12 @@ type Props = {
   children: ReactNode;
   listKey: string;
   footer: ReactNode;
+  /** Desktop: a fixed panel along the right edge instead of a sheet that slides up over the map. */
+  side?: boolean;
 };
+
+/** Width of the side panel on wide screens; the map takes the rest. */
+export const SIDE_PANEL_WIDTH = 460;
 
 const SLOP = 6; // px of movement before a tap becomes a drag
 const THROW_MS = 200; // how far ahead a flick carries the sheet
@@ -91,7 +96,7 @@ function createSheet(start: Snap, startHeights: Heights, onDragging: (on: boolea
   };
 }
 
-export function DraggableSheet({ snap, onSnap, heights, handleLabel, header, onHeaderHeight, children, listKey, footer }: Props) {
+export function DraggableSheet({ snap, onSnap, heights, handleLabel, header, onHeaderHeight, children, listKey, footer, side }: Props) {
   const { colors } = useTheme();
   const [dragging, setDragging] = useState(false);
   const [resting, setResting] = useState<Snap>(snap); // the height the last animation finished at
@@ -106,6 +111,18 @@ export function DraggableSheet({ snap, onSnap, heights, handleLabel, header, onH
   useEffect(() => { if (!listScrolls) list.current?.scrollTo({ y: 0, animated: false }); }, [listScrolls]);
 
   const hidden = snap === 'peek' && resting === 'peek' && !dragging;
+
+  if (side) {
+    return (
+      <View style={[styles.side, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View style={[styles.header, styles.sideHeader]}>{header}</View>
+        <ScrollView key={listKey} style={styles.body} contentContainerStyle={styles.list}>
+          {children}
+        </ScrollView>
+        <View style={styles.footer}>{footer}</View>
+      </View>
+    );
+  }
 
   return (
     <Animated.View style={[styles.sheet, { height: sheet.height, backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -140,6 +157,8 @@ const holdMouse = (Platform.OS === 'web' ? {
 
 const styles = StyleSheet.create({
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden', borderTopLeftRadius: 22, borderTopRightRadius: 22, borderTopWidth: 1 },
+  side: { position: 'absolute', top: 0, right: 0, bottom: 0, width: SIDE_PANEL_WIDTH, borderLeftWidth: StyleSheet.hairlineWidth },
+  sideHeader: { paddingTop: 16 },
   handleArea: { paddingVertical: 12 },
   handle: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center' },
   header: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
