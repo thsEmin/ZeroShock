@@ -17,3 +17,6 @@ supabase/.branches/
 Thumbs.db
 desktop.ini
 ~$*
+
+# Local security scan reports (vbs-scan-security)
+vbsec-reports/
